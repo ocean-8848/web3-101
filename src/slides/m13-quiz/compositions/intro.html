@@ -143,16 +143,15 @@
       const RED = "#FC6255";
 
       // L0 协议卡片 + 两个问号
-      IN("#in-card", at(0, 0.0), 0.8, { scale: 0.9, svgOrigin: "960 500" }, { scale: 1, svgOrigin: "960 500" });
+      IN("#in-card", at(0, 0.0), 0.8, { y: 24 }, { y: 0 });
       tl.to("#in-pct", { scale: 1.1, svgOrigin: "960 600", duration: 0.3, yoyo: true, repeat: 1 }, at(0, 0.3));
       IN("#in-q1", at(0, 0.5), 0.5, { x: -20 }, { x: 0 });
       IN("#in-q2", at(0, 0.78), 0.5, { x: -20 }, { x: 0 });
 
       // L1 卡片缩到左上淡出；三个图标被智能合约框住；协议之间互相调用
       OUT("#in-q1, #in-q2", at(1, 0.0), 0.3);
-      tl.to("#in-cardM", { x: -600, y: -320, duration: 0.8, ease: "power2.inOut" }, at(1, 0.02));
-      tl.to("#in-card", { scale: 0.3, svgOrigin: "960 500", duration: 0.8, ease: "power2.inOut" }, at(1, 0.02));
-      OUT("#in-card", at(1, 0.08), 0.6);
+      tl.to("#in-cardM", { x: -240, y: -140, duration: 0.6, ease: "power2.in" }, at(1, 0.02));
+      OUT("#in-card", at(1, 0.02), 0.5);
       IN("#in-bank", at(1, 0.3), 0.5, { y: 20 }, { y: 0 });
       IN("#in-dex", at(1, 0.38), 0.5, { y: 20 }, { y: 0 });
       IN("#in-am", at(1, 0.46), 0.5, { y: 20 }, { y: 0 });

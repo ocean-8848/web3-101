@@ -68,7 +68,7 @@
         const o = { v: from }, el = document.querySelector(sel);
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
-      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
       const POP = (s, t, o, d = 0.5) => IN(s, t, d, { scale: 0.7, svgOrigin: o }, { scale: 1, svgOrigin: o, ease: "back.out(1.7)" });
       const TERM = (k, t0, t1) => { IN("#sp-t" + k, t0, 0.5); OUT("#sp-t" + k, t1, 0.4); };
 
@@ -93,6 +93,7 @@
       ARROW("#sp-ag", at(3, 0.05), 0.4); IN("#sp-og", at(3, 0.12), 0.5, { x: 20 }, { x: 0 });
       ARROW("#sp-ar", at(3, 0.55), 0.4); IN("#sp-or", at(3, 0.62), 0.5, { x: 20 }, { x: 0 });
       // L4 价格锚定 1
+      tl.to("#sp-blk rect", { fill: "#3a3214", duration: 0.4 }, at(4, 0.0));
       IN("#sp-yp", at(4, 0.3), 0.4); IN("#sp-np", at(4, 0.42), 0.4);
       POP("#sp-eq", at(4, 0.6), "690 834");
       // L5 完整集合、偏离与套利

@@ -42,8 +42,9 @@
         <text id="fi-r0" class="h" x="690" y="295" font-size="38" font-weight="700" fill="#e8e6df">1.5 ETH 值多少 USDC？<tspan font-size="28" font-weight="400" fill="#6b6f7a">（示例）</tspan></text>
         <g id="fi-r1" class="h">
           <text x="690" y="390" font-size="28" fill="#8a8f99">价格</text>
-          <text class="mono" x="790" y="390" font-size="32" fill="#F0B90B">3,456.78 × 10⁸ = 345,678,000,000</text>
+          <text class="mono" x="790" y="390" font-size="32" fill="#F0B90B">3,456.78 × 10⁸ = <tspan id="fi-r1a" fill-opacity="0">345,678</tspan><tspan id="fi-r1b" fill-opacity="0">,000,000</tspan></text>
         </g>
+        <text id="fi-r1z" class="h" x="790" y="430" font-size="28" fill="#8a8f99">345678 后面跟 6 个零</text>
         <g id="fi-r2" class="h">
           <text x="690" y="480" font-size="28" fill="#8a8f99">数量</text>
           <text class="mono" x="790" y="480" font-size="32" fill="#F0B90B">1.5 × 10¹⁸ = 1,500,000,000,000,000,000</text>
@@ -86,7 +87,7 @@
         const o = { v: from }, el = document.querySelector(sel);
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
-      const GLOW = (s, t, w = 6) => { tl.to(s, { attr: { "stroke-width": w }, duration: 0.3 }, t); tl.to(s, { attr: { "stroke-width": 3 }, duration: 0.5 }, t + 1.2); };
+      const GLOW = (s, t, w = 6) => { const e = document.querySelector(s), g = k => +e.getAttribute(k), r0 = { x: g("x"), y: g("y"), width: g("width"), height: g("height") }; tl.to(s, { attr: { "stroke-width": w, x: r0.x - 5, y: r0.y - 5, width: r0.width + 10, height: r0.height + 10 }, duration: 0.3 }, t); tl.to(s, { attr: { "stroke-width": 3, ...r0 }, duration: 0.5 }, t + 1.2); };
 
       // L0 价格徽章（预言机）
       IN("#fi-bp", at(0, 0.1), 0.8, { x: -30 }, { x: 0 });
@@ -94,6 +95,10 @@
       // L1 计算板第 1 行
       IN("#fi-board", at(1, 0.0), 0.6);
       IN("#fi-r1", at(1, 0.2), 0.7, { x: -20 }, { x: 0 });
+      tl.to("#fi-r1a", { attr: { "fill-opacity": 1 }, duration: 0.4 }, at(1, 0.45));
+      tl.to("#fi-r1b", { attr: { "fill-opacity": 1 }, duration: 0.4 }, at(1, 0.68));
+      IN("#fi-r1z", at(1, 0.7), 0.4, { y: -8 }, { y: 0 });
+      OUT("#fi-r1z", at(3, 0), 0.3);
       GLOW("#fi-bpr", at(1, 0.55));
       // L2 标题 + 另外两个徽章 + 对齐连线
       IN("#fi-r0", at(2, 0.05));
@@ -111,6 +116,7 @@
       GLOW("#fi-btr", at(4, 0.05));
       IN("#fi-r4", at(4, 0.2), 0.7, { x: -20 }, { x: 0 });
       IN("#fi-r5", at(4, 0.65), 0.7, { x: -20 }, { x: 0 });
+      GLOW("#fi-btr", at(4, 0.85));
       // L5 核对 + 全程无浮点数
       DRAW("#fi-sep", at(5, 0.0), 0.6);
       IN("#fi-r6", at(5, 0.1), 0.7, { x: -20 }, { x: 0 });

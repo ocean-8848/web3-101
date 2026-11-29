@@ -24,11 +24,11 @@
 <g id="ai-b0" class="h"><text class="mono" x="140" y="345" font-size="28" fill="#e8e6df">chainId → Token[]</text></g>
 <g id="ai-cl" class="h"><path d="M160 450 Q148 450 148 436 Q148 420 166 420 Q172 400 192 402 Q212 400 216 420 Q232 422 232 436 Q232 450 218 450 Z" fill="none" stroke="#8a8f99" stroke-width="3" />
   <text x="250" y="446" font-size="28" fill="#8a8f99">CDN · 10 分钟</text></g>
-<g id="ai-b1" class="h mono" font-size="28" fill="#8a8f99"><text x="566" y="330">sellToken · buyToken</text><text x="566" y="368">sellAmount · taker</text><text x="566" y="406">slippageBps</text><line x1="562" y1="424" x2="932" y2="424" stroke="#2a2f3a" stroke-width="2" /></g>
+<g id="ai-b1" class="h mono" font-size="28" fill="#8a8f99"><text id="ai-b1a" x="566" y="330">sellToken · buyToken</text><text id="ai-b1b" x="566" y="368">sellAmount · taker</text><text id="ai-b1c" x="566" y="406">slippageBps</text><line x1="562" y1="424" x2="932" y2="424" stroke="#2a2f3a" stroke-width="2" /></g>
 <text id="ai-q1" class="h mono" x="566" y="462" font-size="28" fill="#F0B90B">minBuyAmount</text>
 <g id="ai-q2" class="h mono" font-size="28" fill="#FF9F43"><text x="566" y="500">transaction</text><text x="566" y="538">{to,data,value,gas}</text></g>
 <g id="ai-q3" class="h"><rect x="554" y="549" width="322" height="46" rx="8" fill="none" stroke="#FF9F43" stroke-width="2" stroke-dasharray="7 5" /><text class="mono" x="568" y="581" font-size="28" fill="#FF9F43">permit2?{eip712}</text></g>
-<g id="ai-b2" class="h"><rect x="1012" y="340" width="322" height="130" rx="16" fill="none" stroke="#83C167" stroke-width="3.5" /><text x="1173" y="393" font-size="32" text-anchor="middle" fill="#83C167">SIWE 会话</text><text x="1173" y="440" font-size="30" text-anchor="middle" fill="#83C167">或签名校验</text></g>
+<g id="ai-b2" class="h"><rect x="1012" y="340" width="322" height="130" rx="16" fill="none" stroke="#83C167" stroke-width="3.5" /><text x="1173" y="393" font-size="32" text-anchor="middle" fill="#83C167">SIWE 会话</text></g><text id="ai-b2b" class="h" x="1173" y="440" font-size="30" text-anchor="middle" fill="#83C167">或签名校验</text>
 <g id="ai-b3" class="h mono" font-size="28"><text x="1418" y="345" fill="#8a8f99">account · chainId</text><text x="1418" y="385" fill="#8a8f99">cursor · limit ≤ 50</text><text x="1418" y="445" fill="#58C4DD">→ { items, next }</text></g>
 <g id="ai-pg" class="h" stroke="#58C4DD" stroke-width="4" fill="none" stroke-linecap="round"><path d="M1568 500 L1548 520 L1568 540" /><path d="M1628 500 L1648 520 L1628 540" /></g>
 <rect id="ai-panel" class="h" x="120" y="640" width="1680" height="360" rx="12" fill="#161a22" stroke="#2a2f3a" stroke-width="2" />
@@ -78,9 +78,11 @@
       // L1
       LIT(0, at(1, 0.02)); IN("#ai-b0", at(1, 0.1)); IN("#ai-cl", at(1, 0.55));
       // L2
-      LIT(1, at(2, 0.02)); IN("#ai-b1", at(2, 0.08)); IN("#ai-q1", at(2, 0.45)); IN("#ai-q2", at(2, 0.58)); IN("#ai-q3", at(2, 0.78));
+      LIT(1, at(2, 0.02)); IN("#ai-b1", at(2, 0.08)); ["#ai-b1a", "#ai-b1b", "#ai-b1c"].forEach((s, k) => A(s, at(2, 0.14 + k * 0.09), { fill: "#e8e6df" }));
+      IN("#ai-q1", at(2, 0.45)); IN("#ai-q2", at(2, 0.58)); IN("#ai-q3", at(2, 0.78));
       // L3
       LIT(2, at(3, 0.02)); IN("#ai-b2", at(3, 0.08), 0.5, { scale: 1.3, svgOrigin: "1173 405" }, { scale: 1, svgOrigin: "1173 405" });
+      IN("#ai-b2b", at(3, 0.27), 0.5);
       LIT(3, at(3, 0.5)); IN("#ai-b3", at(3, 0.55)); IN("#ai-pg", at(3, 0.8));
       // L4
       IN("#ai-panel", at(4, 0.02)); IN("#ai-c1", at(4, 0.06)); IN("#ai-hl", at(4, 0.1), 0.3);

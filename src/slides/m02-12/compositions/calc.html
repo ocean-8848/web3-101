@@ -54,7 +54,7 @@
 <line id="ca-glow" class="dr" pathLength="1" x1="960" y1="498" x2="1560" y2="470" stroke="#58C4DD" stroke-opacity="0.45" stroke-width="16" stroke-linecap="round"/>
 <text id="ca-pll" class="h mono" x="985" y="482" font-size="30" fill="#58C4DD">R</text>
 <g id="ca-al" class="h">
-  <rect x="160" y="640" width="700" height="200" rx="16" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/>
+  <rect id="ca-alr" x="160" y="640" width="700" height="200" rx="16" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/>
   <text class="mono" x="190" y="690" font-size="34" font-weight="700" fill="#e8e6df">Alice</text>
   <text x="190" y="745" font-size="30" fill="#e8e6df">余额</text><text class="mono" x="260" y="745" font-size="30" fill="#e8e6df">100</text>
   <text x="390" y="745" font-size="30" fill="#e8e6df">快照</text><text class="mono" x="460" y="745" font-size="30" fill="#58C4DD">0</text>
@@ -62,18 +62,19 @@
 <text id="ca-a1" class="h mono" x="190" y="805" font-size="32" fill="#F0B90B">100 × (0.1 − 0) = 10</text>
 <text id="ca-a2" class="h mono" x="190" y="805" font-size="32" fill="#F0B90B">100 × (0.125 − 0) = 12.5</text>
 <g id="ca-bo" class="h">
-  <rect x="1060" y="640" width="700" height="200" rx="16" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/>
+  <rect id="ca-bor" x="1060" y="640" width="700" height="200" rx="16" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/>
   <text class="mono" x="1090" y="690" font-size="34" font-weight="700" fill="#e8e6df">Bob</text>
   <text x="1090" y="745" font-size="30" fill="#e8e6df">余额</text><text class="mono" x="1160" y="745" font-size="30" fill="#e8e6df">300</text>
   <text x="1290" y="745" font-size="30" fill="#e8e6df">快照</text><text class="mono" x="1362" y="745" font-size="30" fill="#58C4DD">0.1</text>
   <rect id="ca-bsn" x="1348" y="712" width="84" height="46" rx="8" fill="none" stroke="#58C4DD" stroke-opacity="0.6" stroke-width="2.5" stroke-dasharray="8 6"/>
 </g>
-<text id="ca-b2" class="h mono" x="1090" y="805" font-size="32" fill="#F0B90B">300 × (0.125 − 0.1) = 7.5</text>
+<text id="ca-bob2" class="h mono" x="1090" y="805" font-size="32" fill="#F0B90B">300 × (0.125 − 0.1) = 7.5</text>
 <text id="ca-sum" class="h" x="120" y="955" font-size="40" font-weight="700" fill="#83C167"><tspan class="mono">12.5 + 7.5 = 20 = 20</tspan> 秒 × <tspan class="mono">1</tspan> 个/秒 ✓</text>
 <g id="ca-bar" class="h">
   <rect id="ca-s0" x="1200" y="905" width="300" height="64" rx="6" fill="#58C4DD" fill-opacity="0.75"/>
   <rect id="ca-s1" x="1504" y="905" width="73" height="64" rx="6" fill="#58C4DD" fill-opacity="0.75"/>
   <rect id="ca-s2" x="1581" y="905" width="219" height="64" rx="6" fill="#F0B90B" fill-opacity="0.85"/>
+  <rect id="ca-barok" class="h" x="1188" y="893" width="624" height="88" rx="10" fill="none" stroke="#83C167" stroke-width="3"/>
   <text class="mono" x="1350" y="948" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">10</text>
   <text class="mono" x="1540" y="948" font-size="28" font-weight="700" fill="#0f1117" text-anchor="middle">2.5</text>
   <text class="mono" x="1690" y="948" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">7.5</text>
@@ -132,13 +133,17 @@ tl.to("#ca-pll", { attr: { x: 1585, y: 482 }, duration: 1.2, ease: "power2.inOut
 // L5 settle both
 OUT("#ca-a1", at(5, 0.04), 0.3);
 IN("#ca-a2", at(5, 0.12), 0.5);
-IN("#ca-b2", at(5, 0.55), 0.5);
+tl.to("#ca-alr", { stroke: "#F0B90B", duration: 0.4 }, at(5, 0.3));
+IN("#ca-bob2", at(5, 0.55), 0.5);
+tl.to("#ca-bor", { stroke: "#F0B90B", duration: 0.4 }, at(5, 0.78));
 // L6 check
 IN("#ca-sum", at(6, 0.05), 0.6);
+tl.to("#ca-alr, #ca-bor", { stroke: "#83C167", duration: 0.4 }, at(6, 0.22));
 IN("#ca-bar", at(6, 0.42), 0.3);
 IN("#ca-s0", at(6, 0.42), 0.6, { scaleX: 0, svgOrigin: "1200 937" }, { scaleX: 1, svgOrigin: "1200 937" });
 IN("#ca-s1", at(6, 0.62), 0.4);
 IN("#ca-s2", at(6, 0.7), 0.4);
+IN("#ca-barok", at(6, 0.86), 0.4);
 // L7 Bob only takes his slice
 OUT("#ca-sum, #ca-bar", at(7, 0), 0.4);
 DRAW("#ca-glow", at(7, 0.08), 1.0);

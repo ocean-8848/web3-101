@@ -39,7 +39,7 @@
           <!-- L1 三张要点卡 -->
           <g id="re-k0" class="h"><rect x="200" y="550" width="500" height="170" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
             <text x="450" y="618" font-size="30" fill="#8a8f99" text-anchor="middle">份额 = ERC-1155 编号</text>
-            <text x="450" y="672" font-size="32" fill="#e8e6df" text-anchor="middle"><tspan class="mono" fill="#58C4DD">positionId</tspan> 含抵押品</text></g>
+            <text id="re-k0b" x="450" y="672" font-size="32" fill="#e8e6df" text-anchor="middle"><tspan class="mono" fill="#58C4DD">positionId</tspan> 含抵押品</text></g>
           <g id="re-k1" class="h"><rect x="760" y="550" width="500" height="170" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/>
             <text x="1010" y="618" font-size="32" fill="#e8e6df" text-anchor="middle">限价 = 两数之比</text>
             <text x="1010" y="672" font-size="30" fill="#F0B90B" text-anchor="middle">普通 · 铸造 · 合并</text></g>
@@ -47,7 +47,7 @@
             <text x="1570" y="618" font-size="30" fill="#B48EF0" text-anchor="middle">UMA 适配器</text>
             <text x="1570" y="672" font-size="32" fill="#e8e6df" text-anchor="middle">写入兑付向量</text></g>
           <!-- L2 前提 -->
-          <text id="re-pre" class="h" x="960" y="806" font-size="32" fill="#FF9F43" text-anchor="middle">前提：合约无漏洞 · 授权可控 · 预言机可信 · 运营方可用</text>
+          <g id="re-pre"><text id="re-pre0" class="h" x="539" y="806" font-size="32" fill="#FF9F43">前提：合约无漏洞</text><text id="re-pre1" class="h" x="795" y="806" font-size="32" fill="#FF9F43" xml:space="preserve"> · 授权可控</text><text id="re-pre2" class="h" x="969" y="806" font-size="32" fill="#FF9F43" xml:space="preserve"> · 预言机可信</text><text id="re-pre3" class="h" x="1175" y="806" font-size="32" fill="#FF9F43" xml:space="preserve"> · 运营方可用</text></g>
           <!-- L3 误区 -->
           <text id="re-m0" class="h" x="400" y="930" font-size="32" fill="#e8e6df" text-anchor="middle">完全去中心化</text>
           <text id="re-m1" class="h" x="960" y="930" font-size="32" fill="#e8e6df" text-anchor="middle">平台随意挪用</text>
@@ -82,13 +82,16 @@
       IN("#re-key", at(0, 0.78), 0.5);
       // L1 三张要点卡
       IN("#re-k0", at(1, 0.03), 0.5, { y: 20 }, { y: 0 });
+      IN("#re-k0b", at(1, 0.2), 0.4, { y: 10 }, { y: 0 });
       IN("#re-k1", at(1, 0.38), 0.5, { y: 20 }, { y: 0 });
       tl.to("#re-k1 rect", { fill: "#2a2414", duration: 0.4, yoyo: true, repeat: 1 }, at(1, 0.52));
       tl.to("#re-k0 rect", { fill: "#13262c", duration: 0.4, yoyo: true, repeat: 1 }, at(1, 0.66));
       IN("#re-k2", at(1, 0.78), 0.5, { y: 20 }, { y: 0 });
       // L2 前提
-      IN("#re-pre", at(2, 0.05), 0.5);
-      PULSE("#re-pre", at(2, 0.6), "960 796", 1.04);
+      IN("#re-pre0", at(2, 0.05), 0.5);
+      IN("#re-pre1", at(2, 0.36), 0.4, { x: -10 }, { x: 0 });
+      IN("#re-pre2", at(2, 0.55), 0.4, { x: -10 }, { x: 0 });
+      IN("#re-pre3", at(2, 0.72), 0.4, { x: -10 }, { x: 0 });
       // L3 误区
       IN("#re-m0", at(3, 0.05), 0.3); DRAW("#re-s0", at(3, 0.15), 0.4);
       tl.to("#re-m0", { fill: "#6b6f7a", duration: 0.3 }, at(3, 0.2));

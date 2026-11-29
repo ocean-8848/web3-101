@@ -26,7 +26,8 @@
         <g id="pa-ru" class="h"><rect x="360" y="680" width="760" height="44" rx="4" fill="#3a3f4a" /><line x1="360" y1="690" x2="360" y2="722" stroke="#e8e6df" stroke-width="2" /><line x1="436" y1="690" x2="436" y2="712" stroke="#e8e6df" stroke-width="2" /><line x1="512" y1="690" x2="512" y2="712" stroke="#e8e6df" stroke-width="2" /><line x1="588" y1="690" x2="588" y2="712" stroke="#e8e6df" stroke-width="2" /><line x1="664" y1="690" x2="664" y2="712" stroke="#e8e6df" stroke-width="2" /><line x1="740" y1="690" x2="740" y2="722" stroke="#e8e6df" stroke-width="2" /><line x1="816" y1="690" x2="816" y2="712" stroke="#e8e6df" stroke-width="2" /><line x1="892" y1="690" x2="892" y2="712" stroke="#e8e6df" stroke-width="2" /><line x1="968" y1="690" x2="968" y2="712" stroke="#e8e6df" stroke-width="2" /><line x1="1044" y1="690" x2="1044" y2="712" stroke="#e8e6df" stroke-width="2" /><line x1="1120" y1="690" x2="1120" y2="722" stroke="#e8e6df" stroke-width="2" /><text x="360" y="780" font-size="30" fill="#8a8f99">Gas 量 × 单价</text></g>
         <path id="pa-gap" class="dr" pathLength="1" d="M1124 702 L1560 702" stroke="#FC6255" stroke-width="4" stroke-dasharray="1" fill="none" />
         <text id="pa-lo" class="h" x="1342" y="780" font-size="34" font-weight="700" fill="#FC6255" text-anchor="middle">低估</text>
-        <g id="pa-est" class="h"><text class="mono" x="360" y="880" font-size="30" fill="#58C4DD">estimateTotalFee</text><text x="680" y="880" font-size="28" fill="#8a8f99">OP Stack 扩展方法</text></g>
+        <g id="pa-est" class="h"><text class="mono" x="360" y="880" font-size="30" fill="#58C4DD">estimateTotalFee</text><text id="pa-estl" class="h" x="680" y="880" font-size="28" fill="#8a8f99">OP Stack 扩展方法</text></g>
+        <text id="pa-oth" class="h" x="360" y="935" font-size="28" fill="#8a8f99">其他 L2：以官方文档为准</text>
         <g id="pa-p0" class="h"><rect x="160" y="230" width="520" height="300" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><text x="184" y="278" font-size="30" font-weight="700" fill="#e8e6df">加载中</text><line x1="350" y1="306" x2="350" y2="510" stroke="#3a3f4a" stroke-width="2" /></g>
         <g id="pa-p1" class="h"><rect x="700" y="230" width="520" height="300" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><text x="724" y="278" font-size="30" font-weight="700" fill="#e8e6df">未连接钱包</text><line x1="890" y1="306" x2="890" y2="510" stroke="#3a3f4a" stroke-width="2" /></g>
         <g id="pa-p2" class="h"><rect x="1240" y="230" width="520" height="300" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><text x="1264" y="278" font-size="30" font-weight="700" fill="#e8e6df">空数据</text><line x1="1430" y1="306" x2="1430" y2="510" stroke="#3a3f4a" stroke-width="2" /></g>
@@ -85,8 +86,10 @@
       IN("#pa-ru", at(2, 0.05), 0.5, { y: 16 }, { y: 0 });
       DRAW("#pa-gap", at(2, 0.22), 0.6); IN("#pa-lo", at(2, 0.28), 0.4);
       IN("#pa-est", at(2, 0.55), 0.5, { x: -16 }, { x: 0 });
+      IN("#pa-estl", at(2, 0.62), 0.4, { x: -10 }, { x: 0 });
+      IN("#pa-oth", at(2, 0.7), 0.4, { y: 8 }, { y: 0 });
       // L3 页面状态：加载中
-      OUT(["#pa-tot", "#pa-ex", "#pa-da", "#pa-exl", "#pa-dal", "#pa-ru", "#pa-gap", "#pa-lo", "#pa-est"], at(3, 0.0), 0.4);
+      OUT(["#pa-tot", "#pa-ex", "#pa-da", "#pa-exl", "#pa-dal", "#pa-ru", "#pa-gap", "#pa-lo", "#pa-est", "#pa-oth"], at(3, 0.0), 0.4);
       const PANE = (k, t) => IN(`#pa-p${k}`, t, 0.5, { y: 16 }, { y: 0 });
       const DIM = (k, t) => tl.to(`#pa-w${k}`, { opacity: 0.35, duration: 0.4 }, t);
       PANE(0, at(3, 0.25)); IN("#pa-w0", at(3, 0.42), 0.4); IN("#pa-g0", at(3, 0.7), 0.5); DIM(0, at(3, 0.72));

@@ -38,7 +38,7 @@
         <text id="fi-nochat" class="h" x="1500" y="290" font-size="32" fill="#8a8f99" text-anchor="middle">不能聊天</text>
         <g id="fi-pp0" class="fi-pp h" ><circle cx="1685" cy="524.6" r="9.799999999999999" fill="#8a8f99"/><path d="M1668.2 559.6 Q1685 530.2 1701.8 559.6 Z" fill="#8a8f99"/></g><g id="fi-pp1" class="fi-pp h" ><circle cx="1631" cy="655.6" r="9.799999999999999" fill="#8a8f99"/><path d="M1614.2 690.6 Q1631 661.2 1647.8 690.6 Z" fill="#8a8f99"/></g><g id="fi-pp2" class="fi-pp h" ><circle cx="1500" cy="709.6" r="9.799999999999999" fill="#8a8f99"/><path d="M1483.2 744.6 Q1500 715.2 1516.8 744.6 Z" fill="#8a8f99"/></g><g id="fi-pp3" class="fi-pp h" ><circle cx="1369" cy="655.6" r="9.799999999999999" fill="#8a8f99"/><path d="M1352.2 690.6 Q1369 661.2 1385.8 690.6 Z" fill="#8a8f99"/></g><g id="fi-pp4" class="fi-pp h" ><circle cx="1315" cy="524.6" r="9.799999999999999" fill="#8a8f99"/><path d="M1298.2 559.6 Q1315 530.2 1331.8 559.6 Z" fill="#8a8f99"/></g><g id="fi-pp5" class="fi-pp h" ><circle cx="1369" cy="393.6" r="9.799999999999999" fill="#8a8f99"/><path d="M1352.2 428.6 Q1369 399.2 1385.8 428.6 Z" fill="#8a8f99"/></g><g id="fi-pp6" class="fi-pp h" ><circle cx="1500" cy="339.6" r="9.799999999999999" fill="#8a8f99"/><path d="M1483.2 374.6 Q1500 345.2 1516.8 374.6 Z" fill="#8a8f99"/></g><g id="fi-pp7" class="fi-pp h" ><circle cx="1631" cy="393.6" r="9.799999999999999" fill="#8a8f99"/><path d="M1614.2 428.6 Q1631 399.2 1647.8 428.6 Z" fill="#8a8f99"/></g>
         <text id="fi-everyone" class="h" x="1500" y="800" font-size="30" fill="#e8e6df" text-anchor="middle">都要能检查</text>
-        <text id="fi-title" class="h" x="960" y="262" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">1986 · Fiat–Shamir：<tspan fill="#58C4DD">哈希</tspan>代替挑战</text>
+        <text id="fi-title" class="h" x="960" y="262" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">1986 · Fiat–Shamir：<tspan id="fi-titH" fill="#58C4DD">哈希</tspan>代替挑战</text>
         <g id="fi-fun" class="h"><path d="M760 470 L1040 470 L940 610 L860 610 Z" fill="#141c26" stroke="#58C4DD" stroke-width="3"/>
           <text class="mono" x="900" y="540" font-size="30" fill="#58C4DD" text-anchor="middle">hash</text></g>
         <text id="fi-in" class="h" x="900" y="440" font-size="32" fill="#58C4DD" text-anchor="middle">公开参数 · 陈述 · <tspan id="fi-tt">t</tspan></text>
@@ -62,7 +62,9 @@
         <text id="fi-o3" class="h" x="1343" y="423" font-size="36" font-weight="700" fill="#83C167" text-anchor="end">✓</text>
         <text id="fi-sn" class="h" x="1500" y="880" font-size="28" fill="#8a8f99" text-anchor="middle">SNARK / STARK 都依赖</text>
         <g id="fi-base" class="h"><rect x="620" y="920" width="560" height="70" rx="12" fill="#2a1e10" stroke="#FF9F43" stroke-width="3"/>
-          <text x="900" y="966" font-size="30" fill="#FF9F43" text-anchor="middle">随机预言机模型：假设，不是定理</text></g>
+          <text x="675" y="966" font-size="30" fill="#FF9F43">随机预言机模型：</text></g>
+        <text id="fi-bs1" class="h" x="915" y="966" font-size="30" fill="#FF9F43">假设，</text>
+        <text id="fi-bs2" class="h" x="1005" y="966" font-size="30" font-weight="700" fill="#FF9F43">不是定理</text>
       </g>
       <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
       <g id="fi-term" class="h">
@@ -127,18 +129,20 @@
       // L5 proof becomes data, delivered to everyone
       OUT("#fi-ch, #fi-pre", at(5, 0.0), 0.4);
       IN("#fi-pk", at(5, 0.05), 0.5, { scale: 1.5, svgOrigin: "900 790" }, { scale: 1, svgOrigin: "900 790" });
-      const t5 = at(5, 0.25);
+      const t5 = at(5, 0.3), t5b = at(5, 0.42), t5c = at(5, 0.54);
       IN("#fi-k1, #fi-k2, #fi-k3", t5, 0.1);
       tl.to("#fi-k1", { x: 600, y: -250, duration: 1.0, ease: "power2.inOut" }, t5);
-      tl.to("#fi-k2", { x: 469, y: -119, duration: 1.0, ease: "power2.inOut" }, t5 + 0.3);
-      tl.to("#fi-k3", { x: 469, y: -381, duration: 1.0, ease: "power2.inOut" }, t5 + 0.6);
+      tl.to("#fi-k2", { x: 469, y: -119, duration: 1.0, ease: "power2.inOut" }, t5b);
+      tl.to("#fi-k3", { x: 469, y: -381, duration: 1.0, ease: "power2.inOut" }, t5c);
       OUT("#fi-k1", t5 + 1.0, 0.3); IN("#fi-o1", t5 + 1.1, 0.3);
-      OUT("#fi-k2", t5 + 1.3, 0.3); IN("#fi-o2", t5 + 1.4, 0.3);
-      OUT("#fi-k3", t5 + 1.6, 0.3); IN("#fi-o3", t5 + 1.7, 0.3);
+      OUT("#fi-k2", t5b + 1.0, 0.3); IN("#fi-o2", t5b + 1.1, 0.3);
+      OUT("#fi-k3", t5c + 1.0, 0.3); IN("#fi-o3", t5c + 1.1, 0.3);
       IN("#fi-sn", at(5, 0.8), 0.5);
       // L6 assumption base
       IN("#fi-base", at(6, 0.1), 0.6, { y: 20 }, { y: 0 });
-      tl.to("#fi-base", { opacity: 0.6, duration: 0.4, yoyo: true, repeat: 1 }, at(6, 0.7));
+      tl.to("#fi-titH", { fill: "#FF9F43", duration: 0.4 }, at(6, 0.32));
+      IN("#fi-bs1", at(6, 0.55), 0.4, { y: 10 }, { y: 0 });
+      IN("#fi-bs2", at(6, 0.84), 0.4, { y: 10 }, { y: 0 });
 
 
       tl.to("#fi-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);

@@ -30,7 +30,7 @@
           <text id="se-b0" class="h" x="300" y="510" font-size="34" fill="#e8e6df"><tspan class="mono" fill="#58C4DD">0xffffffff</tspan> = 最终</text>
           <g id="se-lk0" class="h"><rect x="1300" y="486" width="31" height="26" rx="4" fill="#8a8f99"/><path d="M1306 486 v-10 a10 10 0 0 1 19 0 v10" fill="none" stroke="#8a8f99" stroke-width="3.6"/></g>
           <text id="se-lk0t" class="h" x="1350" y="510" font-size="30" fill="#8a8f99"><tspan class="mono">nLockTime</tspan> 失效</text>
-          <text id="se-b1" class="h" x="300" y="640" font-size="34" fill="#FF9F43"><tspan class="mono">&lt; 0xfffffffe</tspan> → RBF 信号（可被替换）</text>
+          <text id="se-b1" class="h" x="300" y="640" font-size="34" fill="#FF9F43"><tspan class="mono">&lt; 0xfffffffe</tspan><tspan id="se-b1a"> → 可被替换</tspan><tspan id="se-b1b">（RBF 信号）</tspan></text>
           <text id="se-b2" class="h" x="300" y="770" font-size="32" fill="#e8e6df">版本 ≥ 2 · 最高位为 0 → <tspan fill="#83C167">相对时间锁</tspan></text>
           <g id="se-tl" class="h">
             <circle cx="320" cy="870" r="10" fill="#F0B90B"/>
@@ -106,6 +106,8 @@ IN("#se-lk0t", at(1, 0.66), 0.4);
 OUT("#se-v0", at(2, 0.05), 0.2); IN("#se-v0b", at(2, 0.1), 0.3);
 IN("#se-k1", at(2, 0.1), 0.3);
 IN("#se-b1", at(2, 0.14), 0.5, { x: -16 }, { x: 0 });
+tl.fromTo("#se-b1a", { fill: "rgba(255,159,67,0)" }, { fill: "#FF9F43", duration: 0.4 }, at(2, 0.4));
+tl.fromTo("#se-b1b", { fill: "rgba(255,159,67,0)" }, { fill: "#FF9F43", duration: 0.4 }, at(2, 0.7));
 // L3 relative lock
 OUT("#se-v0b", at(3, 0.0), 0.2);
 tl.to("#se-v0", { opacity: 0.4, duration: 0.3 }, at(3, 0.08));

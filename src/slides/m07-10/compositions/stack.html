@@ -33,12 +33,12 @@
         <text id="sk-a2" class="h" x="140" y="450" font-size="28" fill="#8a8f99">React 绑定</text>
         <text id="sk-b2" class="h" x="345" y="450" font-size="28" fill="#e8e6df">wagmi 2 + TanStack Query 5</text>
         <text id="sk-c2" class="h" x="1045" y="450" font-size="28" fill="#6b6f7a">自写 Hooks</text>
-        <text id="sk-d2" class="h" x="1475" y="450" font-size="28" fill="#e8e6df">连接 · 缓存 · 重连</text>
+        <text id="sk-d2" class="h" x="1475" y="450" font-size="28" fill="#e8e6df"><tspan id="sk-d2a">连接</tspan> · <tspan id="sk-d2b">缓存</tspan> · <tspan id="sk-d2c">重连</tspan></text>
         <rect id="sk-bg3" x="120" y="476" width="1680" height="56" rx="8" fill="#58C4DD" opacity="0" />
         <text id="sk-a3" class="h" x="140" y="514" font-size="28" fill="#8a8f99">连接 UI</text>
         <text id="sk-b3" class="h" x="345" y="514" font-size="28" fill="#e8e6df">RainbowKit</text>
         <text id="sk-c3" class="h" x="1045" y="514" font-size="28" fill="#6b6f7a">Reown AppKit、ConnectKit</text>
-        <text id="sk-d3" class="h" x="1475" y="514" font-size="28" fill="#e8e6df">EVM-only 开箱即用</text>
+        <text id="sk-d3" class="h" x="1475" y="514" font-size="28" fill="#e8e6df"><tspan id="sk-d3a">EVM-only</tspan> <tspan id="sk-d3b">开箱即用</tspan></text>
         <rect id="sk-bg4" x="120" y="540" width="1680" height="56" rx="8" fill="#58C4DD" opacity="0" />
         <text id="sk-a4" class="h" x="140" y="578" font-size="28" fill="#8a8f99">报价</text>
         <g id="sk-b4" class="h"><text x="345" y="578" font-size="28" fill="#58C4DD">QuoterV2（链上）</text><text x="700" y="578" font-size="28" fill="#B48EF0">聚合器 API（可选）</text></g><g id="sk-sw" class="h" stroke="#e8e6df" stroke-width="3" fill="none"><path d="M610 560 H684 M672 552 L684 560 L672 568" /><path d="M684 576 H610 M622 568 L610 576 L622 584" /></g>
@@ -110,7 +110,12 @@
       const PU = (s, t, c) => { tl.to(s, { attr: { fill: c }, duration: 0.3 }, t); tl.to(s, { attr: { fill: "#e8e6df" }, duration: 0.5 }, t + 0.9); };
       tl.to("#sk-d10 rect", { attr: { "stroke-width": 5 }, duration: 0.3, yoyo: true, repeat: 1, stagger: 0.6 }, at(5, 0.62));
       tl.to("#sk-d10 text", { attr: { fill: "#e8e6df" }, duration: 0.3, stagger: 0.6 }, at(5, 0.85));
-      PU("#sk-d2", at(1, 0.85), "#58C4DD"); PU("#sk-d5", at(3, 0.84), "#83C167"); PU("#sk-d8", at(4, 0.86), "#58C4DD");
+      ["#sk-d2a", "#sk-d2b", "#sk-d2c"].forEach((s, k) => tl.to(s, { attr: { fill: "#58C4DD" }, duration: 0.3 }, at(1, 0.8 + k * 0.06)));
+      tl.to(["#sk-d2a", "#sk-d2b", "#sk-d2c"], { attr: { fill: "#e8e6df" }, duration: 0.4 }, at(2, 0));
+      tl.to("#sk-d3a", { attr: { fill: "#58C4DD" }, duration: 0.3 }, at(2, 0.38)); tl.to("#sk-d3b", { attr: { fill: "#58C4DD" }, duration: 0.3 }, at(2, 0.6));
+      tl.to("#sk-b3", { attr: { fill: "#58C4DD" }, duration: 0.3 }, at(2, 0.84));
+      tl.to(["#sk-d3a", "#sk-d3b", "#sk-b3"], { attr: { fill: "#e8e6df" }, duration: 0.4 }, at(3, 0));
+      PU("#sk-d5", at(3, 0.84), "#83C167"); PU("#sk-d8", at(4, 0.86), "#58C4DD");
       DIM(10, at(5, 0.95));
 
 

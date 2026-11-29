@@ -68,6 +68,7 @@
 </g>
 <g id="ho-title">
   <text id="ho-tt" class="h" x="960" y="430" font-size="88" font-weight="700" fill="#e8e6df" text-anchor="middle">质押挖矿合约</text>
+  <rect id="ho-ul" class="h" x="696" y="466" width="528" height="6" rx="3" fill="#58C4DD"/>
   <g id="ho-i0" class="h">
     <rect class="ho-ib" x="530" y="560" width="140" height="140" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="3"/>
     <polyline class="ho-ig" points="560,670 600,640 625,620 645,580" fill="none" stroke="#8a8f99" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -147,6 +148,8 @@ IN("#ho-i0, #ho-i1, #ho-i2, #ho-i3", at(5, 0.25), 0.5, {}, { stagger: 0.1 });
   tl.to(`#ho-i${k} .ho-il, #ho-i${k} .ho-ig2`, { fill: "#58C4DD", duration: 0.3 }, at(5, f));
 });
 
+// "一直到上线监控"：标题下划线拉满
+IN("#ho-ul", at(5, 0.85), 0.2); tl.fromTo("#ho-ul", { attr: { width: 0 } }, { attr: { width: 528 }, duration: 0.7, ease: "power2.out", immediateRender: false }, at(5, 0.85));
       tl.to("#ho-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
       window.__timelines["hook"] = tl;
     })();

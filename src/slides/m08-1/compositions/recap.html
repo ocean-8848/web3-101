@@ -89,7 +89,7 @@
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
 
-      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
       const POP = (s, t, o, d = 0.5) => IN(s, t, d, { scale: 0.6, svgOrigin: o }, { scale: 1, svgOrigin: o, ease: "back.out(1.7)" });
       const PRE = ["930 316", "1380 446", "1290 746", "650 746", "510 446"];
 
@@ -118,6 +118,7 @@
       IN("#re-ls", at(4, 0.1), 0.4); IN("#re-wn", at(4, 0.15), 0.4); ARROW("#re-lw", at(4, 0.19), 0.5); IN("#re-lwl", at(4, 0.23), 0.3);
       IN("#re-nob", at(4, 0.27), 0.4);
       IN("#re-amm", at(4, 0.36), 0.5, { y: 10 }, { y: 0 });
+      tl.to("#re-amm", { fill: "#FFC07A", attr: { "font-weight": 700 }, duration: 0.4 }, at(4, 0.56));
       OUT("#re-m1, #re-ms1, #re-ls, #re-wn, #re-lw, #re-lwl, #re-nob, #re-amm", at(4, 0.71), 0.4);
       IN("#re-m2", at(4, 0.71) + 0.45, 0.4); IN("#re-ms2", at(4, 0.84), 0.4);
       IN("#re-zero", at(4, 0.8), 0.5, { scale: 0.4, svgOrigin: "960 670" }, { scale: 1, svgOrigin: "960 670", ease: "back.out(2)" });

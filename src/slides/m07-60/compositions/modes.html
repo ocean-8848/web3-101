@@ -119,17 +119,23 @@ IN("#mo-a2", at(1, 0.3), 0.5, { y: -15 }, { y: 0 });
 ARROW("#mo-d0", at(1, 0.42), 0.4); ARROW("#mo-d1", at(1, 0.48), 0.4);
 const HOP = (s, dy, t) => { IN(s, t, 0.15); tl.to(s, { y: dy, duration: 0.5, ease: "power1.inOut" }, t); OUT(s, t + 0.5, 0.15); };
 HOP("#mo-pa", 36, at(1, 0.52)); HOP("#mo-pb", 36, at(1, 0.52) + 0.7);
-tl.to("#mo-a1r", { strokeWidth: 5, duration: 0.3, yoyo: true, repeat: 1 }, at(1, 0.6));
+tl.to("#mo-a1r", { stroke: "#58C4DD", duration: 0.3 }, at(1, 0.55));
+tl.to("#mo-a1r", { stroke: "#83C167", duration: 0.3 }, at(1, 0.7));
+tl.to("#mo-a1r", { stroke: "#FF9F43", duration: 0.3 }, at(1, 0.8));
 ARROW("#mo-u1", at(1, 0.78), 0.4); ARROW("#mo-u0", at(1, 0.82), 0.4);
 HOP("#mo-pc", -36, at(1, 0.86)); HOP("#mo-pd", -36, at(1, 0.86) + 0.7);
 // L2 the failure: relay link breaks
+tl.to("#mo-a2 rect", { stroke: "#B5F09A", duration: 0.3 }, at(2, 0.1));
+tl.to("#mo-a0 text", { fill: "#8a8f99", duration: 0.4 }, at(2, 0.42));
 tl.to("#mo-a1r", { stroke: "#FC6255", strokeWidth: 5, duration: 0.25, yoyo: true, repeat: 3 }, at(2, 0.3));
 tl.to("#mo-a1r", { stroke: "#FC6255", strokeWidth: 3, duration: 0.2 }, at(2, 0.3) + 1.0);
 tl.to("#mo-d0, #mo-d1, #mo-u0, #mo-u1", { stroke: "#FC6255", opacity: 0.35, duration: 0.4 }, at(2, 0.5));
 IN("#mo-brk", at(2, 0.55), 0.3, { scale: 1.3, svgOrigin: "490 556" }, { scale: 1, svgOrigin: "490 556" });
 IN("#mo-brl", at(2, 0.6), 0.5);
+tl.to("#mo-a0 rect", { stroke: "#FC6255", duration: 0.4 }, at(2, 0.85));
 // L3 mode B: continuous chain
 IN("#mo-b0", at(3, 0.03), 0.5, { y: -15 }, { y: 0 });
+tl.to("#mo-b0 rect", { fill: "#1a2733", duration: 0.4 }, at(3, 0.16));
 ARROW("#mo-e0", at(3, 0.28), 0.3);
 IN("#mo-b1", at(3, 0.3), 0.5, { y: -15 }, { y: 0 });
 ARROW("#mo-e1", at(3, 0.55), 0.3);
@@ -148,14 +154,16 @@ tl.to("#mo-hand", { y: 120, duration: 0.8, ease: "power2.in" }, at(4, 0.52) + 0.
 tl.to("#mo-slip", { y: 160, duration: 0.8, ease: "power2.in" }, at(4, 0.52) + 0.9);
 OUT("#mo-hand, #mo-slipi", at(4, 0.52) + 1.4, 0.3);
 tl.to("#mo-st rect", { stroke: "#FC6255", duration: 0.3 }, at(4, 0.52) + 1.0);
+tl.to("#mo-st text", { fill: "#FC6255", duration: 0.3 }, at(4, 0.85));
 // L5 choice
-IN("#mo-p0", at(5, 0.15), 0.5);
+IN("#mo-p0", at(5, 0.08), 0.5);
 IN("#mo-p1", at(5, 0.3), 0.3);
 IN("#mo-p2", at(5, 0.42), 0.5);
 IN("#mo-hi", at(5, 0.6), 0.4, { scale: 1.1, svgOrigin: "1360 959" }, { scale: 1, svgOrigin: "1360 959" });
 tl.to("#mo-zbr", { strokeWidth: 6, duration: 0.4 }, at(5, 0.62));
 tl.to("#mo-za", { opacity: 0.45, duration: 0.5 }, at(5, 0.62));
 tl.to("#mo-a0, #mo-a1, #mo-a2, #mo-brk, #mo-brl", { opacity: 0.45, duration: 0.5 }, at(5, 0.62));
+tl.set("#mo-hi", { attr: { fill: "#1d2a1c" } }, at(5, 0.86));
 
 
       tl.to("#mo-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);

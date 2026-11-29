@@ -45,7 +45,8 @@
 <text id="ho-r1" class="h" x="520" y="884" font-size="32" fill="#8a8f99" text-anchor="middle">剩 900</text>
 <text id="ho-m2" class="h" x="1400" y="902" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle"><tspan class="mono">-1,000</tspan> · 归零</text>
 <text id="ho-q" class="h" x="960" y="1008" font-size="44" font-weight="700" fill="#FF9F43" text-anchor="middle">差 10 倍？</text>
-<g id="ho-k0" class="h"><rect x="310" y="962" width="140" height="58" rx="29" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="380" y="1002" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">远期</text></g><g id="ho-k1" class="h"><rect x="490" y="962" width="140" height="58" rx="29" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="560" y="1002" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">期货</text></g><g id="ho-k2" class="h"><rect x="670" y="962" width="140" height="58" rx="29" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="740" y="1002" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">永续</text></g><g id="ho-k3" class="h"><rect x="850" y="962" width="140" height="58" rx="29" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="920" y="1002" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">期权</text></g><text id="ho-k4" class="h" x="1060" y="1002" font-size="32" fill="#8a8f99">杠杆 · 对冲 · 基差</text>
+<g id="ho-k0" class="h"><rect x="310" y="962" width="140" height="58" rx="29" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="380" y="1002" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">远期</text></g><g id="ho-k1" class="h"><rect x="490" y="962" width="140" height="58" rx="29" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="560" y="1002" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">期货</text></g><g id="ho-k2" class="h"><rect x="670" y="962" width="140" height="58" rx="29" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="740" y="1002" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">永续</text></g><g id="ho-k3" class="h"><rect x="850" y="962" width="140" height="58" rx="29" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="920" y="1002" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">期权</text></g><text id="ho-k4" class="h" x="1060" y="1002" font-size="32" fill="#8a8f99">杠杆 ·</text><text id="ho-k5" class="h" x="1170" y="1002" font-size="32" fill="#8a8f99">对冲 ·</text><text id="ho-k6" class="h" x="1280" y="1002" font-size="32" fill="#8a8f99">基差</text>
+<rect id="ho-risk" x="310" y="1032" width="0" height="4" rx="2" fill="#FC6255"/>
       </g>
       <g id="ho-terms">
 
@@ -104,7 +105,9 @@ PULSE("#ho-q", at(4, 0.7), 0.5);
 // L5 四类 + 杠杆对冲基差
 OUT("#ho-q", at(5, 0.0), 0.3);
 [0.14, 0.2, 0.26, 0.32].forEach((f, k) => IN("#ho-k" + k, at(5, f), 0.4, { y: 16 }, { y: 0 }));
-IN("#ho-k4", at(5, 0.55), 0.5);
+IN("#ho-k4", at(5, 0.55), 0.4); IN("#ho-k5", at(5, 0.62), 0.4); IN("#ho-k6", at(5, 0.69), 0.4);
+// 以及它们各自的风险：一条红线从左划到右
+tl.to("#ho-risk", { attr: { width: 1034 }, duration: 1.4, ease: "power1.inOut" }, at(5, 0.8));
 PULSE("#ho-k0, #ho-k1, #ho-k2, #ho-k3", at(5, 0.85), 0.5);
 
 

@@ -57,6 +57,7 @@
             <text x="1620" y="600" font-size="30" fill="#e8e6df" text-anchor="middle">二级市场抛售</text>
           </g>
           <text id="sv-px" class="h mono" x="1620" y="530" font-size="84" font-weight="700" fill="#e8e6df" text-anchor="middle">1.00</text>
+          <text id="sv-low" class="h" x="1620" y="388" font-size="28" fill="#FC6255" text-anchor="middle">最低约 <tspan class="mono">0.87–0.88</tspan></text>
           <path id="sv-dn" class="dr h" pathLength="1" d="M1620 644 L1620 742" stroke="#58C4DD" stroke-width="10" stroke-linecap="round"/>
           <text id="sv-psm" class="h" x="1644" y="705" font-size="30" font-weight="700" fill="#58C4DD">PSM</text>
           <g id="sv-dai" class="h">
@@ -86,6 +87,7 @@
           <rect x="560" y="400" width="800" height="130" rx="16" fill="#2a1416" stroke="#FC6255" stroke-width="4"/>
           <text x="960" y="482" font-size="48" font-weight="700" fill="#FC6255" text-anchor="middle">储备真损失 → 永久脱锚</text>
         </g>
+        <rect id="sv-ul" x="800" y="678" width="0" height="5" rx="2" fill="#B48EF0" />
         <text id="sv-end2" class="h" x="960" y="660" font-size="40" fill="#e8e6df" text-anchor="middle">风险在<tspan fill="#B48EF0">银行和发行方</tspan>，不在<tspan fill="#58C4DD">合约</tspan></text>
 
       </g>
@@ -124,6 +126,7 @@
       IN("#sv-px", at(2, 0.8));
       COUNT("#sv-px", 1.0, 0.87, at(3, 0.15), 2.0, v => v.toFixed(2));
       tl.to("#sv-px", { fill: "#FC6255", duration: 0.8 }, at(3, 0.2));
+      IN("#sv-low", at(3, 0.72), 0.5, { y: 10 }, { y: 0 });
       ARROW("#sv-dn", at(4, 0.05), 0.5);
       IN("#sv-psm", at(4, 0.1));
       IN("#sv-dai", at(4, 0.15));
@@ -144,6 +147,7 @@
       OUT("#sv-chain", at(6, 0.1), 0.5);
       IN("#sv-end", at(6, 0.25), 0.6, { scale: 0.9, svgOrigin: "960 465" }, { scale: 1 });
       IN("#sv-end2", at(6, 0.6), 0.6, { y: 20 }, { y: 0 });
+      tl.fromTo("#sv-ul", { attr: { width: 0 } }, { attr: { width: 240 }, duration: 0.6, ease: "power2.out", immediateRender: false }, at(6, 0.86));
 
 
       tl.to("#sv-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);

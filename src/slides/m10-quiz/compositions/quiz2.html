@@ -140,12 +140,12 @@
         tl.to(`#q2-o${k}-l`, { fill: "#0f1117", duration: 0.3 }, t);
         tl.to(`#q2-o${k}-tint`, { opacity: 0.15, duration: 0.4 }, t);
       };
-      const WRONG = (k, t) => {
+      const WRONG = (k, t, tn) => {
         tl.to(`#q2-o${k}-box`, { stroke: "#FC6255", duration: 0.3 }, t);
         tl.to(`#q2-o${k}-c`, { stroke: "#FC6255", duration: 0.3 }, t);
         tl.to(`#q2-o${k}-dim`, { opacity: 0.6, duration: 0.4 }, t);
         tl.to(`#q2-o${k}-t`, { attr: { y: Y0[k] + 50 }, duration: 0.4, ease: "power2.out" }, t);
-        IN(`#q2-o${k}-n`, t + 0.3, 0.5);
+        IN(`#q2-o${k}-n`, tn === undefined ? t + 0.3 : tn, 0.5);
       };
       IN("#q2-badge", at(0, 0.0), 0.5, { x: -20 }, { x: 0 });
       IN("#q2-tag", at(0, 0.04), 0.4);
@@ -175,11 +175,11 @@
       IN("#q2-w1", at(3, 0.66), 0.35);
       IN("#q2-pass", at(3, 0.82), 0.4, { scale: 0.7, svgOrigin: "1705 692" }, { scale: 1, svgOrigin: "1705 692" });
       // L4 干扰项
-      WRONG("B", at(4, 0.02));
+      WRONG("B", at(4, 0.02), at(4, 0.2));
       WRONG("C", at(4, 0.36));
       WRONG("D", at(4, 0.55));
-      IN("#q2-vt", at(4, 0.62), 0.4);
-      IN("#q2-vn", at(4, 0.72), 0.4);
+      IN("#q2-vt", at(4, 0.64), 0.4);
+      IN("#q2-vn", at(4, 0.8), 0.4);
       // L5 改成 <==，约束把 out 绑住
       OUT("#q2-oA, #q2-oB, #q2-oC, #q2-oD, #q2-w1, #q2-pass, #q2-vt, #q2-vn, #q2-cm1, #q2-gap", at(5, 0.0), 0.4);
       OUT("#q2-l2a", at(5, 0.02), 0.3);

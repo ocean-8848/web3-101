@@ -40,21 +40,21 @@
         <g id="re-c123">
           <g id="re-c1" class="h">
             <rect x="200" y="220" width="1520" height="120" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" />
-            <circle cx="262" cy="280" r="28" fill="#F0B90B" /><text x="262" y="291" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">1</text>
+            <circle id="re-b1" cx="262" cy="280" r="28" fill="#F0B90B" /><text x="262" y="291" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">1</text>
             <text x="320" y="270" font-size="32" font-weight="700" fill="#e8e6df">wei · gwei 10⁹ · ether 10¹⁸</text>
             <text x="320" y="316" font-size="28" fill="#8a8f99">USDC 6 · WBTC 8 · 多数 18，以合约为准</text>
             <path id="re-lad" d="M1560 240 L1560 320 M1640 240 L1640 320 M1560 256 L1640 256 M1560 280 L1640 280 M1560 304 L1640 304" fill="none" stroke="#F0B90B" stroke-width="4" />
           </g>
           <g id="re-c2" class="h">
             <rect x="200" y="360" width="1520" height="120" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="2.5" />
-            <circle cx="262" cy="420" r="28" fill="#FC6255" /><text x="262" y="431" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">2</text>
+            <circle id="re-b2" cx="262" cy="420" r="28" fill="#FC6255" /><text x="262" y="431" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">2</text>
             <text x="320" y="410" font-size="32" font-weight="700" fill="#e8e6df">number 只有 53 位有效精度</text>
             <text x="320" y="456" font-size="28" fill="#8a8f99">十进制小数也不精确，不能表示金额</text>
-            <text class="mono" x="1500" y="432" font-size="30" fill="#e8e6df">0.3<tspan fill="#FC6255">…04</tspan></text>
+            <text class="mono" x="1500" y="432" font-size="30" fill="#e8e6df">0.3<tspan id="re-t04" fill="#FC6255">…04</tspan></text>
           </g>
           <g id="re-c3" class="h">
             <rect x="200" y="500" width="1520" height="120" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
-            <circle cx="262" cy="560" r="28" fill="#58C4DD" /><text x="262" y="571" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">3</text>
+            <circle id="re-b3" cx="262" cy="560" r="28" fill="#58C4DD" /><text x="262" y="571" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">3</text>
             <text x="320" y="550" font-size="32" font-weight="700" fill="#e8e6df">bigint 除法向零截断</text>
             <text x="320" y="596" font-size="28" fill="#8a8f99">不能和 number 混算 · 不能直接 JSON 序列化</text>
             <path d="M1500 560 L1680 560 M1520 548 L1520 572 M1590 548 L1590 572 M1660 548 L1660 572" fill="none" stroke="#8a8f99" stroke-width="3" />
@@ -65,15 +65,15 @@
         <g id="re-c45">
           <g id="re-c4" class="h">
             <rect id="re-c4r" x="200" y="300" width="1520" height="120" rx="16" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
-            <circle cx="262" cy="360" r="28" fill="#83C167" /><text x="262" y="371" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">4</text>
+            <circle id="re-b4" cx="262" cy="360" r="28" fill="#83C167" /><text x="262" y="371" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">4</text>
             <text x="320" y="350" font-size="32" font-weight="700" fill="#e8e6df"><tspan class="mono" fill="#58C4DD">parseUnits</tspan> 进 · <tspan class="mono" fill="#58C4DD">formatUnits</tspan> 出</text>
-            <text x="320" y="396" font-size="28" fill="#8a8f99">只在显示层舍入，方向对用户保守</text>
+            <text id="re-s4" x="320" y="396" font-size="28" fill="#8a8f99">只在显示层舍入，方向对用户保守</text>
           </g>
           <g id="re-c5" class="h">
             <rect x="200" y="460" width="1520" height="120" rx="16" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
-            <circle cx="262" cy="520" r="28" fill="#83C167" /><text x="262" y="531" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">5</text>
+            <circle id="re-b5" cx="262" cy="520" r="28" fill="#83C167" /><text x="262" y="531" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">5</text>
             <text x="320" y="510" font-size="32" font-weight="700" fill="#e8e6df">定点数：先乘后除</text>
-            <text x="320" y="556" font-size="28" fill="#8a8f99">用基点表示滑点和费率</text>
+            <text id="re-s5" x="320" y="556" font-size="28" fill="#8a8f99">用基点表示滑点和费率</text>
           </g>
         </g>
 
@@ -100,6 +100,7 @@
       const C = /*CUES*/{}/*END*/;
       const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
       const tl = gsap.timeline({ paused: true });
+      const BUMP = (s, t) => tl.to(s, { attr: { r: 34 }, duration: 0.5, yoyo: true, repeat: 1, repeatDelay: 0.5, ease: "sine.inOut" }, t);
       const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
       const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
       const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
@@ -123,14 +124,22 @@
       IN("#re-c1", at(1, 0.14), 0.6, { y: 20 }, { y: 0 });
       tl.to("#re-lad", { attr: { stroke: "#FF9F43", "stroke-width": 6 }, duration: 0.3, yoyo: true, repeat: 1 }, at(1, 0.55));
       // L2 要点卡 2
+      BUMP("#re-b1", at(1, 0.8));
       IN("#re-c2", at(2, 0.05), 0.6, { y: 20 }, { y: 0 });
+      BUMP("#re-b2", at(2, 0.35));
+      tl.to("#re-t04", { attr: { fill: "#FFB0A8" }, duration: 0.35, yoyo: true, repeat: 1 }, at(2, 0.65));
       // L3 要点卡 3
       IN("#re-c3", at(3, 0.05), 0.6, { y: 20 }, { y: 0 });
+      BUMP("#re-b3", at(3, 0.45));
       // L4 前三卡上移收起；卡 4、卡 5
       tl.to("#re-c123", { y: -60, opacity: 0, duration: 0.5, ease: "power2.in" }, at(4, 0.0));
       IN("#re-c4", at(4, 0.06), 0.6, { y: 20 }, { y: 0 });
       tl.to("#re-c4r", { attr: { "stroke-width": 5 }, duration: 0.3, yoyo: true, repeat: 1 }, at(4, 0.3));
+      BUMP("#re-b4", at(4, 0.25));
+      tl.to("#re-s4", { attr: { fill: "#e8e6df" }, duration: 0.35, yoyo: true, repeat: 1 }, at(4, 0.42));
       IN("#re-c5", at(4, 0.55), 0.6, { y: 20 }, { y: 0 });
+      BUMP("#re-b5", at(4, 0.72));
+      tl.to("#re-s5", { attr: { fill: "#e8e6df" }, duration: 0.35, yoyo: true, repeat: 1 }, at(4, 0.9));
       // L5 四个误区
       OUT("#re-c45", at(5, 0.0), 0.4);
       IN("#re-mt", at(5, 0.05), 0.5);

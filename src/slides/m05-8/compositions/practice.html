@@ -41,13 +41,14 @@
 <g id="pr-pz" class="h"><circle id="pr-pzc" cx="1680" cy="560" r="56" fill="#161a22" stroke="#B48EF0" stroke-width="4"/><path d="M1666 534 L1666 586 M1694 534 L1694 586" stroke="#B48EF0" stroke-width="9" stroke-linecap="round"/><text x="1680" y="662" font-size="30" fill="#B48EF0" font-weight="700" text-anchor="middle">暂停</text></g>
 <text id="pr-ct" class="h" x="960" y="140" font-size="48" fill="#e8e6df" font-weight="700" text-anchor="middle">上线前清单</text>
 <rect id="pr-card" class="h" x="300" y="190" width="1320" height="700" rx="18" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/>
+<rect id="pr-hlr" class="h" x="336" y="334" width="1250" height="70" rx="10" fill="#58C4DD" fill-opacity="0.1"/>
 <g id="pr-i0" class="h"><rect x="350" y="240" width="38" height="38" rx="6" fill="none" stroke="#8a8f99" stroke-width="3"/><text x="420" y="271" font-size="32" fill="#e8e6df">验证模型 + 签名者集合 → 风险评审</text></g>
 <path id="pr-c0" class="h" d="M355.4 260 L364.75 270.2 L384.3 248.1" fill="none" stroke="#83C167" stroke-width="5.1" stroke-linecap="round" stroke-linejoin="round"/>
 <g id="pr-i1" class="h"><rect x="350" y="350" width="38" height="38" rx="6" fill="none" stroke="#8a8f99" stroke-width="3"/><text x="420" y="381" font-size="32" fill="#e8e6df">等源链最终性再入账</text></g>
 <path id="pr-c1" class="h" d="M355.4 370 L364.75 380.2 L384.3 358.1" fill="none" stroke="#83C167" stroke-width="5.1" stroke-linecap="round" stroke-linejoin="round"/>
 <g id="pr-i2" class="h"><rect x="350" y="460" width="38" height="38" rx="6" fill="none" stroke="#8a8f99" stroke-width="3"/><text x="420" y="491" font-size="32" fill="#e8e6df">按 <tspan class="mono">message_id</tspan> 幂等</text></g>
 <path id="pr-c2" class="h" d="M355.4 480 L364.75 490.2 L384.3 468.1" fill="none" stroke="#83C167" stroke-width="5.1" stroke-linecap="round" stroke-linejoin="round"/>
-<g id="pr-i3" class="h"><rect x="350" y="570" width="38" height="38" rx="6" fill="none" stroke="#8a8f99" stroke-width="3"/><text x="420" y="601" font-size="32" fill="#e8e6df">单笔与每日限额 + 大额人工审核</text></g>
+<g id="pr-i3" class="h"><rect x="350" y="570" width="38" height="38" rx="6" fill="none" stroke="#8a8f99" stroke-width="3"/><text x="420" y="601" font-size="32" fill="#e8e6df">单笔与每日限额</text><text id="pr-i3b" class="h" x="654" y="601" font-size="32" fill="#e8e6df">+ 大额人工审核</text></g>
 <path id="pr-c3" class="h" d="M355.4 590 L364.75 600.2 L384.3 578.1" fill="none" stroke="#83C167" stroke-width="5.1" stroke-linecap="round" stroke-linejoin="round"/>
 <g id="pr-i4" class="h"><rect x="350" y="680" width="38" height="38" rx="6" fill="none" stroke="#8a8f99" stroke-width="3"/><text x="420" y="711" font-size="32" fill="#e8e6df">监控暂停 / 升级 / 签名者变更 → 告警到值班</text></g>
 <path id="pr-c4" class="h" d="M355.4 700 L364.75 710.2 L384.3 688.1" fill="none" stroke="#83C167" stroke-width="5.1" stroke-linecap="round" stroke-linejoin="round"/>
@@ -131,7 +132,13 @@ IN("#pr-card", at(3, 0.08), 0.5);
 for (let k = 0; k < 6; k++) IN(`#pr-i${k}`, at(3, 0.15 + 0.04 * k), 0.4, { x: -15 }, { x: 0 });
 IN("#pr-c0", at(3, 0.7), 0.3, { scale: 0.3, svgOrigin: "369 260" }, { scale: 1, svgOrigin: "369 260" });
 // L4
+// 浅蓝底条跟着念到的那一项走
+const HL = (k, t) => tl.to("#pr-hlr", { attr: { y: 224 + 110 * k }, duration: 0.35, ease: "power2.inOut" }, t);
+IN("#pr-hlr", at(4, 0.02), 0.3);
 [1, 2, 3].forEach((k, j) => IN(`#pr-c${k}`, at(4, [0.1, 0.45, 0.6][j]), 0.3, { scale: 0.3, svgOrigin: `369 ${260 + k * 110}` }, { scale: 1, svgOrigin: `369 ${260 + k * 110}` }));
+HL(2, at(4, 0.42)); HL(3, at(4, 0.57));
+IN("#pr-i3b", at(4, 0.8), 0.4, { x: -8 }, { x: 0 });
+HL(4, at(5, 0.03)); HL(5, at(5, 0.8));
 // L5
 IN("#pr-bell", at(5, 0.15), 0.3);
 tl.fromTo("#pr-bell", { rotation: -15, svgOrigin: "1130 676" }, { rotation: 15, svgOrigin: "1130 676", duration: 0.15, yoyo: true, repeat: 5, immediateRender: false }, at(5, 0.2));
@@ -142,7 +149,7 @@ tl.to("#pr-exf", { attr: { width: 56 }, duration: 0.6 }, at(5, 0.58));
 IN("#pr-exl", at(5, 0.7), 0.3); IN("#pr-ext", at(5, 0.72), 0.4);
 IN("#pr-c5", at(5, 0.85), 0.3, { scale: 0.3, svgOrigin: "369 810" }, { scale: 1, svgOrigin: "369 810" });
 // L6 practice cards
-OUT("#pr-ct, #pr-card, #pr-i0, #pr-i1, #pr-i2, #pr-i3, #pr-i4, #pr-i5, #pr-c0, #pr-c1, #pr-c2, #pr-c3, #pr-c4, #pr-c5, #pr-bell, #pr-exb, #pr-exf, #pr-exl, #pr-ext", at(6, 0.0), 0.4);
+OUT("#pr-ct, #pr-card, #pr-hlr, #pr-i0, #pr-i1, #pr-i2, #pr-i3, #pr-i4, #pr-i5, #pr-c0, #pr-c1, #pr-c2, #pr-c3, #pr-c4, #pr-c5, #pr-bell, #pr-exb, #pr-exf, #pr-exl, #pr-ext", at(6, 0.0), 0.4);
 IN("#pr-k1", at(6, 0.06), 0.5);
 IN("#pr-k2", at(6, 0.45), 0.5);
 for (let j = 0; j < 4; j++) IN(`#pr-bd${j}`, at(6, 0.7 + 0.05 * j), 0.3);

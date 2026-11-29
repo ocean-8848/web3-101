@@ -78,6 +78,7 @@
 </g>
 <text id="ac-R" class="h" x="960" y="590" font-size="160" font-weight="700" fill="#58C4DD" text-anchor="middle">R</text>
 <text id="ac-f" class="h" x="960" y="740" font-size="54" fill="#e8e6df" text-anchor="middle">每秒 <tspan class="mono" fill="#58C4DD">+rate / T</tspan></text>
+<rect id="ac-fu" class="h" x="880" y="764" width="290" height="6" rx="3" fill="#58C4DD"/>
 <g id="ac-graph">
   <g id="ac-ax" class="h">
     <line x1="260" y1="820" x2="260" y2="290" stroke="#8a8f99" stroke-width="2.5"/>
@@ -88,8 +89,8 @@
   <g id="ac-T" class="h">
     <text x="215" y="950" font-size="36" fill="#8a8f99" text-anchor="middle">T</text>
     <polyline points="260,960 620,960 620,900 1000,900 1000,940 1300,940" fill="none" stroke="#8a8f99" stroke-width="4"/>
-    <text x="440" y="1002" font-size="30" fill="#8a8f99" text-anchor="middle">T 小</text>
-    <text x="810" y="942" font-size="30" fill="#8a8f99" text-anchor="middle">T 大</text>
+    <text id="ac-Ts" x="440" y="1002" font-size="30" fill="#8a8f99" text-anchor="middle">T 小</text>
+    <text id="ac-Tb" x="810" y="942" font-size="30" fill="#8a8f99" text-anchor="middle">T 大</text>
   </g>
   <line id="ac-snl" class="h" x1="620" y1="540" x2="1300" y2="540" stroke="#58C4DD" stroke-opacity="0.6" stroke-width="3" stroke-dasharray="10 8"/>
   <circle id="ac-snd" class="h" cx="620" cy="540" r="9" fill="#58C4DD"/>
@@ -170,17 +171,21 @@ OUT("#ac-q, #ac-cl", at(2, 0.04), 0.3);
 tl.to("#ac-coin", { opacity: 0, scale: 0.5, svgOrigin: "960 560", duration: 0.5 }, at(2, 0.2));
 IN("#ac-R", at(2, 0.24), 0.6, { scale: 0.5, svgOrigin: "960 530" }, { scale: 1, svgOrigin: "960 530" });
 IN("#ac-f", at(2, 0.55), 0.6, { y: 20 }, { y: 0 });
+IN("#ac-fu", at(2, 0.8), 0.2); tl.fromTo("#ac-fu", { attr: { width: 0 } }, { attr: { width: 290 }, duration: 0.6, ease: "power2.out", immediateRender: false }, at(2, 0.8));
 OUT("#ac-term", at(2, 0.97), 0.3);
 // L3 R curve with T steps
-OUT("#ac-f", at(3, 0), 0.3);
+OUT("#ac-f, #ac-fu", at(3, 0), 0.3);
 tl.to("#ac-R", { attr: { x: 215, y: 345, "font-size": 56 }, duration: 0.8, ease: "power2.inOut" }, at(3, 0.02));
 IN("#ac-ax", at(3, 0.08), 0.5);
 DRAW("#ac-pl", at(3, 0.18), 3.6);
 IN("#ac-T", at(3, 0.35), 0.6);
+tl.to("#ac-Tb", { fill: "#e8e6df", duration: 0.4 }, at(3, 0.55));
+tl.to("#ac-Ts", { fill: "#e8e6df", duration: 0.4 }, at(3, 0.8));
 // L4 user card
 IN("#ac-ut", at(4, 0.04), 0.4);
 IN("#ac-snc", at(4, 0.2), 0.5, { x: 30 }, { x: 0 });
 IN("#ac-rw", at(4, 0.6), 0.5, { x: 30 }, { x: 0 });
+tl.to("#ac-rwr", { fill: "#2a2410", duration: 0.4 }, at(4, 0.82));
 // L5 formula + gap
 IN("#ac-fm", at(5, 0.04), 0.6, { y: -15 }, { y: 0 });
 IN("#ac-bal", at(5, 0.25), 0.4);

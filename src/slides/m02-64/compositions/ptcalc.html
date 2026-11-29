@@ -51,6 +51,7 @@
           <text id="pt-s0" class="h mono" x="185" y="810" font-size="28" fill="#83C167" text-anchor="end">0.9717</text>
           <path id="pt-curve" class="dr" pathLength="1" d="M200 800 C 480 720, 760 630, 1040 520" stroke="#83C167" stroke-width="5" fill="none"/>
           <circle id="pt-dot" class="h" cx="1040" cy="520" r="10" fill="#83C167"/>
+          <text id="pt-back" class="h" x="1124" y="500" font-size="30" fill="#83C167">到期拿回 <tspan class="mono">1</tspan></text>
           <path id="pt-brk" class="dr" pathLength="1" d="M1090 800 L1105 800 L1105 520 L1090 520" stroke="#F0B90B" stroke-width="3" fill="none"/>
           <text id="pt-g1" class="h" x="1160" y="640" font-size="36" fill="#F0B90B">+2.92% → 年化 6%</text>
           <text id="pt-g2" class="h" x="1160" y="720" font-size="36" font-weight="700" fill="#83C167">固定利率借出</text>
@@ -132,6 +133,8 @@
       DRAW("#pt-brk", at(4, 0.3), 0.5);
       IN("#pt-g1", at(4, 0.32), 0.5);
       IN("#pt-g2", at(4, 0.62), 0.5);
+      tl.to("#pt-dot", { attr: { r: 16 }, duration: 0.4, ease: "back.out(2)" }, at(4, 0.82));
+      IN("#pt-back", at(4, 0.84), 0.5, { x: -12 }, { x: 0 });
       // L5 second example
       IN("#pt-ex", at(5, 0.05), 0.6, { y: 20 }, { y: 0 });
       IN("#pt-exl2", at(5, 0.45), 0.5);

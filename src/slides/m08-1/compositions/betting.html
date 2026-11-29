@@ -46,7 +46,7 @@
         <text id="be-rs3" class="h" x="1060" y="804" font-size="28" fill="#8a8f99">可以被引用</text>
         </g>
         <rect id="be-warnf" class="h" x="136" y="182" width="1648" height="688" rx="22" fill="none" stroke="#FF9F43" stroke-width="3" stroke-dasharray="14 10"/>
-        <g id="be-warn" class="h"><rect x="300" y="900" width="1320" height="92" rx="16" fill="#2a2116" stroke="#FF9F43" stroke-width="3"/><text x="960" y="958" font-size="32" fill="#FF9F43" text-anchor="middle" font-weight="700">提醒：监管不一定接受这种区分 · 可能被视为赌博或未注册衍生品</text></g>
+        <g id="be-warn" class="h"><rect x="300" y="900" width="1320" height="92" rx="16" fill="#2a2116" stroke="#FF9F43" stroke-width="3"/><text x="471" y="958" font-size="32" fill="#FF9F43" font-weight="700">提醒：监管不一定接受这种区分 ·</text><text id="be-warnb" class="h" x="983" y="958" font-size="32" fill="#FF9F43" font-weight="700">可能被视为赌博或未注册衍生品</text></g>
       </g>
       
     </svg>
@@ -66,13 +66,15 @@
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
 
-      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
       const POP = (s, t, o, d = 0.5) => IN(s, t, d, { scale: 0.6, svgOrigin: o }, { scale: 1, svgOrigin: o, ease: "back.out(1.7)" });
 
       // L0 headers
       DRAW("#be-lf", at(0, 0.05), 0.9); IN("#be-lh", at(0, 0.12), 0.5);
       DRAW("#be-rf", at(0, 0.5), 0.9); IN("#be-rh", at(0, 0.56), 0.5);
       IN("#be-hs160, #be-hs1020", at(0, 0.75), 0.4);
+      tl.to("#be-rh", { fill: "#8fdcef", duration: 0.4 }, at(0, 0.8));
+      tl.to("#be-rh", { fill: "#58C4DD", duration: 0.4 }, at(1, 0.0));
       const ROW = (side, k, li, f) => {
         const p = side === "l" ? "#be-l" : "#be-r";
         IN(p + k, at(li, f), 0.5, { x: -16 }, { x: 0 });
@@ -84,6 +86,7 @@
       // L3 exit
       IN("#be-sp160_0, #be-sp1020_0", at(3, 0), 0.3);
       ROW("l", 1, 3, 0.05); ROW("r", 1, 3, 0.55);
+      tl.to("#be-r1", { fill: "#83C167", duration: 0.4 }, at(3, 0.82));
       // L4 limits
       IN("#be-sp160_1, #be-sp1020_1", at(4, 0), 0.3);
       ROW("l", 2, 4, 0.05); ROW("r", 2, 4, 0.45);
@@ -94,6 +97,8 @@
       tl.to("#be-cols", { opacity: 0.5, duration: 0.5 }, at(6, 0.05));
       IN("#be-warnf", at(6, 0.08), 0.5);
       IN("#be-warn", at(6, 0.15), 0.6, { y: 20 }, { y: 0 });
+      IN("#be-warnb", at(6, 0.45), 0.5, { x: -12 }, { x: 0 });
+      tl.to("#be-warn rect", { fill: "#3a2a14", duration: 0.4 }, at(6, 0.75));
 
 
       tl.to("#be-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);

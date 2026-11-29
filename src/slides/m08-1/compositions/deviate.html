@@ -71,9 +71,9 @@
         </g>
         <g id="de-z5">
           <g id="de-pn" class="h"><rect x="460" y="280" width="1000" height="340" rx="16" fill="#161a22" stroke="#4a4f5a" stroke-width="2"/></g>
-          <text id="de-c0" class="h" x="500" y="350" font-size="34" fill="#e8e6df">2 年后结算 · <tspan fill="#58C4DD">q = 80%</tspan> · 稳健年化 5%</text>
-          <text id="de-c1" class="h" x="500" y="450" font-size="40" font-weight="700" fill="#F0B90B">现值 = 1 / 1.05² ≈ 0.907</text>
-          <text id="de-c2" class="h" x="500" y="550" font-size="40" font-weight="700" fill="#F0B90B">合理价 ≈ 0.80 × 0.907 ≈ 0.726</text>
+          <text id="de-c0" class="h" x="500" y="350" font-size="34" fill="#e8e6df">2 年后结算 ·</text><text id="de-c0b" class="h" x="709" y="350" font-size="34" fill="#58C4DD">q = 80%</text><text id="de-c0c" class="h" x="834" y="350" font-size="34" fill="#e8e6df">· 稳健年化 5%</text>
+          <text id="de-c1" class="h" x="500" y="450" font-size="40" font-weight="700" fill="#F0B90B">现值 = 1 / 1.05²</text><text id="de-c1b" class="h" x="815" y="450" font-size="40" font-weight="700" fill="#F0B90B">≈ 0.907</text>
+          <text id="de-c2" class="h" x="500" y="550" font-size="40" font-weight="700" fill="#F0B90B">合理价 ≈ 0.80 × 0.907</text><text id="de-c2b" class="h" x="940" y="550" font-size="40" font-weight="700" fill="#F0B90B">≈ 0.726</text>
           <g id="de-ax6" class="h"><line x1="460" y1="760" x2="1460" y2="760" stroke="#8a8f99" stroke-width="4"/></g>
           <g id="de-pt0" class="h"><circle cx="677" cy="760" r="11" fill="#83C167"/><text x="677" y="815" font-size="30" font-weight="700" fill="#83C167" text-anchor="middle">0.726</text></g>
           <g id="de-pt1" class="h"><circle cx="877" cy="760" r="11" fill="#F0B90B"/><text x="877" y="815" font-size="30" font-weight="700" fill="#F0B90B" text-anchor="middle">0.75</text></g>
@@ -102,7 +102,7 @@
         const o = { v: from }, el = document.querySelector(sel);
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
-      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
       const POP = (s, t, o, d = 0.5) => IN(s, t, d, { scale: 0.7, svgOrigin: o }, { scale: 1, svgOrigin: o, ease: "back.out(1.7)" });
       const TERM = (k, t0, t1) => { IN("#de-t" + k, t0, 0.5); OUT("#de-t" + k, t1, 0.4); };
 
@@ -131,6 +131,7 @@
       IN("#de-coin", at(3, 0.2), 0.3);
       tl.to("#de-coin", { attr: { cx: 1500 }, duration: 2.0, ease: "power1.inOut" }, at(3, 0.28));
       IN("#de-p3", at(3, 0.45), 0.4);
+      tl.to("#de-p3", { fill: "#e8e6df", duration: 0.4 }, at(3, 0.6));
       POP("#de-f3", at(3, 0.75), "950 772");
       // L4 长尾
       OUT("#de-z3", at(4, 0), 0.4);
@@ -146,8 +147,12 @@
       OUT("#de-z4, #de-ti", at(5, 0), 0.4);
       IN("#de-pn", at(5, 0.04), 0.5);
       IN("#de-c0", at(5, 0.08), 0.4);
+      IN("#de-c0b", at(5, 0.2), 0.4);
+      IN("#de-c0c", at(5, 0.33), 0.4);
       IN("#de-c1", at(5, 0.5), 0.4);
-      IN("#de-c2", at(5, 0.8), 0.4);
+      IN("#de-c1b", at(5, 0.6), 0.4, { x: -10 }, { x: 0 });
+      IN("#de-c2", at(5, 0.72), 0.4);
+      IN("#de-c2b", at(5, 0.88), 0.4, { x: -10 }, { x: 0 });
       // L6 0.726 / 0.75 / 0.80
       IN("#de-ax6", at(6, 0.02), 0.4);
       IN("#de-pt0", at(6, 0.06), 0.3); IN("#de-pt1", at(6, 0.1), 0.3); IN("#de-pt2", at(6, 0.14), 0.3);

@@ -52,7 +52,7 @@
 <g id="ap-hg" class="h" fill="none" stroke="#FF9F43" stroke-width="3"><path d="M1060 932 L1090 932 L1060 960 L1090 960 Z" /></g>
 </g>
 <g id="ap-rules"><g transform="translate(0,50)">
-<g id="ap-R1" class="h"><rect x="1300" y="230" width="540" height="190" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" />
+<g id="ap-R1" class="h"><rect id="ap-R1r" x="1300" y="230" width="540" height="190" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" />
  <text x="1325" y="282" font-size="30" fill="#e8e6df">① 回执成功前不能兑换</text>
  <rect x="1325" y="310" width="180" height="70" rx="14" fill="#2a2f3a" /><text x="1395" y="356" font-size="30" text-anchor="middle" fill="#8a8f99">兑换</text>
  <rect x="1450" y="338" width="24" height="20" rx="4" fill="#8a8f99" /><path d="M1456 338 L1456 330 Q1462 320 1468 330 L1468 338" fill="none" stroke="#8a8f99" stroke-width="3" />
@@ -108,6 +108,8 @@
       ARROW("#ap-m1", at(1, 0.05), 0.5); IN("#ap-t1", at(1, 0.08), 0.4);
       ["f0", "f1", "f2", "f3"].forEach((f, j) => { ARROW("#ap-m" + f, at(1, 0.35 + j * 0.04), 0.5); IN("#ap-t" + f, at(1, 0.37 + j * 0.04), 0.4); });
       ARROW("#ap-mr1", at(1, 0.7), 0.5); IN("#ap-tr1", at(1, 0.72), 0.4);
+      ["#ap-tf0", "#ap-tf1", "#ap-tf2", "#ap-tf3"].forEach((s, k) => tl.to(s, { attr: { fill: "#e8e6df" }, duration: 0.3 }, at(1, 0.84 + k * 0.04)));
+      tl.to(["#ap-tf0", "#ap-tf2", "#ap-tf3"], { attr: { fill: "#58C4DD" }, duration: 0.4 }, at(2, 0.12));
       ARROW("#ap-loop", at(2, 0.05), 0.6); IN("#ap-tloop", at(2, 0.1), 0.4);
       tl.to("#ap-tf1", { fill: "#F0B90B", duration: 0.4 }, at(2, 0.12));
       ARROW("#ap-mrd", at(2, 0.42), 0.5); IN("#ap-trd", at(2, 0.44), 0.4);
@@ -122,6 +124,7 @@
       IN("#ap-R1", at(4, 0.08), 0.5, { x: 40 }, { x: 0 });
       DRAW("#ap-sim", at(4, 0.55), 0.5);
       tl.to("#ap-simx", { opacity: 1, duration: 0.4 }, at(4, 0.62));
+      tl.to("#ap-R1r", { attr: { stroke: "#FC6255", "stroke-width": 4 }, duration: 0.4 }, at(4, 0.82));
       IN("#ap-R2", at(5, 0.05), 0.5, { x: 40 }, { x: 0 });
       tl.to("#ap-no", { opacity: 1, duration: 0.4 }, at(5, 0.28));
       IN("#ap-R3", at(5, 0.55), 0.5, { x: 40 }, { x: 0 });

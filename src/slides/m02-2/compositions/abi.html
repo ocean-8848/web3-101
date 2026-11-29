@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 abi，id 前缀 ab- -->
-  <div id="root" data-composition-id="abi" data-duration="83.77" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="abi" data-duration="83.98" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="ab-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -21,6 +21,7 @@
           <rect x="320" y="250" width="540" height="620" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
           <text class="mono" x="350" y="310" font-size="30" fill="#58C4DD">{ } abi.json</text>
           <line x1="320" y1="335" x2="860" y2="335" stroke="#2a2f3a" stroke-width="2"/>
+          <rect id="ab-hl" x="340" y="370" width="500" height="126" rx="10" fill="#58C4DD" fill-opacity="0.15" opacity="0"/>
           <g id="ab-sec0"><text class="mono" x="360" y="410" font-size="30" fill="#e8e6df">functions</text>
           <rect x="380" y="436" width="400" height="14" rx="7" fill="#2a2f3a"/><rect x="380" y="466" width="300" height="14" rx="7" fill="#2a2f3a"/></g>
           <g id="ab-sec1"><text class="mono" x="360" y="580" font-size="30" fill="#e8e6df">inputs · types</text>
@@ -33,7 +34,7 @@
           <rect x="1300" y="420" width="420" height="300" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/>
           <line x1="1300" y1="464" x2="1720" y2="464" stroke="#8a8f99" stroke-width="2"/>
           <circle cx="1326" cy="442" r="7" fill="#FC6255"/><circle cx="1350" cy="442" r="7" fill="#F0B90B"/><circle cx="1374" cy="442" r="7" fill="#83C167"/>
-          <rect x="1340" y="500" width="200" height="50" rx="10" fill="none" stroke="#58C4DD" stroke-width="2"/>
+          <rect id="ab-btn" x="1340" y="500" width="200" height="50" rx="10" fill="none" stroke="#58C4DD" stroke-width="2"/>
           <rect x="1340" y="580" width="340" height="14" rx="7" fill="#2a2f3a"/><rect x="1340" y="620" width="260" height="14" rx="7" fill="#2a2f3a"/>
           <text x="1510" y="790" font-size="32" fill="#e8e6df" text-anchor="middle">前端</text>
         </g>
@@ -178,7 +179,15 @@
 IN("#ab-term", at(0, 0.3), 0.5);
 IN("#ab-doc", at(0, 0.05), 0.6, { y: 20 }, { y: 0 });
 IN("#ab-fe", at(0, 0.12), 0.6, { x: 20 }, { x: 0 });
-tl.fromTo("#ab-sec0, #ab-sec1, #ab-sec2", { opacity: 0.15 }, { opacity: 1, duration: 0.4, stagger: 0.9, immediateRender: false }, at(0, 0.55));
+tl.fromTo("#ab-sec0, #ab-sec1, #ab-sec2", { opacity: 0.3 }, { opacity: 0.3, duration: 0.01 }, at(0, 0.05));
+tl.to("#ab-btn", { attr: { "stroke-width": 5 }, fill: "rgba(88,196,221,.25)", duration: 0.3, yoyo: true, repeat: 1 }, at(0, 0.36));
+tl.to("#ab-sec0", { opacity: 1, duration: 0.4 }, at(0, 0.62));
+tl.fromTo("#ab-hl", { opacity: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, at(0, 0.62));
+tl.to("#ab-sec1", { opacity: 1, duration: 0.4 }, at(0, 0.72));
+tl.to("#ab-hl", { y: 170, duration: 0.4, ease: "power2.inOut" }, at(0, 0.72));
+tl.to("#ab-sec2", { opacity: 1, duration: 0.4 }, at(0, 0.84));
+tl.to("#ab-hl", { y: 340, duration: 0.4, ease: "power2.inOut" }, at(0, 0.84));
+tl.to("#ab-hl", { opacity: 0, duration: 0.4 }, at(0, 0.97));
 ARROW("#ab-da", at(0, 0.2), 0.7);
 OUT("#ab-term", at(0, 0.3) + 7.2, 0.4);
 // L1 选择器 + 两个 32 字节字

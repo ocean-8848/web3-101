@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 recap，id 前缀 re- -->
-  <div id="root" data-composition-id="recap" data-duration="62.78" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="recap" data-duration="63.17" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="re-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -137,7 +137,7 @@
       };
 
       /*ANIM*/
-const MY = [["memory", " 自动存链？", "只是副本"], ["mapping", " 能遍历？", "不能"], ["view", " 永远免费？", "只在链外"], ["tx.origin", " 更安全？", "恰恰相反"], ["uint8", " 一定更省？", "打包才省"]];
+const MY = [["memory", " 自动存链？", "只是副本"], ["mapping", " 能遍历？", "不能"], ["view", " 永远免费？", "只在链外"], ["tx.origin", " 更安全？", "恰恰相反"], ["uint8", " 一定开销更小？", "打包才省"]];
 (() => {
   let s = "";
   MY.forEach(([a, b, c], i) => {
@@ -197,9 +197,8 @@ MY.forEach((_, i) => {
   const cx = 110 + 345 * i + 160;
   IN(`#re-cd${i}`, at(4, FIN[i]), 0.4, { y: 20 }, { y: 0 });
   const t = at(4, FLIP[i]);
-  tl.to(`#re-cf${i}`, { scaleX: 0, svgOrigin: `${cx} 530`, duration: 0.2, ease: "power2.in" }, t);
-  tl.set(`#re-cf${i}`, { opacity: 0 }, t + 0.2);
-  tl.fromTo(`#re-cb${i}`, { opacity: 1, scaleX: 0, svgOrigin: `${cx} 530` }, { scaleX: 1, svgOrigin: `${cx} 530`, duration: 0.22, ease: "power2.out", immediateRender: false }, t + 0.2);
+  tl.to(`#re-cf${i}`, { opacity: 0, y: -12, duration: 0.25, ease: "power2.in" }, t);
+  tl.fromTo(`#re-cb${i}`, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, t + 0.25);
 });
 // L5 next
 OUT("#re-s4", at(5, 0.0), 0.4);

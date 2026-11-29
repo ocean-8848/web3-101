@@ -99,6 +99,7 @@
           <rect id="mu-feer" x="520" y="330" width="880" height="110" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" />
           <text class="mono" x="960" y="400" font-size="36" fill="#F0B90B" text-anchor="middle">1,234,567 × 30 / 10,000 = 3,703.701</text>
         </g>
+        <rect id="mu-ful" class="h" x="1140" y="414" width="200" height="5" rx="2.5" fill="#F0B90B" />
         <path id="mu-fd" class="dr h" pathLength="1" d="M860 455 L650 590" stroke="#e8e6df" stroke-width="3" marker-end="url(#mu-arr)" />
         <path id="mu-fu" class="dr h" pathLength="1" d="M1060 455 L1270 590" stroke="#e8e6df" stroke-width="3" marker-end="url(#mu-arr)" />
         <g id="mu-fdo" class="h">
@@ -178,16 +179,20 @@
       IN("#mu-k1", at(5, 0.1), 0.7, { x: -20 }, { x: 0 });
       IN("#mu-k2", at(5, 0.4), 0.7, { x: -20 }, { x: 0 });
       IN("#mu-k3", at(5, 0.6), 0.7, { x: -20 }, { x: 0 });
-      IN("#mu-ex", at(5, 0.85), 0.5);
+      IN("#mu-ex", at(5, 0.68), 0.5);
       // L6 手续费：向下 / 向上
       OUT(["#mu-grid", "#mu-50", "#mu-50t", "#mu-f", "#mu-k1", "#mu-k2", "#mu-k3", "#mu-ex"], at(6, 0.0), 0.4);
       IN("#mu-fee", at(6, 0.05), 0.7);
       tl.to("#mu-feer", { attr: { "stroke-width": 6 }, duration: 0.3, yoyo: true, repeat: 1 }, at(6, 0.3));
+      tl.to("#mu-feer", { attr: { fill: "#262012", x: 510, y: 322, width: 900, height: 126 }, duration: 0.35, yoyo: true, repeat: 1 }, at(6, 0.17));
+      IN("#mu-ful", at(6, 0.36), 0.4, { attr: { width: 0 } }, { attr: { width: 200 } });
       ARROW("#mu-fd", at(6, 0.48));
       IN("#mu-fdo", at(6, 0.53));
       ARROW("#mu-fu", at(6, 0.6));
       IN("#mu-fuo", at(6, 0.65));
+      OUT("#mu-ful", at(6, 0.5), 0.3);
       DRAW("#mu-fbox", at(6, 0.82), 0.7);
+      tl.to("#mu-fuo", { scale: 1.08, svgOrigin: "1320 680", duration: 0.3, yoyo: true, repeat: 1 }, at(6, 0.92));
 
       tl.to("#mu-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
       tl.to("#mu-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);

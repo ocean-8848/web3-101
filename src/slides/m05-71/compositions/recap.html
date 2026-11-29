@@ -40,14 +40,14 @@
           </g>
           <rect id="re-hl1" class="h" x="120" y="410" width="1680" height="96" rx="12" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-width="2"/>
           <g id="re-r1" class="h">
-            <text x="150" y="470" font-size="32" fill="#e8e6df">发行方销毁-铸造（CCTP）</text>
+            <text id="re-r1a" x="150" y="470" font-size="32" fill="#e8e6df">发行方销毁-铸造（CCTP）</text>
             <text x="760" y="452" font-size="28" fill="#e8e6df">标准约一刻钟</text>
             <text x="760" y="490" font-size="28" fill="#e8e6df">快速秒级（收费）</text>
-            <text x="1150" y="470" font-size="32" fill="#e8e6df">信任发行方 Circle</text>
+            <text id="re-r1c" x="1150" y="470" font-size="32" fill="#e8e6df">信任发行方 Circle</text>
           </g>
           <rect id="re-hl2" class="h" x="120" y="520" width="1680" height="96" rx="12" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-width="2"/>
           <g id="re-r2" class="h">
-            <text x="150" y="580" font-size="32" fill="#e8e6df">意图 + Solver（ERC-7683）</text>
+            <text id="re-r2a" x="150" y="580" font-size="32" fill="#e8e6df">意图 + Solver（ERC-7683）</text>
             <text x="760" y="580" font-size="32" fill="#e8e6df">1–5 秒</text>
             <text x="1150" y="580" font-size="32" fill="#e8e6df">用户可退，Solver 担验证层风险</text>
           </g>
@@ -106,10 +106,12 @@
       IN("#re-hd", at(2, 0.05), 0.4);
       IN("#re-r0", at(2, 0.1), 0.4); IN("#re-r1", at(2, 0.18), 0.4); IN("#re-r2", at(2, 0.26), 0.4); IN("#re-r3", at(2, 0.34), 0.4);
       IN("#re-hl2", at(2, 0.5), 0.4);
-      OUT("#re-hl2", at(3, 0.0), 0.3);
+      tl.to("#re-r2a", { fill: "#58C4DD", duration: 0.4 }, at(2, 0.74));
+      OUT("#re-hl2", at(3, 0.0), 0.3); tl.to("#re-r2a", { fill: "#e8e6df", duration: 0.3 }, at(3, 0.0));
       IN("#re-hl1", at(3, 0.1), 0.4);
-      PULSE("#re-hl1", at(3, 0.45)); PULSE("#re-hl1", at(3, 0.75));
-      OUT("#re-hl1", at(4, 0.0), 0.3);
+      tl.to("#re-r1a", { fill: "#58C4DD", duration: 0.4 }, at(3, 0.35));
+      tl.to("#re-r1c", { fill: "#58C4DD", duration: 0.4 }, at(3, 0.62));
+      OUT("#re-hl1", at(4, 0.0), 0.3); tl.to("#re-r1a, #re-r1c", { fill: "#e8e6df", duration: 0.3 }, at(4, 0.0));
       IN("#re-hl3", at(4, 0.1), 0.4);
       IN("#re-ub", at(4, 0.5), 0.5, { y: 20 }, { y: 0 });
       // L5 myths

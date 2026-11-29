@@ -22,6 +22,7 @@
       </defs>
       <g id="ev-all">
 <g id="ev-tree">
+          <text id="ev-qq" class="h" x="960" y="320" font-size="52" font-weight="700" fill="#e8e6df" text-anchor="middle">价格 ≈ 概率？</text>
           <g id="ev-root" class="h"><rect x="160" y="470" width="440" height="100" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="3"/>
             <text x="380" y="532" font-size="34" fill="#e8e6df" text-anchor="middle">买 1 份 YES，价格 <tspan fill="#F0B90B" font-weight="700">p</tspan></text></g>
           <path id="ev-b0" class="dr h" pathLength="1" d="M604 500 L894 352" stroke="#83C167" stroke-width="4" fill="none" marker-end="url(#ev-aG)"/>
@@ -101,13 +102,16 @@
         const o = { v: from }, el = document.querySelector(sel);
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
-      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
       const POP = (s, t, o, d = 0.5) => IN(s, t, d, { scale: 0.7, svgOrigin: o }, { scale: 1, svgOrigin: o, ease: "back.out(1.7)" });
       const TERM = (k, t0, t1) => { IN("#ev-t" + k, t0, 0.5); OUT("#ev-t" + k, t1, 0.4); };
 
 // L0 期望值
       TERM("ev", at(0, 0.3), at(1, 0.15));
+      IN("#ev-qq", at(0, 0.03), 0.6, { y: 14 }, { y: 0 });
       POP("#ev-root", at(0, 0.6), "380 520");
+      tl.to("#ev-root rect", { fill: "#2a2412", duration: 0.4 }, at(0, 0.86));
+      OUT("#ev-qq", at(1, 0.0), 0.4);
       // L1 两枝
       ARROW("#ev-b0", at(1, 0.3), 0.5); IN("#ev-u", at(1, 0.38), 0.5, { x: 20 }, { x: 0 });
       ARROW("#ev-b1", at(1, 0.68), 0.5); IN("#ev-d", at(1, 0.76), 0.5, { x: 20 }, { x: 0 });
@@ -125,7 +129,8 @@
       IN("#ev-c3", at(3, 0.8), 0.4);
       // L4 最坏情况
       IN("#ev-worst", at(4, 0.05), 0.5, { y: 10 }, { y: 0 });
-      tl.to("#ev-c2", { opacity: 0.4, duration: 0.3, yoyo: true, repeat: 1 }, at(4, 0.4));
+      tl.to("#ev-c2", { opacity: 0.4, duration: 0.3 }, at(4, 0.32));
+      tl.to("#ev-c2", { opacity: 1, duration: 0.3 }, at(4, 0.56));
       PULSE("#ev-worst", at(4, 0.6), "1390 762", 1.06);
       // L5 手续费
       OUT("#ev-c0, #ev-c1, #ev-c2, #ev-c3, #ev-worst", at(5, 0), 0.4);
@@ -159,6 +164,7 @@
       IN("#ev-w", at(8, 0.05), 0.5, { y: 10 }, { y: 0 });
       IN("#ev-w1", at(8, 0.35), 0.5);
       IN("#ev-w2", at(8, 0.7), 0.5);
+      tl.to("#ev-w2", { fill: "#FF8A80", attr: { "font-weight": 700 }, duration: 0.4 }, at(8, 0.86));
 
       tl.to("#ev-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
       tl.to("#ev-tev", { opacity: 0, duration: 0.3 }, C.d - 0.5);

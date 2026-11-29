@@ -74,6 +74,7 @@
         <g id="q3-code" class="h">
           <rect x="1160" y="390" width="690" height="270" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
           <rect id="q3-hl" x="1172" y="405" width="666" height="38" rx="6" fill="#58C4DD" opacity="0" />
+          <rect id="q3-mk" x="1166" y="405" width="6" height="38" rx="3" fill="#58C4DD" opacity="0" />
           <text class="mono" x="1190" y="434" font-size="28" fill="#8a8f99">#[account]</text>
           <text class="mono" x="1190" y="474" font-size="28" fill="#e8e6df">authority: Pubkey,</text>
           <text class="mono" x="1190" y="514" font-size="28" fill="#e8e6df">amount: u64,</text>
@@ -158,10 +159,11 @@
         IN(`#q3-o${k}-n`, t + 0.3, 0.5);
       };
 
-      const HL = (y, t) => tl.to("#q3-hl", { attr: { y: y - 29 }, duration: 0.35, ease: "power2.inOut" }, t);
+      const HL = (y, t) => tl.to("#q3-hl, #q3-mk", { attr: { y: y - 29 }, duration: 0.35, ease: "power2.inOut" }, t);
       // L0 代码卡，逐字段高亮
       IN("#q3-code", at(0, 0.12), 0.6, { x: 30 }, { x: 0 });
       tl.to("#q3-hl", { opacity: 0.15, duration: 0.3 }, at(0, 0.28));
+      tl.to("#q3-mk", { opacity: 1, duration: 0.3 }, at(0, 0.28));
       HL(474, at(0, 0.28)); HL(514, at(0, 0.42)); HL(554, at(0, 0.52)); HL(634, at(0, 0.66));
       IN("#q3-ask", at(0, 0.86), 0.5);
       // L3 揭晓 D；字节条逐段长出
@@ -179,7 +181,7 @@
       SEG(4, 60, at(3, 0.64), 634);
       SEG(5, 150, at(3, 0.76), 0);
       IN("#q3-sum", at(3, 0.9), 0.5, { y: 10 }, { y: 0 });
-      tl.to("#q3-hl", { opacity: 0, duration: 0.3 }, at(3, 0.92));
+      tl.to("#q3-hl, #q3-mk", { opacity: 0, duration: 0.3 }, at(3, 0.92));
       // L4 干扰项：对应字节段变红变淡
       WRONG("B", at(4, 0.02));
       tl.to("#q3-s0", { fill: "#FC6255", duration: 0.3 }, at(4, 0.04));

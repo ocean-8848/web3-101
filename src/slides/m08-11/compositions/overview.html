@@ -89,7 +89,7 @@
       const TXT = (sel, a, b, t) => { const el = document.querySelector(sel), o = { v: 0 }; tl.fromTo(o, { v: 0 }, { v: 1, duration: 0.02, immediateRender: false, onUpdate: () => { el.textContent = o.v >= 0.5 ? b : a; } }, t); };
       const COL = (s, props, t, d = 0.3) => tl.to(s, { ...props, duration: d }, t);
       const MV = (s, props, t, d = 0.8, ease = "power2.inOut") => tl.to(s, { ...props, duration: d, ease }, t);
-      const POP = (s, t, ox, oy, d = 0.45) => tl.fromTo(s, { opacity: 0, scale: 0.6, svgOrigin: ox + " " + oy }, { opacity: 1, scale: 1, svgOrigin: ox + " " + oy, duration: d, ease: "back.out(1.7)" }, t);
+      const POP = (s, t, ox, oy, d = 0.45) => tl.fromTo(s, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: d, ease: "power3.out" }, t);
       // L0 链上合约区块 + 三个角色
       IN("#ov-zone", at(0, 0.05), 0.6);
       IN("#ov-op", at(0, 0.2), 0.4, { x: -20 }, { x: 0 });

@@ -89,21 +89,21 @@
   <text id="co-k2h" class="h" x="820" y="470" font-size="30" fill="#8a8f99" text-anchor="middle">第二层</text>
   <g id="co-k2a" class="h">
     <circle cx="640" cy="620" r="14" fill="#B5E08F"/>
-    <text class="mono" x="640" y="580" font-size="32" font-weight="700" fill="#B5E08F" text-anchor="middle">safe</text>
+    <text id="co-sfT" class="mono" x="640" y="580" font-size="32" font-weight="700" fill="#B5E08F" text-anchor="middle">safe</text>
     <text x="640" y="680" font-size="28" fill="#B5E08F" text-anchor="middle">数据已发布到 L1</text>
   </g>
   <g id="co-k2b" class="h">
     <circle cx="1000" cy="620" r="14" fill="#83C167"/>
     <text class="mono" x="1000" y="580" font-size="32" font-weight="700" fill="#83C167" text-anchor="middle">finalized</text>
     <text x="1000" y="680" font-size="28" fill="#83C167" text-anchor="middle">L1 区块最终确定</text>
-    <text x="1000" y="725" font-size="28" fill="#83C167" text-anchor="middle">≈ 13 分钟</text>
+    <text id="co-13T" x="1000" y="725" font-size="28" fill="#83C167" text-anchor="middle">≈ 13 分钟</text>
   </g>
   <g id="co-k3" class="h">
     <text x="1560" y="470" font-size="30" fill="#8a8f99" text-anchor="middle">第三层</text>
     <circle cx="1560" cy="620" r="14" fill="#5FAE4E"/>
     <text x="1560" y="580" font-size="32" font-weight="700" fill="#5FAE4E" text-anchor="middle">状态根最终确定</text>
-    <text x="1560" y="680" font-size="28" fill="#5FAE4E" text-anchor="middle">乐观 ≈ 7 天</text>
-    <text x="1560" y="725" font-size="28" fill="#5FAE4E" text-anchor="middle">ZK：证明验证后</text>
+    <text id="co-7dT" x="1560" y="680" font-size="28" fill="#5FAE4E" text-anchor="middle">乐观 ≈ 7 天</text>
+    <text id="co-zkT" x="1560" y="725" font-size="28" fill="#5FAE4E" text-anchor="middle">ZK：证明验证后</text>
   </g>
   <g id="co-seq" class="h">
     <rect x="180" y="300" width="160" height="60" rx="10" fill="#161a22" stroke="#B48EF0" stroke-width="3"/>
@@ -194,9 +194,13 @@ IN("#co-k1", at(3, 0.5), 0.5, { y: 16 }, { y: 0 });
 // L4 layers 2 & 3
 IN("#co-k2h", at(4, 0.02), 0.4);
 IN("#co-k2a", at(4, 0.08), 0.5, { y: 16 }, { y: 0 });
+tl.to("#co-sfT", { fill: "#ffffff", duration: 0.4 }, at(4, 0.2));
 IN("#co-k2b", at(4, 0.3), 0.5, { y: 16 }, { y: 0 });
-IN("#co-brk, #co-ax2", at(4, 0.6), 0.3);
-IN("#co-k3", at(4, 0.66), 0.6, { x: 40 }, { x: 0 });
+tl.to("#co-13T", { fill: "#ffffff", duration: 0.4 }, at(4, 0.45));
+IN("#co-brk, #co-ax2", at(4, 0.56), 0.3);
+IN("#co-k3", at(4, 0.62), 0.6, { x: 40 }, { x: 0 });
+tl.to("#co-7dT", { fill: "#ffffff", duration: 0.4 }, at(4, 0.76));
+tl.to("#co-zkT", { fill: "#ffffff", duration: 0.4 }, at(4, 0.93));
 tl.to("#co-k2a circle, #co-k2b circle", { attr: { r: 20 }, duration: 0.3, yoyo: true, repeat: 1 }, at(4, 0.86));
 // L5 soft conf can fail; exchange
 IN("#co-seq", at(5, 0.02), 0.4);

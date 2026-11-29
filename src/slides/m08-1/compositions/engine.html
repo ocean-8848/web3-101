@@ -58,7 +58,7 @@
         <g id="en-st6" class="h"><rect x="1090" y="792" width="141" height="56" rx="28" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/><text class="mono" xml:space="preserve" x="1110.1" y="830" font-size="28" fill="#8a8f99">voided</text></g>
         <path id="en-sa6" class="dr h" pathLength="1" d="M959.0 742 V 820 H 1082" stroke="#8a8f99" stroke-width="3" fill="none" marker-end="url(#en-arr)"/>
         <g id="en-oc" class="h"><rect x="1200" y="250" width="580" height="200" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" xml:space="preserve" x="1230" y="296" font-size="28" fill="#58C4DD" font-weight="700">outcomes</text><text class="mono" xml:space="preserve" x="1230" y="340" font-size="28" fill="#e8e6df">idx  label  token_id</text><text class="mono" xml:space="preserve" x="1230" y="384" font-size="28" fill="#e8e6df">payout_num</text><text x="1230" y="428" font-size="28" fill="#8a8f99">每个结果 = 一个份额代币</text></g>
-        <g id="en-pt" class="h"><rect x="1200" y="480" width="580" height="170" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" xml:space="preserve" x="1230" y="526" font-size="28" fill="#58C4DD" font-weight="700">price_ticks</text><text class="mono" xml:space="preserve" x="1230" y="570" font-size="28" fill="#e8e6df">best_bid  best_ask  mid</text><text x="1230" y="620" font-size="28" fill="#8a8f99">买一 · 卖一 · 中间价</text></g>
+        <g id="en-pt" class="h"><rect x="1200" y="480" width="580" height="170" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" xml:space="preserve" x="1230" y="526" font-size="28" fill="#58C4DD" font-weight="700">price_ticks</text><text id="en-ptc" class="h mono" xml:space="preserve" x="1230" y="570" font-size="28" fill="#e8e6df">best_bid  best_ask  mid</text><text id="en-ptz" class="h" x="1230" y="620" font-size="28" fill="#8a8f99">买一 · 卖一 · 中间价</text></g>
         <text id="en-ocn" class="h" x="1490" y="384" font-size="28" fill="#83C167">← 结算后写入</text>
         </g>
         <g id="en-s3">
@@ -135,7 +135,7 @@
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
 
-      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
       const POP = (s, t, o, d = 0.5) => IN(s, t, d, { scale: 0.6, svgOrigin: o }, { scale: 1, svgOrigin: o, ease: "back.out(1.7)" });
 
       // L0 entities
@@ -157,6 +157,7 @@
       IN("#en-oc", at(2, 0.04), 0.5, { x: 20 }, { x: 0 });
       IN("#en-ocn", at(2, 0.38), 0.4);
       IN("#en-pt", at(2, 0.6), 0.5, { x: 20 }, { x: 0 });
+      IN("#en-ptc", at(2, 0.72), 0.4); IN("#en-ptz", at(2, 0.84), 0.4);
       // L3 impliedProb
       OUT("#en-s1", at(3, 0), 0.4);
       IN("#en-term", at(3, 0.03), 0.5);

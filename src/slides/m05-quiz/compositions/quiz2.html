@@ -84,6 +84,7 @@
               <text x="1355" y="746" font-size="30" fill="#F0B90B" text-anchor="middle">你：<tspan class="mono">900</tspan> 份额</text>
             </g>
             <text id="q2-plus" class="h mono" x="1580" y="746" font-size="32" font-weight="700" fill="#83C167">+100 ETH</text>
+            <text id="q2-ask" class="h" x="1190" y="850" font-size="30" fill="#58C4DD"><tspan class="mono">stETH</tspan> = ？   <tspan class="mono">wstETH</tspan> = ？</text>
           </g>
           <g id="q2-calc" class="mono">
             <text id="q2-f1" class="h" x="1190" y="440" font-size="30" fill="#e8e6df">900 × 1,000,100</text>
@@ -157,6 +158,8 @@
       IN("#q2-plus", at(0, 0.62), 0.4, { y: -10 }, { y: 0 });
       { const o = { v: 1000000 }, el = document.querySelector("#q2-eth");
         tl.fromTo(o, { v: 1000000 }, { v: 1000100, duration: 1.2, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString("en-US"); } }, at(0, 0.64)); }
+      IN("#q2-ask", at(0, 0.76), 0.5, { y: 12 }, { y: 0 });
+      tl.to("#q2-you rect", { attr: { "stroke-width": 6 }, duration: 0.3, yoyo: true, repeat: 1 }, at(0, 0.86));
       SHOW("A", at(1, 0.0)); SHOW("B", at(1, 0.26)); SHOW("C", at(1, 0.52)); SHOW("D", at(1, 0.78));
       // L3 揭晓 + 算式 + 两根柱
       RIGHT("A", at(3, 0.02));

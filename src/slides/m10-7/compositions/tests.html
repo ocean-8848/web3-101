@@ -64,8 +64,8 @@
       // L1
       OUT("#te-b0, #te-b1", at(1, 0), 0.35);
       DONE(1, at(1, 0.02)); LAY(2, at(1, 0.03));
-      for (let k = 0; k < 5; k++) IN(`#te-c${k}`, at(1, 0.06) + k * 0.6, 0.35, { x: 20 }, { x: 0 });
-      OUT("#te-c0, #te-c1, #te-c2, #te-c3, #te-c4", at(1, 0.52), 0.35);
+      [0.07, 0.11, 0.18, 0.28, 0.42].forEach((f, k) => IN(`#te-c${k}`, at(1, f), 0.35, { x: 20 }, { x: 0 }));
+      OUT("#te-c0, #te-c1, #te-c2, #te-c3, #te-c4", at(1, 0.53), 0.35);
       DONE(2, at(1, 0.54)); LAY(3, at(1, 0.55));
       for (let k = 0; k < 8; k++) { const t0 = at(1, 0.57) + (k % 4) * 0.12 + Math.floor(k / 4) * 0.3; tl.fromTo(`#te-x${k}`, { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.3 }, t0); tl.to(`#te-x${k}`, { y: 140, opacity: 0, duration: 1.4, ease: "power1.in" }, t0 + 0.3); }
       IN("#te-xt", at(1, 0.66), 0.4);

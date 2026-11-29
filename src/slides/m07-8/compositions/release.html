@@ -77,7 +77,7 @@
           <g id="re-gh" class="h">
             <rect x="1180" y="640" width="580" height="260" rx="14" fill="#161a22" stroke="#83C167" stroke-width="3"/>
             <text x="1210" y="696" font-size="32" font-weight="700" fill="#e8e6df">GitHub Release</text>
-            <text class="mono" x="1210" y="776" font-size="28" fill="#58C4DD">sha256 7d2e…a41c</text>
+            <text id="re-ghs" class="mono" x="1210" y="776" font-size="28" fill="#58C4DD">sha256 7d2e…a41c</text>
             <text class="mono" x="1210" y="840" font-size="28" fill="#58C4DD">CID bafy…</text>
             <text x="1730" y="696" font-size="28" fill="#6b6f7a" text-anchor="end">示例</text>
           </g>
@@ -87,9 +87,9 @@
           <g id="re-ka" class="h">
             <rect x="160" y="580" width="700" height="320" rx="16" fill="#161a22" stroke="#6b6f7a" stroke-width="2.5"/>
             <text x="510" y="680" font-size="34" fill="#8a8f99" text-anchor="middle">“本站安全”声明</text>
-            <text x="510" y="752" font-size="34" fill="#8a8f99" text-anchor="middle">代码混淆</text>
-            <path d="M420 820 l28 28 M448 820 l-28 28" stroke="#FC6255" stroke-width="6" stroke-linecap="round"/>
-            <text x="470" y="846" font-size="32" font-weight="700" fill="#FC6255">无法验证</text>
+            <text id="re-ka2" x="510" y="752" font-size="34" fill="#8a8f99" text-anchor="middle">代码混淆</text>
+            <g id="re-kax"><path d="M420 820 l28 28 M448 820 l-28 28" stroke="#FC6255" stroke-width="6" stroke-linecap="round"/>
+            <text x="470" y="846" font-size="32" font-weight="700" fill="#FC6255">无法验证</text></g>
           </g>
           <g id="re-kb" class="h">
             <rect x="1060" y="580" width="700" height="320" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/>
@@ -221,10 +221,13 @@
       DIM(2, at(3, 0.55)); LIT(3, "#83C167", at(3, 0.55));
       ARROW("#re-pa", at(3, 0.62), 0.4);
       IN("#re-gh", at(3, 0.66), 0.5);
+      tl.to("#re-h1, #re-h2, #re-ghs", { fill: "#83C167", duration: 0.4, stagger: 0.25 }, at(3, 0.84));
       // L4 claims vs verifiable
       OUT("#re-d3", at(4, 0), 0.3);
       IN("#re-ka", at(4, 0.05), 0.5);
-      IN("#re-kb", at(4, 0.6), 0.5);
+      IN("#re-ka2", at(4, 0.27), 0.4, { y: 12 }, { y: 0 });
+      IN("#re-kax", at(4, 0.48), 0.4);
+      IN("#re-kb", at(4, 0.74), 0.5);
       // L5 credentials + domain
       OUT("#re-d4", at(5, 0), 0.3); DIM(3, at(5, 0)); LIT(4, "#F0B90B", at(5, 0.02));
       IN("#re-keys, #re-kl", at(5, 0.06), 0.5);

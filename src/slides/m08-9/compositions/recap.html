@@ -137,7 +137,8 @@
       // L3
       IN("#re-mt", at(3, 0.02), 0.4);
       [0.02, 0.17, 0.32, 0.47, 0.6].forEach((f, i) => {
-        IN(`#re-m${i}`, at(3, f), 0.3); IN(`#re-mx${i}`, at(3, f), 0.3);
+        const t0 = i ? at(3, f) - 0.8 : at(3, f);
+        IN(`#re-m${i}`, t0, 0.3); IN(`#re-mx${i}`, t0, 0.3);
         OUT(`#re-mx${i}`, at(3, f) + 2.2, 0.2);
         OUT(`#re-mw${i}`, at(3, f) + 2.2, 0.2);
         tl.to(`#re-mr${i}`, { opacity: 1, duration: 0.3 }, at(3, f) + 2.42);

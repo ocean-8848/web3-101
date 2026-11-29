@@ -30,8 +30,8 @@
           <text x="410" y="458" font-size="36" font-weight="700" fill="#e8e6df" text-anchor="middle">二元</text>
           <rect x="200" y="510" width="190" height="90" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/><text x="295" y="568" font-size="36" font-weight="700" fill="#83C167" text-anchor="middle">YES</text>
           <rect x="430" y="510" width="190" height="90" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="525" y="568" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle">NO</text>
-          <text x="295" y="680" font-size="32" fill="#83C167" text-anchor="middle">赢：兑 1</text>
-          <text x="525" y="680" font-size="32" fill="#FC6255" text-anchor="middle">输：兑 0</text></g>
+          <text id="ty-c1w" class="h" x="295" y="680" font-size="32" fill="#83C167" text-anchor="middle">赢：兑 1</text>
+          <text id="ty-c1l" class="h" x="525" y="680" font-size="32" fill="#FC6255" text-anchor="middle">输：兑 0</text></g>
         <g id="ty-c2" class="h"><rect x="700" y="400" width="520" height="360" rx="16" fill="#161a22" stroke="#4a4f5a" stroke-width="2"/>
           <text x="960" y="458" font-size="36" font-weight="700" fill="#e8e6df" text-anchor="middle">多结果</text>
           <text x="960" y="510" font-size="28" fill="#8a8f99" text-anchor="middle">20 支球队谁夺冠</text>
@@ -73,8 +73,9 @@
         <text id="ty-g2" class="h" x="960" y="910" font-size="40" font-weight="700" fill="#F0B90B" text-anchor="middle">LONG = 1 · SHORT = 0</text>
         <g id="ty-qz" class="h">
           <text x="960" y="430" font-size="34" fill="#8a8f99" text-anchor="middle">自己练一下</text>
-          <text x="960" y="520" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">区间 [100, 200]，结算值 130</text>
+          <text id="ty-qz2" class="h" x="960" y="520" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">区间 [100, 200]，结算值 130</text>
         </g>
+        <text id="ty-q0" class="h" x="960" y="640" font-size="40" font-weight="700" fill="#83C167" text-anchor="middle">LONG = ?</text>
         <text id="ty-q1" class="h" x="960" y="640" font-size="40" font-weight="700" fill="#83C167" text-anchor="middle">LONG = (130 − 100) / (200 − 100) = 0.30</text>
         <text id="ty-q2" class="h" x="960" y="730" font-size="40" font-weight="700" fill="#FC6255" text-anchor="middle">SHORT = 0.70</text>
       </g>
@@ -108,7 +109,7 @@
         const o = { v: from }, el = document.querySelector(sel);
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
-      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
       const POP = (s, t, o, d = 0.5) => IN(s, t, d, { scale: 0.7, svgOrigin: o }, { scale: 1, svgOrigin: o, ease: "back.out(1.7)" });
       const TERM = (k, t0, t1) => { IN("#ty-t" + k, t0, 0.5); OUT("#ty-t" + k, t1, 0.4); };
 
@@ -119,9 +120,12 @@
       })();
       // L0 三样东西
       [0, 1, 2].forEach(i => IN(`#ty-s${i}`, at(0, [0.08, 0.3, 0.55][i]), 0.5, { y: 12 }, { y: 0 }));
+      tl.to("#ty-s2 rect", { stroke: "#F0B90B", duration: 0.4 }, at(0, 0.84));
+      tl.to("#ty-s2 rect", { stroke: "#58C4DD", duration: 0.4 }, at(1, 0.08));
       // L1 二元
       TERM("bi", at(1, 0.15), at(2, 0));
       IN("#ty-c1", at(1, 0.25), 0.6, { y: 20 }, { y: 0 });
+      IN("#ty-c1w", at(1, 0.6), 0.4, { y: 8 }, { y: 0 }); IN("#ty-c1l", at(1, 0.82), 0.4, { y: 8 }, { y: 0 });
       // L2 多结果
       TERM("ca", at(2, 0.06), at(3, 0));
       IN("#ty-c2", at(2, 0.1), 0.6, { y: 20 }, { y: 0 });
@@ -164,6 +168,9 @@
       // L7 自测：区间 [100, 200]，结算 130
       OUT("#ty-big, #ty-bl, #ty-bs, #ty-mk, #ty-gh, #ty-clamp, #ty-ct, #ty-g1, #ty-g2", at(7, 0), 0.4);
       IN("#ty-qz", at(7, 0.05), 0.5, { y: 12 }, { y: 0 });
+      IN("#ty-qz2", at(7, 0.18), 0.5, { y: 10 }, { y: 0 });
+      IN("#ty-q0", at(7, 0.45), 0.4);
+      OUT("#ty-q0", at(7, 0.57), 0.2);
       IN("#ty-q1", at(7, 0.6), 0.5);
       IN("#ty-q2", at(7, 0.78), 0.4);
       PULSE("#ty-q1", at(7, 0.68), "960 625", 1.05);

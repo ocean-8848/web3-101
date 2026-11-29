@@ -20,6 +20,7 @@
         <text id="ov-t" class="h" x="960" y="160" font-size="48" font-weight="700" fill="#8a8f99" text-anchor="middle">做市闭环</text>
         <g id="ov-ic" class="h"><rect x="150" y="196" width="40" height="30" rx="6" fill="#1d1830" stroke="#B48EF0" stroke-width="2.5"/><rect x="250" y="196" width="40" height="30" rx="6" fill="#1d1830" stroke="#B48EF0" stroke-width="2.5"/><rect x="350" y="196" width="40" height="30" rx="6" fill="#1d1830" stroke="#B48EF0" stroke-width="2.5"/><rect x="450" y="196" width="40" height="30" rx="6" fill="#1d1830" stroke="#B48EF0" stroke-width="2.5"/></g>
         <path id="ov-l0" class="dr" pathLength="1" d="M170 228 L240 280" stroke="#58C4DD" stroke-width="2" fill="none"/><path id="ov-l1" class="dr" pathLength="1" d="M270 228 L267 280" stroke="#58C4DD" stroke-width="2" fill="none"/><path id="ov-l2" class="dr" pathLength="1" d="M370 228 L294 280" stroke="#58C4DD" stroke-width="2" fill="none"/><path id="ov-l3" class="dr" pathLength="1" d="M470 228 L321 280" stroke="#58C4DD" stroke-width="2" fill="none"/>
+        <g id="ov-fdg"><circle id="ov-fd0" class="h" cx="170" cy="228" r="6" fill="#58C4DD"/><circle id="ov-fd1" class="h" cx="270" cy="228" r="6" fill="#58C4DD"/><circle id="ov-fd2" class="h" cx="370" cy="228" r="6" fill="#58C4DD"/><circle id="ov-fd3" class="h" cx="470" cy="228" r="6" fill="#58C4DD"/></g>
         <g id="ov-b1" class="h"><rect x="120" y="280" width="400" height="140" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="320.0" y="362.24" font-size="34" font-weight="700" fill="#58C4DD" text-anchor="middle">公允价引擎</text></g>
         <g id="ov-b2" class="h"><rect x="120" y="600" width="400" height="160" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="3"/><text x="320.0" y="652" font-size="34" font-weight="700" fill="#FF9F43" text-anchor="middle">库存账本</text>
           <line x1="170" y1="715" x2="470" y2="715" stroke="#8a8f99" stroke-width="3"/>
@@ -73,6 +74,12 @@
       IN("#ov-ic", at(1, 0.0), 0.5);
       for (let i = 0; i < 4; i++) DRAW(`#ov-l${i}`, at(1, 0.12 + 0.06 * i), 0.6);
       IN("#ov-b1", at(1, 0.45), 0.5, { scale: 0.9, svgOrigin: "320 350" }, { scale: 1, svgOrigin: "320 350" });
+      [[240, 280], [267, 280], [294, 280], [321, 280]].forEach(([ex, ey], i) => {
+        IN(`#ov-fd${i}`, at(1, 0.6) + 0.08 * i, 0.15);
+        tl.to(`#ov-fd${i}`, { attr: { cx: ex, cy: ey }, duration: 0.7, ease: "power1.in" }, at(1, 0.6) + 0.08 * i + 0.1);
+        OUT(`#ov-fd${i}`, at(1, 0.6) + 0.08 * i + 0.75, 0.15);
+      });
+      tl.to("#ov-b1 rect", { stroke: "#e8e6df", duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(1, 0.78));
       PULSE("#ov-b1", at(1, 0.85), "320 350", 1.04);
       // L2
       IN("#ov-b2", at(2, 0.05), 0.5, { scale: 0.9, svgOrigin: "320 680" }, { scale: 1, svgOrigin: "320 680" });

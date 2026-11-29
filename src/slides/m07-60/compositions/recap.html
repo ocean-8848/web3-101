@@ -32,10 +32,10 @@
         <g id="rp-pq1" class="h"><rect id="rp-pr1" x="555" y="380" width="390" height="340" rx="18" fill="#161a22" stroke="#6b6f7a" stroke-width="3"/><text x="750" y="452" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">连接</text><line x1="585" y1="482" x2="915" y2="482" stroke="#2a2f3a" stroke-width="2"/></g>
         <g id="rp-pq2" class="h"><rect id="rp-pr2" x="975" y="380" width="390" height="340" rx="18" fill="#161a22" stroke="#6b6f7a" stroke-width="3"/><text x="1170" y="452" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">密钥</text><line x1="1005" y1="482" x2="1335" y2="482" stroke="#2a2f3a" stroke-width="2"/></g>
         <g id="rp-pq3" class="h"><rect id="rp-pr3" x="1395" y="380" width="390" height="340" rx="18" fill="#161a22" stroke="#6b6f7a" stroke-width="3"/><text x="1590" y="452" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">上架</text><line x1="1425" y1="482" x2="1755" y2="482" stroke="#2a2f3a" stroke-width="2"/></g>
-        <g id="rp-f0" class="h"><text class="mono" x="185" y="572" font-size="34" font-weight="700" fill="#83C167">https://</text><text class="mono" x="185" y="658" font-size="30" fill="#FC6255">scheme://</text><text x="375" y="660" font-size="34" font-weight="700" fill="#FC6255">✕</text></g>
-        <g id="rp-f1a" class="h"><text class="mono" x="595" y="570" font-size="28" fill="#83C167">AppState → active</text></g>
+        <g id="rp-f0" class="h"><text class="mono" x="185" y="572" font-size="34" font-weight="700" fill="#83C167">https://</text><text id="rp-f0b" class="h mono" x="185" y="658" font-size="30" fill="#FC6255">scheme://</text><text id="rp-f0x" class="h" x="375" y="660" font-size="34" font-weight="700" fill="#FC6255">✕</text></g>
+        <g id="rp-f1a" class="h"><text id="rp-f1at" class="mono" x="595" y="570" font-size="28" fill="#83C167">AppState → active</text></g>
         <g id="rp-f1b" class="h"><line x1="595" y1="646" x2="655" y2="646" stroke="#83C167" stroke-width="5"/><text x="671" y="656" font-size="30" fill="#83C167">MWA 本地通道</text></g>
-        <g id="rp-f2" class="h"><rect x="1140" y="520" width="60" height="60" rx="8" fill="#1d2a1a" stroke="#83C167" stroke-width="3"/><rect x="1156" y="536" width="28" height="28" rx="3" fill="#83C167"/><text x="1170" y="660" font-size="30" font-weight="700" fill="#83C167" text-anchor="middle">只限本机</text></g>
+        <g id="rp-f2" class="h"><rect x="1140" y="520" width="60" height="60" rx="8" fill="#1d2a1a" stroke="#83C167" stroke-width="3"/><rect x="1156" y="536" width="28" height="28" rx="3" fill="#83C167"/><text id="rp-f2t" class="h" x="1170" y="660" font-size="30" font-weight="700" fill="#83C167" text-anchor="middle">只限本机</text></g>
         <text id="rp-f3a" class="h" x="1445" y="548" font-size="30" fill="#F0B90B">内购边界</text>
         <text id="rp-f3b" class="h" x="1445" y="608" font-size="30" fill="#e8e6df">地区资质说明</text>
         <text id="rp-f3c" class="h" x="1445" y="668" font-size="30" fill="#83C167">测试网演示</text>
@@ -78,10 +78,11 @@ OUT("#rp-p0", at(1, 0.0), 0.4);
 const LIT = (i, t) => tl.to(`#rp-pr${i}`, { stroke: "#83C167", duration: 0.4 }, t);
 // L2 跳转
 LIT(0, at(2, 0.0)); IN("#rp-f0", at(2, 0.1), 0.5);
+IN("#rp-f0b", at(2, 0.6), 0.4, { x: -10 }, { x: 0 }); IN("#rp-f0x", at(2, 0.72), 0.3);
 // L3 连接
-LIT(1, at(3, 0.0)); IN("#rp-f1a", at(3, 0.08), 0.5); IN("#rp-f1b", at(3, 0.6), 0.5);
+LIT(1, at(3, 0.0)); IN("#rp-f1a", at(3, 0.08), 0.5); tl.to("#rp-f1at", { fill: "#B5F09A", duration: 0.4 }, at(3, 0.32)); IN("#rp-f1b", at(3, 0.6), 0.5);
 // L4 密钥 + 上架
-LIT(2, at(4, 0.0)); IN("#rp-f2", at(4, 0.08), 0.5);
+LIT(2, at(4, 0.0)); IN("#rp-f2", at(4, 0.08), 0.5); IN("#rp-f2t", at(4, 0.3), 0.4, { y: 8 }, { y: 0 });
 LIT(3, at(4, 0.5)); IN("#rp-f3a", at(4, 0.6), 0.4); IN("#rp-f3b", at(4, 0.72), 0.4); IN("#rp-f3c", at(4, 0.84), 0.4);
 // L5 下一集
 OUT("#rp-pq0, #rp-pq1, #rp-pq2, #rp-pq3, #rp-f0, #rp-f1a, #rp-f1b, #rp-f2, #rp-f3a, #rp-f3b, #rp-f3c", at(5, 0.0), 0.4);

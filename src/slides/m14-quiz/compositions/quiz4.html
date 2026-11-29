@@ -93,6 +93,8 @@
         </g>
         <rect id="q4-enf" x="1290" y="688" width="0" height="32" rx="8" fill="#83C167" />
         <text id="q4-need" class="h" x="1290" y="768" font-size="28" fill="#FF9F43">需要 <tspan class="mono">65,000</tspan>，可用 0</text>
+        <text id="q4-px" class="h" x="1850" y="768" font-size="28" fill="#e8e6df" text-anchor="end">单价 <tspan class="mono">100 sun</tspan></text>
+        <text id="q4-qm" class="h" x="1170" y="838" font-size="30" fill="#F0B90B">烧掉 ？ TRX</text>
         <text id="q4-f1" class="mono h" x="1170" y="838" font-size="30" fill="#e8e6df">65,000 × 100 sun</text>
         <text id="q4-f2" class="mono h" x="1170" y="886" font-size="30" fill="#e8e6df">= 6,500,000 sun</text>
         <text id="q4-f3" class="h" x="1170" y="940" font-size="34" font-weight="700" fill="#F0B90B">= <tspan class="mono">6.5</tspan> TRX</text>
@@ -165,8 +167,11 @@
       tl.fromTo("#q4-bwf", { attr: { width: 0 } }, { attr: { width: 500 }, duration: 0.8, ease: "power2.out", immediateRender: false }, at(0, 0.57));
       IN("#q4-free", at(0, 0.62), 0.4);
       IN("#q4-need", at(0, 0.72), 0.5);
+      IN("#q4-px", at(0, 0.82), 0.4, { x: 12 }, { x: 0 });
+      IN("#q4-qm", at(0, 0.92), 0.4, { y: 10 }, { y: 0 });
       // L3 揭晓 C；算式
       RIGHT("C", at(3, 0.03));
+      OUT("#q4-qm", at(3, 0.04), 0.35);
       IN("#q4-f1", at(3, 0.14), 0.5, { x: -20 }, { x: 0 });
       IN("#q4-f2", at(3, 0.4), 0.5, { x: -20 }, { x: 0 });
       IN("#q4-f3", at(3, 0.72), 0.5, { x: -20 }, { x: 0 });
@@ -174,6 +179,8 @@
       WRONG("B", at(4, 0.02));
       tl.to("#q4-bwf", { opacity: 0.4, duration: 0.3, yoyo: true, repeat: 1 }, at(4, 0.2));
       tl.to("#q4-ent", { strokeWidth: 5, duration: 0.3, yoyo: true, repeat: 1 }, at(4, 0.36));
+      tl.to("#q4-free", { attr: { "font-size": 32 }, duration: 0.3 }, at(4, 0.3));
+      tl.to("#q4-need", { fill: "#FC6255", duration: 0.3 }, at(4, 0.52));
       WRONG("A", at(4, 0.72));
       WRONG("D", at(4, 0.8));
       // L5 选项淡出；委托 / 租赁注满能量，火苗变小
@@ -184,7 +191,7 @@
       ARROW("#q4-a2", at(5, 0.2), 0.8);
       tl.fromTo("#q4-enf", { attr: { width: 0 } }, { attr: { width: 500 }, duration: 1.2, ease: "power2.out", immediateRender: false }, at(5, 0.32));
       tl.to("#q4-ent", { stroke: "#83C167", duration: 0.4 }, at(5, 0.32));
-      OUT("#q4-need", at(5, 0.32), 0.4);
+      OUT("#q4-need, #q4-px", at(5, 0.32), 0.4);
       tl.to("#q4-fli", { scale: 0.4, svgOrigin: "400 820", duration: 1.0, ease: "power2.inOut" }, at(5, 0.45));
 
       tl.to("#q4-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);

@@ -273,7 +273,7 @@
         <!-- L8 选修：移动端原生 -->
         <g id="mp-a8">
           <g id="mp-m1" class="h"><rect x="220" y="900" width="200" height="64" rx="12" fill="#161a22" stroke="#83C167" stroke-width="2.5" /><text x="320" y="942" font-size="28" fill="#83C167" text-anchor="middle">通用链接</text></g>
-          <g id="mp-m1x" class="h"><text class="mono" x="440" y="942" font-size="28" fill="#FC6255">wallet://</text><path id="mp-m1s" class="dr" pathLength="1" d="M436 932 L600 932" stroke="#FC6255" stroke-width="4" /></g>
+          <g id="mp-m1x" class="h"><text id="mp-m1w" class="mono" x="440" y="942" font-size="28" fill="#FC6255">wallet://</text><rect id="mp-m1s" x="436" y="930" width="0" height="4" fill="#FC6255" /></g>
           <g id="mp-m2" class="h"><rect x="630" y="900" width="190" height="64" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" /><g id="mp-m2c"><path d="M664 920 A14 14 0 1 0 676 932" fill="none" stroke="#58C4DD" stroke-width="3.5" stroke-linecap="round" /><path d="M670 914 L664 920 L672 925" fill="none" stroke="#58C4DD" stroke-width="3.5" stroke-linecap="round" /></g><text x="752" y="942" font-size="28" fill="#e8e6df" text-anchor="middle">切回重连</text></g>
           <g id="mp-m3" class="h"><rect x="850" y="900" width="190" height="64" rx="12" fill="#161a22" stroke="#B48EF0" stroke-width="2.5" /><rect x="868" y="928" width="24" height="20" rx="4" fill="#B48EF0" /><path d="M872 928 L872 920 A8 8 0 0 1 888 920 L888 928" fill="none" stroke="#B48EF0" stroke-width="3" /><text x="962" y="942" font-size="28" fill="#e8e6df" text-anchor="middle">安全存储</text></g>
         </g>
@@ -442,7 +442,8 @@
       // L8 选修：移动端原生
       OUT(["#mp-key9", "#mp-anvil"], at(8, 0), 0.4);
       LIT(10, at(8, 0.02)); tl.to("#mp-ph10", { stroke: "#FF9F43", duration: 0.5 }, at(8, 0.02));
-      IN("#mp-m1", at(8, 0.16)); IN("#mp-m1x", at(8, 0.24)); DRAW("#mp-m1s", at(8, 0.34), 0.5);
+      IN("#mp-m1", at(8, 0.16)); IN("#mp-m1x", at(8, 0.24)); tl.fromTo("#mp-m1s", { attr: { width: 0 } }, { attr: { width: 164 }, duration: 0.5, ease: "power2.inOut" }, at(8, 0.34));
+      tl.to("#mp-m1w", { opacity: 0.45, duration: 0.4 }, at(8, 0.45));
       IN("#mp-m2", at(8, 0.54)); tl.fromTo("#mp-m2c", { rotation: 0 }, { rotation: -360, svgOrigin: "662 934", duration: 1.0, ease: "power2.inOut" }, at(8, 0.58));
       IN("#mp-m3", at(8, 0.72));
       CONC(10, at(8, 0.9));

@@ -87,6 +87,7 @@
 
 IN("#ma-term", at(0, 0.05), 0.5);
 [0, 1, 2, 3].forEach(j => IN(`#ma-band${j}`, at(0, 0.3) + j * 0.25, 0.5, { x: -20 }, { x: 0 }));
+tl.to("#ma-bandr1", { fill: "#1a2419", duration: 0.6 }, at(0, 0.75));
 // L1 demand
 IN("#ma-d0", at(1, 0.05), 0.4); IN("#ma-d1", at(1, 0.15), 0.4); IN("#ma-d2", at(1, 0.25), 0.4);
 IN("#ma-d3", at(1, 0.5), 0.4); IN("#ma-d4", at(1, 0.68), 0.4);
@@ -112,6 +113,7 @@ IN("#ma-v0", at(3, 0.76), 0.4); IN("#ma-v1", at(3, 0.84), 0.4);
 IN("#ma-ca", at(4, 0.05), 0.5, { x: 30 }, { x: 0 });
 IN("#ma-cb", at(4, 0.42), 0.5, { x: 30 }, { x: 0 });
 IN("#ma-ex", at(4, 0.7), 0.5);
+tl.to("#ma-cb rect", { stroke: "#F0B90B", duration: 0.5 }, at(4, 0.92));
 // L5 correctness vs liveness
 TO("#ma-bandr3", at(5, 0.05), { fill: "#1f2a1c", stroke: "#83C167" }, 0.6);
 IN("#ma-ok", at(5, 0.1), 0.5);
@@ -119,21 +121,26 @@ IN("#ma-gauge", at(5, 0.45), 0.5);
 tl.fromTo("#ma-gauge line", { rotation: -70, svgOrigin: "854 478" }, { rotation: 20, svgOrigin: "854 478", duration: 1.2, ease: "power2.inOut", immediateRender: false }, at(5, 0.5));
 IN("#ma-lv", at(5, 0.5), 0.5);
 DRAW("#ma-div", at(5, 0.78), 0.8); IN("#ma-div", at(5, 0.78), 0.05);
+tl.to("#ma-bandr3", { fill: "#263a22", duration: 0.6 }, at(5, 0.9));
 // L6 not a decentralized sequencer
 OUT("#ma-ca, #ma-cb, #ma-ex", at(6, 0.0), 0.4);
 IN("#ma-seq", at(6, 0.06), 0.6, { x: 80 }, { x: 0 });
+TO("#ma-band0, #ma-band1, #ma-band2, #ma-band3", at(6, 0.38), { opacity: 0.45 }, 0.5);
 IN("#ma-ns", at(6, 0.55), 0.5);
 DRAW("#ma-nsl", at(6, 0.6), 0.4); IN("#ma-nsl", at(6, 0.6), 0.05);
 TO("#ma-bandr2", at(6, 0.82), { stroke: "#58C4DD" }, 0.5);
+TO("#ma-band2", at(6, 0.82), { opacity: 1 }, 0.5);
 // L7 concentration
 OUT("#ma-seq, #ma-ns, #ma-nsl", at(7, 0.0), 0.4);
 TO("#ma-bandr2", at(7, 0.0), { stroke: "#3a4150" }, 0.4);
+TO("#ma-band0, #ma-band1, #ma-band3", at(7, 0.0), { opacity: 1 }, 0.4);
 TO("#ma-cl1", at(7, 0.05), { x: -200, opacity: 0 }, 0.6);
 TO("#ma-cl2", at(7, 0.05), { x: -400, opacity: 0 }, 0.6);
 OUT("#ma-cl0", at(7, 0.12), 0.3);
 IN("#ma-big", at(7, 0.16), 0.5);
 IN("#ma-fb", at(7, 0.55), 0.5);
 ARROW("#ma-fba", at(7, 0.62), 0.4);
+TO("#ma-big", at(7, 0.85), { opacity: 0.5 }, 0.6);
 
 
       tl.to("#ma-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);

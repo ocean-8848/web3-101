@@ -41,7 +41,7 @@
           <text id="ky-reql" class="h" x="357" y="470" font-size="30" fill="#e8e6df" text-anchor="middle">提币请求</text>
           <text id="ky-eq" class="h" x="300" y="600" font-size="30" fill="#F0B90B" text-anchor="start">按等值 USDT 累计</text>
           <rect id="ky-bar" class="h" x="300" y="640" width="1320" height="80" rx="8" fill="none" stroke="#8a8f99" stroke-width="2.5" />
-          <g id="ky-btc" class="h"><rect x="300" y="640" width="660" height="80" rx="8" fill="#F0B90B" /><text x="630" y="691" font-size="30" fill="#0f1117" text-anchor="middle">BTC 30,000</text></g>
+          <g id="ky-btc" class="h"><rect x="300" y="640" width="660" height="80" rx="8" fill="#F0B90B" /><text id="ky-btct" x="630" y="691" font-size="30" fill="#0f1117" text-anchor="middle" opacity="0">BTC 30,000</text></g>
           <g id="ky-ethm" transform="translate(0,150)"><g id="ky-eth" class="h"><rect x="960" y="640" width="550" height="80" rx="8" fill="#d9a40a" stroke="#0f1117" stroke-width="2" /><text x="1235" y="691" font-size="30" fill="#0f1117" text-anchor="middle">ETH 25,000</text></g></g>
           <rect id="ky-over" class="h" x="1400" y="640" width="110" height="80" rx="4" fill="#FC6255" />
           <line id="ky-lim" class="h" x1="1400" y1="612" x2="1400" y2="748" stroke="#FF9F43" stroke-width="5" />
@@ -120,6 +120,7 @@
       IN(["#ky-eq", "#ky-bar"], at(4, 0.15));
       IN("#ky-lim", at(4, 0.3), 0.4); IN("#ky-liml", at(4, 0.32));
       IN("#ky-btc", at(4, 0.55), 0.8, { scaleX: 0, svgOrigin: "300 680" }, { scaleX: 1, svgOrigin: "300 680" });
+      tl.set("#ky-btct", { opacity: 1 }, at(4, 0.55) + 0.85);
       IN("#ky-eth", at(4, 0.84), 0.5, { x: 60 }, { x: 0 });
       // L5 55,000 > 50,000 拒绝；单币统计被绕过
       MOVE("#ky-ethm", at(5, 0.03), 0, 0, 0.7);

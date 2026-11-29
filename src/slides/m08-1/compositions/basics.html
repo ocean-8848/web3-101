@@ -38,7 +38,7 @@
             <ellipse cx="260" cy="580" rx="70" ry="22" fill="#2a2412" stroke="#F0B90B" stroke-width="3"/>
             <ellipse cx="260" cy="550" rx="70" ry="22" fill="#2a2412" stroke="#F0B90B" stroke-width="3"/>
             <ellipse cx="260" cy="520" rx="70" ry="22" fill="#3a3214" stroke="#F0B90B" stroke-width="3"/>
-            <text x="260" y="690" font-size="32" font-weight="700" fill="#F0B90B" text-anchor="middle">USDC = 1 美元</text></g>
+            <text id="ba-coinl" class="h" x="260" y="690" font-size="32" font-weight="700" fill="#F0B90B" text-anchor="middle">USDC = 1 美元</text></g>
           <path id="ba-dash" class="h" d="M340 560 H 752" stroke="#F0B90B" stroke-width="3" stroke-dasharray="14 10" fill="none"/>
           <g id="ba-orc" class="h">
             <path d="M1700 300 L1740 340 L1730 480 L1670 480 L1660 340 Z" fill="#2a1f12" stroke="#FF9F43" stroke-width="3"/>
@@ -99,7 +99,7 @@
         const o = { v: from }, el = document.querySelector(sel);
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
-      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
       const POP = (s, t, o, d = 0.5) => IN(s, t, d, { scale: 0.7, svgOrigin: o }, { scale: 1, svgOrigin: o, ease: "back.out(1.7)" });
       const TERM = (k, t0, t1) => { IN("#ba-t" + k, t0, 0.5); OUT("#ba-t" + k, t1, 0.4); };
 
@@ -117,6 +117,7 @@
       TERM("co", at(2, 0.06), at(3, 0));
       IN("#ba-coin", at(2, 0.25), 0.6, { y: 30 }, { y: 0 });
       IN("#ba-dash", at(2, 0.55), 0.6);
+      IN("#ba-coinl", at(2, 0.62), 0.5, { y: 10 }, { y: 0 });
       PULSE("#ba-coin", at(2, 0.8), "260 590", 1.06);
       // L3 结算
       TERM("re", at(3, 0.06), at(4, 0));

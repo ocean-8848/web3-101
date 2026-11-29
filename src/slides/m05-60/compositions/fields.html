@@ -31,6 +31,7 @@
           <line x1="940" y1="625" x2="1120" y2="676" stroke="#8a8f99" stroke-width="2"/>
         </g>
         <g id="fi-c3" class="h"><rect id="fi-c3-0" x="300" y="680" width="180" height="110" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="390.0" y="725" font-size="28" fill="#58C4DD" text-anchor="middle">txid</text><text x="390.0" y="770" font-size="28" fill="#8a8f99" text-anchor="middle">32 B</text><rect id="fi-c3-1" x="480" y="680" width="220" height="110" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="590.0" y="725" font-size="28" fill="#58C4DD" text-anchor="middle">vout</text><text x="590.0" y="770" font-size="28" fill="#8a8f99" text-anchor="middle">第几个 · 4 B</text><rect id="fi-c3-2" x="700" y="680" width="200" height="110" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="800.0" y="725" font-size="28" fill="#58C4DD" text-anchor="middle">scriptSig</text><text x="800.0" y="770" font-size="28" fill="#8a8f99" text-anchor="middle">解锁脚本</text><rect id="fi-c3-3" x="900" y="680" width="220" height="110" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="1010.0" y="725" font-size="28" fill="#58C4DD" text-anchor="middle">nSequence</text><text x="1010.0" y="770" font-size="28" fill="#8a8f99" text-anchor="middle">4 B</text></g>
+        <rect id="fi-c3hl" class="h" x="300" y="800" width="180" height="6" rx="3" fill="#FFFF00"/>
         <g id="fi-c4l" class="h">
           <line x1="940" y1="625" x2="900" y2="676" stroke="#8a8f99" stroke-width="2"/>
           <line x1="1300" y1="625" x2="1480" y2="676" stroke="#8a8f99" stroke-width="2"/>
@@ -107,9 +108,12 @@ IN("#fi-s2", at(3, 0.05), 0.5, { x: -20 }, { x: 0 });
 IN("#fi-x3", at(3, 0.15), 0.5);
 IN("#fi-c3l", at(3, 0.28), 0.4);
 IN("#fi-c3", at(3, 0.32), 0.6, { y: -16 }, { y: 0 });
-[0, 1, 2, 3].forEach(k => tl.to(`#fi-c3-${k}`, { attr: { "stroke-width": 6 }, duration: 0.25, yoyo: true, repeat: 1 }, at(3, 0.5 + k * 0.12)));
+// 念到哪一格，黄色下划线移到哪一格
+const C3X = [[300, 180], [480, 220], [700, 200], [900, 220]];
+IN("#fi-c3hl", at(3, 0.42), 0.3);
+C3X.forEach(([x, w], k) => { if (k > 0) tl.to("#fi-c3hl", { attr: { x: x, width: w }, duration: 0.35, ease: "power2.inOut" }, at(3, 0.42 + k * 0.14)); });
 // L4 vout
-OUT("#fi-x3, #fi-c3, #fi-c3l", at(4, 0.0), 0.3);
+OUT("#fi-x3, #fi-c3, #fi-c3l, #fi-c3hl", at(4, 0.0), 0.3);
 IN("#fi-term2", at(4, 0.05), 0.5);
 IN("#fi-s3", at(4, 0.08), 0.5, { x: -20 }, { x: 0 });
 IN("#fi-x4", at(4, 0.2), 0.5);

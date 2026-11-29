@@ -57,11 +57,11 @@
         <path id="hi-b2c" class="dr h" pathLength="1" d="M560 716 L578 734 L610 698" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         <text id="hi-b2a" class="h" x="630" y="728" font-size="30" fill="#83C167">链上结算 + 去中心化裁决：可行</text>
         <text id="hi-b2b" class="h" x="630" y="800" font-size="30" fill="#FF9F43">但体验和 Gas 成本限制了规模</text>
-        <g id="hi-b3" class="h"><rect x="500" y="680" width="940" height="72" rx="36" fill="#161a22" stroke="#B48EF0" stroke-width="2.5"/><text x="970" y="727" font-size="30" fill="#B48EF0" text-anchor="middle">2022-01 与 CFTC 和解 · 罚款 140 万美元 · 屏蔽美国用户</text></g>
+        <g id="hi-b3" class="h"><rect x="500" y="680" width="940" height="72" rx="36" fill="#161a22" stroke="#B48EF0" stroke-width="2.5"/><text x="588" y="727" font-size="30" fill="#B48EF0">2022-01 与 CFTC 和解 ·</text><text id="hi-b3b" class="h" x="917" y="727" font-size="30" fill="#B48EF0">罚款 140 万美元 ·</text><text id="hi-b3c" class="h" x="1172" y="727" font-size="30" fill="#B48EF0">屏蔽美国用户</text></g>
         <rect id="hi-bar" x="1580" y="980" width="64" height="0" rx="6" fill="#F0B90B" fill-opacity="0.85"/>
         <text id="hi-barl" class="h" x="1550" y="860" font-size="30" fill="#F0B90B" text-anchor="end">2024 美国大选主市场</text>
         <text id="hi-barv" class="h" x="1550" y="922" font-size="40" fill="#F0B90B" text-anchor="end" font-weight="700">成交量 ≈ 36 亿美元</text>
-        <g id="hi-b4" class="h"><rect x="1000" y="680" width="640" height="72" rx="36" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text x="1320" y="727" font-size="30" fill="#83C167" text-anchor="middle">2024-09 诉讼获胜 → 上线选举合约</text></g>
+        <g id="hi-b4" class="h"><rect x="1000" y="680" width="640" height="72" rx="36" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text x="1092" y="727" font-size="30" fill="#83C167">2024-09 诉讼获胜 →</text><text id="hi-b4b" class="h" x="1368" y="727" font-size="30" fill="#83C167">上线选举合约</text></g>
       </g>
       
     </svg>
@@ -81,7 +81,7 @@
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
 
-      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
       const POP = (s, t, o, d = 0.5) => IN(s, t, d, { scale: 0.6, svgOrigin: o }, { scale: 1, svgOrigin: o, ease: "back.out(1.7)" });
 
       const CARD = (i, li, ka = 0.15, kb = 0.35) => {
@@ -99,6 +99,7 @@
       DRAW("#hi-line", at(0, 0), 1.2);
       for (let i = 0; i < 5; i++) { IN("#hi-n" + i, at(0, 0.03) + 0.1 * i, 0.3); IN("#hi-y" + i, at(0, 0.05) + 0.1 * i, 0.3); }
       CARD(0, 0, 0.4, 0.68);
+      tl.to("#hi-c0 > rect", { stroke: "#58C4DD", duration: 0.4 }, at(0, 0.88));
       // L1 CFTC letter
       POP("#hi-b0", at(1, 0.08), "420 716");
       IN("#hi-b0t", at(1, 0.4), 0.5);
@@ -117,15 +118,20 @@
       // L4 Polymarket
       DROP(2, 4, "#hi-b2c, #hi-b2a, #hi-b2b");
       CARD(3, 4, 0.17, 0.38);
-      POP("#hi-b3", at(4, 0.7), "970 716");
+      tl.to("#hi-c3 > rect", { stroke: "#58C4DD", duration: 0.4 }, at(4, 0.54));
+      IN("#hi-b3", at(4, 0.66), 0.5, { y: 12 }, { y: 0 });
+      IN("#hi-b3b", at(4, 0.8), 0.4, { x: -10 }, { x: 0 });
+      IN("#hi-b3c", at(4, 0.92), 0.4, { x: -10 }, { x: 0 });
       // L5 volume
       tl.to("#hi-bar", { attr: { y: 700, height: 280 }, duration: 1.2, ease: "power2.out" }, at(5, 0.05));
       IN("#hi-barl", at(5, 0.15), 0.4); IN("#hi-barv", at(5, 0.3), 0.5, { x: 20 }, { x: 0 });
       // L6 Kalshi
-      DROP(3, 6, "#hi-b3, #hi-barl, #hi-barv");
+      DROP(3, 6, "#hi-b3, #hi-b3b, #hi-b3c, #hi-barl, #hi-barv");
       tl.to("#hi-bar", { attr: { y: 980, height: 0 }, duration: 0.4 }, at(6, 0));
-      CARD(4, 6, 0.12, 0.3);
-      POP("#hi-b4", at(6, 0.72), "1320 716");
+      CARD(4, 6, 0.12, 0.44);
+      tl.to("#hi-y4", { fill: "#83C167", duration: 0.4 }, at(6, 0.34));
+      IN("#hi-b4", at(6, 0.66), 0.5, { y: 12 }, { y: 0 });
+      IN("#hi-b4b", at(6, 0.86), 0.4, { x: -10 }, { x: 0 });
 
 
       tl.to("#hi-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);

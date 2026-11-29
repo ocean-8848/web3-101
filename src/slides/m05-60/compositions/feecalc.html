@@ -81,7 +81,7 @@
 <g id="fe-unit">
   <g id="fe-card" class="h">
     <rect x="460" y="300" width="1000" height="150" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
-    <text class="mono" x="960" y="392" font-size="40" fill="#e8e6df" text-anchor="middle"><tspan fill="#8a8f99">BTC/kvB</tspan> <tspan id="fe-mul" fill="#F0B90B">× 100,000</tspan> = <tspan fill="#58C4DD">sat/vB</tspan></text>
+    <text class="mono" x="960" y="392" font-size="40" fill="#e8e6df" text-anchor="middle"><tspan fill="#8a8f99">BTC/kvB</tspan> <tspan id="fe-mul" fill="#F0B90B">× 100,000</tspan><tspan id="fe-eq" fill="#e8e6df"> = </tspan><tspan id="fe-sat" fill="#58C4DD">sat/vB</tspan></text>
   </g>
   <g id="fe-fire" class="h">
     <path d="M560 700 C520 680 515 630 545 595 C548 620 560 628 570 630 C565 600 580 570 600 555 C600 590 625 605 630 640 C640 625 642 612 640 600 C668 630 668 680 630 700 Z" fill="#FC6255" fill-opacity="0.85" />
@@ -146,7 +146,10 @@
       // L5 单位换算
       OUT("#fe-bars, #fe-rate", at(5, 0.0), 0.5);
       IN("#fe-card", at(5, 0.05), 0.6, { y: 20 }, { y: 0 });
-      tl.to("#fe-mul", { fill: "#e8e6df", duration: 0.2, yoyo: true, repeat: 3 }, at(5, 0.22));
+      // 按旁白顺序逐段显出换算式（只改填色，不改排版）
+      tl.fromTo("#fe-mul", { fill: "rgba(240,185,11,0)" }, { fill: "#F0B90B", duration: 0.4 }, at(5, 0.28));
+      tl.fromTo("#fe-eq", { fill: "rgba(232,230,223,0)" }, { fill: "#e8e6df", duration: 0.3 }, at(5, 0.36));
+      tl.fromTo("#fe-sat", { fill: "rgba(88,196,221,0)" }, { fill: "#58C4DD", duration: 0.4 }, at(5, 0.38));
       IN("#fe-fire", at(5, 0.42), 0.6);
       IN("#fe-guard", at(5, 0.72), 0.6);
 

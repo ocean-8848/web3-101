@@ -66,7 +66,7 @@
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
 
-      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
       const POP = (s, t, o, d = 0.5) => IN(s, t, d, { scale: 0.6, svgOrigin: o }, { scale: 1, svgOrigin: o, ease: "back.out(1.7)" });
 
       for (let i = 0; i < 4; i++) IN("#li-u" + i, at(0, 0.02) + 0.08 * i, 0.4);
@@ -76,7 +76,9 @@
         tl.to("#li-ul" + i, { fill: "#e8e6df", duration: 0.4 }, t);
         PULSE("#li-ui" + i, t + 0.1, [330, 750, 1170, 1590][i] + " 285", 1.12);
       };
-      LIGHT(0, at(0, 0.3)); LIGHT(1, at(1, 0.1)); LIGHT(2, at(2, 0.08)); LIGHT(3, at(2, 0.59)); IN("#li-ul2b", at(2, 0.37), 0.4);
+      LIGHT(0, at(0, 0.3)); LIGHT(1, at(1, 0.1)); LIGHT(2, at(2, 0.03)); LIGHT(3, at(2, 0.59)); IN("#li-ul2b", at(2, 0.37), 0.4);
+      const FILL = (i, t) => tl.to("#li-ur" + i, { fill: "#13222a", duration: 0.4 }, t);
+      FILL(0, at(0, 0.72)); FILL(1, at(1, 0.6)); FILL(2, at(2, 0.37)); FILL(3, at(2, 0.82));
       const CELL = (i, li, fs) => {
         IN("#li-ch" + i, at(li, fs[0]), 0.5, { x: -14 }, { x: 0 });
         tl.to("#li-cf" + i, { stroke: "#8a8f99", duration: 0.4 }, at(li, fs[0]));

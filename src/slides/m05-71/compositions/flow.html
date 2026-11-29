@@ -27,7 +27,7 @@
           <text id="fl-zlt" class="h" x="140" y="196" font-size="32" font-weight="700" fill="#58C4DD">源链 · Arbitrum</text>
           <text id="fl-zrt" class="h" x="1060" y="196" font-size="32" font-weight="700" fill="#83C167">目标链 · Base</text>
           <g id="fl-b1" class="h">
-            <rect x="160" y="250" width="680" height="220" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2"/>
+            <rect id="fl-b1r" x="160" y="250" width="680" height="220" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2"/>
             <circle cx="220" cy="335" r="18" fill="none" stroke="#e8e6df" stroke-width="3"/>
             <path d="M190 395 q0 -40 30 -40 q30 0 30 40 z" fill="none" stroke="#e8e6df" stroke-width="3"/>
             <text x="280" y="345" font-size="34" font-weight="700" fill="#e8e6df">① 用户签意图</text>
@@ -38,7 +38,7 @@
             <rect x="200" y="606" width="40" height="32" rx="5" fill="#58C4DD"/>
             <path id="fl-shackle" d="M208 606 v-12 a12 12 0 0 1 24 0 v12" fill="none" stroke="#58C4DD" stroke-width="4"/>
             <text x="280" y="595" font-size="34" font-weight="700" fill="#e8e6df">② 托管合约锁定</text>
-            <text x="280" y="655" font-size="28" fill="#8a8f99">还没给任何人</text>
+            <text id="fl-b2n" x="280" y="655" font-size="28" fill="#8a8f99">还没给任何人</text>
           </g>
           <g id="fl-b3" class="h">
             <rect x="1080" y="250" width="680" height="220" rx="14" fill="#161a22" stroke="#83C167" stroke-width="2"/>
@@ -106,11 +106,13 @@ IN("#fl-zrt", at(0, 0.35), 0.5);
 IN("#fl-b1", at(1, 0.05), 0.6, { y: 14 }, { y: 0 });
 IN("#fl-c1000", at(1, 0.45), 0.3);
 tl.fromTo("#fl-c1000i", { scale: 0.5, svgOrigin: "660 360" }, { scale: 1, svgOrigin: "660 360", duration: 0.5, ease: "back.out(2)" }, at(1, 0.45));
+tl.to("#fl-b1r", { stroke: "#F0B90B", strokeWidth: 3, duration: 0.5 }, at(1, 0.75));
 // L2 escrow locks 1000
 IN("#fl-b2", at(2, 0.03), 0.6, { y: 14 }, { y: 0 });
 tl.to("#fl-c1000", { x: 100, y: 250, duration: 0.9, ease: "power2.inOut" }, at(2, 0.25));
 tl.to("#fl-shackle", { y: -10, duration: 0.01 }, at(2, 0.2));
 tl.to("#fl-shackle", { y: 0, duration: 0.3, ease: "power2.in" }, at(2, 0.4));
+tl.to("#fl-b2n", { fill: "#FF9F43", duration: 0.4 }, at(2, 0.68));
 // L3 Solver fronts 999
 IN("#fl-b3", at(3, 0.03), 0.6, { y: 14 }, { y: 0 });
 ARROW("#fl-arr", at(3, 0.15), 0.6);

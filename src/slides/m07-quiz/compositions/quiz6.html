@@ -78,7 +78,7 @@
             <text id="q6-c3" class="h mono" x="1190" y="540" font-size="28" fill="#83C167">= 2,985,000,000</text>
             <text id="q6-c4" class="h mono" x="1190" y="592" font-size="28" fill="#83C167">= 2,985 USDC</text>
           </g>
-          <line id="q6-rule" class="dr" pathLength="1" x1="1190" y1="760" x2="1830" y2="760" stroke="#F0B90B" stroke-width="4" />
+          <rect id="q6-rule" x="1190" y="758" width="0" height="4" fill="#F0B90B" />
           <g id="q6-mq" class="h"><line x1="1693" y1="738" x2="1693" y2="782" stroke="#F0B90B" stroke-width="4" /><text x="1693" y="720" font-size="28" fill="#F0B90B" text-anchor="middle">报价 <tspan class="mono">3,000</tspan></text></g>
           <g id="q6-mb" class="h"><circle cx="1650" cy="760" r="10" fill="#83C167" /><text class="mono" x="1636" y="822" font-size="28" fill="#83C167" text-anchor="end">B 2,985</text></g>
           <g id="q6-ma" class="h"><circle cx="1258" cy="760" r="10" fill="#FC6255" /><text x="1238" y="822" font-size="28" fill="#FC6255"><tspan class="mono">A 2,850</tspan> 过低</text></g>
@@ -141,7 +141,7 @@
       };
 
       IN("#q6-board", at(0, 0.42), 0.5);
-      DRAW("#q6-rule", at(0, 0.62), 0.8);
+      tl.fromTo("#q6-rule", { attr: { width: 0 } }, { attr: { width: 640 }, duration: 0.8, ease: "power2.inOut" }, at(0, 0.62));
       IN("#q6-mq", at(0, 0.78), 0.4);
       SHOW("A", at(1, 0.0)); SHOW("B", at(1, 0.25)); SHOW("C", at(1, 0.5)); SHOW("D", at(1, 0.75));
       // L3 揭晓：逐行算

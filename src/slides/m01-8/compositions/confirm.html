@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 confirm，id 前缀 co- -->
-  <div id="root" data-composition-id="confirm" data-duration="83.63" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="confirm" data-duration="88.49" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="co-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
@@ -179,7 +179,9 @@
       // L0 写库 ≠ 入账：卡片停在闸门前
       IN("#co-card", at(0, 0.03), 0.9, { x: -200 }, { x: 0 });
       IN("#co-gate", at(0, 0.3), 0.6);
+      tl.to("#co-card", { x: 200, duration: 0.6, ease: "power2.inOut" }, at(0, 0.45));
       tl.to("#co-gate .gp", { fill: "#FFD08A", duration: 0.25, yoyo: true, repeat: 3 }, at(0, 0.62));
+      tl.to("#co-card", { x: 110, duration: 0.5, ease: "back.out(2)" }, at(0, 0.75));
       // L1-L2 分档表逐行长出
       OUT("#co-card, #co-gate", at(1, 0), 0.4);
       IN("#co-tab", at(1, 0) + 0.45, 0.5);
@@ -225,38 +227,40 @@
       OUT("#co-rs0", at(5, 0.72), 0.3);
       IN("#co-rs1", at(5, 0.75), 0.4);
       tl.to("#co-racc", { fill: "#83C167", duration: 0.3 }, at(5, 0.8));
-      IN("#co-note", at(5, 0.88), 0.5);
       // L6 多源校验
-      OUT("#co-c5", at(6, 0), 0.4);
-      IN("#co-s1", at(6, 0.04), 0.5, { x: -20 }, { x: 0 });
-      IN("#co-s2", at(6, 0.08), 0.5, { x: -20 }, { x: 0 });
-      IN("#co-h1", at(6, 0.15), 0.4);
-      IN("#co-h2", at(6, 0.19), 0.4);
-      DRAW("#co-ln1", at(6, 0.22), 0.5);
-      DRAW("#co-ln2", at(6, 0.22), 0.5);
-      IN("#co-dia", at(6, 0.25), 0.4);
-      IN("#co-g2, #co-gbar", at(6, 0.26), 0.4);
-      IN("#co-eq", at(6, 0.29), 0.3);
-      ARROW("#co-ga", at(6, 0.3), 0.5);
-      tl.to("#co-gbar", { y: -80, fill: "#83C167", duration: 0.5, ease: "power2.inOut" }, at(6, 0.33));
-      tl.to("#co-g2 .gp", { fill: "#83C167", duration: 0.4 }, at(6, 0.33));
-      IN("#co-okt", at(6, 0.34), 0.4);
-      OUT("#co-h2", at(6, 0.41), 0.25);
-      IN("#co-h2b", at(6, 0.43), 0.3);
-      OUT("#co-eq", at(6, 0.45), 0.2);
-      IN("#co-ne", at(6, 0.47), 0.3);
-      tl.to("#co-dia .dp", { stroke: "#FC6255", duration: 0.3 }, at(6, 0.47));
-      OUT("#co-okt", at(6, 0.49), 0.25);
-      tl.to("#co-gbar", { y: 0, fill: "#FC6255", duration: 0.4, ease: "power2.in" }, at(6, 0.5));
-      tl.to("#co-g2 .gp", { fill: "#FC6255", duration: 0.3 }, at(6, 0.5));
-      IN("#co-stt", at(6, 0.53), 0.4);
-      IN("#co-scan, #co-dot", at(6, 0.56), 0.4);
-      tl.to("#co-dot", { attr: { cx: 1800 }, duration: 3.5, ease: "none" }, at(6, 0.57));
-      IN("#co-s3", at(6, 0.7), 0.5, { x: -20 }, { x: 0 });
-      IN("#co-lag", at(6, 0.75), 0.4);
-      OUT("#co-lag", at(6, 0.86), 0.3);
-      tl.to("#co-s3", { x: -40, opacity: 0.3, duration: 0.6, ease: "power2.inOut" }, at(6, 0.87));
-      IN("#co-rm", at(6, 0.89), 0.4);
+      IN("#co-note", at(6, 0.04), 0.5, { y: 12 }, { y: 0 });
+      tl.to("#co-note", { fill: "#e8e6df", duration: 0.4 }, at(6, 0.4));
+      tl.to("#co-note", { attr: { "font-size": 36 }, duration: 0.5 }, at(6, 0.7));
+      OUT("#co-c5", at(7, 0), 0.4);
+      IN("#co-s1", at(7, 0.04), 0.5, { x: -20 }, { x: 0 });
+      IN("#co-s2", at(7, 0.08), 0.5, { x: -20 }, { x: 0 });
+      IN("#co-h1", at(7, 0.15), 0.4);
+      IN("#co-h2", at(7, 0.19), 0.4);
+      DRAW("#co-ln1", at(7, 0.22), 0.5);
+      DRAW("#co-ln2", at(7, 0.22), 0.5);
+      IN("#co-dia", at(7, 0.25), 0.4);
+      IN("#co-g2, #co-gbar", at(7, 0.26), 0.4);
+      IN("#co-eq", at(7, 0.29), 0.3);
+      ARROW("#co-ga", at(7, 0.3), 0.5);
+      tl.to("#co-gbar", { y: -80, fill: "#83C167", duration: 0.5, ease: "power2.inOut" }, at(7, 0.33));
+      tl.to("#co-g2 .gp", { fill: "#83C167", duration: 0.4 }, at(7, 0.33));
+      IN("#co-okt", at(7, 0.34), 0.4);
+      OUT("#co-h2", at(7, 0.41), 0.25);
+      IN("#co-h2b", at(7, 0.43), 0.3);
+      OUT("#co-eq", at(7, 0.45), 0.2);
+      IN("#co-ne", at(7, 0.47), 0.3);
+      tl.to("#co-dia .dp", { stroke: "#FC6255", duration: 0.3 }, at(7, 0.47));
+      OUT("#co-okt", at(7, 0.49), 0.25);
+      tl.to("#co-gbar", { y: 0, fill: "#FC6255", duration: 0.4, ease: "power2.in" }, at(7, 0.5));
+      tl.to("#co-g2 .gp", { fill: "#FC6255", duration: 0.3 }, at(7, 0.5));
+      IN("#co-stt", at(7, 0.53), 0.4);
+      IN("#co-scan, #co-dot", at(7, 0.56), 0.4);
+      tl.to("#co-dot", { attr: { cx: 1800 }, duration: 3.5, ease: "none" }, at(7, 0.57));
+      IN("#co-s3", at(7, 0.7), 0.5, { x: -20 }, { x: 0 });
+      IN("#co-lag", at(7, 0.75), 0.4);
+      OUT("#co-lag", at(7, 0.86), 0.3);
+      tl.to("#co-s3", { x: -40, opacity: 0.3, duration: 0.6, ease: "power2.inOut" }, at(7, 0.87));
+      IN("#co-rm", at(7, 0.89), 0.4);
 
       tl.to("#co-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
       window.__timelines["confirm"] = tl;
