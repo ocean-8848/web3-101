@@ -1,0 +1,145 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 map，id 前缀 ma- -->
+  <div id="root" data-composition-id="map" data-duration="50.98" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ma-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#EAB308" />
+        </marker>
+      </defs>
+      <g id="ma-all">
+        <!-- L0 训练 vs 推理 -->
+        <g id="ma-tr" class="h">
+          <text x="560" y="420" font-size="44" fill="#e8e6df" text-anchor="middle">训练</text>
+          <g id="ma-gear"><path d="M560.0 504.0 L578.8 481.5 L597.1 485.9 L603.6 514.5 L616.4 522.3 L644.9 515.1 L657.1 529.5 L645.5 556.4 L651.3 570.3 L678.5 581.2 L680.0 600.0 L654.8 615.0 L651.3 629.7 L666.9 654.5 L657.1 670.5 L627.9 667.9 L616.4 677.7 L614.5 706.9 L597.1 714.1 L575.0 694.8 L560.0 696.0 L541.2 718.5 L522.9 714.1 L516.4 685.5 L503.6 677.7 L475.1 684.9 L462.9 670.5 L474.5 643.6 L468.7 629.7 L441.5 618.8 L440.0 600.0 L465.2 585.0 L468.7 570.3 L453.1 545.5 L462.9 529.5 L492.1 532.1 L503.6 522.3 L505.5 493.1 L522.9 485.9 L545.0 505.2 Z" fill="#1f2430" stroke="#94A3B8" stroke-width="3" /><circle cx="560" cy="600" r="34" fill="#0f1117" stroke="#94A3B8" stroke-width="3" /></g>
+          <g fill="#3B82F6"><rect id="ma-d0" x="250" y="588" width="24" height="24" rx="4" /><rect id="ma-d1" x="310" y="588" width="24" height="24" rx="4" /><rect id="ma-d2" x="370" y="588" width="24" height="24" rx="4" /></g>
+        </g>
+        <g id="ma-cost" class="h"><rect x="480" y="760" width="160" height="56" rx="28" fill="#2a1608" stroke="#F97316" stroke-width="2.5" /><text x="560" y="798" font-size="30" fill="#FB923C" text-anchor="middle">成本高</text></g>
+        <g id="ma-inf" class="h">
+          <text x="1340" y="420" font-size="44" fill="#e8e6df" text-anchor="middle">推理</text>
+        </g>
+        <g id="ma-q" class="h"><rect x="1140" y="490" width="300" height="84" rx="20" fill="#161a22" stroke="#94A3B8" stroke-width="2.5" /><text x="1290" y="544" font-size="32" fill="#e8e6df" text-anchor="middle">一个问题</text></g>
+        <g id="ma-a" class="h"><rect x="1240" y="620" width="300" height="84" rx="20" fill="#111c30" stroke="#3B82F6" stroke-width="2.5" /><text x="1390" y="674" font-size="32" fill="#e8e6df" text-anchor="middle">一次回答</text></g>
+        <!-- L1–L3 五层 -->
+        <g id="ma-b0" class="h"><rect x="120" y="220" width="780" height="120" rx="14" fill="#111c30" stroke="#3B82F6" stroke-width="2.5" /><text x="160" y="294" font-size="40" fill="#e8e6df">① 算力市场</text><text x="860" y="290" font-size="28" fill="#b8c0cc" text-anchor="end">卖 GPU 时间</text></g>
+        <g id="ma-b1" class="h"><rect x="120" y="355" width="780" height="120" rx="14" fill="#111c30" stroke="#3B82F6" stroke-width="2.5" /><text x="160" y="429" font-size="40" fill="#e8e6df">② 训练与推理网络</text><text x="860" y="425" font-size="28" fill="#b8c0cc" text-anchor="end">多节点产出结果</text></g>
+        <g id="ma-b2o"><g id="ma-b2" class="h"><rect id="ma-b2r" x="120" y="490" width="780" height="120" rx="14" fill="#0f2418" stroke="#22C55E" stroke-width="3" /><text x="160" y="564" font-size="40" fill="#e8e6df">③ 可验证推理</text><text x="860" y="560" font-size="28" fill="#b8c0cc" text-anchor="end">检查结果由谁算出</text></g></g>
+        <path id="ma-b2k" class="dr" pathLength="1" d="M450 548 L470 568 L510 524" fill="none" stroke="#22C55E" stroke-width="7" stroke-linecap="round" />
+        <g id="ma-b3" class="h"><rect x="120" y="625" width="780" height="120" rx="14" fill="#111c30" stroke="#3B82F6" stroke-width="2.5" /><text x="160" y="699" font-size="40" fill="#e8e6df">④ Agent 经济</text><text x="860" y="695" font-size="28" fill="#b8c0cc" text-anchor="end">身份 · 信誉 · 按次付费</text></g>
+        <g id="ma-b4" class="h"><rect x="120" y="760" width="780" height="120" rx="14" fill="#111c30" stroke="#3B82F6" stroke-width="2.5" /><text x="160" y="834" font-size="40" fill="#e8e6df">⑤ 数据与模型</text><text x="860" y="830" font-size="28" fill="#b8c0cc" text-anchor="end">出处 · 授权 · 所有权</text></g>
+        <!-- L4 链上 / 链下 -->
+        <g id="ma-box" class="h"><rect x="1180" y="240" width="600" height="390" rx="18" fill="#1a1708" stroke="#EAB308" stroke-width="3.5" /><text x="1480" y="306" font-size="36" fill="#FDE047" text-anchor="middle">链上只放</text></g>
+        <g id="ma-c0" class="h"><rect x="1220" y="350" width="240" height="100" rx="12" fill="#161a22" stroke="#EAB308" stroke-width="2" /><text x="1340" y="414" font-size="40" fill="#e8e6df" text-anchor="middle">哈希</text></g>
+        <g id="ma-c1" class="h"><rect x="1500" y="350" width="240" height="100" rx="12" fill="#161a22" stroke="#EAB308" stroke-width="2" /><text x="1620" y="414" font-size="40" fill="#e8e6df" text-anchor="middle">证明</text></g>
+        <g id="ma-c2" class="h"><rect x="1220" y="490" width="240" height="100" rx="12" fill="#161a22" stroke="#EAB308" stroke-width="2" /><text x="1340" y="554" font-size="40" fill="#e8e6df" text-anchor="middle">支付</text></g>
+        <g id="ma-c3" class="h"><rect x="1500" y="490" width="240" height="100" rx="12" fill="#161a22" stroke="#EAB308" stroke-width="2" /><text x="1620" y="554" font-size="40" fill="#e8e6df" text-anchor="middle">规则</text></g>
+        <g fill="none" stroke="#EAB308" stroke-width="3" marker-end="url(#ma-arr)">
+          <path id="ma-a0" class="dr h" pathLength="1" d="M912 280 L1168 420" />
+          <path id="ma-a1" class="dr h" pathLength="1" d="M912 415 L1168 430" />
+          <path id="ma-a2" class="dr h" pathLength="1" d="M912 550 L1168 440" />
+          <path id="ma-a3" class="dr h" pathLength="1" d="M912 685 L1168 450" />
+          <path id="ma-a4" class="dr h" pathLength="1" d="M912 820 L1168 460" />
+        </g>
+        <line id="ma-off" class="h" x1="1180" y1="700" x2="1780" y2="700" stroke="#94A3B8" stroke-width="3" stroke-dasharray="14 10" />
+        <text id="ma-offl" class="h" x="1180" y="746" font-size="30" fill="#b8c0cc">链下</text>
+        <g id="ma-o0" class="h"><rect x="1225" y="780" width="110" height="100" rx="10" fill="#1f2430" stroke="#3B82F6" stroke-width="2.5" /><rect x="1255" y="805" width="50" height="50" rx="4" fill="none" stroke="#3B82F6" stroke-width="2.5" /><text x="1280" y="930" font-size="30" fill="#e8e6df" text-anchor="middle">GPU 计算</text></g>
+        <g id="ma-o1" class="h"><path d="M1440 780 L1500 780 L1524 804 L1524 880 L1440 880 Z" fill="#1f2430" stroke="#94A3B8" stroke-width="2.5" /><text x="1482" y="930" font-size="30" fill="#e8e6df" text-anchor="middle">模型权重</text></g>
+        <g id="ma-o2" class="h"><path d="M1640 792 L1640 868 A40 12 0 0 0 1720 868 L1720 792" fill="#1f2430" stroke="#94A3B8" stroke-width="2.5" /><ellipse cx="1680" cy="792" rx="40" ry="12" fill="#1f2430" stroke="#94A3B8" stroke-width="2.5" /><text x="1680" y="930" font-size="30" fill="#e8e6df" text-anchor="middle">训练数据</text></g>
+        <!-- L5 -->
+        <rect id="ma-trust" class="h" x="104" y="204" width="812" height="282" rx="18" fill="none" stroke="#F97316" stroke-width="3" stroke-dasharray="16 10" />
+        <text id="ma-trustl" class="h" x="120" y="170" font-size="36" fill="#FB923C">只能信任服务商</text>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+      <g id="ma-term" class="h">
+        <rect x="70" y="56" width="560" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">推理 <tspan font-size="28" font-weight="400" fill="#b8c0cc">Inference</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">用训练好的模型回答一次问题</text>
+      </g>
+      <g id="ma-term2" class="h">
+        <rect x="70" y="56" width="630" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">可验证推理 <tspan font-size="28" font-weight="400" fill="#b8c0cc">Verifiable Inference</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">检查结果确实由指定模型算出</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const PULSE = (s, t, n = 1, d = 0.5, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: Math.max(d, 0.65), yoyo: true, repeat: n * 2 - 1, ease: "sine.inOut" }, t);
+
+      // L0 训练（齿轮 + 数据流）→ 推理（一问一答）
+      IN("#ma-tr", at(0, 0.03), 0.6);
+      tl.to("#ma-gear", { rotation: 360, svgOrigin: "560 600", duration: 8, ease: "none" }, at(0, 0.05));
+      for (let k = 0; k < 3; k++) tl.fromTo(`#ma-d${k}`, { x: 0, opacity: 1 }, { x: 160 - 60 * k, opacity: 0.2, duration: 1.1, repeat: 5, ease: "power1.in", immediateRender: false }, at(0, 0.08) + k * 0.25);
+      IN("#ma-cost", at(0, 0.3), 0.5, { y: 10 }, { y: 0 });
+      IN("#ma-inf", at(0, 0.5), 0.5);
+      IN("#ma-term", at(0, 0.55), 0.5);
+      IN("#ma-q", at(0, 0.62), 0.5, { x: -16 }, { x: 0 });
+      IN("#ma-a", at(0, 0.8), 0.5, { x: 16 }, { x: 0 });
+      // L1 五层：①②
+      OUT("#ma-term", at(1, 0), 0.4);
+      OUT("#ma-tr, #ma-cost, #ma-inf, #ma-q, #ma-a", at(1, 0), 0.4);
+      IN("#ma-b0", at(1, 0.06), 0.6, { y: -16 }, { y: 0 });
+      PULSE("#ma-b0 rect", at(1, 0.3), 1, 0.35, { strokeWidth: 6 });
+      IN("#ma-b1", at(1, 0.5), 0.6, { y: -16 }, { y: 0 });
+      PULSE("#ma-b1 rect", at(1, 0.78), 1, 0.35, { strokeWidth: 6 });
+      // L2 ③ 可验证推理（绿）+ 术语卡
+      IN("#ma-b2", at(2, 0.04), 0.6, { y: -16 }, { y: 0 });
+      IN("#ma-term2", at(2, 0.12), 0.5);
+      PULSE("#ma-b2r", at(2, 0.3), 1, 0.7, { strokeWidth: 7 });
+      DRAW("#ma-b2k", at(2, 0.55), 0.8);
+      PULSE("#ma-term2 rect", at(2, 0.7), 1, 0.7, { stroke: "#22C55E" });
+      PULSE("#ma-b2r", at(2, 0.85), 1, 0.3, { strokeWidth: 7 });
+      // L3 ④⑤
+      IN("#ma-b3", at(3, 0.04), 0.6, { y: -16 }, { y: 0 });
+      PULSE("#ma-b3", at(3, 0.3), 1, 0.35, { opacity: 0.55 });
+      IN("#ma-b4", at(3, 0.52), 0.6, { y: -16 }, { y: 0 });
+      PULSE("#ma-b4", at(3, 0.8), 1, 0.35, { opacity: 0.55 });
+      // L4 链下三样 → 链上四样
+      OUT("#ma-term2", at(4, 0), 0.4);
+      IN("#ma-off", at(4, 0.03), 0.4); IN("#ma-offl", at(4, 0.05), 0.4);
+      IN("#ma-o0", at(4, 0.06), 0.4, { y: 16 }, { y: 0 });
+      IN("#ma-o1", at(4, 0.13), 0.4, { y: 16 }, { y: 0 });
+      IN("#ma-o2", at(4, 0.2), 0.4, { y: 16 }, { y: 0 });
+      tl.to("#ma-o0, #ma-o1, #ma-o2", { y: -36, duration: 0.3, ease: "power2.out", stagger: 0.05 }, at(4, 0.3));
+      tl.to("#ma-o0, #ma-o1, #ma-o2", { y: 0, duration: 0.4, ease: "back.out(2)", stagger: 0.05 }, at(4, 0.3) + 0.3);
+      PULSE("#ma-off", at(4, 0.3) + 0.25, 1, 0.2, { stroke: "#EF4444" });
+      IN("#ma-box", at(4, 0.42), 0.5);
+      for (let k = 0; k < 5; k++) ARROW(`#ma-a${k}`, at(4, 0.45) + k * 0.06, 0.5);
+      IN("#ma-c0", at(4, 0.58), 0.35, { scale: 0.8, svgOrigin: "1340 400" }, { scale: 1, svgOrigin: "1340 400" });
+      IN("#ma-c1", at(4, 0.66), 0.35, { scale: 0.8, svgOrigin: "1620 400" }, { scale: 1, svgOrigin: "1620 400" });
+      IN("#ma-c2", at(4, 0.74), 0.35, { scale: 0.8, svgOrigin: "1340 540" }, { scale: 1, svgOrigin: "1340 540" });
+      IN("#ma-c3", at(4, 0.82), 0.35, { scale: 0.8, svgOrigin: "1620 540" }, { scale: 1, svgOrigin: "1620 540" });
+      // L5 第③层是底座：撤掉它，①② 只剩信任服务商
+      tl.to("#ma-b2", { scale: 1.04, svgOrigin: "510 550", duration: 0.5, ease: "power2.out" }, at(5, 0.03));
+      PULSE("#ma-b2r", at(5, 0.08), 2, 0.3, { strokeWidth: 8 });
+      PULSE("#ma-a2", at(5, 0.08), 2, 0.3, { strokeWidth: 6 });
+      tl.to("#ma-b2k", { opacity: 0, duration: 0.3 }, at(5, 0.42));
+      tl.to("#ma-b2", { scale: 1, svgOrigin: "510 550", opacity: 0.12, duration: 0.5, ease: "power2.in" }, at(5, 0.42));
+      tl.to("#ma-a2", { opacity: 0, duration: 0.3 }, at(5, 0.42));
+      IN("#ma-trust", at(5, 0.5), 0.5);
+      IN("#ma-trustl", at(5, 0.54), 0.5, { y: 10 }, { y: 0 });
+      PULSE("#ma-trust", at(5, 0.78), 1, 0.35, { opacity: 0.4 });
+      tl.to("#ma-b2, #ma-a2, #ma-b2k", { opacity: 1, duration: 0.4 }, at(5, 0.9));
+
+      tl.to("#ma-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#ma-term, #ma-term2", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["map"] = tl;
+    })();
+  </script>
+</template>

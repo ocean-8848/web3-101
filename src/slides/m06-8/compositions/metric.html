@@ -1,0 +1,166 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 metric，id 前缀 me- -->
+  <div id="root" data-composition-id="metric" data-duration="54.3" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="me-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="me-all">
+        <g id="me-p1">
+          <text id="me-title" class="h" x="960" y="150" font-size="48" font-weight="700" fill="#e8e6df" text-anchor="middle">离线评估怎么打分</text>
+          <g id="me-grid"></g>
+          <g id="me-lg0" class="h"><rect x="1080" y="290" width="40" height="40" rx="6" fill="#FC6255" /><text x="1140" y="322" font-size="32" fill="#e8e6df">20 笔已知钓鱼</text></g>
+          <g id="me-lg1" class="h"><rect x="1080" y="350" width="40" height="40" rx="6" fill="#4a505c" /><text x="1140" y="382" font-size="32" fill="#e8e6df">80 笔正常交易</text></g>
+          <text id="me-f0" class="h" x="1080" y="510" font-size="44" font-weight="700" fill="#83C167">召回率 = <tspan class="mono">17 ÷ 20 = 85%</tspan></text>
+          <text id="me-f0b" class="h" x="1080" y="570" font-size="30" fill="#FC6255">漏掉 3 笔：用户可能就签了</text>
+          <text id="me-f1" class="h" x="1080" y="690" font-size="44" font-weight="700" fill="#FF862F">误报率 = <tspan class="mono">8 ÷ 80 = 10%</tspan></text>
+          <g id="me-gate" class="h">
+            <path d="M1100 768 L1124 792 L1100 816 L1076 792 Z" fill="#83C167" />
+            <text x="1146" y="804" font-size="32" fill="#e8e6df">两项都达标</text>
+          </g>
+          <path id="me-ga" class="dr h" pathLength="1" d="M1320 792 L1400 792" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#me-arr)" />
+          <g id="me-sh" class="h"><rect x="1412" y="756" width="220" height="72" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" /><text x="1522" y="803" font-size="32" fill="#58C4DD" text-anchor="middle">影子模式</text></g>
+        </g>
+        <!-- L3–L4 练习 -->
+        <g id="me-p2">
+          <text id="me-t2" class="h" x="160" y="190" font-size="44" font-weight="700" fill="#e8e6df">动手：最小评估集（示例）</text>
+          <g id="me-tab" class="h">
+            <rect x="160" y="240" width="900" height="610" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2" />
+            <text x="190" y="290" font-size="28" fill="#b8c0cc">交易</text>
+            <text x="400" y="290" font-size="28" fill="#b8c0cc">类型</text>
+            <text x="740" y="290" font-size="28" fill="#b8c0cc">浏览器标签</text>
+            <line x1="176" y1="310" x2="1044" y2="310" stroke="#8a8f99" stroke-width="1.5" />
+          </g>
+          <rect id="me-thl" class="h" x="172" y="322" width="876" height="58" rx="8" fill="#58C4DD" fill-opacity="0.15" />
+          <g id="me-rows"></g>
+          <g id="me-json" class="h">
+            <rect x="1160" y="240" width="600" height="300" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2" />
+            <text x="1190" y="226" font-size="28" fill="#b8c0cc">eval.json</text>
+            <text class="mono" font-size="28" fill="#e8e6df">
+              <tspan xml:space="preserve" x="1190" y="290">[</tspan>
+              <tspan xml:space="preserve" x="1190" y="330">  { "tx": "#6",</tspan>
+              <tspan xml:space="preserve" x="1190" y="370">    "explain": "...",</tspan>
+              <tspan xml:space="preserve" x="1190" y="410">    "warn": true },</tspan>
+              <tspan xml:space="preserve" x="1190" y="450">  ...</tspan>
+              <tspan xml:space="preserve" x="1190" y="490">]</tspan>
+            </text>
+          </g>
+          <text id="me-jn" class="h" x="1160" y="586" font-size="28" fill="#b8c0cc">每笔：一句话解释 + 该不该警告</text>
+          <path id="me-ja" class="dr h" pathLength="1" d="M1460 606 L1460 648" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#me-arr)" />
+          <g id="me-tool" class="h"><rect x="1160" y="656" width="600" height="76" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" /><text x="1460" y="705" font-size="30" fill="#58C4DD" text-anchor="middle">交易解释工具 + 模型</text></g>
+          <g id="me-res"></g>
+          <text id="me-sum" class="h" x="1160" y="870" font-size="30" fill="#e8e6df">汇总 → <tspan fill="#83C167">召回率</tspan> · <tspan fill="#FF862F">误报率</tspan></text>
+          <g id="me-base" class="h"><rect x="160" y="900" width="1600" height="70" rx="12" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="2.5" /><text x="960" y="946" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">上线评审的第一块基石</text></g>
+        </g>
+      </g>
+      <!-- 术语卡 -->
+      <g id="me-term" class="h">
+        <rect x="70" y="56" width="600" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">召回率 <tspan font-size="28" font-weight="400" fill="#b8c0cc">Recall</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">该识别的样本里，被识别出的比例</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const PULSE = (s, t, n = 1, d = 0.45) => tl.to(s, { opacity: 0.45, duration: d, yoyo: true, repeat: n * 2 - 1, ease: "sine.inOut" }, t);
+      const NS = "http://www.w3.org/2000/svg";
+      const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+
+      // 100 格：前 20 红（钓鱼），后 80 灰（正常）
+      const grid = document.getElementById("me-grid");
+      const MISS = [5, 12, 19], FP = [23, 31, 38, 46, 55, 63, 77, 92];
+      for (let i = 0; i < 100; i++) {
+        const x = 300 + (i % 10) * 70, y = 260 + Math.floor(i / 10) * 70;
+        mk("rect", { id: "me-q" + i, class: "h", x, y, width: 56, height: 56, rx: 8, fill: i < 20 ? "#FC6255" : "#4a505c" }, grid);
+        if ((i < 20 && MISS.indexOf(i) < 0) || FP.indexOf(i) >= 0) {
+          const t = mk("text", { id: "me-w" + i, class: "h", x: x + 28, y: y + 41, "font-size": 34, "font-weight": 700, fill: "#0f1117", "text-anchor": "middle", "data-layout-ignore": "true" }, grid);
+          t.textContent = "!";
+        }
+      }
+      // 练习列表 8 行
+      const ROWS = [["#1", "转账", ""], ["#2", "兑换", ""], ["#3", "授权", ""], ["#4", "转账", ""], ["#5", "兑换", ""], ["#6", "无限授权", "Phish / Hack"], ["#7", "无限授权", "Phish / Hack"], ["#8", "无限授权", "Phish / Hack"]];
+      const rows = document.getElementById("me-rows");
+      ROWS.forEach((r, i) => {
+        const y = 362 + i * 62, bad = i >= 5;
+        const g = mk("g", { id: "me-row" + i, class: "h" }, rows);
+        mk("text", { x: 190, y, "font-size": 30, fill: "#e8e6df", class: "mono" }, g).textContent = r[0];
+        mk("text", { x: 400, y, "font-size": 30, fill: bad ? "#FC6255" : "#e8e6df" }, g).textContent = r[1];
+        if (r[2]) {
+          mk("rect", { x: 736, y: y - 32, width: 230, height: 44, rx: 22, fill: "none", stroke: "#FC6255", "stroke-width": 2 }, g);
+          mk("text", { x: 851, y: y - 1, "font-size": 28, fill: "#FC6255", "text-anchor": "middle", class: "mono" }, g).textContent = r[2];
+        }
+      });
+      // 逐条对比结果（示意）
+      const res = document.getElementById("me-res");
+      const MARK = [1, 1, 1, 1, 0, 1, 1, 1];
+      MARK.forEach((m, i) => {
+        const cx = 1190 + i * 74, cy = 790;
+        const g = mk("g", { id: "me-m" + i, class: "h" }, res);
+        mk("circle", { cx, cy, r: 26, fill: "#161a22", stroke: m ? "#83C167" : "#FC6255", "stroke-width": 3 }, g);
+        mk("path", { d: m ? `M${cx - 12} ${cy} L${cx - 3} ${cy + 10} L${cx + 13} ${cy - 10}` : `M${cx - 10} ${cy - 10} L${cx + 10} ${cy + 10} M${cx + 10} ${cy - 10} L${cx - 10} ${cy + 10}`, stroke: m ? "#83C167" : "#FC6255", "stroke-width": 5, fill: "none", "stroke-linecap": "round" }, g);
+      });
+
+      // L0 网格
+      IN("#me-title", at(0, 0), 0.6);
+      for (let i = 0; i < 100; i++) IN("#me-q" + i, at(0, 0.25) + (i < 20 ? i * 0.03 : 0.9 + (i - 20) * 0.012), 0.3);
+      IN("#me-lg0", at(0, 0.4), 0.5);
+      IN("#me-lg1", at(0, 0.72), 0.5);
+      // L1 召回率
+      OUT("#me-title", at(1, 0), 0.3);
+      IN("#me-term", at(1, 0.03), 0.5);
+      let k = 0;
+      for (let i = 0; i < 20; i++) { if (MISS.indexOf(i) < 0) { IN("#me-w" + i, at(1, 0.15) + k * 0.06, 0.25); k++; } }
+      MISS.forEach(i => tl.to("#me-q" + i, { opacity: 0.35, duration: 0.4 }, at(1, 0.3)));
+      IN("#me-f0", at(1, 0.5), 0.6);
+      PULSE("#me-f0", at(1, 0.66), 1, 0.3);
+      IN("#me-f0b", at(1, 0.8), 0.5);
+      MISS.forEach(i => tl.to("#me-q" + i, { attr: { stroke: "#FC6255", "stroke-width": 4 }, duration: 0.3 }, at(1, 0.82)));
+      // L2 误报率
+      OUT("#me-term", at(2, 0), 0.3);
+      FP.forEach((i, j) => { tl.to("#me-q" + i, { attr: { fill: "#FF862F" }, duration: 0.3 }, at(2, 0.05) + j * 0.12); IN("#me-w" + i, at(2, 0.05) + j * 0.12, 0.25); });
+      IN("#me-f1", at(2, 0.3), 0.6);
+      IN("#me-gate", at(2, 0.6), 0.5);
+      ARROW("#me-ga", at(2, 0.72), 0.4);
+      IN("#me-sh", at(2, 0.8), 0.5);
+      // L3 练习列表
+      OUT("#me-p1", at(3, 0), 0.5);
+      IN("#me-t2", at(3, 0.04), 0.5);
+      IN("#me-tab", at(3, 0.1), 0.5);
+      for (let i = 0; i < 5; i++) IN("#me-row" + i, at(3, 0.18 + i * 0.08), 0.4, { x: -20 }, { x: 0 });
+      for (let i = 5; i < 8; i++) IN("#me-row" + i, at(3, 0.66 + (i - 5) * 0.1), 0.4, { x: -20 }, { x: 0 });
+      // L4 写解释 → JSON → 工具对比
+      IN("#me-thl", at(4, 0), 0.3);
+      for (let i = 1; i < 8; i++) tl.to("#me-thl", { attr: { y: 322 + i * 62 }, duration: 0.25, ease: "power2.inOut" }, at(4, 0.02 + i * 0.035));
+      IN("#me-json", at(4, 0.05), 0.5);
+      IN("#me-jn", at(4, 0.22), 0.5);
+      OUT("#me-thl", at(4, 0.32), 0.3);
+      ARROW("#me-ja", at(4, 0.36), 0.4);
+      IN("#me-tool", at(4, 0.4), 0.5);
+      MARK.forEach((m, i) => IN("#me-m" + i, at(4, 0.5 + i * 0.03), 0.3, { y: -10 }, { y: 0 }));
+      IN("#me-sum", at(4, 0.7), 0.5);
+      IN("#me-base", at(4, 0.82), 0.6, { y: 20 }, { y: 0 });
+
+      tl.to("#me-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#me-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["metric"] = tl;
+    })();
+  </script>
+</template>

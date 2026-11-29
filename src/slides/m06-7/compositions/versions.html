@@ -1,0 +1,179 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 versions，id 前缀 ve- -->
+  <div id="root" data-composition-id="versions" data-duration="74.04" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ve-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ve-all">
+        <g id="ve-cols">
+          <rect id="ve-p1" class="h" x="120" y="300" width="820" height="430" rx="18" fill="#161a22" stroke="#4a505c" stroke-width="2.5"/>
+          <rect id="ve-p2" class="h" x="980" y="300" width="820" height="430" rx="18" fill="#13212b" stroke="#58C4DD" stroke-width="2.5"/>
+          <text id="ve-h1" class="h" x="530" y="268" font-size="48" font-weight="700" fill="#e8e6df" text-anchor="middle">v1</text>
+          <text id="ve-h2" class="h" x="1390" y="268" font-size="48" font-weight="700" fill="#58C4DD" text-anchor="middle">v2（2025-12）</text>
+          <path id="ve-evo" class="dr h" pathLength="1" d="M590 252 L1196 252" stroke="#c8ced8" stroke-width="3.5" fill="none" marker-end="url(#ve-arr)"/>
+          <text id="ve-evol" class="h" x="890" y="226" font-size="30" fill="#c8ced8" text-anchor="middle">演进中</text>
+          <circle id="ve-evd" data-b="600 252" class="h" cx="600" cy="252" r="9" fill="#58C4DD"/>
+          <rect id="ve-hl" x="132" y="340" width="1656" height="46" rx="8" fill="#58C4DD" opacity="0"/>
+          <g id="ve-r1" class="h"><text class="mono" x="160" y="374" font-size="30" fill="#c8ced8">X-PAYMENT</text><text class="mono" x="960" y="374" font-size="30" fill="#c8ced8" text-anchor="middle">→</text><text class="mono" x="1020" y="374" font-size="30" fill="#58C4DD">PAYMENT-SIGNATURE</text></g>
+          <g id="ve-r2" class="h"><text class="mono" x="160" y="454" font-size="30" fill="#c8ced8">X-PAYMENT-RESPONSE</text><text class="mono" x="960" y="454" font-size="30" fill="#c8ced8" text-anchor="middle">→</text><text class="mono" x="1020" y="454" font-size="30" fill="#58C4DD">PAYMENT-RESPONSE</text></g>
+          <g id="ve-r3" class="h"><text x="160" y="534" font-size="30" fill="#c8ced8">402 响应体</text><text class="mono" x="960" y="534" font-size="30" fill="#c8ced8" text-anchor="middle">→</text><text class="mono" x="1020" y="534" font-size="30" fill="#58C4DD">PAYMENT-REQUIRED</text><text x="1324" y="534" font-size="30" fill="#e8e6df">响应头</text></g>
+          <g id="ve-r4" class="h"><text class="mono" x="160" y="614" font-size="30" fill="#c8ced8">maxAmountRequired</text><text class="mono" x="960" y="614" font-size="30" fill="#c8ced8" text-anchor="middle">→</text><text class="mono" x="1020" y="614" font-size="30" fill="#58C4DD">amount</text></g>
+          <g id="ve-r5" class="h"><text class="mono" x="160" y="694" font-size="30" fill="#c8ced8">&quot;base&quot;</text><text class="mono" x="960" y="694" font-size="30" fill="#c8ced8" text-anchor="middle">→</text><text class="mono" x="1020" y="694" font-size="30" fill="#58C4DD">&quot;eip155:8453&quot;</text><text x="1270" y="694" font-size="30" fill="#e8e6df">（CAIP-2）</text></g>
+        </g>
+        <g id="ve-bad">
+          <g id="ve-b1" class="h"><rect x="120" y="780" width="500" height="120" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="3"/><text class="mono" x="150" y="830" font-size="32" font-weight="700" fill="#F0B90B">exact</text><text x="150" y="876" font-size="28" fill="#e8e6df">精确金额</text></g>
+          <g id="ve-b2" class="h"><rect x="660" y="780" width="580" height="120" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="3"/><text class="mono" x="690" y="830" font-size="32" font-weight="700" fill="#F0B90B">upto</text><text x="690" y="876" font-size="28" fill="#e8e6df">先授权上限，按用量结算</text></g>
+          <g id="ve-b3" class="h"><rect x="1280" y="780" width="520" height="120" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="3"/><text class="mono" x="1310" y="830" font-size="32" font-weight="700" fill="#F0B90B">batch-settlement</text><text x="1310" y="876" font-size="28" fill="#e8e6df">高频 · 支付通道</text></g>
+          <text id="ve-n2" class="h" x="1214" y="830" font-size="28" font-weight="700" fill="#83C167" text-anchor="end">v2 新增</text>
+          <text id="ve-n3" class="h" x="1774" y="876" font-size="28" font-weight="700" fill="#83C167" text-anchor="end">v2 新增</text>
+        </g>
+        <g id="ve-net">
+          <g id="ve-fac" class="h"><rect id="ve-facr" x="420" y="480" width="400" height="160" rx="18" fill="#142016" stroke="#83C167" stroke-width="3.5"/><text x="620" y="552" font-size="40" font-weight="700" fill="#83C167" text-anchor="middle">Facilitator</text><text x="620" y="602" font-size="28" fill="#e8e6df" text-anchor="middle">Coinbase CDP</text></g>
+          <g id="ve-oth" class="h"><rect x="420" y="760" width="400" height="90" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" stroke-dasharray="10 7"/><text x="620" y="817" font-size="30" fill="#c8ced8" text-anchor="middle">其他 Facilitator</text></g>
+          <text id="ve-tag" class="h" x="1840" y="200" font-size="28" fill="#c8ced8" text-anchor="end">举例 · 截至 2026-11 · 以官方为准</text>
+          <path id="ve-ln1" class="dr" pathLength="1" d="M824 560 L1176 322" stroke="#58C4DD" stroke-width="3" fill="none"/>
+          <g id="ve-s1" class="h"><rect id="ve-sr1" x="1180" y="280" width="300" height="84" rx="14" fill="#13212b" stroke="#58C4DD" stroke-width="3"/><text x="1330" y="333" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">Base</text></g>
+          <path id="ve-ln2" class="dr" pathLength="1" d="M824 560 L1176 442" stroke="#58C4DD" stroke-width="3" fill="none"/>
+          <g id="ve-s2" class="h"><rect id="ve-sr2" x="1180" y="400" width="300" height="84" rx="14" fill="#13212b" stroke="#58C4DD" stroke-width="3"/><text x="1330" y="453" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">Polygon</text></g>
+          <path id="ve-ln3" class="dr" pathLength="1" d="M824 560 L1176 562" stroke="#58C4DD" stroke-width="3" fill="none"/>
+          <g id="ve-s3" class="h"><rect id="ve-sr3" x="1180" y="520" width="300" height="84" rx="14" fill="#13212b" stroke="#58C4DD" stroke-width="3"/><text x="1330" y="573" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">Arbitrum</text></g>
+          <path id="ve-ln4" class="dr" pathLength="1" d="M824 560 L1176 682" stroke="#58C4DD" stroke-width="3" fill="none"/>
+          <g id="ve-s4" class="h"><rect id="ve-sr4" x="1180" y="640" width="300" height="84" rx="14" fill="#13212b" stroke="#58C4DD" stroke-width="3"/><text x="1330" y="693" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">Solana</text></g>
+          <path id="ve-ln5" class="dr" pathLength="1" d="M824 560 L1176 802" stroke="#8a8f99" stroke-width="3" fill="none"/>
+          <g id="ve-s5" class="h"><rect id="ve-sr5" x="1180" y="760" width="300" height="84" rx="14" fill="#13212b" stroke="#8a8f99" stroke-width="3"/><text x="1330" y="813" font-size="32" font-weight="700" fill="#c8ced8" text-anchor="middle">……</text></g>
+          <g id="ve-sup" class="h"><rect x="450" y="390" width="340" height="62" rx="31" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text class="mono" x="620" y="432" font-size="30" fill="#58C4DD" text-anchor="middle">GET /supported</text></g>
+          <g id="ve-ban" class="h"><rect x="460" y="928" width="1000" height="72" rx="14" fill="#2a1c10" stroke="#FF862F" stroke-width="3"/><text x="960" y="976" font-size="34" font-weight="700" fill="#FF862F" text-anchor="middle">实现前以官方仓库最新规范为准</text></g>
+        </g>
+        <g id="ve-code" class="h">
+          <rect x="80" y="220" width="1250" height="560" rx="16" fill="#161a22" stroke="#4a505c" stroke-width="2.5"/>
+          <text x="1310" y="258" font-size="28" fill="#c8ced8" text-anchor="end">v1 写法 · 示意</text>
+          <rect id="ve-chl" x="92" y="0" width="1226" height="40" rx="6" fill="#58C4DD" opacity="0"/>
+          <text class="mono" x="110" y="290" font-size="28" fill="#e8e6df" xml:space="preserve">const first = await fetch(url);</text>
+          <text class="mono" x="110" y="331" font-size="28" fill="#e8e6df" xml:space="preserve">if (first.status !== 402) return first;</text>
+          <text class="mono" x="110" y="372" font-size="28" fill="#e8e6df" xml:space="preserve">const body = await first.json();</text>
+          <text class="mono" x="110" y="413" font-size="28" fill="#e8e6df" xml:space="preserve">const req = body.accepts?.find(a =&gt;</text>
+          <text class="mono" x="110" y="454" font-size="28" fill="#e8e6df" xml:space="preserve">  a.scheme === &quot;exact&quot; &amp;&amp; a.network === &quot;base&quot;);</text>
+          <text class="mono" x="110" y="495" font-size="28" fill="#e8e6df">if (!req) throw new Error(&quot;</text><text x="564" y="495" font-size="28" fill="#e8e6df">没有支持的支付方式</text><text class="mono" x="816" y="495" font-size="28" fill="#e8e6df">&quot;);</text>
+          <text class="mono" x="110" y="536" font-size="28" fill="#e8e6df" xml:space="preserve">const amount = BigInt(req.maxAmountRequired);</text>
+          <text class="mono" x="110" y="577" font-size="28" fill="#e8e6df" xml:space="preserve">budget.assert({ payTo: req.payTo, asset: req.asset,</text>
+          <text class="mono" x="110" y="618" font-size="28" fill="#e8e6df" xml:space="preserve">  amount, host: new URL(url).host });</text>
+          <text class="mono" x="110" y="659" font-size="28" fill="#e8e6df" xml:space="preserve">const header = await sign(req);</text>
+          <text class="mono" x="110" y="700" font-size="28" fill="#e8e6df" xml:space="preserve">const paid = await fetch(url, { headers: { &quot;X-PAYMENT&quot;: header } });</text>
+          <text class="mono" x="110" y="741" font-size="28" fill="#e8e6df" xml:space="preserve">if (paid.ok) budget.record(req.payTo, amount, …);</text>
+        </g>
+        <text id="ve-k1" class="h ve-k" x="1370" y="434" font-size="28" font-weight="700" fill="#58C4DD">找支付方式</text>
+        <text id="ve-k2" class="h ve-k" x="1370" y="598" font-size="28" font-weight="700" fill="#FF862F">超限就抛错</text>
+        <text id="ve-k3" class="h ve-k" x="1370" y="659" font-size="28" font-weight="700" fill="#F0B90B">通过才签名</text>
+        <text id="ve-k4" class="h ve-k" x="1370" y="700" font-size="28" font-weight="700" fill="#58C4DD">再请求一次</text>
+        <text id="ve-k5" class="h ve-k" x="1370" y="741" font-size="28" font-weight="700" fill="#83C167">成功后记账</text>
+        <g id="ve-ord">
+          <g id="ve-oc" class="h"><rect x="1400" y="250" width="420" height="84" rx="14" fill="#2a1c10" stroke="#FF862F" stroke-width="3"/><text class="mono" x="1610" y="304" font-size="30" font-weight="700" fill="#FF862F" text-anchor="middle">budget.assert</text></g>
+          <path id="ve-oa" class="dr h" pathLength="1" d="M1600 346 L1600 462" stroke="#FF862F" stroke-width="6" fill="none" marker-end="url(#ve-arr)"/>
+          <g id="ve-oal" class="h"><text x="1652" y="398" font-size="30" font-weight="700" fill="#FF862F">先检查</text><text x="1652" y="440" font-size="30" font-weight="700" fill="#FF862F">后签名</text></g>
+          <g id="ve-os" class="h"><rect x="1400" y="484" width="420" height="84" rx="14" fill="#2a2410" stroke="#F0B90B" stroke-width="3"/><text class="mono" x="1610" y="538" font-size="30" font-weight="700" fill="#F0B90B" text-anchor="middle">sign(req)</text></g>
+          <g id="ve-mod" class="h">
+            <rect x="1420" y="640" width="110" height="84" rx="20" fill="#1c2029" stroke="#8a8f99" stroke-width="3.5"/>
+            <circle cx="1452" cy="676" r="9" fill="#8a8f99"/><circle cx="1498" cy="676" r="9" fill="#8a8f99"/>
+            <text x="1475" y="770" font-size="28" fill="#c8ced8" text-anchor="middle">模型</text>
+          </g>
+          <rect id="ve-mask" class="h" x="1406" y="626" width="138" height="112" rx="22" fill="#4a505c" opacity="0.85"/>
+          <text id="ve-modl" class="h" x="1570" y="694" font-size="32" font-weight="700" fill="#c8ced8">不决定金额</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const PULSE = (s, t, n = 1, o = 0.4, d = 0.8) => tl.to(s, { opacity: o, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t);
+      const GLOW = (s, t, n = 1, w = 6, w0 = 3, d = 0.8) => { tl.fromTo(s, { attr: { "stroke-width": w0 } }, { attr: { "stroke-width": w }, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut", immediateRender: false }, t); tl.to(s, { opacity: 0.45, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t); };
+      const SHAKE = (s, t, n = 4, a = 6) => tl.to(s, { x: a, duration: 0.05, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t);
+      const MOVE = (s, x1, y1, x2, y2, t, d = 1, n = 1) => {
+        const b = (document.querySelector(s).getAttribute("data-b") || "0 0").split(" ").map(Number);
+        x1 -= b[0]; x2 -= b[0]; y1 -= b[1]; y2 -= b[1];
+        tl.fromTo(s, { x: x1, y: y1 }, { x: x2, y: y2, duration: d, ease: "power1.inOut", repeat: n - 1, immediateRender: false }, t);
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.15, immediateRender: false }, t);
+        tl.to(s, { opacity: 0, duration: 0.15 }, t + d * n - 0.15);
+      };
+      const TO = (s, t, v, d = 0.4) => tl.to(s, { duration: d, ease: "power2.inOut", ...v }, t);
+      const POP = (s, t, ox, oy, d = 0.5) => IN(s, t, d, { scale: 0.6, svgOrigin: ox + " " + oy }, { scale: 1, svgOrigin: ox + " " + oy, ease: "back.out(1.8)" });
+      const HL = (k, t, c = "#58C4DD") => tl.to("#ve-hl", { attr: { y: 340 + k * 80 }, fill: c, opacity: 0.15, duration: 0.3, ease: "power2.inOut" }, t);
+      const CH = (k, t, c = "#58C4DD", n = 1) => tl.to("#ve-chl", { attr: { y: 290 + k * 41 - 30, height: 40 * n + (n - 1) }, fill: c, opacity: 0.15, duration: 0.3, ease: "power2.inOut" }, t);
+      // L0 v1 → v2
+      IN("#ve-p1, #ve-h1", at(0, 0.05), 0.5);
+      IN("#ve-p2, #ve-h2", at(0, 0.2), 0.5);
+      ARROW("#ve-evo", at(0, 0.4), 0.6); IN("#ve-evol", at(0, 0.45), 0.4);
+      MOVE("#ve-evd", 600, 252, 1180, 252, at(0, 0.6), 1.0);
+      // L1 三个头字段
+      GLOW("#ve-p2", at(1, 0.05), 1, 6, 2.5);
+      IN("#ve-r1", at(1, 0.22), 0.4, { x: -12 }, { x: 0 }); HL(0, at(1, 0.22));
+      IN("#ve-r2", at(1, 0.52), 0.4, { x: -12 }, { x: 0 }); HL(1, at(1, 0.52));
+      IN("#ve-r3", at(1, 0.76), 0.4, { x: -12 }, { x: 0 }); HL(2, at(1, 0.76));
+      PULSE("#ve-r3", at(1, 0.92), 1, 0.5, 0.35);
+      // L2 amount + CAIP-2
+      IN("#ve-r4", at(2, 0.05), 0.4, { x: -12 }, { x: 0 }); HL(3, at(2, 0.05));
+      IN("#ve-r5", at(2, 0.42), 0.4, { x: -12 }, { x: 0 }); HL(4, at(2, 0.42));
+      PULSE("#ve-r5", at(2, 0.8), 1, 0.5, 0.35);
+      // L3 方案
+      tl.to("#ve-hl", { opacity: 0, duration: 0.3 }, at(3, 0.0));
+      IN("#ve-b1", at(3, 0.03), 0.4, { y: 16 }, { y: 0 });
+      IN("#ve-b2", at(3, 0.18), 0.4, { y: 16 }, { y: 0 }); IN("#ve-n2", at(3, 0.3), 0.3);
+      IN("#ve-b3", at(3, 0.58), 0.4, { y: 16 }, { y: 0 }); IN("#ve-n3", at(3, 0.7), 0.3);
+      // L4 Facilitator 网络
+      OUT("#ve-cols, #ve-bad", at(4, 0.0), 0.45);
+      IN("#ve-fac", at(4, 0.05), 0.5, { scale: 0.85, svgOrigin: "620 560" }, { scale: 1, svgOrigin: "620 560" });
+      IN("#ve-oth", at(4, 0.18), 0.5, { y: 16 }, { y: 0 });
+      IN("#ve-tag", at(4, 0.36), 0.5);
+      for (let k = 1; k <= 5; k++) { DRAW("#ve-ln" + k, at(4, 0.5 + k * 0.07), 0.5); IN("#ve-s" + k, at(4, 0.53 + k * 0.07), 0.4, { x: -16 }, { x: 0 }); }
+      // L5 /supported
+      POP("#ve-sup", at(5, 0.05), 620, 421);
+      for (let k = 1; k <= 4; k++) GLOW("#ve-sr" + k, at(5, 0.14 + k * 0.07), 1, 7, 3, 0.3);
+      IN("#ve-ban", at(5, 0.55), 0.5, { y: 16 }, { y: 0 });
+      GLOW("#ve-ban rect", at(5, 0.86), 1, 6, 3);
+      // L6 代码骨架
+      OUT("#ve-net", at(6, 0.0), 0.45);
+      IN("#ve-code", at(6, 0.04), 0.5, { y: 20 }, { y: 0 });
+      CH(1, at(6, 0.13), "#F0B90B");
+      CH(3, at(6, 0.2), "#58C4DD", 3); IN("#ve-k1", at(6, 0.21), 0.3);
+      CH(7, at(6, 0.3), "#FF862F", 2); IN("#ve-k2", at(6, 0.36), 0.3);
+      CH(9, at(6, 0.46), "#F0B90B"); IN("#ve-k3", at(6, 0.47), 0.3);
+      CH(10, at(6, 0.52), "#58C4DD"); IN("#ve-k4", at(6, 0.53), 0.3);
+      CH(11, at(6, 0.59), "#83C167"); IN("#ve-k5", at(6, 0.6), 0.3);
+      OUT(".ve-k", at(6, 0.67), 0.3);
+      CH(7, at(6, 0.68), "#FF862F", 3);
+      IN("#ve-oc", at(6, 0.7), 0.4, { y: -12 }, { y: 0 });
+      ARROW("#ve-oa", at(6, 0.74), 0.5); IN("#ve-oal", at(6, 0.76), 0.4);
+      IN("#ve-os", at(6, 0.79), 0.4, { y: 12 }, { y: 0 });
+      IN("#ve-mod", at(6, 0.84), 0.4);
+      IN("#ve-mask", at(6, 0.88), 0.3, {}, { opacity: 0.85 });
+      IN("#ve-modl", at(6, 0.9), 0.4);
+
+      tl.to("#ve-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["versions"] = tl;
+    })();
+  </script>
+</template>

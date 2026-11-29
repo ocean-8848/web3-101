@@ -1,0 +1,170 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 fsm，id 前缀 fs- -->
+  <div id="root" data-composition-id="fsm" data-duration="57.32" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="fs-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="fs-arrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="fs-arro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+        <marker id="fs-arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+      </defs>
+      <g id="fs-all">
+                <g id="fs-cr" class="h"><rect id="fs-cr-r" x="120" y="250" width="180" height="70" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="3"/><text x="210.0" y="296" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">已创建</text></g>
+        <g id="fs-sim" class="h"><rect id="fs-sim-r" x="420" y="250" width="200" height="70" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="520.0" y="296" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">模拟中</text></g>
+        <g id="fs-ev" class="h"><rect id="fs-ev-r" x="780" y="250" width="220" height="70" rx="16" fill="#161a22" stroke="#B48EF0" stroke-width="3"/><text x="890.0" y="296" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">策略评估</text></g>
+        <g id="fs-rv" class="h"><rect id="fs-rv-r" x="1200" y="250" width="240" height="70" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="3"/><text x="1320.0" y="296" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">待人工确认</text></g>
+        <g id="fs-ex" class="h"><rect id="fs-ex-r" x="1620" y="250" width="180" height="70" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="3"/><text x="1710.0" y="296" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">已过期</text></g>
+        <g id="fs-rj" class="h"><rect id="fs-rj-r" x="420" y="470" width="200" height="70" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="520.0" y="516" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">已拒绝</text></g>
+        <g id="fs-sg" class="h"><rect id="fs-sg-r" x="780" y="690" width="220" height="70" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/><text x="890.0" y="736" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">签名中</text></g>
+        <g id="fs-sb" class="h"><rect id="fs-sb-r" x="1200" y="690" width="240" height="70" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="1320.0" y="736" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">已提交</text></g>
+        <g id="fs-ok" class="h"><rect id="fs-ok-r" x="1620" y="690" width="180" height="70" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/><text x="1710.0" y="736" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">已上链</text></g>
+        <g id="fs-fl" class="h"><rect id="fs-fl-r" x="1200" y="860" width="240" height="70" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="1320.0" y="906" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">执行失败</text></g>
+        <path id="fs-e1" class="dr h" pathLength="1" d="M300 285 L414 285" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#fs-arr)"/>
+        <path id="fs-e2" class="dr h" pathLength="1" d="M520 320 L520 464" fill="none" stroke="#FC6255" stroke-width="3" marker-end="url(#fs-arrr)"/>
+        <path id="fs-e3" class="dr h" pathLength="1" d="M620 285 L774 285" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#fs-arr)"/>
+        <path id="fs-e4" class="dr h" pathLength="1" d="M830 320 L627 491" fill="none" stroke="#FC6255" stroke-width="3" marker-end="url(#fs-arrr)"/>
+        <path id="fs-e5" class="dr h" pathLength="1" d="M890 320 L890 684" fill="none" stroke="#83C167" stroke-width="3" marker-end="url(#fs-arrg)"/>
+        <path id="fs-e6" class="dr h" pathLength="1" d="M1000 285 L1194 285" fill="none" stroke="#FF9F43" stroke-width="3" marker-end="url(#fs-arro)"/>
+        <path id="fs-e7" class="dr h" pathLength="1" d="M1440 285 L1614 285" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#fs-arr)"/>
+        <path id="fs-e8" class="dr h" pathLength="1" d="M1320 320 L1320 440 L560 440 L560 326" fill="none" stroke="#FF9F43" stroke-width="4" marker-end="url(#fs-arro)"/>
+        <path id="fs-e9" class="dr h" pathLength="1" d="M780 725 L520 725 L520 546" fill="none" stroke="#FC6255" stroke-width="3" marker-end="url(#fs-arrr)"/>
+        <path id="fs-e10" class="dr h" pathLength="1" d="M1000 725 L1194 725" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#fs-arr)"/>
+        <path id="fs-e11" class="dr h" pathLength="1" d="M1440 725 L1614 725" fill="none" stroke="#83C167" stroke-width="3" marker-end="url(#fs-arrg)"/>
+        <path id="fs-e12" class="dr h" pathLength="1" d="M1320 760 L1320 854" fill="none" stroke="#FC6255" stroke-width="3" marker-end="url(#fs-arrr)"/>
+        <text id="fs-l2" class="h" x="506" y="405" font-size="28" fill="#FC6255" text-anchor="end">revert / 资产异常</text>
+        <text id="fs-l3" class="h" x="697" y="270" font-size="28" fill="#e8e6df" text-anchor="middle">成功</text>
+        <text id="fs-l4" class="h mono" x="800" y="395" font-size="28" fill="#FC6255" text-anchor="start">DENY</text>
+        <text id="fs-l5" class="h mono" x="906" y="560" font-size="28" fill="#83C167" text-anchor="start">ALLOW</text>
+        <text id="fs-l6" class="h mono" x="1100" y="270" font-size="28" fill="#FF9F43" text-anchor="middle">REVIEW</text>
+        <text id="fs-l7" class="h" x="1710" y="364" font-size="28" fill="#b8c0cc" text-anchor="middle">10 分钟 / 用户拒绝</text>
+        <text id="fs-l8" class="h" x="1030" y="420" font-size="30" fill="#FF9F43" text-anchor="start">批准后重新模拟</text>
+        <text id="fs-l9" class="h" x="560" y="705" font-size="28" fill="#FC6255" text-anchor="start">复核失败</text>
+        <text id="fs-l10" class="h" x="1100" y="705" font-size="28" fill="#e8e6df" text-anchor="middle">Bundler 接受</text>
+        <text id="fs-l11" class="h" x="1710" y="800" font-size="28" fill="#83C167" text-anchor="middle">回执 success</text>
+        <text id="fs-l12" class="h" x="1306" y="820" font-size="28" fill="#FC6255" text-anchor="end">回执失败 / 超时作废</text>
+        <g id="fs-chart" class="h">
+          <line x1="1080" y1="550" x2="1260" y2="550" stroke="#3a3f4a" stroke-width="2"/>
+          <polyline id="fs-pl" class="dr" pathLength="1" points="1080,520 1110,512 1140,526 1170,500 1200,506 1230,478 1260,470" fill="none" stroke="#FF9F43" stroke-width="3.5"/>
+        </g>
+        <text id="fs-pt" class="h" x="1080" y="600" font-size="30" fill="#FF9F43">价格变了</text>
+        <path id="fs-cn" class="dr h" pathLength="1" d="M1445 690 L1505 520" fill="none" stroke="#FF9F43" stroke-width="2.5"/>
+        <g id="fs-hg" class="h">
+          <g id="fs-hgi"><path d="M1522 474 h28 l-14 18 l14 18 h-28 l14 -18 z" fill="none" stroke="#FF9F43" stroke-width="3"/></g>
+          <text x="1564" y="505" font-size="28" fill="#FF9F43">5 分钟无回执</text>
+        </g>
+        <g id="fs-q1" class="h"><path d="M1522 551 h30" stroke="#83C167" stroke-width="3"/><path d="M1546 545 l8 6 l-8 6" fill="none" stroke="#83C167" stroke-width="3"/><text x="1566" y="561" font-size="28" fill="#83C167">查 Bundler</text></g>
+        <g id="fs-q2" class="h"><path d="M1522 601 h30" stroke="#83C167" stroke-width="3"/><path d="M1546 595 l8 6 l-8 6" fill="none" stroke="#83C167" stroke-width="3"/><text x="1566" y="611" font-size="28" fill="#83C167">查链上，再决定</text></g>
+        <g id="fs-rs" class="h"><text x="1566" y="661" font-size="28" fill="#FC6255">直接重发</text></g>
+        <line id="fs-rsx" class="dr h" pathLength="1" x1="1560" y1="651" x2="1684" y2="651" stroke="#FC6255" stroke-width="4"/>
+        <g id="fs-au" class="h">
+          <text x="120" y="1005" font-size="28" fill="#58C4DD">审计日志</text>
+          <line x1="246" y1="995" x2="800" y2="995" stroke="#2a3a44" stroke-width="2"/>
+        </g>
+        <rect id="fs-b0" class="h" x="262" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b1" class="h" x="308" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b2" class="h" x="354" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b3" class="h" x="400" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b4" class="h" x="446" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b5" class="h" x="492" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b6" class="h" x="538" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b7" class="h" x="584" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b8" class="h" x="630" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b9" class="h" x="676" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b10" class="h" x="722" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <rect id="fs-b11" class="h" x="768" y="980" width="36" height="30" rx="5" fill="#58C4DD" fill-opacity="0.35" stroke="#58C4DD" stroke-width="2"/>
+        <g id="fs-card" class="h">
+          <rect x="130" y="760" width="250" height="96" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
+          <text class="mono" x="150" y="798" font-size="28" fill="#e8e6df">intent</text>
+          <text class="mono" x="150" y="838" font-size="28" fill="#58C4DD">version <tspan id="fs-ver">3</tspan></text>
+        </g>
+        <g id="fs-p1" class="h"><circle cx="190" cy="630" r="32" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/><text class="mono" x="190" y="640" font-size="28" fill="#e8e6df" text-anchor="middle">P1</text></g>
+        <g id="fs-p2o" class="h"><g id="fs-p2"><circle id="fs-p2c" cx="320" cy="630" r="32" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/><text class="mono" x="320" y="640" font-size="28" fill="#e8e6df" text-anchor="middle">P2</text></g></g>
+        <path id="fs-pa1" class="dr h" pathLength="1" d="M190 666 L190 752" stroke="#83C167" stroke-width="3" fill="none" marker-end="url(#fs-arrg)"/>
+        <path id="fs-pa2" class="dr h" pathLength="1" d="M320 666 L320 752" stroke="#FC6255" stroke-width="3" fill="none" marker-end="url(#fs-arrr)"/>
+        <text id="fs-ol" class="h" x="130" y="905" font-size="28" fill="#58C4DD">乐观锁：版本不对就失败</text>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      /*ANIM*/
+const PULSE = (s, t, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+const NODE = (k, t) => IN(`#fs-${k}`, t, 0.5, { scale: 0.85, svgOrigin: nodeC[k] }, { scale: 1, svgOrigin: nodeC[k] });
+const nodeC = { cr: "210 285", sim: "520 285", ev: "890 285", rv: "1320 285", ex: "1710 285", rj: "520 505", sg: "890 725", sb: "1320 725", ok: "1710 725", fl: "1320 895" };
+// L0
+NODE("cr", at(0, 0.0));
+ARROW("#fs-e1", at(0, 0.12), 0.5); NODE("sim", at(0, 0.16));
+PULSE("#fs-sim-r", at(0, 0.32), { strokeWidth: 6 });
+ARROW("#fs-e2", at(0, 0.5), 0.5); NODE("rj", at(0, 0.54)); IN("#fs-l2", at(0, 0.56), 0.4);
+PULSE("#fs-rj-r", at(0, 0.68), { strokeWidth: 6 });
+ARROW("#fs-e3", at(0, 0.8), 0.5); IN("#fs-l3", at(0, 0.82), 0.4); NODE("ev", at(0, 0.85));
+// L1
+PULSE("#fs-ev-r", at(1, 0.0), { strokeWidth: 6 });
+ARROW("#fs-e4", at(1, 0.15), 0.5); IN("#fs-l4", at(1, 0.2), 0.4); PULSE("#fs-rj-r", at(1, 0.25), { strokeWidth: 6 });
+ARROW("#fs-e5", at(1, 0.42), 0.6); IN("#fs-l5", at(1, 0.48), 0.4); NODE("sg", at(1, 0.5));
+ARROW("#fs-e6", at(1, 0.72), 0.5); IN("#fs-l6", at(1, 0.75), 0.4); NODE("rv", at(1, 0.78));
+// L2
+ARROW("#fs-e7", at(2, 0.04), 0.5); NODE("ex", at(2, 0.08)); IN("#fs-l7", at(2, 0.1), 0.4);
+ARROW("#fs-e8", at(2, 0.34), 1.0); IN("#fs-l8", at(2, 0.42), 0.5);
+IN("#fs-chart", at(2, 0.58), 0.01); DRAW("#fs-pl", at(2, 0.58), 0.8); IN("#fs-pt", at(2, 0.66), 0.4);
+PULSE("#fs-e8", at(2, 0.84), { strokeWidth: 8 });
+PULSE("#fs-sim-r", at(2, 0.88), { strokeWidth: 6 });
+// L3
+ARROW("#fs-e9", at(3, 0.06), 0.6); IN("#fs-l9", at(3, 0.12), 0.4);
+ARROW("#fs-e10", at(3, 0.3), 0.5); NODE("sb", at(3, 0.34)); IN("#fs-l10", at(3, 0.36), 0.4);
+ARROW("#fs-e11", at(3, 0.56), 0.5); NODE("ok", at(3, 0.6)); IN("#fs-l11", at(3, 0.62), 0.4);
+ARROW("#fs-e12", at(3, 0.8), 0.5); NODE("fl", at(3, 0.84)); IN("#fs-l12", at(3, 0.86), 0.4);
+// L4
+DRAW("#fs-cn", at(4, 0.02), 0.5); IN("#fs-cn", at(4, 0.02), 0.01);
+IN("#fs-hg", at(4, 0.08), 0.4);
+tl.to("#fs-hgi", { rotation: 180, svgOrigin: "1536 492", duration: 0.6, ease: "power2.inOut" }, at(4, 0.2));
+IN("#fs-q1", at(4, 0.32), 0.4, { x: -16 }, { x: 0 });
+IN("#fs-q2", at(4, 0.46), 0.4, { x: -16 }, { x: 0 });
+IN("#fs-rs", at(4, 0.64), 0.4); IN("#fs-rsx", at(4, 0.74), 0.01); DRAW("#fs-rsx", at(4, 0.74), 0.4);
+tl.to("#fs-hgi", { rotation: 360, svgOrigin: "1536 492", duration: 0.6, ease: "power2.inOut" }, at(4, 0.86));
+// L5 audit + optimistic lock
+IN("#fs-au", at(5, 0.0), 0.4);
+["e1","e3","e6","e8","e5","e10","e11","e2","e4","e7","e9","e12"].forEach((e, k) => {
+  const t = at(5, 0.02) + k * 0.36;
+  tl.to(`#fs-${e}`, { strokeWidth: 8, duration: 0.18, yoyo: true, repeat: 1 }, t);
+  IN(`#fs-b${k}`, t + 0.1, 0.25, { x: 20 }, { x: 0 });
+});
+IN("#fs-card", at(5, 0.2), 0.4);
+IN("#fs-p1, #fs-p2o", at(5, 0.32), 0.4);
+ARROW("#fs-pa1", at(5, 0.45), 0.4); ARROW("#fs-pa2", at(5, 0.47), 0.4);
+COUNT("#fs-ver", 3, 4, at(5, 0.56), 0.3);
+tl.to("#fs-pa2", { opacity: 0, duration: 0.3 }, at(5, 0.62));
+tl.to("#fs-p2", { y: -24, duration: 0.3, ease: "power2.out" }, at(5, 0.62));
+tl.to("#fs-p2c", { stroke: "#FC6255", duration: 0.2 }, at(5, 0.62));
+IN("#fs-ol", at(5, 0.7), 0.4);
+      /*ENDANIM*/
+
+      tl.to("#fs-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["fsm"] = tl;
+    })();
+  </script>
+</template>

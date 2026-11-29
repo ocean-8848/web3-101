@@ -1,0 +1,165 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 dca，id 前缀 dc- -->
+  <div id="root" data-composition-id="dca" data-duration="38.83" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="dc-arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+        <marker id="dc-arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+        <marker id="dc-arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="dc-arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+        <marker id="dc-arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="dc-arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker>
+        <marker id="dc-arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b8c0cc" /></marker>
+        <marker id="dc-arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+      </defs>
+      <g id="dc-all">
+        <g id="dc-clk" class="h">
+          <circle cx="1770" cy="128" r="52" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+          <g id="dc-hand"><line x1="1770" y1="128" x2="1770" y2="88" stroke="#F0B90B" stroke-width="5" stroke-linecap="round" /></g>
+          <circle cx="1770" cy="128" r="5" fill="#F0B90B" />
+          <text x="1696" y="138" font-size="30" fill="#e8e6df" text-anchor="end">每分钟扫描</text>
+        </g>
+        <rect id="dc-sp" class="h" x="80" y="220" width="1060" height="273.0" rx="16" fill="#161a22" stroke="#4a505c" stroke-width="2" />
+        <rect id="dc-shl" class="h" x="86" y="233.4" width="1048" height="40.6" rx="6" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-opacity="0.5" stroke-width="1.5" />
+        <g id="dc-st" class="h mono">
+          <text id="dc-sl0" x="104" y="260.0" font-size="28" fill="#e8e6df">UPDATE dca_plan</text>
+          <text id="dc-sl1" x="104" y="300.6" font-size="28" fill="#e8e6df">   SET next_run_at = next_run_at + interval '10 minutes'</text>
+          <text id="dc-sl2" x="104" y="341.2" font-size="28" fill="#e8e6df"> WHERE id IN (SELECT id FROM dca_plan</text>
+          <text id="dc-sl3" x="104" y="381.8" font-size="28" fill="#e8e6df">   WHERE status = 'active' AND next_run_at &lt;= now()</text>
+          <text id="dc-sl4" x="104" y="422.4" font-size="28" fill="#e8e6df">   ORDER BY next_run_at LIMIT 20 FOR UPDATE SKIP LOCKED)</text>
+          <text id="dc-sl5" x="104" y="463.0" font-size="28" fill="#e8e6df">RETURNING *;</text>
+        </g>
+        <rect id="dc-tp" class="h" x="80" y="540" width="1060" height="232.4" rx="16" fill="#161a22" stroke="#4a505c" stroke-width="2" />
+        <rect id="dc-thl" class="h" x="86" y="553.4" width="1048" height="40.6" rx="6" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-opacity="0.5" stroke-width="1.5" />
+        <g id="dc-tt" class="h mono">
+          <text id="dc-tl0" x="104" y="580.0" font-size="28" fill="#e8e6df">const requestId = &quot;dca:&quot; + p.id + &quot;:&quot; + p.remaining;</text>
+          <text id="dc-tl1" x="104" y="620.6" font-size="28" fill="#e8e6df">const r = await proposeSwap({ ..., source: &quot;dca&quot;,</text>
+          <text id="dc-tl2" x="104" y="661.2" font-size="28" fill="#e8e6df">  requestId, max_slippage_bps: 50 });</text>
+          <text id="dc-tl3" x="104" y="701.8" font-size="28" fill="#e8e6df">const remaining = r.status === &quot;Rejected&quot;</text>
+          <text id="dc-tl4" x="104" y="742.4" font-size="28" fill="#e8e6df">  ? p.remaining : p.remaining - 1;</text>
+        </g>
+        <g id="dc-inst">
+          <g id="dc-ia" class="h"><rect x="1190" y="250" width="200" height="72" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="1290" y="297" font-size="30" fill="#e8e6df" text-anchor="middle">实例 A</text></g>
+          <g id="dc-ib" class="h"><rect x="1190" y="420" width="200" height="72" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="1290" y="467" font-size="30" fill="#e8e6df" text-anchor="middle">实例 B</text></g>
+          <g id="dc-c1" class="h"><rect id="dc-c1r" x="1520" y="250" width="300" height="72" rx="12" fill="#161a22" stroke="#b8c0cc" stroke-width="3" /><text x="1544" y="297" font-size="30" fill="#e8e6df">计划 1</text></g>
+          <text id="dc-c1t" class="h" x="1800" y="297" font-size="28" fill="#F0B90B" text-anchor="end">+10 分钟</text>
+          <g id="dc-c2" class="h"><rect id="dc-c2r" x="1520" y="420" width="300" height="72" rx="12" fill="#161a22" stroke="#b8c0cc" stroke-width="3" /><text x="1544" y="467" font-size="30" fill="#e8e6df">计划 2</text></g>
+          <text id="dc-c2t" class="h" x="1800" y="467" font-size="28" fill="#F0B90B" text-anchor="end">+10 分钟</text>
+          <line id="dc-aa" class="dr h" pathLength="1" x1="1390" y1="286" x2="1512" y2="286" stroke="#58C4DD" stroke-width="3" marker-end="url(#dc-arrB)" />
+          <path id="dc-ab" class="dr h" pathLength="1" d="M1390 440 L1500 330" fill="none" stroke="#FC6255" stroke-width="3" stroke-dasharray="1" />
+          <line id="dc-ab2" class="dr h" pathLength="1" x1="1390" y1="456" x2="1512" y2="456" stroke="#58C4DD" stroke-width="3" marker-end="url(#dc-arrB)" />
+          <text id="dc-skl" class="h" x="1190" y="560" font-size="28" fill="#FF9F43">已被锁 → 跳过，拿下一张</text>
+        </g>
+        <g id="dc-flow">
+          <g id="dc-rq" class="h"><rect x="1200" y="220" width="320" height="72" rx="12" fill="#161a22" stroke="#F0B90B" stroke-width="3" /><text class="mono" x="1360" y="267" font-size="30" fill="#F0B90B" text-anchor="middle">dca:7:52</text></g>
+          <text id="dc-rql" class="h" x="1540" y="267" font-size="28" fill="#b8c0cc">幂等键（示例）</text>
+          <line id="dc-f1" class="dr h" pathLength="1" x1="1360" y1="292" x2="1360" y2="362" stroke="#e8e6df" stroke-width="3" marker-end="url(#dc-arrW)" />
+          <g id="dc-ps" class="h"><rect x="1200" y="370" width="320" height="72" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text class="mono" x="1360" y="417" font-size="30" fill="#58C4DD" text-anchor="middle">propose-swap</text></g>
+          <g id="dc-ch" class="h"><rect x="1620" y="370" width="220" height="72" rx="12" fill="#161a22" stroke="#FF9F43" stroke-width="3" /><text x="1730" y="417" font-size="30" fill="#FF9F43" text-anchor="middle">对话</text></g>
+          <line id="dc-f2" class="dr h" pathLength="1" x1="1620" y1="406" x2="1528" y2="406" stroke="#FF9F43" stroke-width="3" marker-end="url(#dc-arrO)" />
+          <line id="dc-f3" class="dr h" pathLength="1" x1="1360" y1="442" x2="1360" y2="512" stroke="#e8e6df" stroke-width="3" marker-end="url(#dc-arrW)" />
+          <g id="dc-po" class="h"><rect id="dc-por" x="1200" y="520" width="320" height="72" rx="12" fill="#161a22" stroke="#B48EF0" stroke-width="3" /><text x="1360" y="567" font-size="30" fill="#B48EF0" text-anchor="middle">策略引擎</text></g>
+          <text id="dc-sl" class="h" x="1544" y="567" font-size="28" fill="#F0B90B">滑点上限 50 bps</text>
+          <text id="dc-same" class="h" x="1620" y="340" font-size="28" fill="#b8c0cc">同一入口</text>
+          <text id="dc-rj" class="h" x="1200" y="660" font-size="28" fill="#e8e6df">通过：剩余期数 −1</text>
+          <text id="dc-rj2" class="h" x="1200" y="710" font-size="28" fill="#b8c0cc">被拒：不扣次数</text>
+        </g>
+        <rect id="dc-cc" class="h" x="100" y="250" width="900" height="600" rx="18" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" />
+        <text id="dc-cct" class="h" x="140" y="320" font-size="32" font-weight="700" fill="#F0B90B">算一算</text>
+        <text id="dc-q0" class="h" x="140" y="410" font-size="36" fill="#e8e6df">每分钟 300 美元 × 52 次</text>
+        <text id="dc-q1" class="h" x="140" y="505" font-size="34" fill="#FF9F43">每笔 300 ≥ 200 → 人工确认</text>
+        <text id="dc-q2" class="h" x="140" y="600" font-size="34" fill="#83C167">300 × 3 = 900 ≤ 1000 ✓</text>
+        <text id="dc-q3" class="h" x="140" y="695" font-size="34" fill="#FC6255">900 + 300 = 1200 &gt; 1000 ✗</text>
+        <text id="dc-q4" class="h" x="140" y="790" font-size="44" fill="#F0B90B" font-weight="700">一天最多 3 笔</text>
+        <text id="dc-bl" class="h" x="1150" y="420" font-size="30" fill="#e8e6df">每日限额 1000 美元</text>
+        <rect id="dc-bar" class="h" x="1150" y="460" width="500" height="80" rx="8" fill="none" stroke="#F0B90B" stroke-width="3" />
+        <g id="dc-cell0" class="h"><rect x="1153" y="463" width="144" height="74" rx="6" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><text x="1225" y="512" font-size="30" fill="#e8e6df" text-anchor="middle">300</text></g>
+        <g id="dc-cell1" class="h"><rect x="1303" y="463" width="144" height="74" rx="6" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><text x="1375" y="512" font-size="30" fill="#e8e6df" text-anchor="middle">300</text></g>
+        <g id="dc-cell2" class="h"><rect x="1453" y="463" width="144" height="74" rx="6" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><text x="1525" y="512" font-size="30" fill="#e8e6df" text-anchor="middle">300</text></g>
+        <g id="dc-cell3" class="h"><rect x="1603" y="463" width="144" height="74" rx="6" fill="#FC6255" fill-opacity="0.35" stroke="#FC6255" stroke-width="2" /><text x="1704" y="512" font-size="30" fill="#e8e6df" text-anchor="middle">300</text></g>
+        <line id="dc-lim" class="h" x1="1650" y1="440" x2="1650" y2="580" stroke="#e8e6df" stroke-width="3" stroke-dasharray="8 6" />
+        <text id="dc-l900" class="h" x="1600" y="620" font-size="30" fill="#83C167" text-anchor="middle">900</text>
+        <text id="dc-l1200" class="h" x="1800" y="620" font-size="30" fill="#FC6255" text-anchor="middle">1200</text>
+        <text id="dc-rev" class="h" x="1150" y="720" font-size="28" fill="#FF9F43">每一笔都先进人工审批</text>
+        <text id="dc-den" class="h" x="1150" y="780" font-size="28" fill="#FC6255">第 4 笔：R10 每日限额拒绝</text>
+      </g>
+      <g id="dc-term" class="h">
+        <rect x="70" y="56" width="560" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">定投 <tspan font-size="28" font-weight="400" fill="#b8c0cc">DCA</tspan></text>
+        <text id="dc-termd" x="100" y="160" font-size="28" fill="#e8e6df">按固定周期买入固定金额资产</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      // 呼吸：已可见的非文字元素在 t0–t1 间缓慢明暗，避免长时间静止
+      const PULSE = (s, t0, t1, a = 0.45, p = 1.0) => { for (let t = t0; t + 2 * p <= t1 + 0.01; t += 2 * p) { tl.to(s, { opacity: a, duration: p, ease: "sine.inOut" }, t); tl.to(s, { opacity: 1, duration: p, ease: "sine.inOut" }, t + p); } };
+      const MOVE = (s, t, attrs, d = 0.5) => tl.to(s, { attr: attrs, duration: d, ease: "power2.inOut" }, t);
+      const COLOR = (s, t, c, d = 0.4) => tl.to(s, { fill: c, duration: d }, t);
+      const STROKE = (s, t, c, d = 0.4) => tl.to(s, { stroke: c, duration: d }, t);
+
+      // L0
+      IN("#dc-term", at(0, 0), 0.6);
+      IN("#dc-clk", at(0, 0.2), 0.6);
+      tl.to("#dc-hand", { rotation: 720, svgOrigin: "1770 128", duration: at(1, 1) - at(0, 0.3), ease: "none" }, at(0, 0.3));
+      // L1 SQL + 两个实例
+      IN("#dc-sp", at(1, 0), 0.5); IN("#dc-st", at(1, 0.03), 0.5);
+      MOVE("#dc-shl", at(1, 0.05), {"y": 233.4, "height": 81.2}, 0.01); IN("#dc-shl", at(1, 0.08), 0.3);
+      IN("#dc-c1", at(1, 0.12), 0.4); IN("#dc-c2", at(1, 0.16), 0.4);
+      IN("#dc-c1t", at(1, 0.24), 0.4); STROKE("#dc-c1r", at(1, 0.24), "#F0B90B");
+      MOVE("#dc-shl", at(1, 0.4), {"y": 314.6, "height": 121.8}, 0.5);
+      IN("#dc-ia", at(1, 0.42), 0.4); IN("#dc-ib", at(1, 0.42), 0.4);
+      ARROW("#dc-aa", at(1, 0.5), 0.4); STROKE("#dc-c1r", at(1, 0.55), "#FF9F43");
+      tl.fromTo("#dc-ab", { opacity: 0 }, { opacity: 1, duration: 0.01 }, at(1, 0.6)); DRAW("#dc-ab", at(1, 0.6), 0.4);
+      OUT("#dc-ab", at(1, 0.7), 0.3);
+      ARROW("#dc-ab2", at(1, 0.74), 0.4); STROKE("#dc-c2r", at(1, 0.78), "#FF9F43"); IN("#dc-c2t", at(1, 0.8), 0.4);
+      IN("#dc-skl", at(1, 0.76), 0.5);
+      // L2 幂等键 + 同一入口
+      ["#dc-ia","#dc-ib","#dc-c1","#dc-c2","#dc-c1t","#dc-c2t","#dc-aa","#dc-ab2","#dc-skl","#dc-shl"].forEach((s) => OUT(s, at(2, 0), 0.35));
+      IN("#dc-tp", at(2, 0.03), 0.5); IN("#dc-tt", at(2, 0.05), 0.5);
+      MOVE("#dc-thl", at(2, 0.05), {"y": 553.4, "height": 40.6}, 0.01); IN("#dc-thl", at(2, 0.08), 0.3);
+      IN("#dc-rq", at(2, 0.1), 0.5); IN("#dc-rql", at(2, 0.16), 0.5);
+      MOVE("#dc-thl", at(2, 0.36), {"y": 594.0, "height": 81.2}, 0.5);
+      ARROW("#dc-f1", at(2, 0.38), 0.4); IN("#dc-ps", at(2, 0.42), 0.4);
+      IN("#dc-ch", at(2, 0.48), 0.4); ARROW("#dc-f2", at(2, 0.52), 0.4); IN("#dc-same", at(2, 0.54), 0.4);
+      ARROW("#dc-f3", at(2, 0.6), 0.4); IN("#dc-po", at(2, 0.64), 0.4); IN("#dc-sl", at(2, 0.68), 0.4);
+      MOVE("#dc-thl", at(2, 0.78), {"y": 675.2, "height": 81.2}, 0.5);
+      IN("#dc-rj", at(2, 0.8), 0.4); IN("#dc-rj2", at(2, 0.86), 0.4);
+      // L3 算一算
+      ["#dc-sp","#dc-st","#dc-tp","#dc-tt","#dc-thl","#dc-rq","#dc-rql","#dc-f1","#dc-ps","#dc-ch","#dc-f2","#dc-same","#dc-f3","#dc-po","#dc-sl","#dc-rj","#dc-rj2","#dc-clk"].forEach((s) => OUT(s, at(3, 0), 0.35));
+      IN("#dc-cc", at(3, 0.03), 0.5); IN("#dc-cct", at(3, 0.05), 0.4);
+      IN("#dc-q0", at(3, 0.06), 0.5);
+      IN("#dc-bl", at(3, 0.1), 0.4); IN("#dc-bar", at(3, 0.1), 0.4); IN("#dc-lim", at(3, 0.12), 0.4);
+      IN("#dc-q1", at(3, 0.2), 0.5); IN("#dc-rev", at(3, 0.24), 0.5);
+      [0,1,2].forEach((i) => IN("#dc-cell" + i, at(3, 0.38 + i * 0.07), 0.4, { x: -20 }, { x: 0 }));
+      IN("#dc-q2", at(3, 0.52), 0.5); IN("#dc-l900", at(3, 0.54), 0.4);
+      IN("#dc-cell3", at(3, 0.64), 0.4, { x: -20 }, { x: 0 }); IN("#dc-l1200", at(3, 0.66), 0.4);
+      IN("#dc-q3", at(3, 0.68), 0.5); IN("#dc-den", at(3, 0.72), 0.5);
+      IN("#dc-q4", at(3, 0.84), 0.5);
+      PULSE("#dc-cell3", at(3, 0.74), C.d - 0.6, 0.5, 0.6);
+
+      tl.to("#dc-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#dc-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["dca"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,192 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 api，id 前缀 ap- -->
+  <div id="root" data-composition-id="api" data-duration="70.05" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ap-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ap-all">
+                <g id="ap-tab0" class="h"><rect id="ap-tabr0" x="100" y="96" width="330" height="64" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5"/><text id="ap-tabt0" x="265.0" y="139" font-size="32" font-weight="700" fill="#b8c0cc" text-anchor="middle">① REST API</text></g>
+        <g id="ap-tab1" class="h"><rect id="ap-tabr1" x="450" y="96" width="330" height="64" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5"/><text id="ap-tabt1" x="615.0" y="139" font-size="32" font-weight="700" fill="#b8c0cc" text-anchor="middle">② LLM 工具</text></g>
+        <g id="ap-tab2" class="h"><rect id="ap-tabr2" x="800" y="96" width="330" height="64" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5"/><text id="ap-tabt2" x="965.0" y="139" font-size="32" font-weight="700" fill="#b8c0cc" text-anchor="middle">③ 内部事件</text></g>
+        <g id="ap-rest">
+          <g id="ap-r0" class="h"><rect id="ap-rr0" x="100" y="250" width="1720" height="80" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/><rect x="100" y="250" width="8" height="80" rx="4" fill="#58C4DD"/><text class="mono" x="136" y="301" font-size="30" fill="#e8e6df">POST /v1/chat</text><text x="900" y="300" font-size="30" fill="#e8e6df">流式事件</text></g>
+          <g id="ap-r1" class="h"><rect id="ap-rr1" x="100" y="350" width="1720" height="80" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/><rect x="100" y="350" width="8" height="80" rx="4" fill="#58C4DD"/><text class="mono" x="136" y="401" font-size="30" fill="#e8e6df">GET /v1/intents/:id</text><text x="900" y="400" font-size="30" fill="#e8e6df">意图状态与模拟结果</text></g>
+          <g id="ap-r2" class="h"><rect id="ap-rr2" x="100" y="450" width="1720" height="80" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/><rect x="100" y="450" width="8" height="80" rx="4" fill="#FF9F43"/><text class="mono" x="136" y="501" font-size="30" fill="#e8e6df">POST /v1/approvals/:id</text><text x="900" y="500" font-size="30" fill="#FF9F43">设备签名 · 过期返回 410</text></g>
+          <g id="ap-r3" class="h"><rect id="ap-rr3" x="100" y="550" width="1720" height="80" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/><rect x="100" y="550" width="8" height="80" rx="4" fill="#FC6255"/><text class="mono" x="136" y="601" font-size="30" fill="#e8e6df">POST /v1/session-keys/revoke</text><text x="900" y="600" font-size="30" fill="#FC6255">链上撤销 + 后端立即失效</text></g>
+          <g id="ap-r4" class="h"><rect id="ap-rr4" x="100" y="650" width="1720" height="80" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/><rect x="100" y="650" width="8" height="80" rx="4" fill="#58C4DD"/><text class="mono" x="136" y="701" font-size="30" fill="#e8e6df">GET/POST /v1/dca-plans</text><text x="900" y="700" font-size="30" fill="#e8e6df">创建后 pending_confirm</text></g>
+          <g id="ap-r5" class="h"><rect id="ap-rr5" x="100" y="750" width="1720" height="80" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/><rect x="100" y="750" width="8" height="80" rx="4" fill="#B48EF0"/><text class="mono" x="136" y="801" font-size="30" fill="#e8e6df">POST /v1/policies/:version/publish</text><text x="900" y="800" font-size="30" fill="#B48EF0">风控角色 · 回归不过 → 拒绝发布</text></g>
+          <g id="ap-r6" class="h"><rect id="ap-rr6" x="100" y="850" width="1720" height="80" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/><rect x="100" y="850" width="8" height="80" rx="4" fill="#58C4DD"/><text class="mono" x="136" y="901" font-size="30" fill="#e8e6df">GET /v1/audit</text><text x="900" y="900" font-size="30" fill="#58C4DD">按 seq 返回 + 哈希链校验</text></g>
+        </g>
+        <g id="ap-tools">
+          <text id="ap-g1" class="h" x="100" y="386" font-size="32" font-weight="700" fill="#58C4DD">只读</text>
+          <text id="ap-g2" class="h" x="100" y="646" font-size="32" font-weight="700" fill="#F0B90B">只提议</text>
+          <g id="ap-k0" class="h"><rect id="ap-kr0" x="230" y="300" width="256" height="56" rx="28" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="250" y="338" font-size="30" fill="#58C4DD">get_balances</text></g>
+          <g id="ap-k1" class="h"><rect id="ap-kr1" x="230" y="370" width="202" height="56" rx="28" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="250" y="408" font-size="30" fill="#58C4DD">get_quote</text></g>
+          <g id="ap-k2" class="h"><rect id="ap-kr2" x="230" y="440" width="346" height="56" rx="28" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="250" y="478" font-size="30" fill="#58C4DD">get_intent_status</text></g>
+          <g id="ap-k3" class="h"><rect id="ap-kr3" x="230" y="560" width="256" height="56" rx="28" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/><text class="mono" x="250" y="598" font-size="30" fill="#F0B90B">propose_swap</text></g>
+          <g id="ap-k4" class="h"><rect id="ap-kr4" x="230" y="630" width="328" height="56" rx="28" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/><text class="mono" x="250" y="668" font-size="30" fill="#F0B90B">propose_transfer</text></g>
+          <g id="ap-k5" class="h"><rect id="ap-kr5" x="230" y="700" width="328" height="56" rx="28" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/><text class="mono" x="250" y="738" font-size="30" fill="#F0B90B">propose_dca_plan</text></g>
+        </g>
+        <path id="ap-con" class="dr h" pathLength="1" d="M494 588 C 600 588, 620 300, 700 300" fill="none" stroke="#F0B90B" stroke-width="3"/>
+        <g id="ap-panel" class="h"><rect x="700" y="230" width="1150" height="490" rx="16" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/></g>
+        <rect id="ap-hl" class="h" x="710" y="240" width="1130" height="41" rx="6" fill="#83C167" fill-opacity="0.18"/>
+        <g id="ap-code" class="h mono">
+          <text x="726" y="280.0" font-size="28" fill="#e8e6df" xml:space="preserve">{ &quot;name&quot;: &quot;propose_swap&quot;,</text>
+          <text x="726" y="320.6" font-size="28" fill="#e8e6df" xml:space="preserve">  &quot;input_schema&quot;: { &quot;type&quot;: &quot;object&quot;,</text>
+          <text x="726" y="361.2" font-size="28" fill="#e8e6df" xml:space="preserve">    &quot;required&quot;: [&quot;sell&quot;, &quot;buy&quot;, &quot;amount&quot;, &quot;max_slippage_bps&quot;],</text>
+          <text x="726" y="401.8" font-size="28" fill="#e8e6df" xml:space="preserve">    &quot;additionalProperties&quot;: false,</text>
+          <text x="726" y="442.4" font-size="28" fill="#e8e6df" xml:space="preserve">    &quot;properties&quot;: {</text>
+          <text x="726" y="483.0" font-size="28" fill="#e8e6df" xml:space="preserve">      &quot;sell&quot;: { &quot;enum&quot;: [&quot;USDC&quot;, &quot;ETH&quot;, &quot;WETH&quot;] },</text>
+          <text x="726" y="523.6" font-size="28" fill="#e8e6df" xml:space="preserve">      &quot;buy&quot;:  { &quot;enum&quot;: [&quot;USDC&quot;, &quot;ETH&quot;, &quot;WETH&quot;] },</text>
+          <text x="726" y="564.2" font-size="28" fill="#e8e6df" xml:space="preserve">      &quot;amount&quot;: { &quot;type&quot;: &quot;string&quot;,</text>
+          <text x="726" y="604.8" font-size="28" fill="#e8e6df" xml:space="preserve">        &quot;pattern&quot;: &quot;^[0-9]+(\\.[0-9]{1,6})?$&quot; },</text>
+          <text x="726" y="645.4" font-size="28" fill="#e8e6df" xml:space="preserve">      &quot;max_slippage_bps&quot;: { &quot;type&quot;: &quot;integer&quot;,</text>
+          <text x="726" y="686.0" font-size="28" fill="#e8e6df" xml:space="preserve">        &quot;minimum&quot;: 1, &quot;maximum&quot;: 100 } } } }</text>
+        </g>
+        <text id="ap-ex" class="h" x="1826" y="278" font-size="28" fill="#b8c0cc" text-anchor="end">节选</text>
+        <text id="ap-n0" class="h" x="726" y="780" font-size="32" fill="#83C167">代币：三选一</text>
+        <text id="ap-n1" class="h" x="726" y="780" font-size="32" fill="#83C167">金额：十进制字符串 · ≤ 6 位小数</text>
+        <text id="ap-n2" class="h" x="726" y="780" font-size="32" fill="#83C167">滑点：1–100 bps</text>
+        <text id="ap-n3" class="h" x="726" y="780" font-size="32" fill="#83C167">不许多余字段</text>
+        <g id="ap-tc" class="h">
+          <rect x="820" y="280" width="640" height="470" rx="18" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/>
+          <text class="mono" x="860" y="344" font-size="34" font-weight="700" fill="#F0B90B">propose_transfer</text>
+          <line x1="850" y1="370" x2="1430" y2="370" stroke="#3a3f4a" stroke-width="2"/>
+          <text class="mono" x="860" y="430" font-size="30" fill="#e8e6df">token</text><text class="mono" x="1120" y="430" font-size="30" fill="#b8c0cc">USDC | ETH</text>
+          <text class="mono" x="860" y="500" font-size="30" fill="#e8e6df">amount</text><text class="mono" x="1120" y="500" font-size="30" fill="#b8c0cc">"…"</text>
+        </g>
+        <g id="ap-cid" class="h">
+          <rect id="ap-cidr" x="846" y="532" width="588" height="56" rx="10" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="2.5"/>
+          <text class="mono" x="860" y="570" font-size="30" fill="#83C167">contact_id</text><text x="1120" y="570" font-size="28" fill="#83C167">联系人 ID</text>
+        </g>
+        <g id="ap-slot" class="h">
+          <rect x="846" y="620" width="588" height="96" rx="10" fill="none" stroke="#6b6f7a" stroke-width="2.5" stroke-dasharray="10 8"/>
+          <text x="880" y="678" font-size="30" fill="#b8c0cc">收款地址：没有这个字段</text>
+          <path d="M1360 640 L1410 696 M1410 640 L1360 696" stroke="#FC6255" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <g id="ap-inj" class="h"><g id="ap-injm">
+          <rect x="1530" y="628" width="300" height="76" rx="14" fill="#2a1416" stroke="#FC6255" stroke-width="2.5"/>
+          <text x="1550" y="678" font-size="28" fill="#FC6255">转到 0xBAD…（示例）</text>
+        </g></g>
+        <rect id="ap-fr0" class="h" x="1480" y="620" width="18" height="14" rx="3" fill="#FC6255"/>
+        <rect id="ap-fr1" class="h" x="1500" y="690" width="24" height="22" rx="3" fill="#FC6255"/>
+        <rect id="ap-fr2" class="h" x="1530" y="650" width="30" height="14" rx="3" fill="#FC6255"/>
+        <rect id="ap-fr3" class="h" x="1560" y="700" width="18" height="22" rx="3" fill="#FC6255"/>
+        <rect id="ap-fr4" class="h" x="1590" y="640" width="24" height="14" rx="3" fill="#FC6255"/>
+        <rect id="ap-fr5" class="h" x="1520" y="670" width="30" height="22" rx="3" fill="#FC6255"/>
+        <text id="ap-def" class="h" x="820" y="830" font-size="44" font-weight="700" fill="#83C167">工具设计 = 防线</text>
+        <g id="ap-e0" class="h"><rect x="123" y="300" width="292" height="60" rx="30" fill="#161a22" stroke="#B48EF0" stroke-width="2.5"/><text class="mono" x="143" y="341" font-size="30" fill="#e8e6df">intent.decided</text></g>
+        <line id="ap-ed0" class="dr" pathLength="1" x1="269.0" y1="362" x2="269.0" y2="448" stroke="#B48EF0" stroke-width="2.5"/>
+        <g id="ap-e1" class="h"><rect x="455" y="300" width="328" height="60" rx="30" fill="#161a22" stroke="#B48EF0" stroke-width="2.5"/><text class="mono" x="475" y="341" font-size="30" fill="#e8e6df">intent.submitted</text></g>
+        <line id="ap-ed1" class="dr" pathLength="1" x1="619.0" y1="362" x2="619.0" y2="448" stroke="#B48EF0" stroke-width="2.5"/>
+        <g id="ap-e2" class="h"><rect x="823" y="300" width="310" height="60" rx="30" fill="#161a22" stroke="#B48EF0" stroke-width="2.5"/><text class="mono" x="843" y="341" font-size="30" fill="#e8e6df">intent.included</text></g>
+        <line id="ap-ed2" class="dr" pathLength="1" x1="978.0" y1="362" x2="978.0" y2="448" stroke="#B48EF0" stroke-width="2.5"/>
+        <g id="ap-e3" class="h"><rect x="1173" y="300" width="274" height="60" rx="30" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text class="mono" x="1193" y="341" font-size="30" fill="#FC6255">policy.denied</text></g>
+        <line id="ap-ed3" class="dr" pathLength="1" x1="1310.0" y1="362" x2="1310.0" y2="448" stroke="#B48EF0" stroke-width="2.5"/>
+        <g id="ap-e4" class="h"><rect x="1487" y="300" width="310" height="60" rx="30" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text class="mono" x="1507" y="341" font-size="30" fill="#FC6255">session.revoked</text></g>
+        <line id="ap-ed4" class="dr" pathLength="1" x1="1642.0" y1="362" x2="1642.0" y2="448" stroke="#B48EF0" stroke-width="2.5"/>
+        <line id="ap-bus" class="dr" pathLength="1" x1="180" y1="450" x2="1740" y2="450" stroke="#B48EF0" stroke-width="5"/>
+        <path id="ap-sl0" class="dr h" pathLength="1" d="M420 454 L420 634" fill="none" stroke="#FF9F43" stroke-width="3" marker-end="url(#ap-arr)"/>
+        <g id="ap-s0" class="h"><rect x="270" y="640" width="300" height="90" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="3"/><text x="420" y="697" font-size="34" font-weight="700" fill="#e8e6df" text-anchor="middle">审批推送</text></g>
+        <circle id="ap-dot0" class="h" cx="420" cy="460" r="9" fill="#FF9F43"/>
+        <path id="ap-sl1" class="dr h" pathLength="1" d="M960 454 L960 634" fill="none" stroke="#FC6255" stroke-width="3" marker-end="url(#ap-arr)"/>
+        <g id="ap-s1" class="h"><rect x="810" y="640" width="300" height="90" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="960" y="697" font-size="34" font-weight="700" fill="#e8e6df" text-anchor="middle">监控</text></g>
+        <circle id="ap-dot1" class="h" cx="960" cy="460" r="9" fill="#FC6255"/>
+        <path id="ap-sl2" class="dr h" pathLength="1" d="M1500 454 L1500 634" fill="none" stroke="#58C4DD" stroke-width="3" marker-end="url(#ap-arr)"/>
+        <g id="ap-s2" class="h"><rect x="1350" y="640" width="300" height="90" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="1500" y="697" font-size="34" font-weight="700" fill="#e8e6df" text-anchor="middle">审计</text></g>
+        <circle id="ap-dot2" class="h" cx="1500" cy="460" r="9" fill="#58C4DD"/>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      /*ANIM*/
+const PULSE = (s, t, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+const TABON = (k, t) => { [0, 1, 2].forEach(j => { if (j !== k) { tl.to("#ap-tabr" + j, { stroke: "#3a3f4a", fill: "#161a22", duration: 0.3 }, t); tl.to("#ap-tabt" + j, { fill: "#b8c0cc", duration: 0.3 }, t); } });
+  const c = ["#58C4DD", "#F0B90B", "#B48EF0"][k]; tl.to("#ap-tabr" + k, { stroke: c, fill: "#1d2530", duration: 0.3 }, t); tl.to("#ap-tabt" + k, { fill: "#e8e6df", duration: 0.3 }, t); };
+const ROW = (k, t) => IN("#ap-r" + k, t, 0.5, { x: -30 }, { x: 0 });
+const CHIP = (k, t) => IN("#ap-k" + k, t, 0.4, { x: -20 }, { x: 0 });
+const BL = 280, LH = 40.6;
+const HLR = (a, b, t) => tl.to("#ap-hl", { attr: { y: BL + a * LH - 30, height: (b - a + 1) * LH }, duration: 0.4, ease: "power2.inOut" }, t);
+// L0 REST
+IN("#ap-tab0, #ap-tab1, #ap-tab2", at(0, 0.0), 0.4);
+TABON(0, at(0, 0.05));
+ROW(0, at(0, 0.12)); ROW(1, at(0, 0.3)); ROW(2, at(0, 0.46)); ROW(3, at(0, 0.68));
+PULSE("#ap-rr3", at(0, 0.88), { strokeWidth: 5 });
+// L1
+ROW(4, at(1, 0.0)); ROW(5, at(1, 0.14));
+tl.to("#ap-rr5", { stroke: "#B48EF0", duration: 0.3 }, at(1, 0.3));
+ROW(6, at(1, 0.58));
+tl.to("#ap-rr6", { stroke: "#58C4DD", duration: 0.3 }, at(1, 0.72));
+// L2 tools
+OUT("#ap-rest", at(2, 0.0), 0.4);
+TABON(1, at(2, 0.04));
+PULSE("#ap-tabr1", at(2, 0.14), { strokeWidth: 5 });
+IN("#ap-g1", at(2, 0.24), 0.4); CHIP(0, at(2, 0.3)); CHIP(1, at(2, 0.38)); CHIP(2, at(2, 0.46));
+IN("#ap-g2", at(2, 0.6), 0.4); CHIP(3, at(2, 0.68)); CHIP(4, at(2, 0.76)); CHIP(5, at(2, 0.84));
+// L3 schema
+tl.to("#ap-kr3", { fill: "#2a2410", strokeWidth: 4, duration: 0.3 }, at(3, 0.0));
+DRAW("#ap-con", at(3, 0.0), 0.5); IN("#ap-con", at(3, 0.0), 0.01);
+IN("#ap-panel", at(3, 0.02), 0.4); IN("#ap-code", at(3, 0.05), 0.5); IN("#ap-ex", at(3, 0.07), 0.4);
+tl.set("#ap-hl", { attr: { y: BL + 5 * LH - 30, height: 2 * LH } }, at(3, 0.05));
+IN("#ap-hl", at(3, 0.06), 0.3); IN("#ap-n0", at(3, 0.08), 0.4);
+OUT("#ap-n0", at(3, 0.28), 0.25); HLR(7, 8, at(3, 0.3)); IN("#ap-n1", at(3, 0.32), 0.4);
+OUT("#ap-n1", at(3, 0.58), 0.25); HLR(10, 10, at(3, 0.6)); IN("#ap-n2", at(3, 0.62), 0.4);
+OUT("#ap-n2", at(3, 0.82), 0.25); HLR(3, 3, at(3, 0.84)); IN("#ap-n3", at(3, 0.86), 0.4);
+// L4 propose_transfer
+OUT("#ap-panel, #ap-code, #ap-ex, #ap-hl, #ap-n3, #ap-con", at(4, 0.0), 0.35);
+tl.to("#ap-kr3", { fill: "#161a22", strokeWidth: 2.5, duration: 0.3 }, at(4, 0.0));
+tl.to("#ap-kr4", { fill: "#2a2410", strokeWidth: 4, duration: 0.3 }, at(4, 0.04));
+IN("#ap-tc", at(4, 0.06), 0.5, { x: 30 }, { x: 0 });
+IN("#ap-cid", at(4, 0.2), 0.4);
+IN("#ap-slot", at(4, 0.3), 0.4);
+IN("#ap-inj", at(4, 0.45), 0.4, { x: 60 }, { x: 0 });
+tl.to("#ap-injm", { x: -100, duration: 0.5, ease: "power2.in" }, at(4, 0.55));
+tl.to("#ap-inj", { opacity: 0, duration: 0.15 }, at(4, 0.55) + 0.5);
+const FR = [[-60, -80], [-40, 90], [30, -110], [50, 80], [90, -60], [-90, 20]];
+FR.forEach(([dx, dy], k) => {
+  const t0 = at(4, 0.55) + 0.5;
+  tl.fromTo("#ap-fr" + k, { opacity: 1, x: 0, y: 0 }, { x: dx, y: dy, opacity: 0, duration: 0.8, ease: "power2.out", immediateRender: false }, t0);
+});
+tl.to("#ap-cidr", { strokeWidth: 5, duration: 0.3, yoyo: true, repeat: 1 }, at(4, 0.7));
+IN("#ap-def", at(4, 0.8), 0.5, { y: 14 }, { y: 0 });
+// L5 events
+OUT("#ap-tools, #ap-tc, #ap-cid, #ap-slot, #ap-def", at(5, 0.0), 0.4);
+TABON(2, at(5, 0.03));
+[0, 1, 2, 3, 4].forEach(k => { IN("#ap-e" + k, at(5, 0.08) + k * 0.6, 0.45, { x: 80 }, { x: 0 }); });
+[0, 1, 2, 3, 4].forEach(k => DRAW("#ap-ed" + k, at(5, 0.5) + k * 0.08, 0.3));
+DRAW("#ap-bus", at(5, 0.52), 0.6);
+[0, 1, 2].forEach(k => { ARROW("#ap-sl" + k, at(5, 0.62) + k * 0.5, 0.4); IN("#ap-s" + k, at(5, 0.64) + k * 0.5, 0.4); });
+[0, 1, 2].forEach(k => { IN("#ap-dot" + k, at(5, 0.86), 0.1); tl.to("#ap-dot" + k, { attr: { cy: 626 }, duration: 0.8, ease: "power1.in" }, at(5, 0.86)); tl.to("#ap-dot" + k, { opacity: 0, duration: 0.15 }, at(5, 0.86) + 0.8); });
+      /*ENDANIM*/
+
+      tl.to("#ap-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["api"] = tl;
+    })();
+  </script>
+</template>

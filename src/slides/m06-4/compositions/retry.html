@@ -1,0 +1,234 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 retry，id 前缀 re- -->
+  <div id="root" data-composition-id="retry" data-duration="88.73" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="re-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="re-arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+        <marker id="re-arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="re-arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="re-arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+        <marker id="re-arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b8c0cc" /></marker>
+      </defs>
+      <g id="re-all">
+        <!-- 状态机节点 -->
+        <g id="re-n1" class="re-n h"><rect id="re-n1r" x="110" y="295" width="180" height="70" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="3" /><text x="200" y="341" font-size="30" fill="#e8e6df" text-anchor="middle">已提议</text></g>
+        <g id="re-n2" class="re-n h"><rect x="390" y="295" width="180" height="70" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="480" y="341" font-size="30" fill="#e8e6df" text-anchor="middle">已模拟</text></g>
+        <g id="re-n3" class="re-n h"><rect id="re-n3r" x="390" y="525" width="180" height="70" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="3" /><text x="480" y="571" font-size="30" fill="#e8e6df" text-anchor="middle">被拒绝</text></g>
+        <g id="re-n4" class="re-n h"><rect x="670" y="525" width="180" height="70" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="3" /><text x="760" y="571" font-size="30" fill="#e8e6df" text-anchor="middle">待审批</text></g>
+        <g id="re-n5" class="re-n h"><rect x="950" y="295" width="180" height="70" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="1040" y="341" font-size="30" fill="#e8e6df" text-anchor="middle">已签名</text></g>
+        <g id="re-n6" class="re-n h"><rect x="950" y="525" width="180" height="70" rx="14" fill="#161a22" stroke="#b8c0cc" stroke-width="3" /><text x="1040" y="571" font-size="30" fill="#e8e6df" text-anchor="middle">已过期</text></g>
+        <g id="re-n7" class="re-n h"><rect id="re-n7r" x="1230" y="295" width="180" height="70" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="1320" y="341" font-size="30" fill="#e8e6df" text-anchor="middle">已广播</text></g>
+        <g id="re-n8" class="re-n h"><rect id="re-n8r" x="1550" y="215" width="180" height="70" rx="14" fill="#161a22" stroke="#83C167" stroke-width="3" /><text x="1640" y="261" font-size="30" fill="#e8e6df" text-anchor="middle">已确认</text></g>
+        <g id="re-n9" class="re-n h"><rect id="re-n9r" x="1550" y="385" width="180" height="70" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="3" /><text x="1640" y="431" font-size="30" fill="#e8e6df" text-anchor="middle">链上失败</text></g>
+        <!-- 转换 -->
+        <path id="re-e1" class="dr h" pathLength="1" d="M292 330 L386 330" stroke="#58C4DD" stroke-width="4" fill="none" marker-end="url(#re-arrB)" />
+        <path id="re-e2" class="dr h" pathLength="1" d="M200 368 L200 560 L386 560" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#re-arrR)" />
+        <path id="re-e3" class="dr h" pathLength="1" d="M480 368 L480 521" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#re-arrR)" />
+        <path id="re-e4" class="dr h" pathLength="1" d="M540 368 L700 521" stroke="#FF9F43" stroke-width="4" fill="none" marker-end="url(#re-arrY)" />
+        <path id="re-e5" class="dr h" pathLength="1" d="M572 330 L946 330" stroke="#58C4DD" stroke-width="4" fill="none" marker-end="url(#re-arrB)" />
+        <path id="re-e6" class="dr h" pathLength="1" d="M800 522 L990 369" stroke="#58C4DD" stroke-width="4" fill="none" marker-end="url(#re-arrB)" />
+        <path id="re-e7" class="dr h" pathLength="1" d="M852 560 L946 560" stroke="#b8c0cc" stroke-width="4" fill="none" marker-end="url(#re-arrg)" />
+        <path id="re-e8" class="dr h" pathLength="1" d="M1132 330 L1226 330" stroke="#58C4DD" stroke-width="4" fill="none" marker-end="url(#re-arrB)" />
+        <path id="re-e9" class="dr h" pathLength="1" d="M1412 314 L1546 264" stroke="#83C167" stroke-width="4" fill="none" marker-end="url(#re-arrG)" />
+        <path id="re-e10" class="dr h" pathLength="1" d="M1412 346 L1546 406" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#re-arrR)" />
+        <path id="re-loop" class="dr h" pathLength="1" d="M1292 293 C1292 222 1350 222 1350 289" stroke="#F0B90B" stroke-width="4" fill="none" marker-end="url(#re-arrY)" />
+        <text id="re-loopl" class="h" x="1272" y="246" font-size="28" fill="#F0B90B" text-anchor="end">替换</text>
+        <!-- 审计计数 -->
+        <text id="re-aud" class="h" x="1840" y="160" font-size="30" fill="#58C4DD" text-anchor="end">审计记录 <tspan id="re-audn" class="mono">0</tspan></text>
+        <text id="re-aud1" class="h mono" x="1840" y="200" font-size="28" fill="#58C4DD" text-anchor="end">+1</text>
+        <g id="re-orch" class="h">
+          <rect id="re-orchr" x="1160" y="474" width="700" height="140" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" />
+          <text x="1184" y="514" font-size="30" font-weight="700" fill="#FF9F43">单笔状态机</text>
+          <text x="1184" y="556" font-size="28" fill="#e8e6df">依赖交易（<tspan id="re-orchk" class="mono">approve → swap</tspan>）需额外编排</text>
+          <text id="re-orch3" class="h" x="1184" y="596" font-size="28" fill="#FF9F43">前一笔没确认 → 后一笔不发</text>
+        </g>
+        <!-- 格 1：网络 / RPC 错误 -->
+        <g id="re-c1" class="h">
+          <rect id="re-c1r" x="100" y="690" width="380" height="332" rx="16" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
+          <text x="120" y="740" font-size="30" font-weight="700" fill="#e8e6df">网络 / <tspan class="mono">RPC</tspan> 错误</text>
+        </g>
+        <g id="re-c1a" class="h">
+          <rect id="re-rpc1" x="120" y="762" width="150" height="56" rx="10" fill="#161a22" stroke="#FC6255" stroke-width="2.5" />
+          <text x="195" y="800" font-size="28" fill="#FC6255" text-anchor="middle">主 <tspan class="mono">RPC</tspan></text>
+          <rect id="re-rpc2" x="310" y="762" width="150" height="56" rx="10" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
+          <text x="385" y="800" font-size="28" fill="#83C167" text-anchor="middle">备用 <tspan class="mono">RPC</tspan></text>
+        </g>
+        <rect id="re-tok" class="h" x="175" y="826" width="40" height="20" rx="5" fill="#F0B90B" />
+        <text id="re-c1t1" class="h" x="120" y="882" font-size="28" fill="#e8e6df">超时 / <tspan class="mono">503</tspan> · 指数退避</text>
+        <text id="re-c1t2" class="h" x="120" y="932" font-size="28" fill="#e8e6df">同一笔交易 · 哈希不变</text>
+        <text id="re-c1t3" class="h" x="120" y="982" font-size="30" font-weight="700" fill="#83C167">✓ 可重试</text>
+        <!-- 格 2：一直未打包 -->
+        <g id="re-c2" class="h">
+          <rect id="re-c2r" x="500" y="690" width="600" height="332" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" />
+          <text x="520" y="740" font-size="30" font-weight="700" fill="#e8e6df">一直未打包 · 费用太低</text>
+          <text x="1085" y="740" font-size="28" fill="#b8c0cc" text-anchor="end">示例</text>
+        </g>
+        <text id="re-okh" class="h" x="530" y="786" font-size="28" fill="#83C167">✓ 同 <tspan class="mono">nonce</tspan> 替换</text>
+        <g id="re-old" class="h">
+          <rect x="540" y="805" width="220" height="92" rx="10" fill="#161a22" stroke="#b8c0cc" stroke-width="2.5" />
+          <text class="mono" x="650" y="844" font-size="28" fill="#b8c0cc" text-anchor="middle">nonce 7</text>
+          <text x="650" y="882" font-size="28" fill="#b8c0cc" text-anchor="middle">未打包</text>
+        </g>
+        <g id="re-new" class="h">
+          <rect id="re-newr" x="540" y="805" width="220" height="92" rx="10" fill="#161a22" stroke="#F0B90B" stroke-width="3" />
+          <text class="mono" x="650" y="844" font-size="28" fill="#F0B90B" text-anchor="middle">nonce 7</text>
+          <text x="650" y="882" font-size="28" fill="#F0B90B" text-anchor="middle">费用 <tspan class="mono">+10%</tspan></text>
+        </g>
+        <text id="re-def1" class="h" x="530" y="940" font-size="28" fill="#e8e6df">默认至少 <tspan class="mono">+10%</tspan></text>
+        <text id="re-def2" class="h" x="530" y="982" font-size="28" fill="#b8c0cc">以节点规则为准</text>
+        <text id="re-badh" class="h" x="830" y="786" font-size="28" fill="#FC6255">✕ 换新 <tspan class="mono">nonce</tspan></text>
+        <g id="re-k7" class="h"><rect x="840" y="800" width="160" height="46" rx="8" fill="#161a22" stroke="#FC6255" stroke-width="2.5" /><text class="mono" x="920" y="833" font-size="28" fill="#e8e6df" text-anchor="middle">nonce 7</text></g>
+        <g id="re-k8" class="h"><rect x="840" y="856" width="160" height="46" rx="8" fill="#161a22" stroke="#FC6255" stroke-width="2.5" /><text class="mono" x="920" y="889" font-size="28" fill="#e8e6df" text-anchor="middle">nonce 8</text></g>
+        <g id="re-blk" class="h"><rect id="re-blkr" x="830" y="914" width="250" height="48" rx="8" fill="#3a1d1d" stroke="#FC6255" stroke-width="3" /><text x="955" y="948" font-size="28" fill="#e8e6df" text-anchor="middle">两笔都上链</text></g>
+        <text id="re-dbl" class="h" x="955" y="1000" font-size="30" font-weight="700" fill="#FC6255" text-anchor="middle">钱付了两次</text>
+        <!-- 格 3：链上失败 / 策略拒绝 -->
+        <g id="re-c3" class="h">
+          <rect id="re-c3r" x="1120" y="690" width="400" height="332" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="2.5" />
+          <text x="1140" y="740" font-size="30" font-weight="700" fill="#e8e6df">链上失败 / 策略拒绝</text>
+        </g>
+        <text id="re-c3t1" class="h" x="1140" y="796" font-size="30" font-weight="700" fill="#FC6255">✕ 不自动重试</text>
+        <text id="re-c3t2" class="h" x="1140" y="852" font-size="28" fill="#e8e6df">原因 + 规则编号 → <tspan class="mono">Agent</tspan></text>
+        <text id="re-c3t3" class="h" x="1140" y="902" font-size="28" fill="#e8e6df">再向用户说明</text>
+        <text id="re-c3t4" class="h" x="1140" y="972" font-size="28" fill="#F0B90B">限额计数</text>
+        <rect id="re-bar" class="h" x="1270" y="946" width="230" height="32" rx="6" fill="none" stroke="#F0B90B" stroke-width="2.5" />
+        <rect id="re-bs1" class="h" x="1274" y="950" width="52" height="24" rx="4" fill="#F0B90B" />
+        <rect id="re-bs2" class="h" x="1330" y="950" width="52" height="24" rx="4" fill="#F0B90B" />
+        <rect id="re-bs3" class="h" x="1386" y="950" width="52" height="24" rx="4" fill="#F0B90B" />
+        <!-- 格 4：签名服务不可用 -->
+        <g id="re-c4" class="h">
+          <rect id="re-c4r" x="1540" y="690" width="280" height="332" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" />
+          <text x="1560" y="740" font-size="28" font-weight="700" fill="#e8e6df">签名服务不可用</text>
+        </g>
+        <text id="re-c4t1" class="h" x="1560" y="802" font-size="28" fill="#FF9F43">排队有上限</text>
+        <text id="re-c4t2" class="h" x="1560" y="862" font-size="28" fill="#e8e6df">超时 → 作废</text>
+        <text id="re-c4t3" class="h" x="1560" y="912" font-size="28" fill="#e8e6df">并告知用户</text>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+      <g id="re-term" class="h">
+        <rect x="70" y="56" width="630" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">替换交易 <tspan font-size="28" font-weight="400" fill="#b8c0cc">Replacement Tx</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">同一 <tspan class="mono">nonce</tspan>、更高费用，顶替未打包的旧交易</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const COL = (s, t, c, d = 0.3) => tl.to(s, { fill: c, duration: d }, t);
+      // 防静止：长于 1.8 s 的空档里让当前焦点元素轻微呼吸
+      const FOCUS = []; const F = (sel, t) => FOCUS.push([t, sel]);
+      const FILL = () => {
+        const iv = tl.getChildren(true, true, false).map(c => [c.startTime(), c.startTime() + c.totalDuration()]).sort((a, b) => a[0] - b[0]);
+        let cur = 0; const gaps = [];
+        for (const [s, e] of iv) { if (s - cur > 1.8) gaps.push([cur, s]); cur = Math.max(cur, e); }
+        if (C.d - 0.5 - cur > 1.8) gaps.push([cur, C.d - 0.5]);
+        for (const [a, b] of gaps) {
+          const f = FOCUS.filter(x => x[0] <= a + 0.05).pop() || FOCUS[0]; if (!f) continue;
+          const el = document.querySelector(f[1]); const bw = parseFloat(el && el.getAttribute("stroke-width")) || 2.5;
+          const n = 2 * Math.ceil((b - a - 0.1) / 2.6), seg = (b - a - 0.1) / n;
+          const sc = (el && el.getAttribute("stroke")) || "#58C4DD";
+          for (let k = 0; k < n; k++) tl.to(f[1], { strokeWidth: k % 2 ? bw : bw + 5, opacity: k % 2 ? 1 : 0.72, filter: k % 2 ? "drop-shadow(0px 0px 0px " + sc + ")" : "drop-shadow(0px 0px 14px " + sc + ")", duration: seg, ease: "sine.inOut" }, a + 0.05 + k * seg);
+        }
+      };
+
+      // L0 九个状态
+      tl.fromTo(".re-n", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.28, ease: "power3.out" }, at(0, 0.03));
+      F("#re-n1r", at(0, 0.9));
+      // L1 前半段转换
+      ARROW("#re-e1", at(1, 0.08), 0.5);
+      ARROW("#re-e2", at(1, 0.18), 0.7);
+      ARROW("#re-e3", at(1, 0.36), 0.5);
+      ARROW("#re-e4", at(1, 0.46), 0.5);
+      ARROW("#re-e5", at(1, 0.56), 0.7);
+      ARROW("#re-e6", at(1, 0.72), 0.5);
+      ARROW("#re-e7", at(1, 0.86), 0.4);
+      // L2 签名 → 广播 → 确认 / 失败；审计 +1
+      IN("#re-aud", at(2, 0.02), 0.4);
+      const AUD = (t, n) => { tl.fromTo("#re-aud1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, immediateRender: false }, t); tl.to("#re-aud1", { opacity: 0, duration: 0.3 }, t + 0.7); COUNT("#re-audn", n - 1, n, t, 0.3); };
+      ARROW("#re-e8", at(2, 0.06), 0.4); AUD(at(2, 0.1), 1);
+      ARROW("#re-e9", at(2, 0.28), 0.4); AUD(at(2, 0.32), 2);
+      ARROW("#re-e10", at(2, 0.48), 0.4); AUD(at(2, 0.52), 3);
+      tl.to("#re-n8r", { strokeWidth: 7, duration: 0.3, yoyo: true, repeat: 1 }, at(2, 0.3));
+      tl.to("#re-n9r", { strokeWidth: 7, duration: 0.3, yoyo: true, repeat: 1 }, at(2, 0.5));
+      AUD(at(2, 0.72), 4);
+      F("#re-n7r", at(2, 0.9));
+      // L3 只管单笔交易：依赖交易需额外编排
+      IN("#re-orch", at(3, 0.04), 0.5, { y: 12 }, { y: 0 });
+      tl.to("#re-orchr", { strokeWidth: 6, duration: 0.3, yoyo: true, repeat: 1 }, at(3, 0.3));
+      COL("#re-orchk", at(3, 0.42), "#F0B90B", 0.4);
+      IN("#re-orch3", at(3, 0.7), 0.4);
+      F("#re-orchr", at(3, 0.9));
+      // L4 格 1：网络 / RPC 错误 → 同一笔交易换 RPC 重发
+      IN("#re-c1", at(4, 0.02), 0.5, { y: 20 }, { y: 0 });
+      IN("#re-c1a", at(4, 0.08), 0.4);
+      IN("#re-c1t1", at(4, 0.12), 0.4);
+      IN("#re-tok", at(4, 0.3), 0.3);
+      tl.to("#re-rpc1", { strokeWidth: 6, duration: 0.2, yoyo: true, repeat: 3 }, at(4, 0.36));
+      tl.to("#re-tok", { attr: { x: 365 }, duration: 0.9, ease: "power2.inOut" }, at(4, 0.5));
+      IN("#re-c1t2", at(4, 0.62), 0.4);
+      IN("#re-c1t3", at(4, 0.86), 0.4);
+      F("#re-rpc2", at(4, 0.9));
+      // L5 替换交易：同 nonce + 更高费用
+      IN("#re-term", at(5, 0.02), 0.5);
+      IN("#re-c2", at(5, 0.04), 0.5, { y: 20 }, { y: 0 });
+      ARROW("#re-loop", at(5, 0.3), 0.6); IN("#re-loopl", at(5, 0.34), 0.4);
+      IN("#re-okh", at(5, 0.3), 0.4);
+      IN("#re-old", at(5, 0.34), 0.4);
+      OUT("#re-old", at(5, 0.55), 0.3);
+      IN("#re-new", at(5, 0.58), 0.5, { y: -20 }, { y: 0 });
+      IN("#re-def1", at(5, 0.72), 0.4);
+      IN("#re-def2", at(5, 0.8), 0.4);
+      OUT("#re-term", at(5, 0.96), 0.4);
+      F("#re-newr", at(5, 0.85));
+      // L6 换新 nonce → 两笔都上链
+      IN("#re-badh", at(6, 0.04), 0.4);
+      IN("#re-k7", at(6, 0.1), 0.4, { x: 30 }, { x: 0 });
+      IN("#re-k8", at(6, 0.2), 0.4, { x: 30 }, { x: 0 });
+      IN("#re-blk", at(6, 0.4), 0.4);
+      IN("#re-dbl", at(6, 0.6), 0.4, { scale: 0.7, svgOrigin: "955 990" }, { scale: 1, svgOrigin: "955 990" });
+      F("#re-blkr", at(6, 0.8));
+      // L7 链上失败 / 策略拒绝：不自动重试；变体计入限额
+      IN("#re-c3", at(7, 0.02), 0.5, { y: 20 }, { y: 0 });
+      tl.to("#re-n9r, #re-n3r", { strokeWidth: 7, duration: 0.3, yoyo: true, repeat: 3 }, at(7, 0.05));
+      IN("#re-c3t1", at(7, 0.08), 0.4);
+      IN("#re-c3t2", at(7, 0.3), 0.4);
+      IN("#re-c3t3", at(7, 0.46), 0.4);
+      IN("#re-c3t4", at(7, 0.66), 0.4); IN("#re-bar", at(7, 0.66), 0.4);
+      IN("#re-bs1", at(7, 0.74), 0.3, { attr: { width: 0 } }, { attr: { width: 52 } });
+      IN("#re-bs2", at(7, 0.82), 0.3, { attr: { width: 0 } }, { attr: { width: 52 } });
+      IN("#re-bs3", at(7, 0.9), 0.3, { attr: { width: 0 } }, { attr: { width: 52 } });
+      F("#re-c3r", at(7, 0.6));
+      // L8 格 4：签名服务不可用
+      IN("#re-c4", at(8, 0.02), 0.5, { y: 20 }, { y: 0 });
+      IN("#re-c4t1", at(8, 0.18), 0.4);
+      IN("#re-c4t2", at(8, 0.5), 0.4);
+      IN("#re-c4t3", at(8, 0.6), 0.4);
+      F("#re-c4r", at(8, 0.8));
+
+      FILL();
+      tl.to("#re-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#re-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["retry"] = tl;
+    })();
+  </script>
+</template>

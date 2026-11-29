@@ -1,0 +1,189 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 transport，id 前缀 tr- -->
+  <div id="root" data-composition-id="transport" data-duration="62.55" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="tr-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="tr-all">
+        <defs>
+          <marker id="tr-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" />
+          </marker>
+          <marker id="tr-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#b8c0cc" />
+          </marker>
+        </defs>
+        <text id="tr-title" class="h" x="960" y="132" font-size="52" font-weight="700" fill="#e8e6df" text-anchor="middle">两种标准传输</text>
+        <line id="tr-div" class="dr" pathLength="1" x1="120" y1="585" x2="1800" y2="585" stroke="#3a3f4a" stroke-width="2"/>
+        <!-- 上半：stdio -->
+        <text id="tr-l1" class="h mono" x="120" y="292" font-size="32" font-weight="700" fill="#58C4DD">stdio</text>
+        <g id="tr-host" class="h">
+          <rect x="120" y="320" width="340" height="180" rx="16" fill="#161a22" stroke="#B48EF0" stroke-width="3"/>
+          <text x="290" y="402" font-size="34" font-weight="700" fill="#B48EF0" text-anchor="middle">宿主</text>
+        </g>
+        <path id="tr-spawn" class="dr h" pathLength="1" d="M290 318 C 290 240, 1270 240, 1270 316" fill="none" stroke="#b8c0cc" stroke-width="3" marker-end="url(#tr-arr-g)"/>
+        <text id="tr-spawnl" class="h" x="780" y="238" font-size="28" fill="#b8c0cc" text-anchor="middle">启动子进程</text>
+        <g id="tr-srv" class="h">
+          <rect x="1100" y="320" width="340" height="180" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
+          <text x="1270" y="402" font-size="34" font-weight="700" fill="#58C4DD" text-anchor="middle">服务端</text>
+          <text x="1270" y="452" font-size="28" fill="#b8c0cc" text-anchor="middle">子进程</text>
+        </g>
+        <g id="tr-pin" class="h"><rect x="480" y="332" width="600" height="60" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="496" y="372" font-size="28" fill="#b8c0cc">stdin</text></g>
+        <g id="tr-pout" class="h"><rect id="tr-poutr" x="480" y="412" width="600" height="60" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="496" y="452" font-size="28" fill="#b8c0cc">stdout</text></g>
+        <g id="tr-perr" class="h"><rect x="480" y="506" width="600" height="58" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" stroke-dasharray="9 7"/><text class="mono" x="496" y="545" font-size="28" fill="#b8c0cc">stderr</text></g>
+        <text id="tr-log" class="h" x="1100" y="545" font-size="28" fill="#b8c0cc">写日志</text>
+        <circle id="tr-din" class="h" cx="620" cy="362" r="9" fill="#58C4DD"/>
+        <circle id="tr-dout" class="h" cx="1060" cy="442" r="9" fill="#58C4DD"/>
+        <circle id="tr-dok" class="h" cx="1060" cy="442" r="9" fill="#83C167"/>
+        <circle id="tr-dok2" class="h" cx="620" cy="362" r="9" fill="#83C167"/>
+        <text id="tr-local" class="h" x="1480" y="430" font-size="28" fill="#83C167">本地 · 无网络端口</text>
+        <g id="tr-bad" class="h"><rect x="640" y="420" width="360" height="44" rx="10" fill="#FC6255" fill-opacity="0.2" stroke="#FC6255" stroke-width="2"/><text class="mono" x="820" y="452" font-size="28" fill="#FC6255" text-anchor="middle">console.log("debug")</text></g>
+        <g id="tr-bad2" class="h"><rect x="640" y="513" width="360" height="44" rx="10" fill="#8a8f99" fill-opacity="0.18" stroke="#8a8f99" stroke-width="2"/><text class="mono" x="820" y="545" font-size="28" fill="#b8c0cc" text-anchor="middle">console.error(...)</text></g>
+        <g id="tr-x" class="h"><circle cx="290" cy="458" r="22" fill="#FC6255"/><path d="M280 448 L300 468 M300 448 L280 468" stroke="#0f1117" stroke-width="5" stroke-linecap="round"/></g>
+        <!-- 下半：Streamable HTTP -->
+        <text id="tr-l2" class="h mono" x="120" y="652" font-size="32" font-weight="700" fill="#58C4DD">Streamable HTTP</text>
+        <g id="tr-cli" class="h">
+          <rect x="120" y="690" width="340" height="190" rx="16" fill="#161a22" stroke="#B48EF0" stroke-width="3"/>
+          <text x="290" y="797" font-size="34" font-weight="700" fill="#B48EF0" text-anchor="middle">客户端</text>
+        </g>
+        <g id="tr-cloud" class="h">
+          <rect x="1100" y="690" width="340" height="190" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
+          <text x="1270" y="768" font-size="34" font-weight="700" fill="#58C4DD" text-anchor="middle">服务端</text>
+          <text x="1270" y="830" font-size="28" fill="#e8e6df" text-anchor="middle"><tspan class="mono">/mcp</tspan> 单端点</text>
+        </g>
+        <line id="tr-post" class="dr h" pathLength="1" x1="470" y1="725" x2="1088" y2="725" stroke="#58C4DD" stroke-width="3" marker-end="url(#tr-arr-b)"/>
+        <text id="tr-postl" class="h mono" x="780" y="708" font-size="28" fill="#58C4DD" text-anchor="middle">POST</text>
+        <line id="tr-json" class="dr h" pathLength="1" x1="1090" y1="795" x2="472" y2="795" stroke="#58C4DD" stroke-width="3" marker-end="url(#tr-arr-b)"/>
+        <text id="tr-jsonl" class="h mono" x="1000" y="778" font-size="28" fill="#e8e6df" text-anchor="middle">JSON</text>
+        <line id="tr-sse" class="dr h" pathLength="1" x1="1090" y1="855" x2="472" y2="855" stroke="#58C4DD" stroke-width="3" marker-end="url(#tr-arr-b)"/>
+        <text id="tr-ssel" class="h" x="1000" y="838" font-size="28" fill="#e8e6df" text-anchor="middle"><tspan class="mono">SSE</tspan> 流</text>
+        <circle id="tr-dpost" class="h" cx="490" cy="725" r="10" fill="#58C4DD"/>
+        <circle id="tr-djson" class="h" cx="1070" cy="795" r="10" fill="#e8e6df"/>
+        <circle id="tr-ds0" class="h" cx="1070" cy="855" r="7" fill="#e8e6df"/>
+        <circle id="tr-ds1" class="h" cx="1070" cy="855" r="7" fill="#e8e6df"/>
+        <circle id="tr-ds2" class="h" cx="1070" cy="855" r="7" fill="#e8e6df"/>
+        <g id="tr-lock" class="h">
+          <rect x="1488" y="716" width="40" height="32" rx="5" fill="#FF9F43"/>
+          <path d="M1496 716 V 704 A 12 12 0 0 1 1520 704 V 716" fill="none" stroke="#FF9F43" stroke-width="5"/>
+          <text x="1545" y="744" font-size="30" fill="#e8e6df"><tspan class="mono">OAuth 2.1</tspan> 授权</text>
+        </g>
+        <text id="tr-multi" class="h" x="1545" y="806" font-size="28" fill="#b8c0cc">多用户 · 企业</text>
+        <g id="tr-old" class="h">
+          <rect id="tr-oldr" x="120" y="900" width="500" height="118" rx="12" fill="#2a2618" stroke="#8a7a4a" stroke-width="2.5"/>
+          <text x="140" y="946" font-size="28" fill="#d8c9a0"><tspan class="mono">HTTP + SSE</tspan>（两个端点）</text>
+          <text x="140" y="994" font-size="28" fill="#d8c9a0"><tspan class="mono">2024-11-05</tspan> 版</text>
+        </g>
+        <text id="tr-dep" class="h" x="600" y="994" font-size="28" font-weight="700" fill="#FC6255" text-anchor="end">已弃用</text>
+        <line id="tr-to" class="dr h" pathLength="1" x1="636" y1="958" x2="700" y2="958" stroke="#58C4DD" stroke-width="3" marker-end="url(#tr-arr-b)"/>
+        <text id="tr-new" class="h" x="716" y="968" font-size="30" fill="#58C4DD"><tspan class="mono">Streamable HTTP</tspan>（<tspan class="mono">2025-03-26</tspan> 起）</text>
+        <!-- 第二张术语卡 -->
+        <g id="tr-term2" class="h">
+          <rect x="70" y="56" width="580" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text class="mono" x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">Streamable HTTP</text>
+          <text x="100" y="160" font-size="28" fill="#e8e6df">请求 POST 到一个端点，可流式回复</text>
+        </g>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+      <g id="tr-term" class="h">
+        <rect x="70" y="56" width="560" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">stdio <tspan font-size="28" font-weight="400" fill="#b8c0cc">Standard I/O</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">用子进程的标准输入输出传消息</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const PULSE = (s, t, n = 1, o = 0.3, d = 0.6) => tl.to(s, { opacity: o, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t);
+      const GLOW = (s, t, n = 1, w = 6, w0 = 3, d = 0.6) => { tl.fromTo(s, { attr: { "stroke-width": w0 } }, { attr: { "stroke-width": w * 1.5 }, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut", immediateRender: false }, t); tl.to(s, { opacity: 0.4, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t); };
+      const MOVE = (s, x1, y1, x2, y2, t, d = 1, n = 1) => {
+        tl.fromTo(s, { attr: { cx: x1, cy: y1 } }, { attr: { cx: x2, cy: y2 }, duration: d, ease: "none", repeat: n - 1, immediateRender: false }, t);
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, t);
+        tl.to(s, { opacity: 0, duration: 0.01 }, t + d * n);
+      };
+      const SHAKE = (s, t, n = 5, a = 6) => tl.to(s, { x: a, duration: 0.05, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t);
+      // L0 标题
+      IN("#tr-title", at(0, 0.03), 0.5);
+      DRAW("#tr-div", at(0, 0.35), 1.0);
+      // L1 stdio
+      IN("#tr-term", at(1, 0.0), 0.5);
+      IN("#tr-l1", at(1, 0.03), 0.4);
+      IN("#tr-host", at(1, 0.08), 0.5);
+      ARROW("#tr-spawn", at(1, 0.16), 0.8); IN("#tr-spawnl", at(1, 0.2), 0.4);
+      IN("#tr-srv", at(1, 0.24), 0.5, { scale: 0.8, svgOrigin: "1270 410" }, { scale: 1, svgOrigin: "1270 410" });
+      IN("#tr-pin", at(1, 0.36), 0.4); IN("#tr-pout", at(1, 0.42), 0.4);
+      MOVE("#tr-din", 620, 362, 1060, 362, at(1, 0.48), 1.2, 6);
+      MOVE("#tr-dout", 1060, 442, 620, 442, at(1, 0.48) + 0.6, 1.2, 5);
+      IN("#tr-local", at(1, 0.8), 0.5);
+      OUT("#tr-term", at(1, 0.97), 0.3);
+      // L2 Streamable HTTP
+      IN("#tr-term2", at(2, 0.0), 0.5);
+      IN("#tr-l2", at(2, 0.03), 0.4);
+      IN("#tr-cli", at(2, 0.08), 0.5);
+      IN("#tr-cloud", at(2, 0.16), 0.5);
+      ARROW("#tr-post", at(2, 0.28), 0.6); IN("#tr-postl", at(2, 0.3), 0.4);
+      MOVE("#tr-dpost", 490, 725, 1070, 725, at(2, 0.36), 1.4, 11);
+      ARROW("#tr-json", at(2, 0.58), 0.6); IN("#tr-jsonl", at(2, 0.6), 0.4);
+      MOVE("#tr-djson", 1070, 795, 490, 795, at(2, 0.62), 1.4, 5);
+      ARROW("#tr-sse", at(2, 0.76), 0.6); IN("#tr-ssel", at(2, 0.78), 0.4);
+      MOVE("#tr-ds0", 1070, 855, 490, 855, at(2, 0.8), 1.4, 6);
+      MOVE("#tr-ds1", 1070, 855, 490, 855, at(2, 0.8) + 0.3, 1.4, 6);
+      MOVE("#tr-ds2", 1070, 855, 490, 855, at(2, 0.8) + 0.6, 1.4, 6);
+      OUT("#tr-term2", at(2, 0.97), 0.3);
+      // L3 远程、多用户，OAuth 2.1
+      IN("#tr-multi", at(3, 0.12), 0.5);
+      IN("#tr-lock", at(3, 0.55), 0.5, { y: -14 }, { y: 0 });
+      PULSE("#tr-lock rect", at(3, 0.8), 2, 0.4);
+      // L4 旧版 HTTP + SSE
+      IN("#tr-old", at(4, 0.08), 0.6, { y: 16 }, { y: 0 });
+      tl.to("#tr-oldr", { attr: { stroke: "#FC6255" }, duration: 0.3 }, at(4, 0.36));
+      IN("#tr-dep", at(4, 0.38), 0.4);
+      ARROW("#tr-to", at(4, 0.46), 0.4);
+      IN("#tr-new", at(4, 0.5), 0.5);
+      PULSE("#tr-new", at(4, 0.75), 1, 0.5);
+      MOVE("#tr-dpost", 490, 725, 1070, 725, at(4, 0.86), 1.4, 2);
+      // L5 stdout 不能混打印
+      GLOW("#tr-poutr", at(5, 0.02), 1, 6, 2.5);
+      MOVE("#tr-dout", 1060, 442, 620, 442, at(5, 0.06), 1.2, 3);
+      IN("#tr-bad", at(5, 0.36), 0.5, { x: 120 }, { x: 0 });
+      tl.to("#tr-poutr", { attr: { stroke: "#FC6255" }, duration: 0.3 }, at(5, 0.46));
+      IN("#tr-x", at(5, 0.48), 0.3, { scale: 0.5, svgOrigin: "290 458" }, { scale: 1, svgOrigin: "290 458" });
+      IN("#tr-perr", at(5, 0.6), 0.4); IN("#tr-log", at(5, 0.62), 0.4);
+      OUT("#tr-bad", at(5, 0.64), 0.3);
+      IN("#tr-bad2", at(5, 0.68), 0.4);
+      OUT("#tr-x", at(5, 0.7), 0.3);
+      tl.to("#tr-poutr", { attr: { stroke: "#83C167" }, duration: 0.3 }, at(5, 0.72));
+      MOVE("#tr-dok", 1060, 442, 620, 442, at(5, 0.74), 1.2, 3);
+      MOVE("#tr-dok2", 620, 362, 1060, 362, at(5, 0.74) + 0.6, 1.2, 2);
+
+
+      tl.to("#tr-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#tr-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["transport"] = tl;
+    })();
+  </script>
+</template>

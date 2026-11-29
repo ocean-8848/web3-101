@@ -36,12 +36,12 @@ ${art('一图看懂：五层 AI × Crypto，链只做验证、结算、协调、
 ${tbl(['项目', '供给怎样验证', '怎样定价和付费'], [
   ['Render（渲染起家，另有 AI 与通用计算节点网络）', '算力网络的奖励按在线时长和工作时长计算，与渲染节点分开' + cite('Render RNP-019：Render Compute Network（2025-03-31，状态 Implemented）', 'https://raw.githubusercontent.com/rendernetwork/RNPs/main/RNP-019.md'), '提案按 GPU 型号动态定价，示例 RTX 4090 每小时 0.35 美元；客户付美元或 RENDER，任务后 95% 额度买入 RENDER 销毁，5% 给 OTOY'],
   ['Akash（通用云，GPU 为卖点）', '订单按属性匹配服务商；硬件是否如实申报，主要靠属性审计和租户自查 ' + tag('推断'), '租户发订单，服务商竞价，租户选中后创建租约；租约按区块（约 6 秒）从托管余额付给服务商' + cite('Akash 文档：Providers & Leases', 'https://akash.network/docs/learn/core-concepts/providers-leases/')],
-  ['io.net（聚合 GPU 集群）', '每台设备每小时跑一次工作量证明，验证 GPU 真实且算力、显存与申报一致；失败的设备不能被租用，也拿不到奖励' + cite('io.net 文档：Proof of Work', 'https://io.net/docs/guides/workers/proof-of-work'), '按小时计费，价格见官方当前页面']
+  ['io.net（聚合 GPU 集群）', '每台设备每小时跑一次工作量证明，验证 GPU 真实且算力、显存与申报一致；失败的设备会被标记为“Verification Failed / Not Block Reward Ready”，可能拿不到奖励，也可能失去被租用的资格（截至 2026 年 11 月，以官方文档为准）' + cite('io.net 文档：Proof of Work', 'https://io.net/docs/guides/workers/proof-of-work'), '按小时计费，价格见官方当前页面']
 ])}
 <h3>2.1 算一算（示例）</h3>
 ${steps([
-  'Render：奖励公式 10 × 倍率 × 工作小时 ÷ 168。倍率 1.8098、工作 100 小时：10 × 1.8098 × 100 ÷ 168 ≈ <strong>10.77 RENDER</strong>。参考价 0.35 美元每小时，满载一周客户付费约 <strong>58.8 美元</strong>。节点收入 = 客户付费 + 代币奖励（补贴），先看第一项。',
-  'Akash：出价 10,000 uact 每区块（约 6 秒），一个月约 432,000 块，合 <strong>4,320 ACT</strong>（1 ACT = 10<sup>6</sup> uact），与文档示例一致。'
+  'Render：奖励公式 10 × 倍率 × 工作小时 ÷ 168。倍率 1.8098、工作 100 小时：10 × 1.8098 × 100 ÷ 168 ≈ <strong>10.77 RENDER</strong>（RNP-019 附录里这个倍率例子对应的是 RTX 5090 配置）。另举一个价格例子（与上面的倍率例子分属不同配置）：RTX 4090 参考价 0.35 美元每小时，满载一周（168 小时）客户付费约 <strong>58.8 美元</strong>。节点收入 = 客户付费 + 代币奖励（补贴），先看第一项。',
+  'Akash：出价 10,000 uact 每区块（约 6 秒），一个月约 432,000 块，合 <strong>4,320 ACT</strong>（1 ACT = 10<sup>6</sup> uact；按 Akash 的 BME 机制（AEP-76），ACT 是锚定美元、不可转让的结算额度，由销毁 AKT 或存入法币获得，不是可交易代币，以官方文档为准），与文档示例一致。'
 ])}
 ${call('info', '<p>买家买的是“GPU 时间”，不是“正确的结果”。渲染结果能用眼睛检查，AI 推理结果不能。要把算力市场变成可信的推理服务，需要第③层。DePIN 的通用结构见 <a href="#m09-3">M14.3</a>。</p>')}
 
@@ -65,7 +65,7 @@ flowchart LR
 <p>一篇预印本分析了 2023 年 3 月至 2025 年 2 月 64 个子网的链上事件：前 1% 的钱包持有的质押中位数约 90%；质押与奖励相关性高（验证者 0.80 至 0.95），表现与奖励相关性弱（矿工约 0.10 至 0.30）。${cite('Lui & Sun：Bittensor 实证分析（arXiv:2507.02951，作者来自同行业公司）', 'https://arxiv.org/html/2507.02951v1')}规律：<strong>谁评分，谁掌握分配权；评分权按质押分配，就会向大户集中。</strong></p>
 <h3>3.2 Gensyn 与 Prime Intellect：分布式训练</h3>
 <ul>
-<li><strong>Prime Intellect</strong>（低带宽协同训练）：INTELLECT-1 为 100 亿参数、1 万亿 token，3 个大洲、最多 14 个节点、30 个独立算力提供方，通信量约为传统数据并行的四百分之一。${cite('INTELLECT-1 Technical Report（arXiv:2412.01152）', 'https://arxiv.org/abs/2412.01152v1')}这证明“能协同训练”，不等于“能防恶意节点”。</li>
+<li><strong>Prime Intellect</strong>（低带宽协同训练）：INTELLECT-1 为 100 亿参数、1 万亿 token，3 个大洲、最多 14 个节点、30 个独立算力提供方，INTELLECT-1 采用 DiLoCo 类低通信训练方法，通信量约为传统数据并行的四百分之一。${cite('INTELLECT-1 Technical Report（arXiv:2412.01152）', 'https://arxiv.org/abs/2412.01152v1')}这证明“能协同训练”，不等于“能防恶意节点”。</li>
 <li><strong>Gensyn</strong>（验证不可信节点的训练）：Verde 出现分歧时二分定位第一个分歧的步骤和算子，仲裁者只重算这一个算子；RepOps 让常见算子跨硬件逐位一致；前提是至少一个验证者诚实。${cite('Gensyn：Verde', 'https://www.gensyn.ai/research/verde-a-verification-system-for-machine-learning-over-untrusted-nodes')}主网与代币进度各来源说法不一，本篇不引用 ${tag('待核实')}。</li>
 </ul>
 <p><strong>为什么要逐位一致</strong>：浮点加法不满足结合律，不同 GPU 的求和顺序会让最后几位不同，“重算再比较”会把诚实节点误判成作弊；第 5.3 节的乐观验证依赖同一件事。</p>

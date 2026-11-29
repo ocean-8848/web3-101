@@ -1,0 +1,187 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 roles，id 前缀 ro- -->
+  <div id="root" data-composition-id="roles" data-duration="49.68" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ro-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ro-all">
+        <defs>
+          <marker id="ro-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#b8c0cc" />
+          </marker>
+        </defs>
+        <text id="ro-title" class="h" x="960" y="132" font-size="52" font-weight="700" fill="#e8e6df" text-anchor="middle">三个角色</text>
+        <!-- L0 空位 -->
+        <g id="ro-slots">
+          <g id="ro-s0" class="h"><rect x="80" y="220" width="540" height="640" rx="22" fill="none" stroke="#b8c0cc" stroke-width="2.5" stroke-dasharray="12 10"/><text x="350" y="420" font-size="36" fill="#b8c0cc" text-anchor="middle">宿主</text></g>
+          <g id="ro-s1" class="h"><rect x="140" y="540" width="420" height="220" rx="16" fill="none" stroke="#b8c0cc" stroke-width="2.5" stroke-dasharray="12 10"/><text x="350" y="662" font-size="36" fill="#b8c0cc" text-anchor="middle">客户端</text></g>
+          <g id="ro-s2" class="h"><rect x="820" y="300" width="460" height="480" rx="16" fill="none" stroke="#b8c0cc" stroke-width="2.5" stroke-dasharray="12 10"/><text x="1050" y="552" font-size="36" fill="#b8c0cc" text-anchor="middle">服务端</text></g>
+        </g>
+        <!-- 宿主 -->
+        <rect id="ro-host" class="dr" pathLength="1" x="80" y="220" width="540" height="640" rx="22" fill="none" stroke="#B48EF0" stroke-width="3"/>
+        <text id="ro-hostl" class="h" x="110" y="270" font-size="34" font-weight="700" fill="#B48EF0">宿主</text>
+        <g id="ro-llm" class="h">
+          <rect id="ro-llmbox" x="140" y="296" width="420" height="104" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
+          <rect x="172" y="324" width="52" height="44" rx="10" fill="none" stroke="#58C4DD" stroke-width="3"/>
+          <circle cx="189" cy="346" r="5" fill="#58C4DD"/><circle cx="207" cy="346" r="5" fill="#58C4DD"/>
+          <line x1="198" y1="324" x2="198" y2="312" stroke="#58C4DD" stroke-width="3"/>
+          <text x="250" y="360" font-size="34" font-weight="700" fill="#58C4DD">LLM</text>
+        </g>
+        <text id="ro-ex" class="h" x="110" y="832" font-size="28" fill="#b8c0cc">桌面助手 · IDE · 你的 Agent 服务</text>
+        <g id="ro-c1" class="h"><rect x="140" y="540" width="420" height="80" rx="14" fill="#1a1e27" stroke="#c9b3f5" stroke-width="2.5"/><text x="350" y="591" font-size="30" fill="#e8e6df" text-anchor="middle">MCP 客户端 1</text></g>
+        <g id="ro-c2" class="h"><rect x="140" y="680" width="420" height="80" rx="14" fill="#1a1e27" stroke="#c9b3f5" stroke-width="2.5"/><text x="350" y="731" font-size="30" fill="#e8e6df" text-anchor="middle">MCP 客户端 2</text></g>
+        <line id="ro-l1" class="dr" pathLength="1" x1="560" y1="580" x2="820" y2="390" stroke="#58C4DD" stroke-width="3"/>
+        <line id="ro-l2" class="dr" pathLength="1" x1="560" y1="720" x2="820" y2="690" stroke="#58C4DD" stroke-width="3"/>
+        <text id="ro-1to1" class="h" x="660" y="625" font-size="28" fill="#FF9F43">一对一</text>
+        <!-- 服务端 -->
+        <g id="ro-sv1" class="h">
+          <rect id="ro-sv1box" x="820" y="300" width="460" height="180" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
+          <text x="850" y="356" font-size="32" font-weight="700" fill="#e8e6df">链上查询服务</text>
+          <rect x="1170" y="322" width="84" height="44" rx="10" fill="#83C167" fill-opacity="0.16" stroke="#83C167" stroke-width="2"/>
+          <text x="1212" y="354" font-size="28" fill="#83C167" text-anchor="middle">只读</text>
+          <text id="ro-t1" class="mono" x="850" y="432" font-size="28" fill="#58C4DD">get_balance · get_price</text>
+        </g>
+        <g id="ro-sv2" class="h">
+          <rect x="820" y="600" width="460" height="180" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="3"/>
+          <text x="850" y="656" font-size="32" font-weight="700" fill="#e8e6df">交易服务</text>
+          <rect x="1188" y="622" width="66" height="44" rx="10" fill="#FF9F43" fill-opacity="0.16" stroke="#FF9F43" stroke-width="2"/>
+          <text x="1221" y="654" font-size="28" fill="#FF9F43" text-anchor="middle">写</text>
+          <text id="ro-t2" class="mono" x="850" y="732" font-size="28" fill="#F0B90B">simulate · submit</text>
+        </g>
+        <!-- 外部 -->
+        <g id="ro-ext1" class="h"><rect x="1420" y="330" width="380" height="120" rx="14" fill="none" stroke="#8a8f99" stroke-width="2.5" stroke-dasharray="10 8"/><text x="1610" y="402" font-size="30" fill="#b8c0cc" text-anchor="middle">RPC · 价格</text></g>
+        <g id="ro-ext2" class="h">
+          <rect x="1420" y="610" width="380" height="160" rx="14" fill="none" stroke="#8a8f99" stroke-width="2.5" stroke-dasharray="10 8"/>
+          <rect x="1452" y="672" width="40" height="32" rx="5" fill="#83C167"/>
+          <path d="M1460 672 V 660 A 12 12 0 0 1 1484 660 V 672" fill="none" stroke="#83C167" stroke-width="5"/>
+          <text x="1512" y="672" font-size="30" fill="#e8e6df">签名服务</text>
+          <text x="1512" y="722" font-size="28" fill="#83C167">独立进程</text>
+        </g>
+        <line id="ro-e1" class="dr" pathLength="1" x1="1280" y1="390" x2="1420" y2="390" stroke="#8a8f99" stroke-width="2.5"/>
+        <line id="ro-e2" class="dr" pathLength="1" x1="1280" y1="690" x2="1420" y2="690" stroke="#8a8f99" stroke-width="2.5"/>
+        <line id="ro-dec" class="dr" pathLength="1" x1="350" y1="402" x2="350" y2="538" stroke="#58C4DD" stroke-width="3"/>
+        <text id="ro-decl" class="h" x="372" y="480" font-size="28" fill="#58C4DD">决定调用哪个</text>
+        <!-- JSON-RPC 信封 -->
+        <g id="ro-env" class="h">
+          <rect id="ro-envr" x="-22" y="-15" width="44" height="30" rx="4" fill="#58C4DD"/>
+          <path d="M-22 -15 L0 3 L22 -15" fill="none" stroke="#0f1117" stroke-width="2.5"/>
+        </g>
+        <text id="ro-json" class="h mono" x="660" y="258" font-size="28" fill="#58C4DD">{"jsonrpc":"2.0","method":"tools/call"}</text>
+        <text id="ro-eth" class="h" x="1420" y="258" font-size="28" fill="#b8c0cc">以太坊节点接口同款</text>
+        <!-- 权限盾牌 -->
+        <g id="ro-sh1" class="h">
+          <path d="M620 266 L648 276 V 300 C 648 316, 634 326, 620 332 C 606 326, 592 316, 592 300 V 276 Z" fill="#83C167" fill-opacity="0.2" stroke="#83C167" stroke-width="3"/>
+          <text x="662" y="312" font-size="32" fill="#83C167">权限</text>
+        </g>
+        <g id="ro-sh2" class="h">
+          <path d="M820 508 L848 518 V 542 C 848 558, 834 568, 820 574 C 806 568, 792 558, 792 542 V 518 Z" fill="#83C167" fill-opacity="0.2" stroke="#83C167" stroke-width="3"/>
+          <text x="862" y="552" font-size="32" fill="#83C167">权限</text>
+        </g>
+        <!-- 时间轴 -->
+        <line id="ro-tl" class="dr h" pathLength="1" x1="280" y1="985" x2="1520" y2="985" stroke="#b8c0cc" stroke-width="3" marker-end="url(#ro-arr-g)"/>
+        <circle id="ro-d1" class="h" cx="300" cy="985" r="9" fill="#58C4DD"/>
+        <circle id="ro-d2" class="h" cx="900" cy="985" r="9" fill="#B48EF0"/>
+        <text id="ro-y1" class="h" x="300" y="955" font-size="30" fill="#e8e6df"><tspan class="mono" fill="#58C4DD">2024-11</tspan> Anthropic 开源</text>
+        <text id="ro-y2" class="h" x="900" y="955" font-size="30" fill="#e8e6df"><tspan class="mono" fill="#B48EF0">2025-12</tspan> 交由 Linux 基金会旗下基金会托管</text>
+        <text id="ro-off" class="h" x="1570" y="995" font-size="28" fill="#b8c0cc">以官方为准</text>
+        <!-- 第二张术语卡 -->
+        <g id="ro-term2" class="h">
+          <rect x="70" y="56" width="620" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">MCP 服务端 <tspan font-size="28" font-weight="400" fill="#b8c0cc">MCP Server</tspan></text>
+          <text x="100" y="160" font-size="28" fill="#e8e6df">对外提供工具和数据的程序</text>
+        </g>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+      <g id="ro-term" class="h">
+        <rect x="70" y="56" width="560" height="132" rx="14" fill="#161a22" stroke="#B48EF0" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">宿主 <tspan font-size="28" font-weight="400" fill="#b8c0cc">Host</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">运行模型的 AI 应用</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const PULSE = (s, t, n = 1, o = 0.3, d = 0.6) => tl.to(s, { opacity: o, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t);
+      const GLOW = (s, t, n = 1, w = 6, w0 = 3, d = 0.6) => { tl.fromTo(s, { attr: { "stroke-width": w0 } }, { attr: { "stroke-width": w * 1.5 }, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut", immediateRender: false }, t); tl.to(s, { opacity: 0.4, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t); };
+      const MOVE = (s, x1, y1, x2, y2, t, d = 1, n = 1) => {
+        tl.fromTo(s, { attr: { cx: x1, cy: y1 } }, { attr: { cx: x2, cy: y2 }, duration: d, ease: "none", repeat: n - 1, immediateRender: false }, t);
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, t);
+        tl.to(s, { opacity: 0, duration: 0.01 }, t + d * n);
+      };
+      const SHAKE = (s, t, n = 5, a = 6) => tl.to(s, { x: a, duration: 0.05, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t);
+      // L0 三个空位
+      IN("#ro-title", at(0, 0.02), 0.5);
+      IN("#ro-s0", at(0, 0.2), 0.4); IN("#ro-s1", at(0, 0.4), 0.4); IN("#ro-s2", at(0, 0.6), 0.4);
+      PULSE("#ro-slots", at(0, 0.82), 1, 0.6);
+      // L1 宿主 + LLM
+      OUT("#ro-s0, #ro-s1", at(1, 0.0), 0.3);
+      DRAW("#ro-host", at(1, 0.03), 0.8); IN("#ro-hostl", at(1, 0.1), 0.4);
+      IN("#ro-term", at(1, 0.08), 0.5);
+      IN("#ro-llm", at(1, 0.25), 0.5, { y: -14 }, { y: 0 });
+      IN("#ro-ex", at(1, 0.55), 0.5);
+      GLOW("#ro-llmbox", at(1, 0.82), 1, 6, 3);
+      // L2 客户端，一对一
+      OUT("#ro-term", at(2, 0.0), 0.3);
+      IN("#ro-c1", at(2, 0.1), 0.4, { x: -20 }, { x: 0 });
+      IN("#ro-c2", at(2, 0.22), 0.4, { x: -20 }, { x: 0 });
+      DRAW("#ro-l1", at(2, 0.42), 0.6); DRAW("#ro-l2", at(2, 0.5), 0.6);
+      IN("#ro-1to1", at(2, 0.72), 0.4);
+      // L3 服务端与外部
+      OUT("#ro-s2", at(3, 0.0), 0.3);
+      IN("#ro-term2", at(3, 0.02), 0.5);
+      IN("#ro-sv1", at(3, 0.06), 0.5, { x: 20 }, { x: 0 });
+      IN("#ro-sv2", at(3, 0.14), 0.5, { x: 20 }, { x: 0 });
+      IN("#ro-ext1, #ro-ext2", at(3, 0.28), 0.5);
+      DRAW("#ro-e1", at(3, 0.32), 0.4); DRAW("#ro-e2", at(3, 0.36), 0.4);
+      PULSE("#ro-t1, #ro-t2", at(3, 0.5), 1, 0.4);
+      DRAW("#ro-dec", at(3, 0.7), 0.6); IN("#ro-decl", at(3, 0.74), 0.4);
+      OUT("#ro-term2", at(3, 0.96), 0.3);
+      // L4 JSON-RPC 信封
+      tl.fromTo("#ro-env", { opacity: 0, x: 560, y: 580 }, { opacity: 1, x: 820, y: 390, duration: 1.2, ease: "none", repeat: 3, immediateRender: false }, at(4, 0.02));
+      tl.to("#ro-env", { opacity: 0, duration: 0.1 }, at(4, 0.02) + 4.8);
+      IN("#ro-json", at(4, 0.1), 0.5);
+      IN("#ro-eth", at(4, 0.6), 0.5);
+      // L5 两侧权限
+      IN("#ro-sh2", at(5, 0.25), 0.5, { scale: 0.9, svgOrigin: "820 540" }, { scale: 1, svgOrigin: "820 540" });
+      IN("#ro-sh1", at(5, 0.45), 0.5, { scale: 0.9, svgOrigin: "620 299" }, { scale: 1, svgOrigin: "620 299" });
+      PULSE("#ro-sh1 path, #ro-sh2 path", at(5, 0.75), 2, 0.4);
+      // L6 时间轴
+      ARROW("#ro-tl", at(6, 0.0), 0.8);
+      IN("#ro-d1", at(6, 0.05), 0.3); IN("#ro-y1", at(6, 0.08), 0.5);
+      PULSE("#ro-d1", at(6, 0.25), 1, 0.3);
+      IN("#ro-d2", at(6, 0.42), 0.3); IN("#ro-y2", at(6, 0.45), 0.5);
+      IN("#ro-off", at(6, 0.75), 0.5);
+      PULSE("#ro-d2", at(6, 0.88), 1, 0.3);
+
+
+      tl.to("#ro-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#ro-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["roles"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,199 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 ledger，id 前缀 le- -->
+  <div id="root" data-composition-id="ledger" data-duration="49.71" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="le-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="le-arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+        <marker id="le-arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="le-arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="le-arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+        <marker id="le-arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+        <marker id="le-arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker>
+        <marker id="le-arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b8c0cc" /></marker>
+      </defs>
+      <g id="le-all">
+        <rect id="le-panel" class="h" x="70" y="220" width="880" height="468" rx="16" fill="#161a22" stroke="#4a505c" stroke-width="2" />
+        <rect id="le-hl" class="h" x="76" y="231" width="868" height="38.6" rx="6" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-opacity="0.5" stroke-width="1.5" />
+        <g id="le-code" class="h">
+        <text class="mono" x="84" y="260.0" font-size="28" fill="#b8c0cc"> 1</text>
+        <text class="mono" x="132" y="260.0" font-size="28" fill="#e8e6df">await sql`INSERT INTO spend_ledger</text>
+        <text class="mono" x="132" y="300.6" font-size="28" fill="#e8e6df">  (account_id, day) VALUES (${id}, ${day})</text>
+        <text class="mono" x="84" y="341.2" font-size="28" fill="#b8c0cc"> 2</text>
+        <text class="mono" x="132" y="341.2" font-size="28" fill="#e8e6df">  ON CONFLICT DO NOTHING`;</text>
+        <text class="mono" x="84" y="381.8" font-size="28" fill="#b8c0cc"> 3</text>
+        <text class="mono" x="132" y="381.8" font-size="28" fill="#e8e6df">const r = await sql`UPDATE spend_ledger</text>
+        <text class="mono" x="132" y="422.4" font-size="28" fill="#e8e6df">  SET spent_usd = spent_usd + ${usd}</text>
+        <text class="mono" x="84" y="463.0" font-size="28" fill="#b8c0cc"> 4</text>
+        <text class="mono" x="132" y="463.0" font-size="28" fill="#e8e6df">  WHERE account_id = ${id} AND day = ${day}</text>
+        <text class="mono" x="84" y="503.6" font-size="28" fill="#b8c0cc"> 5</text>
+        <text class="mono" x="132" y="503.6" font-size="28" fill="#F0B90B">    AND spent_usd + ${usd} &lt;= ${daily_usd}`;</text>
+        <text class="mono" x="84" y="544.2" font-size="28" fill="#b8c0cc"> 6</text>
+        <text class="mono" x="132" y="544.2" font-size="28" fill="#e8e6df">if (r.count === 0) return deny("R10_daily");</text>
+        <text class="mono" x="84" y="584.8" font-size="28" fill="#b8c0cc"> 7</text>
+        <text class="mono" x="132" y="584.8" font-size="28" fill="#e8e6df">if (usd &gt;= review_usd || hasUnknownToken)</text>
+        <text class="mono" x="132" y="625.4" font-size="28" fill="#e8e6df">  return { decision: "REVIEW" };</text>
+        <text class="mono" x="84" y="666.0" font-size="28" fill="#b8c0cc"> 8</text>
+        <text class="mono" x="132" y="666.0" font-size="28" fill="#e8e6df">return { decision: "ALLOW" };</text>
+        </g>
+        <text id="le-lab1" class="h" x="1000" y="240" font-size="30" fill="#e8e6df">今日已用 <tspan id="le-used" class="mono" fill="#F0B90B">0</tspan> / 1000 美元</text>
+        <text id="le-lab2" class="h" x="1000" y="240" font-size="30" fill="#e8e6df">已用 <tspan id="le-u2" class="mono" fill="#F0B90B">350</tspan> · 剩余 <tspan id="le-r2" class="mono" fill="#F0B90B">650</tspan></text>
+        <text id="le-lab3" class="h" x="1000" y="240" font-size="30" fill="#e8e6df">今日已用 <tspan class="mono" fill="#F0B90B">0</tspan> / 1000 美元</text>
+        <g id="le-barM"><rect id="le-fill" x="1000" y="262" width="0" height="60" rx="8" fill="#F0B90B" fill-opacity="0.55" />
+        <rect id="le-res" class="h" x="1000" y="262" width="168" height="60" rx="8" fill="#FF9F43" fill-opacity="0.25" stroke="#FF9F43" stroke-width="3" stroke-dasharray="10 7" />
+        <rect id="le-bar" class="h" x="1000" y="262" width="840" height="60" rx="8" fill="none" stroke="#F0B90B" stroke-width="3" /></g>
+        <text id="le-resl" class="h" x="1000" y="370" font-size="28" fill="#FF9F43">预占 <tspan class="mono">200</tspan>（审批中）</text>
+        <g id="le-r10" class="h"><rect x="100" y="260" width="380" height="80" rx="40" fill="#B48EF0" fill-opacity="0.12" stroke="#B48EF0" stroke-width="2.5" /><text x="290" y="311" font-size="30" fill="#B48EF0" text-anchor="middle"><tspan class="mono">R10</tspan> 每日限额</text></g>
+        <g id="le-qa" class="h">
+        <rect id="le-a0" x="120" y="620" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a1" x="174" y="620" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a2" x="228" y="620" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a3" x="282" y="620" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a4" x="336" y="620" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a5" x="390" y="620" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a6" x="444" y="620" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a7" x="498" y="620" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a8" x="552" y="620" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a9" x="606" y="620" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a10" x="120" y="674" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a11" x="174" y="674" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a12" x="228" y="674" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a13" x="282" y="674" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a14" x="336" y="674" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a15" x="390" y="674" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a16" x="444" y="674" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a17" x="498" y="674" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a18" x="552" y="674" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a19" x="606" y="674" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a20" x="120" y="728" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a21" x="174" y="728" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a22" x="228" y="728" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a23" x="282" y="728" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a24" x="336" y="728" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a25" x="390" y="728" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a26" x="444" y="728" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a27" x="498" y="728" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a28" x="552" y="728" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a29" x="606" y="728" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a30" x="120" y="782" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a31" x="174" y="782" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a32" x="228" y="782" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a33" x="282" y="782" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a34" x="336" y="782" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a35" x="390" y="782" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a36" x="444" y="782" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a37" x="498" y="782" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a38" x="552" y="782" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a39" x="606" y="782" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a40" x="120" y="836" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a41" x="174" y="836" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a42" x="228" y="836" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a43" x="282" y="836" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a44" x="336" y="836" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a45" x="390" y="836" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a46" x="444" y="836" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a47" x="498" y="836" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a48" x="552" y="836" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" /><rect id="le-a49" x="606" y="836" width="40" height="40" rx="6" fill="#FC6255" fill-opacity="0.25" stroke="#FC6255" stroke-width="2" />
+        </g>
+        <text id="le-qal" class="h" x="120" y="960" font-size="30" fill="#FC6255">50 个请求同时读：额度够！</text>
+        <g id="le-bug" class="h"><rect x="1000" y="400" width="640" height="84" rx="12" fill="#FC6255" fill-opacity="0.12" stroke="#FC6255" stroke-width="3.5" /><text x="1320" y="454" font-size="34" font-weight="700" fill="#FC6255" text-anchor="middle">先查后扣 = 竞态 bug</text></g>
+        <text id="le-n1" class="h" x="1000" y="470" font-size="30" fill="#58C4DD">一条语句 · 数据库保证原子</text>
+        <text id="le-n2" class="h" x="1000" y="540" font-size="30" fill="#e8e6df">影响行数 = 0 → <tspan class="mono" fill="#FC6255">R10</tspan> 拒绝</text>
+        <g id="le-qb" class="h">
+        <rect id="le-b0" x="100" y="740" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b1" x="148" y="740" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b2" x="196" y="740" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b3" x="244" y="740" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b4" x="292" y="740" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b5" x="340" y="740" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b6" x="388" y="740" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b7" x="436" y="740" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b8" x="484" y="740" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b9" x="532" y="740" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b10" x="100" y="788" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b11" x="148" y="788" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b12" x="196" y="788" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b13" x="244" y="788" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b14" x="292" y="788" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b15" x="340" y="788" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b16" x="388" y="788" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b17" x="436" y="788" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b18" x="484" y="788" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b19" x="532" y="788" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b20" x="100" y="836" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b21" x="148" y="836" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b22" x="196" y="836" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b23" x="244" y="836" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b24" x="292" y="836" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b25" x="340" y="836" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b26" x="388" y="836" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b27" x="436" y="836" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b28" x="484" y="836" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b29" x="532" y="836" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b30" x="100" y="884" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b31" x="148" y="884" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b32" x="196" y="884" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b33" x="244" y="884" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b34" x="292" y="884" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b35" x="340" y="884" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b36" x="388" y="884" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b37" x="436" y="884" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b38" x="484" y="884" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b39" x="532" y="884" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b40" x="100" y="932" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b41" x="148" y="932" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b42" x="196" y="932" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b43" x="244" y="932" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b44" x="292" y="932" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b45" x="340" y="932" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b46" x="388" y="932" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b47" x="436" y="932" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b48" x="484" y="932" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" /><rect id="le-b49" x="532" y="932" width="36" height="36" rx="5" fill="#F0B90B" fill-opacity="0.35" stroke="#F0B90B" stroke-width="2" />
+        </g>
+        <text id="le-qbl" class="h" x="640" y="860" font-size="30" fill="#e8e6df">50 个 × <tspan class="mono" fill="#F0B90B">100</tspan> 美元</text>
+        <g id="le-c3" class="h"><rect id="le-c3r" x="1000" y="400" width="840" height="170" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" /><text x="1030" y="450" font-size="30" font-weight="700" fill="#F0B90B">算一算</text><text x="1030" y="525" font-size="36" fill="#e8e6df"><tspan class="mono">1000 ÷ 100 = </tspan><tspan class="mono" fill="#83C167" font-weight="700">10</tspan> 个通过</text></g>
+        <g id="le-qc" class="h">
+        <g id="le-d0"><rect id="le-dr0" x="100" y="750" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="131" y="791" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d1"><rect id="le-dr1" x="176" y="750" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="207" y="791" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d2"><rect id="le-dr2" x="252" y="750" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="283" y="791" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d3"><rect id="le-dr3" x="328" y="750" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="359" y="791" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d4"><rect id="le-dr4" x="404" y="750" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="435" y="791" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d5"><rect id="le-dr5" x="480" y="750" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="511" y="791" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d6"><rect id="le-dr6" x="556" y="750" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="587" y="791" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d7"><rect id="le-dr7" x="632" y="750" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="663" y="791" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d8"><rect id="le-dr8" x="708" y="750" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="739" y="791" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d9"><rect id="le-dr9" x="784" y="750" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="815" y="791" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d10"><rect id="le-dr10" x="100" y="830" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="131" y="871" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d11"><rect id="le-dr11" x="176" y="830" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="207" y="871" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d12"><rect id="le-dr12" x="252" y="830" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="283" y="871" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d13"><rect id="le-dr13" x="328" y="830" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="359" y="871" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d14"><rect id="le-dr14" x="404" y="830" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="435" y="871" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d15"><rect id="le-dr15" x="480" y="830" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="511" y="871" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d16"><rect id="le-dr16" x="556" y="830" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="587" y="871" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d17"><rect id="le-dr17" x="632" y="830" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="663" y="871" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d18"><rect id="le-dr18" x="708" y="830" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="739" y="871" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g><g id="le-d19"><rect id="le-dr19" x="784" y="830" width="62" height="62" rx="8" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="815" y="871" font-size="28" fill="#e8e6df" text-anchor="middle">80</text></g>
+        </g>
+        <text id="le-qcl" class="h" x="100" y="1000" font-size="30" fill="#e8e6df">20 个 × <tspan class="mono" fill="#F0B90B">80</tspan> 美元，并发</text>
+        <g id="le-c4" class="h"><rect id="le-c4r" x="1000" y="400" width="840" height="220" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" /><text x="1030" y="450" font-size="30" font-weight="700" fill="#F0B90B">算一算</text><text class="mono" x="1030" y="520" font-size="34" fill="#e8e6df">650 ÷ 80 = 8.125</text><text x="1030" y="585" font-size="34" fill="#e8e6df">→ <tspan class="mono" fill="#83C167" font-weight="700">8</tspan> 个通过 · <tspan class="mono">8 × 80 = 640</tspan>，剩 <tspan class="mono">10</tspan></text></g>
+        <g id="le-rvM"><g id="le-rv" class="h"><rect id="le-rvr" x="100" y="760" width="200" height="80" rx="10" fill="#FF9F43" fill-opacity="0.2" stroke="#FF9F43" stroke-width="3" /><text class="mono" x="200" y="812" font-size="30" font-weight="700" fill="#FF9F43" text-anchor="middle">200</text></g></g>
+        <text id="le-rvl" class="h" x="100" y="900" font-size="28" fill="#e8e6df">金额 ≥ <tspan class="mono">200</tspan> 或 未知代币</text>
+        <g id="le-tray" class="h"><rect id="le-trayr" x="1000" y="600" width="840" height="300" rx="16" fill="#FF9F43" fill-opacity="0.06" stroke="#FF9F43" stroke-width="3" /><text x="1030" y="652" font-size="32" font-weight="700" fill="#FF9F43">人工审批 · REVIEW</text></g>
+        <text id="le-t1" class="h" x="1300" y="760" font-size="28" fill="#e8e6df">已预占额度</text>
+        <text id="le-t2" class="h" x="1300" y="820" font-size="28" fill="#b8c0cc">被拒 / 过期 → 释放</text>
+      </g>
+
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const COL = (s, t, c, d = 0.3) => tl.to(s, { fill: c, duration: d }, t);
+      const STK = (s, t, c, d = 0.3) => tl.to(s, { stroke: c, duration: d }, t);
+      const PULSE = (s, t) => tl.to(s, { opacity: 0.45, duration: 0.25, yoyo: true, repeat: 1 }, t);
+      // 防静止：长于 1.8 s 的空档里让当前焦点元素描边轻微呼吸
+      const FOCUS = []; const F = (sel, t) => FOCUS.push([t, sel]);
+      const FILL = () => {
+        const iv = tl.getChildren(true, true, false).map(c => [c.startTime(), c.startTime() + c.totalDuration()]).sort((a, b) => a[0] - b[0]);
+        let cur = 0; const gaps = [];
+        for (const [s, e] of iv) { if (s - cur > 1.8) gaps.push([cur, s]); cur = Math.max(cur, e); }
+        if (C.d - 0.5 - cur > 1.8) gaps.push([cur, C.d - 0.5]);
+        for (const [a, b] of gaps) {
+          const f = FOCUS.filter(x => x[0] <= a + 0.05).pop(); if (!f) continue;
+          const el = document.querySelector(f[1]); const bw = parseFloat(el && el.getAttribute("stroke-width")) || 2.5;
+          const n = 2 * Math.ceil((b - a - 0.1) / 2.6), seg = (b - a - 0.1) / n;
+          const sc = (el && el.getAttribute("stroke")) || "#58C4DD";
+          for (let k = 0; k < n; k++) tl.to(f[1], { strokeWidth: k % 2 ? bw : bw + 4, filter: k % 2 ? "drop-shadow(0px 0px 0px " + sc + ")" : "drop-shadow(0px 0px 14px " + sc + ")", duration: seg, ease: "sine.inOut" }, a + 0.05 + k * seg);
+        }
+      };
+const HR = (r, t, n = 1, d = 0.4) => tl.to("#le-hl", { attr: { y: 260 + (r - 1) * 40.6 - 29, height: n * 40.6 - 2 }, duration: d, ease: "power2.inOut" }, t);
+const W = usd => usd * 0.84;
+// L0 额度条
+IN("#le-r10", at(0, 0.02), 0.5, { x: -20 }, { x: 0 });
+IN("#le-bar", at(0, 0.15), 0.5); IN("#le-lab1", at(0, 0.2), 0.5);
+F("#le-bar", at(0, 0.5));
+// L1 先查后扣：50 个同时读余额
+OUT("#le-r10", at(1, 0.0), 0.3);
+IN("#le-qa", at(1, 0.04), 0.5);
+IN("#le-qal", at(1, 0.12), 0.5);
+for (let k = 0; k < 50; k++) tl.to("#le-a" + k, { fillOpacity: 0.7, duration: 0.2, yoyo: true, repeat: 1 }, at(1, 0.22) + (k % 10) * 0.03);
+tl.to("#le-qa", { x: 300, y: -340, opacity: 0, duration: 0.7, ease: "power2.in" }, at(1, 0.45));
+tl.to("#le-fill", { attr: { width: 840 }, fill: "#FC6255", fillOpacity: 0.7, duration: 0.8, ease: "power2.out" }, at(1, 0.52));
+COUNT("#le-used", 0, 5000, at(1, 0.52), 0.9);
+COL("#le-used", at(1, 0.52), "#FC6255");
+tl.to("#le-barM", { x: 8, duration: 0.06, yoyo: true, repeat: 7, ease: "none" }, at(1, 0.62));
+tl.to("#le-barM", { x: 0, duration: 0.05 }, at(1, 0.62) + 0.5);
+IN("#le-bug", at(1, 0.7), 0.4, { scale: 1.25, svgOrigin: "1320 442" }, { scale: 1 });
+F("#le-bar", at(1, 0.8));
+// L2 正确写法：带条件的原子更新
+OUT("#le-qal, #le-bug", at(2, 0.0), 0.3);
+tl.to("#le-fill", { attr: { width: 0 }, fill: "#F0B90B", fillOpacity: 0.55, duration: 0.4 }, at(2, 0.0));
+COUNT("#le-used", 5000, 0, at(2, 0.0), 0.4); COL("#le-used", at(2, 0.0), "#F0B90B");
+IN("#le-panel", at(2, 0.04), 0.4); IN("#le-code", at(2, 0.06), 0.6);
+IN("#le-hl", at(2, 0.12), 0.3); HR(1, at(2, 0.06), 3);
+HR(4, at(2, 0.25), 4);
+tl.to("#le-code text:nth-child(12)", { fill: "#ffe27a", duration: 0.3, yoyo: true, repeat: 3 }, at(2, 0.4));
+IN("#le-n1", at(2, 0.5), 0.4);
+HR(8, at(2, 0.72));
+IN("#le-n2", at(2, 0.75), 0.4);
+F("#le-hl", at(2, 0.85));
+// L3 重放：50 × 100
+OUT("#le-n1, #le-n2", at(3, 0.0), 0.3);
+HR(4, at(3, 0.02), 4);
+IN("#le-qb", at(3, 0.04), 0.5); IN("#le-qbl", at(3, 0.06), 0.4);
+for (let k = 0; k < 10; k++) {
+  const ox = 100 + k * 48, oy = 740, t = at(3, 0.14) + k * 0.24;
+  tl.to("#le-b" + k, { x: 1000 + k * 84 + 24 - ox, y: 274 - oy, duration: 0.4, ease: "power2.in" }, t);
+  tl.to("#le-b" + k, { opacity: 0, duration: 0.1 }, t + 0.4);
+  tl.to("#le-fill", { attr: { width: W(100 * (k + 1)) }, duration: 0.15 }, t + 0.4);
+}
+COUNT("#le-used", 0, 1000, at(3, 0.14) + 0.4, 9 * 0.24 + 0.15, v => Math.round(v / 100) * 100);
+for (let k = 10; k < 50; k++) tl.to("#le-b" + k, { fill: "#FC6255", stroke: "#FC6255", duration: 0.2 }, at(3, 0.56) + (k - 10) * 0.012);
+tl.to("#le-qb", { x: 6, duration: 0.06, yoyo: true, repeat: 5, ease: "none" }, at(3, 0.62));
+tl.to("#le-qb", { x: 0, duration: 0.05 }, at(3, 0.62) + 0.4);
+IN("#le-c3", at(3, 0.7), 0.5);
+F("#le-c3r", at(3, 0.85));
+// L4 已用 350，20 × 80
+OUT("#le-qb, #le-qbl, #le-c3, #le-lab1", at(4, 0.0), 0.3);
+tl.to("#le-fill", { attr: { width: W(350) }, duration: 0.4 }, at(4, 0.04));
+IN("#le-lab2", at(4, 0.06), 0.4);
+IN("#le-qc", at(4, 0.1), 0.5); IN("#le-qcl", at(4, 0.12), 0.4);
+for (let k = 0; k < 8; k++) {
+  const ox = 100 + k * 76, oy = 750, t = at(4, 0.2) + k * 0.3;
+  tl.to("#le-d" + k, { x: 1000 + W(350) + k * W(80) + 3 - ox, y: 261 - oy, duration: 0.45, ease: "power2.in" }, t);
+  tl.to("#le-d" + k, { opacity: 0, duration: 0.1 }, t + 0.45);
+  tl.to("#le-fill", { attr: { width: W(350 + 80 * (k + 1)) }, duration: 0.15 }, t + 0.45);
+}
+COUNT("#le-u2", 350, 990, at(4, 0.2) + 0.45, 7 * 0.3 + 0.15, v => 350 + Math.round((v - 350) / 80) * 80);
+COUNT("#le-r2", 650, 10, at(4, 0.2) + 0.45, 7 * 0.3 + 0.15, v => 650 - Math.round((650 - v) / 80) * 80);
+for (let k = 8; k < 20; k++) tl.to("#le-dr" + k, { fill: "#FC6255", stroke: "#FC6255", duration: 0.2 }, at(4, 0.5) + (k - 8) * 0.04);
+tl.to("#le-d8", { x: 10, duration: 0.06, yoyo: true, repeat: 5, ease: "none" }, at(4, 0.5));
+tl.to("#le-d8", { x: 0, duration: 0.05 }, at(4, 0.5) + 0.4);
+IN("#le-c4", at(4, 0.6), 0.5);
+F("#le-c4r", at(4, 0.8));
+// L5 REVIEW：预占额度
+OUT("#le-qc, #le-qcl, #le-c4, #le-lab2", at(5, 0.0), 0.3);
+HR(9, at(5, 0.03), 2);
+tl.to("#le-fill", { attr: { width: 0 }, duration: 0.4 }, at(5, 0.04));
+IN("#le-lab3", at(5, 0.06), 0.4);
+IN("#le-rv", at(5, 0.12), 0.4, { x: -20 }, { x: 0 }); IN("#le-rvl", at(5, 0.14), 0.4);
+IN("#le-tray", at(5, 0.24), 0.5);
+tl.to("#le-rvM", { x: 960, y: -60, duration: 0.7, ease: "power2.inOut" }, at(5, 0.32));
+IN("#le-res", at(5, 0.4), 0.4); IN("#le-resl", at(5, 0.42), 0.4);
+IN("#le-t1", at(5, 0.5), 0.4);
+IN("#le-t2", at(5, 0.68), 0.4);
+tl.to("#le-res", { opacity: 0, duration: 0.6 }, at(5, 0.82));
+tl.to("#le-resl", { opacity: 0, duration: 0.4 }, at(5, 0.82));
+tl.to("#le-rvr", { stroke: "#b8c0cc", duration: 0.4 }, at(5, 0.82));
+F("#le-trayr", at(5, 0.9));
+
+      FILL();
+      tl.to("#le-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["ledger"] = tl;
+    })();
+  </script>
+</template>

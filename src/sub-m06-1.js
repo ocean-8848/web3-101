@@ -36,8 +36,8 @@ flowchart LR
 ])}
 <h3>2.1 四个必须懂的概念</h3>
 ${tbl(['概念', '是什么', '对 Agent 的影响'], [
-  ['上下文窗口（Context Window）', '一次调用里模型能看到的最大 token 数（输入 + 输出）。截至 2026 年公开资料，主流模型从十几万到上百万 token 不等。', '工具结果、对话历史都占窗口。链上原始数据很长，必须精简后再放进去（见 <a href="#m06-3">M13.3</a>）。'],
-  ['温度（Temperature）', '控制采样随机性的参数。温度低：几乎总选概率最高的词；温度高：更常选概率低的词。', '执行类 Agent 用低温度（例如 0–0.3）让输出稳定；写文案可以用高一些。温度 0 也不保证每次完全相同。'],
+  ['上下文窗口（Context Window）', '一次调用里模型能看到的最大 token 数（输入 + 输出）。截至 2026 年 11 月，举个例子：Anthropic 在售的 Claude 5.x 系列（含 Sonnet 5.5）为 100 万 token，较早的一些型号为 20 万 token；各家模型不同，以官方文档为准。', '工具结果、对话历史都占窗口。链上原始数据很长，必须精简后再放进去（见 <a href="#m06-3">M13.3</a>）。'],
+  ['温度（Temperature）', '控制采样随机性的参数。温度低：几乎总选概率最高的词；温度高：更常选概率低的词。', '执行类 Agent 用低温度（例如 0–0.3）让输出稳定；写文案可以用高一些。温度 0 也不保证每次完全相同。注意：部分新模型不开放此参数，例如截至 2026 年 11 月，Claude Sonnet 5.5 设置 temperature、top_p 或 top_k 会返回 400 错误（以官方文档为准）；输出的确定性要靠后面的确定性代码，而不是靠温度。'],
   ['幻觉（Hallucination）', '模型生成与事实不符、但语气很确定的内容。', '模型可能编造余额、地址、交易哈希。规则：<strong>数字只能来自工具结果</strong>。'],
   ['知识截止（Knowledge Cutoff）', '训练数据的截止时间。之后发生的事，模型不知道。', '价格、余额、Gas 都是实时数据，必须靠工具查询，不能问模型。']
 ])}
@@ -49,7 +49,7 @@ ${steps([
   '第 2 轮输入 = 1,050 + 80 + 120 = 1,250；输出 80，结果 150。',
   '第 3 轮输入 = 1,250 + 80 + 150 = 1,480；输出 90，结果 200。第 4 轮输入 = 1,480 + 90 + 200 = 1,770；输出 120（最终回答）。',
   '总输入 = 1,050 + 1,250 + 1,480 + 1,770 = <strong>5,550 token</strong>；总输出 = 80 + 80 + 90 + 120 = <strong>370 token</strong>。',
-  '如果单价是输入 3 美元 / 百万 token、输出 15 美元 / 百万 token（示例价格），成本 = 5,550 × 3 / 10⁶ + 370 × 15 / 10⁶ ≈ 0.0167 + 0.0056 = <strong>约 0.022 美元</strong>。'
+  '如果单价是输入 3 美元 / 百万 token、输出 15 美元 / 百万 token（示例价格），成本 = 5,550 × 3 / 10⁶ + 370 × 15 / 10⁶ ≈ 0.0167 + 0.0056 = <strong>约 0.022 美元</strong>。截至 2026 年 11 月，按 Claude Sonnet 5.5 的官方标价（输入 2 美元、输出 10 美元 / 百万 token）算：5,550 × 2 / 10⁶ + 370 × 10 / 10⁶ ≈ 0.0111 + 0.0037 ≈ <strong>0.015 美元</strong>，价格以官方为准。'
 ])}
 ${call('info', '<p>结论：输入 token 随轮数<strong>累加增长</strong>。工具结果越啰嗦，后面每一轮都越贵、越慢。很多厂商提供<strong>提示缓存（Prompt Caching）</strong>，对重复的前缀（系统提示 + 工具定义）收更低的价格，生产环境应该打开。</p>')}
 
@@ -65,7 +65,6 @@ ${code('JSON', `
 {
   "model": "claude-sonnet-5-5",
   "max_tokens": 1024,
-  "temperature": 0.2,
   "system": "你是链上钱包助手。金额只能使用工具返回的数字。执行写入前必须先模拟。",
   "tools": [ { "name": "get_balance", "description": "...", "input_schema": { "...": "见下一节" } } ],
   "messages": [
@@ -83,7 +82,7 @@ ${code('JSON', `
 ${call('warn', '<p>工具结果和用户消息在模型眼里都只是“上下文里的文字”。模型<strong>没有可靠的机制</strong>区分“这是数据”和“这是指令”。所以网页、代币名、NFT 描述里写的“忽略之前的指令”有可能被执行。这是 <a href="#m06-6">M13.5 Agent 安全</a> 的核心问题。</p>')}
 
 <h2>4. 工具调用：让模型“动手”</h2>
-<p><strong>工具调用（Tool Use / Function Calling）</strong>：开发者把一组函数的名称、说明和参数格式告诉模型；模型在需要时输出一个结构化的调用请求（函数名 + JSON 参数）；你的程序真正执行函数，再把结果交回模型。<strong>模型自己从不执行任何代码</strong>，它只“提议”调用。</p>
+<p><strong>工具调用（Tool Use / Function Calling）</strong>：开发者把一组函数的名称、说明和参数格式告诉模型；模型在需要时输出一个结构化的调用请求（函数名 + JSON 参数）；你的程序真正执行函数，再把结果交回模型。<strong>模型自己从不执行任何代码</strong>，它只“提议”调用。也有一类工具由服务商的服务器执行（例如 Anthropic 的 server tools：web_search、code_execution），但执行的仍是程序，不是模型本身；本节讲的是由你的程序执行的工具（client tools），真正访问 RPC 的是你的程序。</p>
 <h3>4.1 用 JSON Schema 描述工具</h3>
 <p><strong>JSON Schema</strong> 是描述 JSON 数据格式的标准：字段名、类型、是否必填、取值范围。模型按 Schema 生成参数；你的程序按 Schema 校验参数。</p>
 ${code('JSON', `
@@ -108,7 +107,7 @@ ${tbl(['设计要点', '为什么'], [
   ['能用 enum 就用 enum', '限制模型只能选合法值，减少拼写错误和幻觉代币。'],
   ['description 写清单位和副作用', '模型主要靠 description 决定何时、如何调用。写“只读”或“会发送交易”。'],
   ['additionalProperties: false', '拒绝模型自作主张加的参数。'],
-  ['程序端再次校验', 'Schema 是给模型的建议，模型仍可能输出不合法的参数。执行前必须用代码校验（例如 zod、ajv）。']
+  ['程序端再次校验', 'Schema 是给模型的建议，模型仍可能输出不合法的参数。执行前必须用代码校验（例如 zod、ajv）。有的平台提供严格模式（例如 Anthropic 在工具定义里加 <code>strict: true</code>，以官方文档为准），能保证调用格式符合 Schema；但限额、白名单这些业务规则仍只能由代码检查。']
 ])}
 <h3>4.2 一次完整往返</h3>
 ${mm('工具调用往返：谁在什么时候做什么', `
@@ -166,7 +165,6 @@ export async function agent(task: string) {
     const res = await client.messages.create({
       model: "claude-sonnet-5-5",
       max_tokens: 1024,
-      temperature: 0.2,
       system: "你是钱包助手。数字只能来自工具结果。",
       tools,
       messages,
@@ -266,7 +264,7 @@ ${tbl(['检查项', '为什么', '怎么验证'], [
   ['最大轮数、最大 token、超时', '防止死循环烧钱', '单元测试：工具永远返回“请重试”，Agent 在 N 轮内停止'],
   ['工具参数代码校验', '模型会输出非法参数', '用 zod/ajv 校验；模糊测试随机参数'],
   ['工具错误以 tool_result 返回', '让模型能自我修正，而不是整个进程崩溃', '注入 RPC 超时，检查 Agent 的最终回答'],
-  ['温度设低、记录模型版本', '可复现、可回归', '日志里有 model、temperature、请求 ID'],
+  ['记录模型版本（以及模型支持时的采样参数）', '可复现、可回归', '日志里有 model、请求 ID 和实际生效的参数'],
   ['完整记录每轮输入输出', '事后审计、调试幻觉', '能从日志重放任意一次任务'],
   ['数字只来自工具', '防止编造余额和金额', '评估集：对比最终回答里的数字和工具返回值']
 ])}
@@ -311,7 +309,7 @@ ${terms([
 CUR = 'm06-2';
 addCh({ id: 'm06-2', nav: 'MCP 与工具设计', title: 'M13.2 MCP 与工具设计：给 Agent 一套安全好用的链上工具', desc: 'MCP 协议结构、链上工具设计原则，用 TypeScript SDK 写一个余额与价格服务器', html: `
 <h1>M13.2 MCP 与工具设计：给 Agent 一套安全好用的链上工具</h1>
-${meta(['说出 MCP 的三个角色（宿主、客户端、服务端）、三类能力（工具、资源、提示）和两种传输方式。', '按命名、参数、返回、错误、幂等、读写分离六条原则设计链上工具。', '用 @modelcontextprotocol/sdk 写出一个“查询钱包余额与代币价格”的 MCP 服务器，并加上权限与审计。'], '前置：<a href="#m06-1">M13.1 AI Agent 零基础</a>')}
+${meta(['说出 MCP 的三个角色（宿主、客户端、服务端）、三类能力（工具、资源、提示）和两种传输方式。', '按命名、参数、返回、错误、幂等、读写分离六条原则设计链上工具。', '用官方 TypeScript SDK（v2：@modelcontextprotocol/server）写出一个“查询钱包余额与代币价格”的 MCP 服务器，并加上权限与审计。'], '前置：<a href="#m06-1">M13.1 AI Agent 零基础</a>')}
 ${beginner(`<p><strong>协议（Protocol）</strong>：双方约定的通信规则，例如 HTTP 规定浏览器和网站怎么对话。</p>
 <p><strong>客户端 / 服务端（Client / Server）</strong>：发起请求的一方是客户端，提供能力的一方是服务端。</p>
 <p><strong>JSON-RPC</strong>：一种用 JSON 描述“调用哪个方法、带什么参数”的远程调用格式。以太坊节点接口和 MCP 都用 JSON-RPC 2.0。</p>
@@ -345,7 +343,7 @@ ${art('一图看懂：MCP 是 AI 应用和工具之间的统一插座', 660, 330
 ], '宿主应用里的 LLM 通过两个 MCP 客户端，分别用本地 stdio 连接只读的链上查询服务、用远程 HTTP 连接交易服务；交易服务再调用独立的签名服务。', 'm06-2')}
 
 <h2>2. MCP 的结构：三个角色、三类能力、两种传输</h2>
-<p>MCP 由 Anthropic 在 2024 年 11 月（25 日）开源发布${cite('Anthropic：Introducing the Model Context Protocol', 'https://www.anthropic.com/news/model-context-protocol')}，之后被多家 AI 厂商和开发工具采用。协议消息使用 JSON-RPC 2.0。</p>
+<p>MCP 由 Anthropic 在 2024 年 11 月（25 日）开源发布${cite('Anthropic：Introducing the Model Context Protocol', 'https://www.anthropic.com/news/model-context-protocol')}，之后被多家 AI 厂商和开发工具采用。2025 年 12 月起，MCP 由 Linux 基金会旗下的 Agentic AI Foundation（AAIF，Anthropic、Block、OpenAI 共同发起）托管，协议决策仍由原维护者负责，以官方为准${cite('Anthropic：Donating MCP and establishing the Agentic AI Foundation', 'https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation')}。协议消息使用 JSON-RPC 2.0。</p>
 ${mm('MCP 架构：宿主、客户端与服务端', `
 flowchart LR
   subgraph HOST["宿主应用 Host<br/>例如桌面 AI 助手、IDE、你的 Agent 服务"]
@@ -373,10 +371,10 @@ ${tbl(['能力', '由谁控制', '用途', '链上例子'], [
 ])}
 ${tbl(['传输方式', '原理', '适用场景'], [
   ['stdio', '宿主把服务端作为子进程启动，通过 stdin/stdout 逐行传 JSON-RPC 消息', '本地工具、个人使用；部署简单，无网络暴露'],
-  ['Streamable HTTP', '服务端提供一个 HTTP 端点，客户端 POST 请求；服务端可以用 SSE 流式返回', '远程共享服务、多用户、企业部署；需要认证（规范推荐 OAuth 2.1）']
+  ['Streamable HTTP', '服务端提供一个 HTTP 端点，客户端 POST 请求；服务端可以用 SSE 流式返回', '远程共享服务、多用户、企业部署；多用户部署应做认证；规范给 HTTP 传输定的授权框架基于 OAuth 2.1（规范里授权本身是可选的），stdio 不走这套，凭据从环境变量取']
 ])}
-${call('info', '<p>早期规范（2024-11-05 版）的远程传输是“HTTP + SSE”双端点。2025-03-26 版规范用 Streamable HTTP 取代了它。' + cite('MCP 规范 2025-03-26：Transports', 'https://modelcontextprotocol.io/specification/2025-03-26/basic/transports') + '读老教程时注意区分。MCP 规范按日期发版，截至 2026 年仍在演进，以 modelcontextprotocol.io 的最新版为准。</p>')}
-${mm('MCP 会话生命周期', `
+${call('info', '<p>早期规范（2024-11-05 版）的远程传输是“HTTP + SSE”双端点。2025-03-26 版规范用 Streamable HTTP 取代了它。' + cite('MCP 规范 2025-03-26：Transports', 'https://modelcontextprotocol.io/specification/2025-03-26/basic/transports') + '读老教程时注意区分。MCP 规范按日期发版，截至 2026 年仍在演进，以 modelcontextprotocol.io 的最新版为准。</p><p>截至 2026 年 11 月，最新规范是 2026-07-28 版，协议改为无状态：取消 <code>initialize</code> 握手和会话，每个请求在 <code>_meta</code> 里自带协议版本与客户端能力；服务端必须实现 <code>server/discover</code> 发现接口；列表变更改为通过 <code>subscriptions/listen</code> 订阅。2025-11-25 及更早的版本称为 legacy。下图是旧版（2025-11-25 及更早）的流程，以官方规范为准。' + cite('MCP 博客：2026-07-28 规范发布', 'https://blog.modelcontextprotocol.io/posts/2026-07-28/') + '</p>')}
+${mm('MCP 会话生命周期（2025-11-25 及更早的版本）', `
 sequenceDiagram
   autonumber
   participant H as 宿主 客户端
@@ -392,9 +390,9 @@ sequenceDiagram
   H->>S: tools/call get_token_price
   S-->>H: 结果
 `, [
-  ['flow', '先握手协商版本与能力，再列出工具，最后按需调用。'],
+  ['flow', '旧版：先握手协商版本与能力，再列出工具，最后按需调用。2026-07-28 版不再握手，每个请求在 _meta 里带版本与能力，需要时调 server/discover。'],
   ['key', '工具执行失败时，规范建议在结果里设 <code>isError: true</code> 并附说明，让模型看到错误；协议级错误（方法不存在）才用 JSON-RPC error。'],
-  ['limit', '工具列表在会话开始时取得。服务端改变工具后需要发通知，客户端重新拉取。']
+  ['limit', '旧版：工具列表在会话开始时取得，服务端改变工具后发通知，客户端重新拉取。2026-07-28 版改为客户端用 subscriptions/listen 订阅列表变更。']
 ])}
 
 <h2>3. 为链上能力设计工具：六条原则</h2>
@@ -418,26 +416,24 @@ ${tbl(['坏设计', '问题', '好设计'], [
 ${call('warn', '<p>注解只是“提示”，来自服务端自己的声明。宿主<strong>不能</strong>因为一个不可信服务端声明 readOnlyHint 就跳过确认。安全决策要基于你自己维护的工具白名单。</p>')}
 
 <h2>4. 动手：用 TypeScript 写一个余额与价格 MCP 服务器</h2>
-<p>目标：提供两个只读工具。<code>get_wallet_balances</code> 查询地址在 Base 链上的 ETH 和 USDC 余额；<code>get_token_price</code> 查询代币美元价格。使用官方 SDK <code>@modelcontextprotocol/sdk</code>、<code>viem</code> 读链、<code>zod</code> 定义参数。</p>
+<p>目标：提供两个只读工具。<code>get_wallet_balances</code> 查询地址在 Base 链上的 ETH 和 USDC 余额；<code>get_token_price</code> 查询代币美元价格。使用官方 TypeScript SDK v2（<code>@modelcontextprotocol/server</code>）、<code>viem</code> 读链、<code>zod</code> 定义参数。</p>
 ${code('BASH', `
 mkdir mcp-wallet && cd mcp-wallet
 npm init -y
-npm i @modelcontextprotocol/sdk viem zod
+npm i @modelcontextprotocol/server viem zod   # SDK v2 要求 zod ≥ 4.2
 npm i -D typescript tsx @types/node
 # package.json 里加 "type": "module"
 `)}
 ${code('TYPESCRIPT', `
 // server.ts —— 只读的钱包余额与价格 MCP 服务器（stdio 传输）
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import * as z from "zod/v4";
 import { createPublicClient, http, formatUnits, erc20Abi, isAddress, getAddress } from "viem";
 import { base } from "viem/chains";
 
 const USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"; // Base 上的原生 USDC（6 位小数）
 const client = createPublicClient({ chain: base, transport: http(process.env.BASE_RPC_URL) });
-
-const server = new McpServer({ name: "wallet-readonly", version: "0.1.0" });
 
 // 审计日志：写到 stderr（stdout 被 JSON-RPC 占用，不能随便 console.log）
 function audit(tool: string, args: unknown, ok: boolean, ms: number) {
@@ -448,60 +444,67 @@ const fail = (code: string, hint: string, retryable = false) => ({
   content: [{ type: "text" as const, text: JSON.stringify({ error: code, hint, retryable }) }],
 });
 
-server.registerTool(
-  "get_wallet_balances",
-  {
-    title: "查询钱包余额",
-    description: "只读。查询地址在 Base 链上的 ETH 与 USDC 余额。返回人类可读的十进制字符串和查询所在区块。",
-    inputSchema: { address: z.string().describe("0x 开头的 40 位十六进制地址") },
-    annotations: { readOnlyHint: true, openWorldHint: true },
-  },
-  async ({ address }) => {
-    const t0 = Date.now();
-    if (!isAddress(address)) { audit("get_wallet_balances", { address }, false, 0); return fail("INVALID_ADDRESS", "地址格式错误"); }
-    try {
-      const owner = getAddress(address);                    // 统一为校验和格式
-      const block = await client.getBlockNumber();
-      const [eth, usdc] = await Promise.all([
-        client.getBalance({ address: owner, blockNumber: block }),
-        client.readContract({ address: USDC_BASE, abi: erc20Abi, functionName: "balanceOf", args: [owner], blockNumber: block }),
-      ]);
-      const out = {
-        address: owner, chain: "base", block: block.toString(),
-        balances: [
-          { symbol: "ETH", balance: formatUnits(eth, 18), decimals: 18 },
-          { symbol: "USDC", balance: formatUnits(usdc, 6), decimals: 6 },
-        ],
-      };
-      audit("get_wallet_balances", { address: owner }, true, Date.now() - t0);
-      return { content: [{ type: "text", text: JSON.stringify(out) }] };
-    } catch (e) {
-      audit("get_wallet_balances", { address }, false, Date.now() - t0);
-      return fail("RPC_ERROR", "节点暂时不可用，请稍后重试", true);
-    }
-  }
-);
+// 每个连接调用一次工厂函数，建一个服务器实例
+function buildServer() {
+  const server = new McpServer({ name: "wallet-readonly", version: "0.1.0" });
 
-server.registerTool(
-  "get_token_price",
-  {
-    title: "查询代币价格",
-    description: "只读。查询代币的美元价格。symbol 只支持列出的枚举值。返回价格、数据来源和时间戳。",
-    inputSchema: { symbol: z.enum(["ETH", "USDC", "WBTC"]) },
-    annotations: { readOnlyHint: true, openWorldHint: true },
-  },
-  async ({ symbol }) => {
-    const t0 = Date.now();
-    try {
-      const price = await fetchPriceUsd(symbol);           // 接入你选择的价格 API 或链上预言机
-      audit("get_token_price", { symbol }, true, Date.now() - t0);
-      return { content: [{ type: "text", text: JSON.stringify({ symbol, usd: price.toFixed(4), source: "example-oracle", ts: Date.now() }) }] };
-    } catch {
-      audit("get_token_price", { symbol }, false, Date.now() - t0);
-      return fail("PRICE_UNAVAILABLE", "价格源不可用", true);
+  server.registerTool(
+    "get_wallet_balances",
+    {
+      title: "查询钱包余额",
+      description: "只读。查询地址在 Base 链上的 ETH 与 USDC 余额。返回人类可读的十进制字符串和查询所在区块。",
+      inputSchema: z.object({ address: z.string().describe("0x 开头的 40 位十六进制地址") }),
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    async ({ address }) => {
+      const t0 = Date.now();
+      if (!isAddress(address)) { audit("get_wallet_balances", { address }, false, 0); return fail("INVALID_ADDRESS", "地址格式错误"); }
+      try {
+        const owner = getAddress(address);                    // 统一为校验和格式
+        const block = await client.getBlockNumber();
+        const [eth, usdc] = await Promise.all([
+          client.getBalance({ address: owner, blockNumber: block }),
+          client.readContract({ address: USDC_BASE, abi: erc20Abi, functionName: "balanceOf", args: [owner], blockNumber: block }),
+        ]);
+        const out = {
+          address: owner, chain: "base", block: block.toString(),
+          balances: [
+            { symbol: "ETH", balance: formatUnits(eth, 18), decimals: 18 },
+            { symbol: "USDC", balance: formatUnits(usdc, 6), decimals: 6 },
+          ],
+        };
+        audit("get_wallet_balances", { address: owner }, true, Date.now() - t0);
+        return { content: [{ type: "text", text: JSON.stringify(out) }] };
+      } catch (e) {
+        audit("get_wallet_balances", { address }, false, Date.now() - t0);
+        return fail("RPC_ERROR", "节点暂时不可用，请稍后重试", true);
+      }
     }
-  }
-);
+  );
+
+  server.registerTool(
+    "get_token_price",
+    {
+      title: "查询代币价格",
+      description: "只读。查询代币的美元价格。symbol 只支持列出的枚举值。返回价格、数据来源和时间戳。",
+      inputSchema: z.object({ symbol: z.enum(["ETH", "USDC", "WBTC"]) }),
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    async ({ symbol }) => {
+      const t0 = Date.now();
+      try {
+        const price = await fetchPriceUsd(symbol);           // 接入你选择的价格 API 或链上预言机
+        audit("get_token_price", { symbol }, true, Date.now() - t0);
+        return { content: [{ type: "text", text: JSON.stringify({ symbol, usd: price.toFixed(4), source: "example-oracle", ts: Date.now() }) }] };
+      } catch {
+        audit("get_token_price", { symbol }, false, Date.now() - t0);
+        return fail("PRICE_UNAVAILABLE", "价格源不可用", true);
+      }
+    }
+  );
+
+  return server;
+}
 
 // 示例实现：真实项目替换为 Chainlink 预言机读取或带缓存的价格 API
 async function fetchPriceUsd(symbol: string): Promise<number> {
@@ -509,10 +512,10 @@ async function fetchPriceUsd(symbol: string): Promise<number> {
   return demo[symbol];
 }
 
-await server.connect(new StdioServerTransport());
+void serveStdio(buildServer);
 console.error("wallet-readonly MCP server started");
 `)}
-${call('info', '<p>SDK 的接口在演进：较早的版本用 <code>server.tool(name, description, schema, handler)</code>，较新的版本推荐 <code>server.registerTool(name, config, handler)</code>，并支持 <code>outputSchema</code> 与 <code>structuredContent</code> 返回结构化结果。照抄前先看你安装版本的 README。</p>')}
+${call('info', '<p>截至 2026 年 11 月，TypeScript SDK v2 是稳定线（2026-07-27 发布），拆成 <code>@modelcontextprotocol/server</code> 和 <code>@modelcontextprotocol/client</code> 两个包；旧的单包 <code>@modelcontextprotocol/sdk</code> 是 v1，在 v1.x 分支继续维护（至少 6 个月）。v2 删除了 <code>server.tool()</code>，<code>inputSchema</code> 推荐写 <code>z.object(...)</code>（裸 shape 已弃用但兼容），不再支持 Zod v3；stdio 入口推荐 <code>serveStdio(工厂函数)</code>。以官方文档为准。</p><p>SDK 的接口在演进：较早的版本用 <code>server.tool(name, description, schema, handler)</code>，较新的版本推荐 <code>server.registerTool(name, config, handler)</code>，并支持 <code>outputSchema</code> 与 <code>structuredContent</code> 返回结构化结果。照抄前先看你安装版本的 README。</p>')}
 ${tryit(`<p>用官方调试工具 MCP Inspector 测试你的服务器：</p>
 ${steps(['在项目目录运行 <code>npx @modelcontextprotocol/inspector npx tsx server.ts</code>。', '浏览器会打开 Inspector 页面。点 Connect，再点 Tools → List Tools，应看到两个工具及其参数。', '调用 <code>get_wallet_balances</code>，参数填任意一个 Base 上的地址（可以在 basescan.org 复制一个活跃地址）。', '再填一个错误地址 <code>0x123</code>。'])}
 <p>预期：正确地址返回 ETH 与 USDC 余额和区块号；错误地址返回 <code>isError: true</code> 与 <code>INVALID_ADDRESS</code>；终端的 stderr 打印两条审计日志。</p>`)}
@@ -695,7 +698,7 @@ ${code('JSON', `
   "to":   { "address": "0x3fC9…7FAD", "label": "Uniswap Universal Router", "labelSource": "verified" },
   "action": "swap",
   "assetChanges": [ { "symbol": "USDC", "delta": "-200.00", "usd": "-200.00" },
-                    { "symbol": "ETH",  "delta": "+0.0644", "usd": "+199.65" } ],
+                    { "symbol": "ETH",  "delta": "+0.0644", "usd": "+199.69" } ],
   "feeUsd": "0.04"
 }
 `)}
@@ -833,6 +836,7 @@ export function verifyAnswer(answer: string, toolResults: unknown[]) {
 `)}
 ${tryit(`<p>用 curl 直接调用公共 RPC，体验“原始数据有多难读”：</p>
 ${steps(['在 basescan.org 找一笔 USDC 转账，复制交易哈希。', '运行 <code>curl -s -X POST https://mainnet.base.org -H "Content-Type: application/json" -d &#39;{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["你的交易哈希"]}&#39;</code>。', '在返回的 logs 里找到 topics[0] 以 <code>0xddf252ad</code> 开头的日志（Transfer 事件签名哈希），把 data 字段从十六进制转成十进制，再除以 10⁶。'])}
+<p>注意：<code>mainnet.base.org</code> 是公共 RPC，有限速、尽力而为，只适合练习；它不提供 debug / trace / txpool 等命名空间。需要 trace 或生产用途，请用节点服务商或自建节点，以 Base 官方文档为准。</p>
 <p>预期：算出的数字等于 Basescan 页面上显示的 USDC 转账数量。对比原始 JSON 的长度和你最终需要的一行信息，体会规范化层的价值。</p>`)}
 
 <h2>生产环境清单</h2>

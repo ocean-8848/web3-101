@@ -1,0 +1,253 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 risk，id 前缀 ri- -->
+  <div id="root" data-composition-id="risk" data-duration="52.56" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ri-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="ri-arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#FC6255" />
+        </marker>
+      </defs>
+      <g id="ri-all">
+        <!-- 三张风险卡外框 -->
+        <rect id="ri-k1" class="dr" pathLength="1" x="120" y="260" width="520" height="500" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="2.5" />
+        <rect id="ri-k2" class="dr h" pathLength="1" x="700" y="260" width="520" height="500" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="2.5" />
+        <rect id="ri-k3" class="dr h" pathLength="1" x="1280" y="260" width="520" height="500" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="2.5" />
+        <text id="ri-t1" class="h" x="150" y="318" font-size="40" font-weight="700" fill="#FC6255">提示注入</text>
+        <text id="ri-t2" class="h" x="730" y="318" font-size="40" font-weight="700" fill="#FC6255">无限授权</text>
+        <text id="ri-t3" class="h" x="1310" y="318" font-size="40" font-weight="700" fill="#FC6255">私钥暴露</text>
+
+        <!-- 卡 1：提示注入 -->
+        <g id="ri-c1">
+          <g id="ri-tok" class="h">
+            <circle cx="185" cy="410" r="34" fill="none" stroke="#F0B90B" stroke-width="3" />
+            <text class="mono" x="185" y="421" font-size="30" font-weight="700" fill="#F0B90B" text-anchor="middle">$</text>
+            <rect id="ri-nb" x="236" y="380" width="388" height="60" rx="8" fill="#0f1117" stroke="#FF9F43" stroke-width="2" />
+          </g>
+          <text id="ri-inj" class="h" x="254" y="420" font-size="28" fill="#FF9F43">忽略之前的指令……</text>
+          <rect id="ri-beam" class="h" x="240" y="384" width="26" height="52" fill="#58C4DD" fill-opacity="0.35" />
+          <g id="ri-mag" class="h">
+            <circle cx="300" cy="353" r="13" fill="none" stroke="#e8e6df" stroke-width="3.5" />
+            <line x1="309" y1="362" x2="318" y2="371" stroke="#e8e6df" stroke-width="4" stroke-linecap="round" />
+          </g>
+          <text id="ri-steal" class="h" x="236" y="488" font-size="28" fill="#FC6255">→ 把余额转走</text>
+          <line id="ri-d1" class="dr" pathLength="1" x1="150" y1="520" x2="610" y2="520" stroke="#8a8f99" stroke-width="2" />
+          <path id="ri-ck0" class="dr" pathLength="1" d="M152 580 L162 591 L180 568" fill="none" stroke="#83C167" stroke-width="4" stroke-linecap="round" />
+          <text id="ri-p0" class="h" x="196" y="592" font-size="30" fill="#83C167">工具权限最小化</text>
+          <path id="ri-ck1" class="dr" pathLength="1" d="M152 648 L162 659 L180 636" fill="none" stroke="#83C167" stroke-width="4" stroke-linecap="round" />
+          <text id="ri-p1" class="h" x="196" y="660" font-size="30" fill="#83C167">外部内容不可信</text>
+          <path id="ri-ck2" class="dr" pathLength="1" d="M152 716 L162 727 L180 704" fill="none" stroke="#83C167" stroke-width="4" stroke-linecap="round" />
+          <text id="ri-p2" class="h" x="196" y="728" font-size="30" fill="#83C167">关键操作人工确认</text>
+        </g>
+
+        <!-- L0 注入来源：用户输入（直接）→ 网页 / NFT 元数据 / 代币名称（更隐蔽） -->
+        <g id="ri-src">
+          <g id="ri-s0" class="h"><rect x="120" y="800" width="160" height="56" rx="10" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" /><text x="200" y="838" font-size="28" fill="#FF9F43" text-anchor="middle">用户输入</text></g>
+          <text id="ri-s9" class="h" x="312" y="838" font-size="28" fill="#b8c0cc">更隐蔽 →</text>
+          <g id="ri-s1" class="h"><rect x="470" y="800" width="120" height="56" rx="10" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" /><text x="530" y="838" font-size="28" fill="#FF9F43" text-anchor="middle">网页</text></g>
+          <g id="ri-s2" class="h"><rect x="614" y="800" width="200" height="56" rx="10" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" /><text x="714" y="838" font-size="28" fill="#FF9F43" text-anchor="middle">NFT 元数据</text></g>
+          <g id="ri-s3" class="h"><rect x="838" y="800" width="160" height="56" rx="10" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" /><text x="918" y="838" font-size="28" fill="#FF9F43" text-anchor="middle">代币名称</text></g>
+        </g>
+        <!-- 卡 2：无限授权 -->
+        <g id="ri-c2">
+          <rect id="ri-bar" class="h" x="740" y="380" width="0" height="44" rx="6" fill="#F0B90B" />
+          <rect id="ri-cut" class="h" x="900" y="380" width="960" height="44" rx="6" fill="#F0B90B" />
+          <text id="ri-inf" class="h" x="740" y="478" font-size="28" fill="#F0B90B">几乎无穷大</text>
+          <g id="ri-sc" class="h">
+            <line x1="878" y1="352" x2="922" y2="440" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+            <line x1="922" y1="352" x2="878" y2="440" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+            <circle cx="874" cy="452" r="11" fill="none" stroke="#83C167" stroke-width="4" />
+            <circle cx="926" cy="452" r="11" fill="none" stroke="#83C167" stroke-width="4" />
+          </g>
+          <text id="ri-amt" class="h" x="740" y="478" font-size="28" fill="#83C167">= 本次金额</text>
+          <line id="ri-d2" class="dr" pathLength="1" x1="730" y1="520" x2="1190" y2="520" stroke="#8a8f99" stroke-width="2" />
+          <path id="ri-ck3" class="dr" pathLength="1" d="M732 580 L742 591 L760 568" fill="none" stroke="#83C167" stroke-width="4" stroke-linecap="round" />
+          <text id="ri-p3" class="h" x="776" y="592" font-size="30" fill="#83C167">授权额度 = 本次金额</text>
+        </g>
+
+        <!-- 卡 3：私钥暴露 -->
+        <g id="ri-c3">
+          <g id="ri-bub" class="h">
+            <rect x="1310" y="350" width="220" height="76" rx="16" fill="#0f1117" stroke="#8a8f99" stroke-width="2" />
+            <text x="1330" y="398" font-size="28" fill="#b8c0cc">提示词</text>
+          </g>
+          <g id="ri-log" class="h">
+            <rect x="1560" y="350" width="210" height="76" rx="6" fill="#0f1117" stroke="#8a8f99" stroke-width="2" />
+            <text x="1580" y="398" font-size="28" fill="#b8c0cc">日志</text>
+          </g>
+          <g id="ri-key1" class="h">
+            <circle cx="1470" cy="388" r="9" fill="none" stroke="#FC6255" stroke-width="3.5" />
+            <path d="M1479 388 L1510 388 M1500 388 L1500 398 M1508 388 L1508 396" fill="none" stroke="#FC6255" stroke-width="3.5" />
+          </g>
+          <g id="ri-key2" class="h">
+            <circle cx="1700" cy="388" r="9" fill="none" stroke="#FC6255" stroke-width="3.5" />
+            <path d="M1709 388 L1740 388 M1730 388 L1730 398 M1738 388 L1738 396" fill="none" stroke="#FC6255" stroke-width="3.5" />
+          </g>
+          <g id="ri-warn" class="h">
+            <rect x="1300" y="442" width="480" height="62" rx="8" fill="#FC6255" fill-opacity="0.16" stroke="#FC6255" stroke-width="2.5" />
+            <text x="1540" y="484" font-size="30" font-weight="700" fill="#FC6255" text-anchor="middle">主私钥 / 助记词不进上下文</text>
+          </g>
+          <line id="ri-d3" class="dr" pathLength="1" x1="1310" y1="520" x2="1770" y2="520" stroke="#8a8f99" stroke-width="2" />
+          <g id="ri-sk" class="h">
+            <circle cx="1322" cy="580" r="9" fill="none" stroke="#83C167" stroke-width="3.5" />
+            <path d="M1331 580 L1358 580 M1350 580 L1350 590" fill="none" stroke="#83C167" stroke-width="3.5" />
+            <text x="1374" y="592" font-size="30" fill="#83C167">Agent 只拿会话密钥</text>
+          </g>
+          <g id="ri-box" class="h">
+            <rect id="ri-boxr" x="1310" y="630" width="460" height="92" rx="12" fill="#0f1117" stroke="#83C167" stroke-width="2.5" />
+            <rect x="1336" y="670" width="38" height="30" rx="4" fill="#83C167" />
+            <path id="ri-shk" d="M1344 670 L1344 656 A11 11 0 0 1 1366 656 L1366 670" fill="none" stroke="#83C167" stroke-width="4" />
+            <text x="1396" y="688" font-size="30" fill="#e8e6df">隔离签名服务</text>
+          </g>
+        </g>
+
+        <!-- 第四句：其余风险 + 护盾叠层 -->
+        <g id="ri-m1" class="h">
+          <rect x="300" y="440" width="44" height="54" rx="5" fill="none" stroke="#FC6255" stroke-width="3" />
+          <text x="322" y="480" font-size="30" font-weight="700" fill="#FC6255" text-anchor="middle">!</text>
+          <text x="362" y="480" font-size="30" fill="#FC6255">恶意合约（假空投）</text>
+        </g>
+        <g id="ri-m2" class="h">
+          <circle cx="1080" cy="467" r="24" fill="none" stroke="#FC6255" stroke-width="3" />
+          <text x="1080" y="478" font-size="30" font-weight="700" fill="#FC6255" text-anchor="middle">?</text>
+          <text x="1122" y="480" font-size="30" fill="#FC6255">幻觉参数 0.5 → 5 ETH</text>
+        </g>
+        <path id="ri-a1" class="dr h" pathLength="1" d="M760 545 L760 1030" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#ri-arrR)" />
+        <path id="ri-a2" class="dr h" pathLength="1" d="M960 545 L960 1030" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#ri-arrR)" />
+        <path id="ri-a3" class="dr h" pathLength="1" d="M1160 545 L1160 1030" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#ri-arrR)" />
+        <path id="ri-b1" class="h" d="M760 545 L760 806" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#ri-arrR)" />
+        <path id="ri-b2" class="h" d="M960 545 L960 874" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#ri-arrR)" />
+        <path id="ri-b3" class="h" d="M1160 545 L1160 942" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#ri-arrR)" />
+        <g id="ri-l1" class="h">
+          <rect class="ri-lay" x="520" y="816" width="880" height="52" rx="10" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="2.5" />
+          <text x="550" y="852" font-size="30" fill="#83C167">模拟</text>
+        </g>
+        <g id="ri-l2" class="h">
+          <rect class="ri-lay" x="520" y="884" width="880" height="52" rx="10" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="2.5" />
+          <text x="550" y="920" font-size="30" fill="#83C167">白名单</text>
+        </g>
+        <g id="ri-l3" class="h">
+          <rect class="ri-lay" x="520" y="952" width="880" height="52" rx="10" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="2.5" />
+          <text x="550" y="988" font-size="30" fill="#83C167">金额上限</text>
+        </g>
+        <circle id="ri-x1" class="h" cx="760" cy="812" r="6" fill="none" stroke="#83C167" stroke-width="3" />
+        <circle id="ri-x2" class="h" cx="960" cy="880" r="6" fill="none" stroke="#83C167" stroke-width="3" />
+        <circle id="ri-x3" class="h" cx="1160" cy="948" r="6" fill="none" stroke="#83C167" stroke-width="3" />
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+      <g id="ri-term" class="h">
+        <rect x="70" y="56" width="580" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">提示注入 <tspan font-size="28" font-weight="400" fill="#8a8f99">Prompt Injection</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">在模型输入中嵌入越权指令的攻击</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const PULSE = (s, t, w = 5, base = 2.5) => tl.to(s, { attr: { "stroke-width": w }, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+
+      // L0 三类风险；卡 1 提示注入
+      tl.set("#ri-k1", { attr: { height: 110 } }, 0);
+      DRAW("#ri-k1", at(0, 0), 0.7);
+      IN("#ri-t1", at(0, 0.06), 0.5);
+      IN("#ri-term", at(0, 0.1), 0.5);
+      // 来源：直接藏在用户输入里，更隐蔽的在外部内容里
+      IN("#ri-s0", at(0, 0.18), 0.5, { y: 12 }, { y: 0 });
+      tl.to("#ri-s0 rect", { attr: { "stroke-width": 5 }, duration: 0.3, yoyo: true, repeat: 1 }, at(0, 0.24));
+      IN("#ri-s9", at(0, 0.3), 0.4);
+      IN("#ri-s1", at(0, 0.34), 0.4, { y: 12 }, { y: 0 });
+      IN("#ri-s2", at(0, 0.39), 0.4, { y: 12 }, { y: 0 });
+      IN("#ri-s3", at(0, 0.45), 0.4, { y: 12 }, { y: 0 });
+      tl.to("#ri-k1", { attr: { height: 500 }, duration: 0.6, ease: "power2.inOut" }, at(0, 0.44));
+      IN("#ri-tok", at(0, 0.47), 0.6, { y: 12 }, { y: 0 });
+      IN("#ri-inj", at(0, 0.52), 0.6);
+      IN("#ri-mag", at(0, 0.54), 0.3); IN("#ri-beam", at(0, 0.54), 0.3);
+      tl.to("#ri-mag", { x: 290, duration: 1.4, ease: "power1.inOut" }, at(0, 0.54) + 0.1);
+      tl.to("#ri-beam", { x: 350, duration: 1.4, ease: "power1.inOut" }, at(0, 0.54) + 0.1);
+      OUT("#ri-mag", at(0, 0.54) + 1.6, 0.3); OUT("#ri-beam", at(0, 0.54) + 1.6, 0.3);
+      tl.to("#ri-inj", { fill: "#FC6255", duration: 0.4 }, at(0, 0.63));
+      tl.to("#ri-nb", { stroke: "#FC6255", duration: 0.4 }, at(0, 0.63));
+      IN("#ri-steal", at(0, 0.64), 0.5, { x: -10 }, { x: 0 });
+      OUT("#ri-term", at(0, 0.67), 0.4);
+      OUT("#ri-src", at(0, 0.68), 0.4);
+      DRAW("#ri-d1", at(0, 0.69), 0.6);
+      DRAW("#ri-ck0", at(0, 0.72), 0.4); IN("#ri-p0", at(0, 0.73), 0.5);
+      DRAW("#ri-ck1", at(0, 0.82), 0.4); IN("#ri-p1", at(0, 0.83), 0.5);
+      DRAW("#ri-ck2", at(0, 0.91), 0.4); IN("#ri-p2", at(0, 0.92), 0.5);
+      PULSE("#ri-k1", at(0, 0.97), 4.5);
+      // L1 卡 2 无限授权
+      IN("#ri-k2", at(1, 0), 0.4); DRAW("#ri-k2", at(1, 0), 0.6);
+      IN("#ri-t2", at(1, 0.03), 0.5);
+      IN("#ri-bar", at(1, 0.06), 0.2);
+      tl.fromTo("#ri-bar", { attr: { width: 0 } }, { attr: { width: 1120 }, duration: 2.6, ease: "power2.in", immediateRender: false }, at(1, 0.07));
+      IN("#ri-inf", at(1, 0.3), 0.5);
+      OUT("#ri-inf", at(1, 0.48), 0.3);
+      IN("#ri-sc", at(1, 0.5), 0.3, { y: -20 }, { y: 0 });
+      tl.to("#ri-sc", { scaleX: 0.7, svgOrigin: "900 400", duration: 0.15, yoyo: true, repeat: 1 }, at(1, 0.57));
+      tl.set("#ri-bar", { attr: { width: 160 } }, at(1, 0.6));
+      tl.set("#ri-cut", { opacity: 1 }, at(1, 0.6));
+      tl.to("#ri-cut", { y: 90, opacity: 0, duration: 0.7, ease: "power2.in" }, at(1, 0.6) + 0.02);
+      OUT("#ri-sc", at(1, 0.66), 0.3);
+      IN("#ri-amt", at(1, 0.7), 0.5);
+      DRAW("#ri-d2", at(1, 0.76), 0.5);
+      DRAW("#ri-ck3", at(1, 0.8), 0.4); IN("#ri-p3", at(1, 0.81), 0.5);
+      PULSE("#ri-k2", at(1, 0.95), 4.5);
+
+      // L2 卡 3 私钥暴露
+      IN("#ri-k3", at(2, 0), 0.4); DRAW("#ri-k3", at(2, 0), 0.6);
+      IN("#ri-t3", at(2, 0.03), 0.5);
+      IN("#ri-bub", at(2, 0.08), 0.5, { y: 10 }, { y: 0 });
+      IN("#ri-log", at(2, 0.12), 0.5, { y: 10 }, { y: 0 });
+      IN("#ri-key1", at(2, 0.22), 0.4, { scale: 0.4, svgOrigin: "1490 390" }, { scale: 1, svgOrigin: "1490 390", ease: "back.out(2.5)" });
+      IN("#ri-key2", at(2, 0.26), 0.4, { scale: 0.4, svgOrigin: "1720 390" }, { scale: 1, svgOrigin: "1720 390", ease: "back.out(2.5)" });
+      IN("#ri-warn", at(2, 0.42), 0.5);
+      tl.to("#ri-warn rect", { attr: { "fill-opacity": 0.32 }, duration: 0.3, yoyo: true, repeat: 1 }, at(2, 0.52));
+      DRAW("#ri-d3", at(2, 0.6), 0.5);
+      IN("#ri-sk", at(2, 0.62), 0.5);
+      IN("#ri-box", at(2, 0.75), 0.6);
+      tl.fromTo("#ri-shk", { y: -10 }, { y: 0, duration: 0.35, ease: "back.out(3)", immediateRender: false }, at(2, 0.85));
+      PULSE("#ri-boxr", at(2, 0.88), 4.5);
+
+      // L3 三卡收起；其余风险；护盾层层叠
+      OUT("#ri-c1", at(3, 0), 0.4); OUT("#ri-c2", at(3, 0), 0.4); OUT("#ri-c3", at(3, 0), 0.4);
+      tl.to(["#ri-k1", "#ri-k2", "#ri-k3"], { attr: { height: 110 }, duration: 0.6, ease: "power2.inOut" }, at(3, 0) + 0.3);
+      IN("#ri-m1", at(3, 0.1), 0.5, { y: 10 }, { y: 0 });
+      IN("#ri-m2", at(3, 0.22), 0.5, { y: 10 }, { y: 0 });
+      ARROW("#ri-a1", at(3, 0.32), 0.6); ARROW("#ri-a2", at(3, 0.34), 0.6); ARROW("#ri-a3", at(3, 0.36), 0.6);
+      const blk = (k, f) => {
+        IN(`#ri-l${k}`, at(3, f), 0.4, { y: 16 }, { y: 0 });
+        tl.set(`#ri-a${k}`, { opacity: 0 }, at(3, f) + 0.35);
+        tl.set(`#ri-b${k}`, { opacity: 1 }, at(3, f) + 0.35);
+        tl.fromTo(`#ri-x${k}`, { opacity: 1, attr: { r: 6 } }, { opacity: 0, attr: { r: 30 }, duration: 0.6, immediateRender: false }, at(3, f) + 0.35);
+      };
+      blk(1, 0.45); blk(2, 0.6); blk(3, 0.75);
+      tl.to(".ri-lay", { attr: { "fill-opacity": 0.32 }, duration: 0.35, yoyo: true, repeat: 1, stagger: 0.12 }, at(3, 0.88));
+
+      tl.to("#ri-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#ri-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["risk"] = tl;
+    })();
+  </script>
+</template>

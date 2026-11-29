@@ -1,0 +1,278 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 code，id 前缀 co- -->
+  <div id="root" data-composition-id="code" data-duration="96.36" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="co-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="co-arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+        <marker id="co-arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="co-arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="co-arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+        <marker id="co-arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+        <marker id="co-arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker>
+        <marker id="co-arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b8c0cc" /></marker>
+      </defs>
+      <g id="co-all">
+        <text id="co-title" class="h" x="80" y="130" font-size="48" font-weight="700" fill="#e8e6df">动手：只读服务端</text>
+        <text id="co-tag" class="h" x="1840" y="128" font-size="28" fill="#b8c0cc" text-anchor="end">示例 · 按 2026-11 官方 SDK v2 写法 · 以官方为准</text>
+        <!-- L0 架构 -->
+        <g id="co-arch">
+          <g id="co-host" class="h"><rect x="100" y="400" width="280" height="160" rx="16" fill="#161a22" stroke="#B48EF0" stroke-width="3" /><text x="240" y="492" font-size="34" fill="#e8e6df" text-anchor="middle">宿主</text></g>
+          <line id="co-a0" class="dr h" pathLength="1" x1="380" y1="480" x2="554" y2="480" stroke="#58C4DD" stroke-width="3" marker-end="url(#co-arrB)" />
+          <text id="co-a0l" class="h mono" x="468" y="460" font-size="30" fill="#58C4DD" text-anchor="middle">stdio</text>
+          <g id="co-srv" class="h"><rect id="co-srvr" x="560" y="340" width="440" height="300" rx="18" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text class="mono" x="780" y="400" font-size="32" fill="#e8e6df" text-anchor="middle">wallet-readonly</text></g>
+          <g id="co-t1" class="h"><rect x="590" y="440" width="380" height="60" rx="10" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="2" /><text class="mono" x="780" y="481" font-size="28" fill="#58C4DD" text-anchor="middle">get_wallet_balances</text></g>
+          <g id="co-t2" class="h"><rect x="590" y="530" width="380" height="60" rx="10" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="2" /><text class="mono" x="780" y="571" font-size="28" fill="#58C4DD" text-anchor="middle">get_token_price</text></g>
+          <line id="co-a1" class="dr h" pathLength="1" x1="1000" y1="470" x2="1234" y2="470" stroke="#b8c0cc" stroke-width="3" marker-end="url(#co-arrg)" />
+          <text id="co-a1l" class="h mono" x="1118" y="450" font-size="30" fill="#e8e6df" text-anchor="middle">viem</text>
+          <g id="co-rpc" class="h"><rect x="1240" y="410" width="320" height="120" rx="14" fill="none" stroke="#b8c0cc" stroke-width="2.5" stroke-dasharray="10 8" /><text class="mono" x="1400" y="482" font-size="32" fill="#e8e6df" text-anchor="middle">Base RPC</text></g>
+          <line id="co-a2" class="dr h" pathLength="1" x1="1000" y1="580" x2="1234" y2="650" stroke="#b8c0cc" stroke-width="3" marker-end="url(#co-arrg)" />
+          <g id="co-px" class="h"><rect x="1240" y="600" width="320" height="120" rx="14" fill="none" stroke="#b8c0cc" stroke-width="2.5" stroke-dasharray="10 8" /><text x="1400" y="672" font-size="32" fill="#e8e6df" text-anchor="middle">价格源</text></g>
+          <g id="co-libs" class="h">
+            <rect x="560" y="760" width="290" height="60" rx="30" fill="none" stroke="#58C4DD" stroke-width="2" /><text class="mono" x="705" y="800" font-size="28" fill="#58C4DD" text-anchor="middle">TypeScript SDK</text>
+            <rect x="880" y="760" width="150" height="60" rx="30" fill="none" stroke="#58C4DD" stroke-width="2" /><text class="mono" x="955" y="800" font-size="28" fill="#58C4DD" text-anchor="middle">viem</text>
+            <rect x="1060" y="760" width="130" height="60" rx="30" fill="none" stroke="#58C4DD" stroke-width="2" /><text class="mono" x="1125" y="800" font-size="28" fill="#58C4DD" text-anchor="middle">zod</text>
+          </g>
+          <text id="co-repo" class="h" x="960" y="910" font-size="30" fill="#b8c0cc" text-anchor="middle">完整代码见视频简介里的仓库</text>
+        </g>
+        <!-- L1 版本 -->
+        <g id="co-ver">
+          <g id="co-v1" class="h"><rect x="160" y="330" width="740" height="300" rx="18" fill="#161a22" stroke="#6b6f7a" stroke-width="2.5" /><text x="200" y="410" font-size="34" font-weight="700" fill="#b8c0cc">第一版 · 维护中</text><text class="mono" x="200" y="500" font-size="28" fill="#b8c0cc">@modelcontextprotocol/sdk</text><text x="200" y="580" font-size="28" fill="#b8c0cc">单一包</text></g>
+          <line id="co-va" class="dr h" pathLength="1" x1="900" y1="480" x2="1014" y2="480" stroke="#b8c0cc" stroke-width="3" marker-end="url(#co-arrg)" />
+          <g id="co-v2" class="h"><rect id="co-v2r" x="1020" y="330" width="740" height="300" rx="18" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="1060" y="410" font-size="34" font-weight="700" fill="#58C4DD">第二版 · 稳定版</text><text class="mono" x="1060" y="500" font-size="28" fill="#e8e6df">@modelcontextprotocol/server</text><text class="mono" x="1060" y="560" font-size="28" fill="#e8e6df">@modelcontextprotocol/client</text></g>
+          <text id="co-vn" class="h" x="960" y="740" font-size="32" fill="#FF9F43" text-anchor="middle">照抄前，先看你安装版本的说明</text>
+        </g>
+        <!-- 代码面板 -->
+        <rect id="co-panel" class="h" x="60" y="190" width="1160" height="530" rx="16" fill="#161a22" stroke="#4a505c" stroke-width="2" />
+        <rect id="co-hl" class="h" x="66" y="221" width="1148" height="39" rx="6" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-opacity="0.5" stroke-width="1.5" />
+        <g id="co-pg1" class="h">
+          <text class="mono" x="84" y="250.0" font-size="28" fill="#e8e6df">import { McpServer } from &quot;@modelcontextprotocol/server&quot;;</text>
+          <text class="mono" x="84" y="290.6" font-size="28" fill="#e8e6df">import { serveStdio } from &quot;@modelcontextprotocol/server/stdio&quot;;</text>
+          <text class="mono" x="84" y="331.2" font-size="28" fill="#e8e6df">import * as z from &quot;zod/v4&quot;;</text>
+          <text class="mono" x="84" y="371.8" font-size="28" fill="#e8e6df">function buildServer() { const server = new McpServer({</text>
+          <text class="mono" x="84" y="412.4" font-size="28" fill="#e8e6df">    name: &quot;wallet-readonly&quot;, version: &quot;0.1.0&quot; });</text>
+          <text class="mono" x="84" y="453.0" font-size="28" fill="#e8e6df">  server.registerTool(&quot;get_wallet_balances&quot;, {</text>
+          <text class="mono" x="84" y="493.6" font-size="28" fill="#e8e6df">    title: </text>
+          <text x="268.8" y="493.6" font-size="28" fill="#F0B90B">&quot;查询钱包余额&quot;,</text>
+          <text class="mono" x="84" y="534.2" font-size="28" fill="#e8e6df">    description: </text>
+          <text x="369.6" y="534.2" font-size="28" fill="#F0B90B">&quot;只读。查询地址在 Base 链上的 ETH 与 USDC 余额……&quot;,</text>
+          <text class="mono" x="84" y="574.8" font-size="28" fill="#e8e6df">    inputSchema: z.object({ address: z.string() }),</text>
+          <text class="mono" x="84" y="615.4" font-size="28" fill="#e8e6df">    annotations: { readOnlyHint: true, openWorldHint: true },</text>
+          <text class="mono" x="84" y="656.0" font-size="28" fill="#e8e6df">  }, handler);</text>
+          <text class="mono" x="84" y="696.6" font-size="28" fill="#e8e6df">  return server; }</text>
+        </g>
+        <g id="co-pg2" class="h">
+          <text class="mono" x="84" y="250.0" font-size="28" fill="#e8e6df">if (!isAddress(address))</text>
+          <text class="mono" x="84" y="290.6" font-size="28" fill="#e8e6df">  return fail(&quot;INVALID_ADDRESS&quot;, </text>
+          <text x="638.4" y="290.6" font-size="28" fill="#F0B90B">&quot;地址格式错误&quot;);</text>
+          <text class="mono" x="84" y="331.2" font-size="28" fill="#e8e6df">const owner = getAddress(address);</text>
+          <text class="mono" x="84" y="371.8" font-size="28" fill="#e8e6df">const block = await client.getBlockNumber();</text>
+          <text class="mono" x="84" y="412.4" font-size="28" fill="#e8e6df">const [eth, usdc] = await Promise.all([</text>
+          <text class="mono" x="84" y="453.0" font-size="28" fill="#e8e6df">  client.getBalance({ address: owner, blockNumber: block }),</text>
+          <text class="mono" x="84" y="493.6" font-size="28" fill="#e8e6df">  client.readContract({ address: USDC_BASE, abi: erc20Abi,</text>
+          <text class="mono" x="84" y="534.2" font-size="28" fill="#e8e6df">    functionName: &quot;balanceOf&quot;, args: [owner],</text>
+          <text class="mono" x="84" y="574.8" font-size="28" fill="#e8e6df">    blockNumber: block }),</text>
+          <text class="mono" x="84" y="615.4" font-size="28" fill="#e8e6df">]);</text>
+        </g>
+        <g id="co-pg3" class="h">
+          <text class="mono" x="84" y="250.0" font-size="28" fill="#e8e6df">return { content: [{ type: &quot;text&quot;, text: JSON.stringify({</text>
+          <text class="mono" x="84" y="290.6" font-size="28" fill="#e8e6df">  block: block.toString(),</text>
+          <text class="mono" x="84" y="331.2" font-size="28" fill="#e8e6df">  balances: [</text>
+          <text class="mono" x="84" y="371.8" font-size="28" fill="#e8e6df">    { symbol: &quot;ETH&quot;, balance: formatUnits(eth, 18) },</text>
+          <text class="mono" x="84" y="412.4" font-size="28" fill="#e8e6df">    { symbol: &quot;USDC&quot;, balance: formatUnits(usdc, 6) },</text>
+          <text class="mono" x="84" y="453.0" font-size="28" fill="#e8e6df">  ] }) }] };</text>
+        </g>
+        <g id="co-pg4" class="h">
+          <text class="mono" x="84" y="250.0" font-size="28" fill="#e8e6df">function audit(tool: string, args: unknown,</text>
+          <text class="mono" x="84" y="290.6" font-size="28" fill="#e8e6df">               ok: boolean, ms: number) {</text>
+          <text class="mono" x="84" y="331.2" font-size="28" fill="#e8e6df">  console.error(JSON.stringify({</text>
+          <text class="mono" x="84" y="371.8" font-size="28" fill="#e8e6df">    ts: new Date().toISOString(), tool, args, ok, ms }));</text>
+          <text class="mono" x="84" y="412.4" font-size="28" fill="#e8e6df">}</text>
+          <text class="mono" x="84" y="453.0" font-size="28" fill="#e8e6df">const fail = (code: string, hint: string, retryable = false) =&gt; ({</text>
+          <text class="mono" x="84" y="493.6" font-size="28" fill="#e8e6df">  isError: true,</text>
+          <text class="mono" x="84" y="534.2" font-size="28" fill="#e8e6df">  content: [{ type: &quot;text&quot; as const,</text>
+          <text class="mono" x="84" y="574.8" font-size="28" fill="#e8e6df">    text: JSON.stringify({ error: code, hint, retryable }) }],</text>
+          <text class="mono" x="84" y="615.4" font-size="28" fill="#e8e6df">});</text>
+          <text class="mono" x="84" y="656.0" font-size="28" fill="#e8e6df">serveStdio(buildServer);</text>
+          <text class="mono" x="84" y="696.6" font-size="28" fill="#e8e6df">console.error(&quot;wallet-readonly MCP server started&quot;);</text>
+        </g>
+        <!-- 右侧注释 -->
+        <text id="co-n1" class="h" x="1260" y="493.6" font-size="28" fill="#e8e6df">标题</text>
+        <text id="co-n2" class="h" x="1260" y="534.2" font-size="28" fill="#e8e6df">描述开头写“只读”</text>
+        <text id="co-n3" class="h" x="1260" y="574.8" font-size="28" fill="#e8e6df">参数：zod 对象</text>
+        <text id="co-n4" class="h" x="1260" y="615.4" font-size="28" fill="#83C167">注解：只读 + 开放世界</text>
+        <text id="co-n5" class="h" x="1260" y="290.6" font-size="28" fill="#FF9F43">格式不对 → 错误码 + 提示</text>
+        <text id="co-n6" class="h" x="1260" y="371.8" font-size="28" fill="#e8e6df">先取一个区块号</text>
+        <path id="co-br" class="dr" pathLength="1" d="M1226 428 L1242 428 L1242 584 L1226 584" fill="none" stroke="#58C4DD" stroke-width="3" />
+        <text id="co-n7" class="h" x="1260" y="520" font-size="30" font-weight="700" fill="#58C4DD">同一个区块</text>
+        <text id="co-n8" class="h" x="1260" y="371.8" font-size="28" fill="#e8e6df">ETH：18 位精度</text>
+        <text id="co-n9" class="h" x="1260" y="412.4" font-size="28" fill="#e8e6df">USDC：6 位精度</text>
+        <text id="co-n10" class="h" x="1260" y="290.6" font-size="28" fill="#83C167">连同区块号一起返回</text>
+        <text id="co-n11" class="h" x="1260" y="250" font-size="28" fill="#e8e6df">每次调用一条审计</text>
+        <text id="co-n12" class="h" x="1260" y="331.2" font-size="28" fill="#83C167">写到 stderr</text>
+        <text id="co-n13" class="h" x="1260" y="371.8" font-size="28" fill="#b8c0cc">stdout 留给协议消息</text>
+        <text id="co-n14" class="h" x="1260" y="656.0" font-size="28" fill="#83C167">每个连接新建一个实例</text>
+        <!-- L6 价格工具 -->
+        <g id="co-price" class="h">
+          <rect id="co-pr" x="1250" y="190" width="600" height="500" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text class="mono" x="1280" y="250" font-size="30" fill="#58C4DD">get_token_price</text>
+          <text class="mono" x="1280" y="320" font-size="28" fill="#e8e6df">symbol: z.enum([</text>
+          <text class="mono" x="1280" y="360" font-size="28" fill="#83C167">  "ETH", "USDC", "WBTC"])</text>
+          <text class="mono" x="1280" y="440" font-size="28" fill="#e8e6df">fetchPriceUsd(symbol)</text>
+          <rect x="1280" y="470" width="120" height="46" rx="8" fill="#FF9F43" fill-opacity="0.15" stroke="#FF9F43" stroke-width="2" />
+          <text x="1340" y="503" font-size="28" fill="#FF9F43" text-anchor="middle">演示数</text>
+          <text x="1280" y="580" font-size="28" fill="#b8c0cc">真实项目换成：预言机</text>
+          <text x="1280" y="630" font-size="28" fill="#b8c0cc">或带缓存的价格 API</text>
+        </g>
+        <!-- L7 Inspector -->
+        <g id="co-insp" class="h">
+          <rect x="160" y="200" width="1600" height="500" rx="16" fill="#161a22" stroke="#4a505c" stroke-width="2" />
+          <rect x="160" y="200" width="1600" height="52" rx="16" fill="#1f2430" />
+          <circle cx="196" cy="226" r="8" fill="#FC6255" /><circle cx="222" cy="226" r="8" fill="#F0B90B" /><circle cx="248" cy="226" r="8" fill="#83C167" />
+          <text class="mono" x="280" y="236" font-size="28" fill="#b8c0cc">MCP Inspector</text>
+          <text x="200" y="310" font-size="30" font-weight="700" fill="#e8e6df">Tools</text>
+          <rect id="co-lb" x="200" y="334" width="230" height="56" rx="10" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-width="2" />
+          <text class="mono" x="315" y="372" font-size="28" fill="#58C4DD" text-anchor="middle">List Tools</text>
+          <line x1="660" y1="270" x2="660" y2="680" stroke="#4a505c" stroke-width="2" />
+          <text class="mono" x="700" y="310" font-size="28" fill="#e8e6df">address</text>
+          <rect x="860" y="272" width="600" height="56" rx="8" fill="#0f1117" stroke="#6b6f7a" stroke-width="2" />
+          <rect id="co-run" x="1490" y="272" width="230" height="56" rx="10" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="2" />
+          <text class="mono" x="1605" y="310" font-size="28" fill="#83C167" text-anchor="middle">Run Tool</text>
+        </g>
+        <g id="co-it1" class="h"><rect x="200" y="420" width="420" height="56" rx="8" fill="none" stroke="#58C4DD" stroke-width="2" /><text class="mono" x="220" y="458" font-size="28" fill="#e8e6df">get_wallet_balances</text></g>
+        <g id="co-it2" class="h"><rect x="200" y="496" width="420" height="56" rx="8" fill="none" stroke="#4a505c" stroke-width="2" /><text class="mono" x="220" y="534" font-size="28" fill="#e8e6df">get_token_price</text></g>
+        <text id="co-in1" class="h" x="880" y="310" font-size="28" fill="#b8c0cc">真实地址</text>
+        <text id="co-in2" class="h mono" x="880" y="310" font-size="28" fill="#FF9F43">0x123</text>
+        <g id="co-r1" class="h"><rect id="co-r1r" x="700" y="370" width="1020" height="80" rx="12" fill="#83C167" fill-opacity="0.1" stroke="#83C167" stroke-width="2.5" /><text class="mono" x="730" y="421" font-size="28" fill="#83C167">ETH … · USDC … · block …</text></g>
+        <g id="co-r2" class="h"><rect id="co-r2r" x="700" y="480" width="1020" height="80" rx="12" fill="#FF9F43" fill-opacity="0.1" stroke="#FF9F43" stroke-width="2.5" /><text class="mono" x="730" y="531" font-size="28" fill="#FF9F43">isError: true · INVALID_ADDRESS</text></g>
+        <g id="co-tm" class="h">
+          <rect id="co-tmr" x="160" y="730" width="1600" height="250" rx="14" fill="#0b0d12" stroke="#4a505c" stroke-width="2" />
+          <text class="mono" x="190" y="778" font-size="28" fill="#b8c0cc">$ stderr</text>
+        </g>
+        <text id="co-l1" class="h mono" x="190" y="850" font-size="28" fill="#e8e6df">{"ts":"…","tool":"get_wallet_balances","args":{…},"ok":true,"ms":…}</text>
+        <text id="co-l2" class="h mono" x="190" y="920" font-size="28" fill="#FF9F43">{"ts":"…","tool":"get_wallet_balances","args":{…},"ok":false,"ms":…}</text>
+      </g>
+
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const COL = (s, t, c, d = 0.3) => tl.to(s, { fill: c, duration: d }, t);
+      const STK = (s, t, c, d = 0.3) => tl.to(s, { stroke: c, duration: d }, t);
+      // 防静止：长于 1.8 s 的空档里让当前焦点元素描边轻微呼吸
+      const FOCUS = []; const F = (sel, t) => FOCUS.push([t, sel]);
+      const FILL = () => {
+        const iv = tl.getChildren(true, true, false).map(c => [c.startTime(), c.startTime() + c.totalDuration()]).sort((a, b) => a[0] - b[0]);
+        let cur = 0; const gaps = [];
+        for (const [s, e] of iv) { if (s - cur > 1.8) gaps.push([cur, s]); cur = Math.max(cur, e); }
+        if (C.d - 0.5 - cur > 1.8) gaps.push([cur, C.d - 0.5]);
+        for (const [a, b] of gaps) {
+          const f = FOCUS.filter(x => x[0] <= a + 0.05).pop(); if (!f) continue;
+          const el = document.querySelector(f[1]); const bw = parseFloat(el && el.getAttribute("stroke-width")) || 2.5;
+          const n = 2 * Math.ceil((b - a - 0.1) / 2.6), seg = (b - a - 0.1) / n;
+          const sc = (el && el.getAttribute("stroke")) || "#58C4DD";
+          for (let k = 0; k < n; k++) tl.to(f[1], { strokeWidth: k % 2 ? bw : bw + 4, filter: k % 2 ? "drop-shadow(0px 0px 0px " + sc + ")" : "drop-shadow(0px 0px 14px " + sc + ")", duration: seg, ease: "sine.inOut" }, a + 0.05 + k * seg);
+        }
+      };
+
+const HR = (r, t, n = 1, d = 0.4) => tl.to("#co-hl", { attr: { y: 250 + (r - 1) * 40.6 - 29, height: n * 40.6 - 2 }, duration: d, ease: "power2.inOut" }, t);
+const HS = (r, n = 1) => tl.set("#co-hl", { attr: { y: 250 + (r - 1) * 40.6 - 29, height: n * 40.6 - 2 } }, 0);
+// L0 架构
+IN("#co-title", at(0, 0.01), 0.5); IN("#co-tag", at(0, 0.04), 0.5);
+IN("#co-host", at(0, 0.06), 0.5);
+ARROW("#co-a0", at(0, 0.09), 0.4); IN("#co-a0l", at(0, 0.1), 0.4);
+IN("#co-srv", at(0, 0.12), 0.5);
+IN("#co-t1", at(0, 0.2), 0.4, { x: -14 }, { x: 0 }); IN("#co-t2", at(0, 0.3), 0.4, { x: -14 }, { x: 0 });
+ARROW("#co-a1", at(0, 0.42), 0.5); IN("#co-a1l", at(0, 0.44), 0.4); IN("#co-rpc", at(0, 0.46), 0.5);
+ARROW("#co-a2", at(0, 0.5), 0.5); IN("#co-px", at(0, 0.54), 0.5);
+IN("#co-libs", at(0, 0.62), 0.5, { y: 14 }, { y: 0 });
+IN("#co-repo", at(0, 0.84), 0.5);
+F("#co-srvr", at(0, 0.14));
+// L1 版本
+OUT("#co-arch", at(1, 0), 0.4);
+IN("#co-v2", at(1, 0.06), 0.5, { x: -410 }, { x: -430 });
+tl.to("#co-v2", { x: 0, duration: 0.6, ease: "power2.inOut" }, at(1, 0.44));
+IN("#co-v1", at(1, 0.5), 0.5, { x: -20 }, { x: 0 });
+ARROW("#co-va", at(1, 0.6), 0.4);
+IN("#co-vn", at(1, 0.8), 0.5);
+F("#co-v2r", at(1, 0.08));
+// L2 代码段 1：注册
+OUT("#co-ver", at(2, 0), 0.4);
+HS(6);
+IN("#co-panel", at(2, 0.03), 0.4); IN("#co-pg1", at(2, 0.05), 0.5);
+IN("#co-hl", at(2, 0.1), 0.3);
+HR(7, at(2, 0.2)); IN("#co-n1", at(2, 0.22), 0.4);
+HR(8, at(2, 0.42)); IN("#co-n2", at(2, 0.45), 0.4);
+HR(9, at(2, 0.64)); IN("#co-n3", at(2, 0.66), 0.4);
+HR(10, at(2, 0.82)); IN("#co-n4", at(2, 0.84), 0.4);
+F("#co-hl", at(2, 0.12));
+// L3 代码段 2：检查地址
+OUT("#co-pg1, #co-n1, #co-n2, #co-n3, #co-n4", at(3, 0), 0.3);
+IN("#co-pg2", at(3, 0.08), 0.4);
+HR(1, at(3, 0.06), 2); IN("#co-n5", at(3, 0.3), 0.4);
+// L4 同一区块 + 精度
+HR(4, at(4, 0.02)); IN("#co-n6", at(4, 0.05), 0.4);
+HR(6, at(4, 0.16), 4); DRAW("#co-br", at(4, 0.2), 0.5); IN("#co-n7", at(4, 0.24), 0.4);
+tl.to("#co-n7", { fill: "#ffe27a", duration: 0.3, yoyo: true, repeat: 1 }, at(4, 0.32));
+OUT("#co-pg2, #co-n5, #co-n6, #co-n7, #co-br", at(4, 0.42), 0.3);
+IN("#co-pg3", at(4, 0.45), 0.4);
+tl.to("#co-panel", { attr: { height: 310 }, duration: 0.5, ease: "power2.inOut" }, at(4, 0.45));
+HR(4, at(4, 0.5), 2); IN("#co-n8", at(4, 0.54), 0.4); IN("#co-n9", at(4, 0.6), 0.4);
+HR(2, at(4, 0.8)); IN("#co-n10", at(4, 0.83), 0.4);
+F("#co-hl", at(4, 0.9));
+// L5 代码段 3：审计 + 启动
+OUT("#co-pg3, #co-n8, #co-n9, #co-n10", at(5, 0.05), 0.3);
+tl.to("#co-panel", { attr: { height: 530 }, duration: 0.4, ease: "power2.inOut" }, at(5, 0.04));
+IN("#co-pg4", at(5, 0.07), 0.4);
+HR(1, at(5, 0.06), 2); IN("#co-n11", at(5, 0.1), 0.4);
+HR(3, at(5, 0.32), 2); IN("#co-n12", at(5, 0.34), 0.4); IN("#co-n13", at(5, 0.38), 0.4);
+// L5 句末：工厂函数交给 serveStdio
+HR(11, at(5, 0.56)); IN("#co-n14", at(5, 0.62), 0.4, { x: -14 }, { x: 0 });
+tl.to("#co-n14", { fill: "#ffe27a", duration: 0.3, yoyo: true, repeat: 1 }, at(5, 0.8));
+F("#co-hl", at(5, 0.58));
+// L6 价格工具
+OUT("#co-n11, #co-n12, #co-n13, #co-n14", at(6, 0), 0.3);
+HR(11, at(6, 0.02));
+IN("#co-price", at(6, 0.06), 0.5, { x: 20 }, { x: 0 });
+STK("#co-pr", at(6, 0.5), "#FF9F43", 0.3); STK("#co-pr", at(6, 0.75), "#58C4DD", 0.3);
+F("#co-pr", at(6, 0.08));
+// L7 Inspector
+OUT("#co-panel, #co-hl, #co-pg4, #co-price", at(7, 0), 0.4);
+IN("#co-insp", at(7, 0.03), 0.5);
+tl.to("#co-lb", { fillOpacity: 0.45, duration: 0.2, yoyo: true, repeat: 1 }, at(7, 0.1));
+IN("#co-it1", at(7, 0.15), 0.4, { x: -14 }, { x: 0 }); IN("#co-it2", at(7, 0.2), 0.4, { x: -14 }, { x: 0 });
+IN("#co-tm", at(7, 0.25), 0.4);
+IN("#co-in1", at(7, 0.32), 0.4);
+tl.to("#co-run", { fillOpacity: 0.45, duration: 0.2, yoyo: true, repeat: 1 }, at(7, 0.38));
+IN("#co-r1", at(7, 0.42), 0.4, { y: -10 }, { y: 0 }); IN("#co-l1", at(7, 0.48), 0.4);
+OUT("#co-in1", at(7, 0.62), 0.3); IN("#co-in2", at(7, 0.66), 0.3);
+tl.to("#co-run", { fillOpacity: 0.45, duration: 0.2, yoyo: true, repeat: 1 }, at(7, 0.72));
+IN("#co-r2", at(7, 0.76), 0.4, { y: -10 }, { y: 0 }); IN("#co-l2", at(7, 0.82), 0.4);
+F("#co-tmr", at(7, 0.27)); F("#co-r2r", at(7, 0.78));
+
+      FILL();
+      tl.to("#co-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["code"] = tl;
+    })();
+  </script>
+</template>

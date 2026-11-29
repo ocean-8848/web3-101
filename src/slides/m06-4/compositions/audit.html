@@ -1,0 +1,197 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 audit，id 前缀 au- -->
+  <div id="root" data-composition-id="audit" data-duration="59.8" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="au-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="au-arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+        <marker id="au-arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="au-arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+      </defs>
+      <g id="au-all">
+        <!-- 左：审计表 -->
+        <g id="au-code" class="h">
+          <rect id="au-panel" x="100" y="232" width="860" height="478" rx="14" fill="#161a22" stroke="#4a505c" stroke-width="2" />
+          <rect id="au-hl" x="108" y="328" width="844" height="38" rx="6" fill="#58C4DD" fill-opacity="0.15" />
+          <text class="mono" x="130" y="275.0" font-size="28" fill="#e8e6df" style="white-space: pre">CREATE TABLE agent_tx (</text>
+          <text class="mono" x="163.6" y="315.6" font-size="28" fill="#e8e6df" style="white-space: pre">id UUID PRIMARY KEY,</text>
+          <text class="mono" x="163.6" y="356.2" font-size="28" fill="#e8e6df" style="white-space: pre">intent_json     JSONB NOT NULL,</text>
+          <text class="mono" x="163.6" y="396.8" font-size="28" fill="#e8e6df" style="white-space: pre">built_tx_json   JSONB,</text>
+          <text class="mono" x="163.6" y="437.4" font-size="28" fill="#e8e6df" style="white-space: pre">simulation_json JSONB,</text>
+          <text class="mono" x="163.6" y="478.0" font-size="28" fill="#e8e6df" style="white-space: pre">policy_decision TEXT, -- ALLOW/DENY/REVIEW</text>
+          <text class="mono" x="163.6" y="518.6" font-size="28" fill="#e8e6df" style="white-space: pre">policy_rules    TEXT[],</text>
+          <text class="mono" x="163.6" y="559.2" font-size="28" fill="#e8e6df" style="white-space: pre">approval_id UUID, nonce BIGINT, tx_hash TEXT,</text>
+          <text class="mono" x="163.6" y="599.8" font-size="28" fill="#e8e6df" style="white-space: pre">status TEXT NOT NULL, usd_value NUMERIC(20,6)</text>
+          <text class="mono" x="130" y="640.4" font-size="28" fill="#e8e6df" style="white-space: pre">);</text>
+          <text class="mono" x="130" y="681" font-size="28" fill="#b8c0cc">--</text>
+          <text x="180" y="681" font-size="28" fill="#b8c0cc">状态变化另记</text>
+          <text class="mono" x="360" y="681" font-size="28" fill="#58C4DD">agent_tx_event</text>
+        </g>
+        <g id="au-ev" class="h">
+          <text class="mono" x="120" y="756" font-size="28" fill="#58C4DD">agent_tx_event</text>
+          <rect id="au-evr" x="110" y="772" width="420" height="150" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        </g>
+        <text id="au-e1" class="h" x="140" y="814" font-size="28" fill="#e8e6df">已提议 → 已模拟</text>
+        <text id="au-e2" class="h" x="140" y="860" font-size="28" fill="#e8e6df">已模拟 → 待审批</text>
+        <text id="au-e3" class="h" x="140" y="906" font-size="28" fill="#e8e6df">待审批 → 已签名</text>
+        <!-- L0 字段注释（中文放面板外） -->
+        <text id="au-n2" class="h" x="1000" y="356.2" font-size="28" fill="#FF9F43">LLM 提交的原始意图</text>
+        <text id="au-n3" class="h" x="1000" y="396.8" font-size="28" fill="#e8e6df">构造出的交易</text>
+        <text id="au-n4" class="h" x="1000" y="437.4" font-size="28" fill="#e8e6df">资产变化 · <tspan class="mono">gas</tspan> · <tspan class="mono">revert</tspan> 原因</text>
+        <text id="au-n6" class="h" x="1000" y="518.6" font-size="28" fill="#e8e6df">命中的规则编号</text>
+        <!-- L1 三个问题 -->
+        <rect id="au-h1" class="h" x="108" y="326" width="844" height="40" rx="6" fill="#FF9F43" fill-opacity="0.2" />
+        <g id="au-h2" class="h">
+          <rect x="108" y="448" width="844" height="81" rx="6" fill="#83C167" fill-opacity="0.2" />
+          <rect x="108" y="529" width="352" height="40" rx="6" fill="#83C167" fill-opacity="0.2" />
+        </g>
+        <g id="au-h3" class="h">
+          <rect x="704" y="529" width="248" height="40" rx="6" fill="#F0B90B" fill-opacity="0.22" />
+          <rect x="108" y="570" width="844" height="40" rx="6" fill="#F0B90B" fill-opacity="0.22" />
+        </g>
+        <g id="au-q1" class="h">
+          <rect x="1040" y="318" width="300" height="56" rx="28" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" />
+          <text x="1190" y="357" font-size="30" fill="#FF9F43" text-anchor="middle"><tspan class="mono">Agent</tspan> 想做什么？</text>
+        </g>
+        <path id="au-qa1" class="dr h" pathLength="1" d="M1034 347 L972 347" stroke="#FF9F43" stroke-width="4" fill="none" marker-end="url(#au-arrO)" />
+        <g id="au-q2" class="h">
+          <rect x="1040" y="480" width="300" height="56" rx="28" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
+          <text x="1190" y="519" font-size="30" fill="#83C167" text-anchor="middle">系统为什么放行？</text>
+        </g>
+        <path id="au-qa2" class="dr h" pathLength="1" d="M1034 508 L972 508" stroke="#83C167" stroke-width="4" fill="none" marker-end="url(#au-arrG)" />
+        <g id="au-q3" class="h">
+          <rect x="1040" y="620" width="300" height="56" rx="28" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" />
+          <text x="1190" y="659" font-size="30" fill="#F0B90B" text-anchor="middle">链上发生了什么？</text>
+        </g>
+        <path id="au-qa3" class="dr h" pathLength="1" d="M1034 646 L972 596" stroke="#F0B90B" stroke-width="4" fill="none" marker-end="url(#au-arrY)" />
+        <!-- L2–L3 上线清单 -->
+        <g id="au-list">
+          <text id="au-lt" class="h" x="1040" y="272" font-size="36" font-weight="700" fill="#e8e6df">上线前清单</text>
+          <rect id="au-b1" class="h" x="1040" y="320" width="36" height="36" rx="6" fill="#161a22" stroke="#83C167" stroke-width="3" />
+          <path id="au-k1" class="dr h" pathLength="1" d="M1047 338 L1056 347 L1071 326" stroke="#83C167" stroke-width="5" fill="none" stroke-linecap="round" />
+          <text id="au-i1" class="h" x="1100" y="350" font-size="30" fill="#e8e6df">进程与日志里没有私钥</text>
+          <text id="au-s1" class="h" x="1100" y="394" font-size="28" fill="#b8c0cc">可让红队试着诱导它打印</text>
+          <rect id="au-b2" class="h" x="1040" y="430" width="36" height="36" rx="6" fill="#161a22" stroke="#83C167" stroke-width="3" />
+          <path id="au-k2" class="dr h" pathLength="1" d="M1047 448 L1056 457 L1071 436" stroke="#83C167" stroke-width="5" fill="none" stroke-linecap="round" />
+          <text id="au-i2" class="h" x="1100" y="460" font-size="30" fill="#e8e6df">目标地址只来自白名单</text>
+          <rect id="au-b3" class="h" x="1040" y="530" width="36" height="36" rx="6" fill="#161a22" stroke="#83C167" stroke-width="3" />
+          <path id="au-k3" class="dr h" pathLength="1" d="M1047 548 L1056 557 L1071 536" stroke="#83C167" stroke-width="5" fill="none" stroke-linecap="round" />
+          <text id="au-i3" class="h" x="1100" y="560" font-size="30" fill="#e8e6df">签名前必有模拟记录</text>
+          <rect id="au-b4" class="h" x="1040" y="630" width="36" height="36" rx="6" fill="#161a22" stroke="#83C167" stroke-width="3" />
+          <path id="au-k4" class="dr h" pathLength="1" d="M1047 648 L1056 657 L1071 636" stroke="#83C167" stroke-width="5" fill="none" stroke-linecap="round" />
+          <text id="au-i4" class="h" x="1100" y="660" font-size="30" fill="#e8e6df">过期审批无法签名</text>
+          <rect id="au-b5" class="h" x="1040" y="730" width="36" height="36" rx="6" fill="#161a22" stroke="#83C167" stroke-width="3" />
+          <path id="au-k5" class="dr h" pathLength="1" d="M1047 748 L1056 757 L1071 736" stroke="#83C167" stroke-width="5" fill="none" stroke-linecap="round" />
+          <text id="au-i5" class="h" x="1100" y="760" font-size="30" fill="#e8e6df">无 <tspan class="mono">policySig</tspan> 被拒绝</text>
+          <rect id="au-b6" class="h" x="1040" y="830" width="36" height="36" rx="6" fill="#161a22" stroke="#83C167" stroke-width="3" />
+          <path id="au-k6" class="dr h" pathLength="1" d="M1047 848 L1056 857 L1071 836" stroke="#83C167" stroke-width="5" fill="none" stroke-linecap="round" />
+          <text id="au-i6" class="h" x="1100" y="860" font-size="30" fill="#e8e6df">超时重试，链上只有一笔</text>
+        </g>
+        <!-- L4 测试网小窗 -->
+        <g id="au-term" class="h">
+          <rect id="au-termr" x="1040" y="250" width="780" height="470" rx="14" fill="#161a22" stroke="#4a505c" stroke-width="2" />
+          <path d="M1040 300 L1040 264 A14 14 0 0 1 1054 250 L1806 250 A14 14 0 0 1 1820 264 L1820 300 Z" fill="#232834" />
+          <text x="1070" y="286" font-size="28" fill="#e8e6df"><tspan class="mono">Base Sepolia</tspan> 测试网 · <tspan class="mono">viem</tspan></text>
+        </g>
+        <text id="au-t1" class="h mono" x="1070" y="370" font-size="28" fill="#e8e6df">&gt; transfer(balance * 10)</text>
+        <text id="au-t2" class="h" x="1070" y="422" font-size="28" fill="#FC6255">✕ <tspan class="mono">revert</tspan> · 带失败原因 · 不花 <tspan class="mono">Gas</tspan></text>
+        <text id="au-t3" class="h mono" x="1070" y="520" font-size="28" fill="#e8e6df">&gt; transfer(balance / 2)</text>
+        <text id="au-t4" class="h mono" x="1070" y="572" font-size="28" fill="#83C167">✓ request { to, data, gas }</text>
+        <text id="au-t5" class="h" x="1070" y="640" font-size="28" fill="#b8c0cc">→ 交给签名步骤</text>
+        <rect id="au-cur" class="h" x="1070" y="664" width="16" height="30" fill="#e8e6df" />
+      </g>
+      <!-- 术语卡：本场景不用 -->
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const COL = (s, t, c, d = 0.3) => tl.to(s, { fill: c, duration: d }, t);
+      // 防静止：长于 1.8 s 的空档里让当前焦点元素轻微呼吸
+      const FOCUS = []; const F = (sel, t) => FOCUS.push([t, sel]);
+      const FILL = () => {
+        const iv = tl.getChildren(true, true, false).map(c => [c.startTime(), c.startTime() + c.totalDuration()]).sort((a, b) => a[0] - b[0]);
+        let cur = 0; const gaps = [];
+        for (const [s, e] of iv) { if (s - cur > 1.8) gaps.push([cur, s]); cur = Math.max(cur, e); }
+        if (C.d - 0.5 - cur > 1.8) gaps.push([cur, C.d - 0.5]);
+        for (const [a, b] of gaps) {
+          const f = FOCUS.filter(x => x[0] <= a + 0.05).pop() || FOCUS[0]; if (!f) continue;
+          const el = document.querySelector(f[1]); const bw = parseFloat(el && el.getAttribute("stroke-width")) || 2.5;
+          const n = 2 * Math.ceil((b - a - 0.1) / 2.6), seg = (b - a - 0.1) / n;
+          const sc = (el && el.getAttribute("stroke")) || "#58C4DD";
+          for (let k = 0; k < n; k++) tl.to(f[1], { strokeWidth: k % 2 ? bw : bw + 5, opacity: k % 2 ? 1 : 0.72, filter: k % 2 ? "drop-shadow(0px 0px 0px " + sc + ")" : "drop-shadow(0px 0px 14px " + sc + ")", duration: seg, ease: "sine.inOut" }, a + 0.05 + k * seg);
+        }
+      };
+
+      const ROW = k => 275 + k * 40.6 - 28;
+      const HL = (k, n, t) => tl.to("#au-hl", { attr: { y: ROW(k) - 2, height: 40.6 * (n - 1) + 38 }, duration: 0.45, ease: "power2.inOut" }, t);
+      // L0 表结构逐字段
+      IN("#au-code", at(0, 0.01), 0.6);
+      tl.set("#au-hl", { attr: { y: ROW(2) - 2 } }, 0);
+      IN("#au-n2", at(0, 0.14), 0.4);
+      HL(3, 1, at(0, 0.22)); IN("#au-n3", at(0, 0.24), 0.4);
+      HL(4, 1, at(0, 0.3)); IN("#au-n4", at(0, 0.32), 0.4);
+      HL(5, 2, at(0, 0.42)); IN("#au-n6", at(0, 0.46), 0.4);
+      HL(7, 1, at(0, 0.56));
+      HL(8, 1, at(0, 0.74));
+      HL(10, 1, at(0, 0.86));
+      IN("#au-ev", at(0, 0.88), 0.4);
+      IN("#au-e1", at(0, 0.9), 0.3); IN("#au-e2", at(0, 0.93), 0.3); IN("#au-e3", at(0, 0.96), 0.3);
+      F("#au-panel", at(0, 0.05)); F("#au-evr", at(0, 0.97));
+      // L1 出事时能回答的三个问题
+      OUT("#au-n2, #au-n3, #au-n4, #au-n6", at(1, 0.0), 0.35);
+      OUT("#au-hl", at(1, 0.0), 0.3);
+      IN("#au-q1", at(1, 0.12), 0.4, { x: 20 }, { x: 0 }); ARROW("#au-qa1", at(1, 0.16), 0.4); IN("#au-h1", at(1, 0.2), 0.3);
+      IN("#au-q2", at(1, 0.4), 0.4, { x: 20 }, { x: 0 }); ARROW("#au-qa2", at(1, 0.44), 0.4); IN("#au-h2", at(1, 0.48), 0.3);
+      IN("#au-q3", at(1, 0.68), 0.4, { x: 20 }, { x: 0 }); ARROW("#au-qa3", at(1, 0.72), 0.4); IN("#au-h3", at(1, 0.76), 0.3);
+      F("#au-q3 rect", at(1, 0.9));
+      // L2 清单第 1 项
+      OUT("#au-q1, #au-q2, #au-q3, #au-qa1, #au-qa2, #au-qa3, #au-h1, #au-h2, #au-h3", at(2, 0.0), 0.35);
+      IN("#au-lt", at(2, 0.06), 0.4);
+      IN("#au-b1", at(2, 0.1), 0.4); IN("#au-i1", at(2, 0.12), 0.4);
+      IN("#au-s1", at(2, 0.55), 0.4);
+      ARROW("#au-k1", at(2, 0.8), 0.4);
+      F("#au-b1", at(2, 0.9));
+      // L3 清单 2–6
+      [0.02, 0.2, 0.4, 0.58, 0.78].forEach((f, j) => {
+        const k = j + 2;
+        IN(`#au-b${k}`, at(3, f), 0.3); IN(`#au-i${k}`, at(3, f), 0.4, { x: 16 }, { x: 0 });
+        ARROW(`#au-k${k}`, at(3, f + 0.1), 0.35);
+        F(`#au-b${k}`, at(3, f + 0.12));
+      });
+      // L4 测试网动手
+      OUT("#au-list", at(4, 0.0), 0.4);
+      IN("#au-term", at(4, 0.05), 0.5, { y: 20 }, { y: 0 });
+      IN("#au-t1", at(4, 0.14), 0.4);
+      IN("#au-t2", at(4, 0.26), 0.4);
+      IN("#au-t3", at(4, 0.5), 0.4);
+      IN("#au-t4", at(4, 0.62), 0.4);
+      IN("#au-t5", at(4, 0.8), 0.4);
+      tl.fromTo("#au-cur", { opacity: 0 }, { opacity: 1, duration: 0.3, yoyo: true, repeat: 9, immediateRender: false }, at(4, 0.84));
+      F("#au-termr", at(4, 0.3));
+
+      FILL();
+      tl.to("#au-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["audit"] = tl;
+    })();
+  </script>
+</template>

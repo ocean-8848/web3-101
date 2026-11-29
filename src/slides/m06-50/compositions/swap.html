@@ -1,0 +1,211 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 swap，id 前缀 sw- -->
+  <div id="root" data-composition-id="swap" data-duration="51.5" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="sw-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="sw-arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+        <marker id="sw-arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="sw-arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="sw-arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+        <marker id="sw-arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+        <marker id="sw-arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker>
+        <marker id="sw-arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b8c0cc" /></marker>
+      </defs>
+      <g id="sw-all">
+        <rect id="sw-panel" class="h" x="70" y="220" width="1165" height="265" rx="16" fill="#161a22" stroke="#4a505c" stroke-width="2" />
+        <rect id="sw-hl" class="h" x="76" y="231" width="1153" height="38.6" rx="6" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-opacity="0.5" stroke-width="1.5" />
+        <g id="sw-pa" class="h">
+        <text class="mono" x="84" y="260.0" font-size="28" fill="#b8c0cc"> 1</text>
+        <text class="mono" x="132" y="260.0" font-size="28" fill="#e8e6df">const tIn = CONFIG.tokens[p.sell], tOut = CONFIG.tokens[p.buy];</text>
+        <text class="mono" x="84" y="300.6" font-size="28" fill="#b8c0cc"> 2</text>
+        <text class="mono" x="132" y="300.6" font-size="28" fill="#e8e6df">const amountIn = parseUnits(p.amount, tIn.decimals);</text>
+        <text class="mono" x="84" y="341.2" font-size="28" fill="#b8c0cc"> 3</text>
+        <text class="mono" x="132" y="341.2" font-size="28" fill="#e8e6df">const quoteOut = await CONFIG.quoter(</text>
+        <text class="mono" x="132" y="381.8" font-size="28" fill="#e8e6df">  tIn.address, tOut.address, amountIn);</text>
+        <text class="mono" x="84" y="422.4" font-size="28" fill="#b8c0cc"> 4</text>
+        <text class="mono" x="132" y="422.4" font-size="28" fill="#e8e6df">const minOut = quoteOut</text>
+        <text class="mono" x="132" y="463.0" font-size="28" fill="#e8e6df">  * BigInt(10_000 - p.max_slippage_bps) / 10_000n;</text>
+        </g>
+        <g id="sw-pb" class="h">
+        <text class="mono" x="84" y="260.0" font-size="28" fill="#b8c0cc"> 5</text>
+        <text class="mono" x="132" y="260.0" font-size="28" fill="#e8e6df">const calls = [</text>
+        <text class="mono" x="84" y="300.6" font-size="28" fill="#b8c0cc"> 6</text>
+        <text class="mono" x="132" y="300.6" font-size="28" fill="#e8e6df">  { to: tIn.address, data: approve(CONFIG.router, amountIn) },</text>
+        <text class="mono" x="84" y="341.2" font-size="28" fill="#b8c0cc"> 7</text>
+        <text class="mono" x="132" y="341.2" font-size="28" fill="#e8e6df">  { to: CONFIG.router, data: exactInputSingle({ ...,</text>
+        <text class="mono" x="132" y="381.8" font-size="28" fill="#e8e6df">      recipient: account, amountOutMinimum: minOut }) },</text>
+        <text class="mono" x="84" y="422.4" font-size="28" fill="#b8c0cc"> 8</text>
+        <text class="mono" x="132" y="422.4" font-size="28" fill="#e8e6df">];</text>
+        </g>
+        <g id="sw-pc" class="h">
+        <text class="mono" x="84" y="260.0" font-size="28" fill="#b8c0cc"> 9</text>
+        <text class="mono" x="132" y="260.0" font-size="28" fill="#e8e6df">const sim = await pub.simulateCalls(</text>
+        <text class="mono" x="132" y="300.6" font-size="28" fill="#e8e6df">  { account, calls, traceAssetChanges: true });</text>
+        <text class="mono" x="84" y="341.2" font-size="28" fill="#b8c0cc">10</text>
+        <text class="mono" x="132" y="341.2" font-size="28" fill="#e8e6df">if (sim.results.find(r =&gt; r.status !== "success"))</text>
+        <text class="mono" x="132" y="381.8" font-size="28" fill="#e8e6df">  return { ok: false, error: "SIMULATION_REVERTED" };</text>
+        <text class="mono" x="84" y="422.4" font-size="28" fill="#b8c0cc">11</text>
+        <text class="mono" x="132" y="422.4" font-size="28" fill="#e8e6df">const changes = sim.assetChanges.map(c =&gt; ({</text>
+        <text class="mono" x="132" y="463.0" font-size="28" fill="#e8e6df">  symbol: c.token.symbol, diff: c.value.diff }));</text>
+        </g>
+        <!-- L0 意图 -->
+        <g id="sw-chip" class="h"><rect x="240" y="322" width="520" height="80" rx="40" fill="#FF9F43" fill-opacity="0.12" stroke="#FF9F43" stroke-width="2.5" /><text x="500" y="373" font-size="30" fill="#FF9F43" text-anchor="middle">模型提议 · <tspan class="mono">propose_swap</tspan></text></g>
+        <line id="sw-ca" class="dr h" pathLength="1" x1="760" y1="362" x2="1242" y2="362" stroke="#FF9F43" stroke-width="3" marker-end="url(#sw-arrO)" />
+        <g id="sw-int" class="h"><rect id="sw-intr" x="1250" y="220" width="600" height="320" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" /><text x="1280" y="270" font-size="30" font-weight="700" fill="#FF9F43">意图</text></g>
+        <text id="sw-i1" class="h mono" x="1280" y="330" font-size="28" fill="#e8e6df">sell: <tspan fill="#F0B90B">USDC</tspan></text>
+        <text id="sw-i2" class="h mono" x="1280" y="385" font-size="28" fill="#e8e6df">buy: <tspan fill="#F0B90B">WETH</tspan></text>
+        <text id="sw-i3" class="h mono" x="1280" y="440" font-size="28" fill="#e8e6df">amount: <tspan fill="#F0B90B">100</tspan></text>
+        <text id="sw-i4" class="h mono" x="1280" y="495" font-size="28" fill="#e8e6df">max_slippage_bps: <tspan fill="#F0B90B">100</tspan></text>
+        <!-- L1 配置注入 / 假地址被挡 -->
+        <g id="sw-cfg" class="h"><path d="M100 560 L300 560 L340 600 L340 660 L100 660 Z" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="2.5" /><text class="mono" x="125" y="622" font-size="28" fill="#58C4DD">config.ts</text></g>
+        <line id="sw-cfga" class="dr h" pathLength="1" x1="220" y1="560" x2="220" y2="494" stroke="#58C4DD" stroke-width="3" marker-end="url(#sw-arrB)" />
+        <text id="sw-cfgl" class="h" x="370" y="622" font-size="28" fill="#58C4DD">地址来自配置</text>
+        <path id="sw-fk" class="dr h" pathLength="1" d="M1420 540 C1350 610 1100 610 912 610" fill="none" stroke="#FC6255" stroke-width="3" marker-end="url(#sw-arrR)" />
+        <text id="sw-fkl" class="h mono" x="1060" y="664" font-size="28" fill="#FC6255">0xFAKE…</text>
+        <g id="sw-wall" class="h"><line x1="890" y1="570" x2="890" y2="650" stroke="#FC6255" stroke-width="6" /><path d="M846 594 L870 618 M870 594 L846 618" stroke="#FC6255" stroke-width="4" /></g>
+        <!-- L2 算一算 -->
+        <g id="sw-calc" class="h"><rect id="sw-calcr" x="1250" y="220" width="600" height="440" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" /><text x="1280" y="270" font-size="30" font-weight="700" fill="#F0B90B">算一算 · 示例</text></g>
+        <text id="sw-c1" class="h" x="1280" y="330" font-size="28" fill="#e8e6df"><tspan class="mono">quoteOut = 1000</tspan></text>
+        <text id="sw-c2" class="h" x="1280" y="385" font-size="28" fill="#e8e6df"><tspan class="mono">100 bps</tspan> = 1%</text>
+        <text id="sw-c3" class="h mono" x="1280" y="445" font-size="28" fill="#e8e6df">1000 × (10000 − 100) ÷ 10000</text>
+        <text id="sw-c4" class="h mono" x="1280" y="500" font-size="28" fill="#e8e6df">= 1000 × 9900 ÷ 10000</text>
+        <text id="sw-c5" class="h" x="1280" y="560" font-size="30" fill="#e8e6df"><tspan class="mono">= </tspan><tspan id="sw-c5n" class="mono" font-size="40" font-weight="700" fill="#F0B90B">990</tspan></text>
+        <text id="sw-c6" class="h" x="1280" y="625" font-size="28" fill="#b8c0cc"><tspan class="mono" fill="#F0B90B">minOut</tspan> 全程整数，向下取整</text>
+        <!-- L3 两笔调用 -->
+        <g id="sw-k1M"><g id="sw-k1" class="h"><rect id="sw-k1r" x="80" y="560" width="520" height="150" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" /><text class="mono" x="110" y="610" font-size="30" fill="#e8e6df">① approve</text><text x="110" y="670" font-size="28" fill="#F0B90B">金额 = 本次 <tspan class="mono">amountIn</tspan></text>
+          <rect x="500" y="590" width="44" height="36" rx="6" fill="none" stroke="#F0B90B" stroke-width="3" /><path d="M510 590 L510 578 A12 12 0 0 1 534 578 L534 590" fill="none" stroke="#F0B90B" stroke-width="3" /><text x="522" y="672" font-size="28" fill="#F0B90B" text-anchor="middle">精确</text></g></g>
+        <g id="sw-k2M"><g id="sw-k2" class="h"><rect id="sw-k2r" x="660" y="560" width="560" height="150" rx="14" fill="#161a22" stroke="#83C167" stroke-width="2.5" /><text class="mono" x="690" y="610" font-size="30" fill="#e8e6df">② exactInputSingle</text><text x="690" y="670" font-size="28" fill="#83C167"><tspan class="mono">recipient</tspan> = 自己 ✓</text></g></g>
+        <g id="sw-b3" class="h"><rect x="1250" y="560" width="600" height="84" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" /><text x="1280" y="614" font-size="30" fill="#e8e6df">先授权，再兑换</text></g>
+        <!-- L4 模拟器 -->
+        <g id="sw-sim" class="h"><rect id="sw-simr" x="1250" y="540" width="600" height="250" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="1280" y="590" font-size="30" font-weight="700" fill="#58C4DD">模拟器 · 按顺序预演</text></g>
+        <text id="sw-s1" class="h" x="1280" y="660" font-size="28" fill="#e8e6df"><tspan class="mono">① approve</tspan> <tspan fill="#83C167">✓</tspan></text>
+        <text id="sw-s2" class="h" x="1280" y="720" font-size="28" fill="#e8e6df"><tspan class="mono">② exactInputSingle</tspan> <tspan fill="#83C167">✓</tspan></text>
+        <text id="sw-s3" class="h" x="1280" y="770" font-size="28" fill="#F0B90B">追踪资产变化</text>
+        <text id="sw-v1" class="h mono" x="1250" y="850" font-size="28" fill="#b8c0cc">viem 2.x simulateCalls</text>
+        <text id="sw-v2" class="h" x="1250" y="895" font-size="28" fill="#b8c0cc">需节点支持 <tspan class="mono">eth_simulateV1</tspan> · 以官方为准</text>
+        <!-- L5 分叉 -->
+        <line id="sw-fr" class="dr h" pathLength="1" x1="1250" y1="630" x2="808" y2="585" stroke="#FC6255" stroke-width="3" marker-end="url(#sw-arrR)" />
+        <g id="sw-rev" class="h"><rect x="250" y="545" width="550" height="70" rx="12" fill="#FC6255" fill-opacity="0.12" stroke="#FC6255" stroke-width="2.5" /><text class="mono" x="525" y="591" font-size="28" fill="#FC6255" text-anchor="middle">SIMULATION_REVERTED</text></g>
+        <text id="sw-revl" class="h" x="525" y="660" font-size="28" fill="#FC6255" text-anchor="middle">失败 → 返回错误</text>
+        <line id="sw-fg" class="dr h" pathLength="1" x1="1250" y1="720" x2="808" y2="770" stroke="#83C167" stroke-width="3" marker-end="url(#sw-arrG)" />
+        <g id="sw-tabM"><g id="sw-tab" class="h"><rect x="250" y="700" width="550" height="150" rx="12" fill="#161a22" stroke="#83C167" stroke-width="2.5" /><text x="280" y="745" font-size="28" fill="#b8c0cc">资产变化</text>
+          <text class="mono" x="280" y="790" font-size="28" fill="#e8e6df">USDC</text><text class="mono" x="560" y="790" font-size="28" fill="#FC6255">−100</text>
+          <text class="mono" x="280" y="832" font-size="28" fill="#e8e6df">WETH</text><text class="mono" x="560" y="832" font-size="28" fill="#83C167">+x</text></g></g>
+        <g id="sw-pe" class="h"><rect id="sw-per" x="1320" y="880" width="500" height="140" rx="16" fill="#B48EF0" fill-opacity="0.12" stroke="#B48EF0" stroke-width="3" /><text x="1570" y="962" font-size="36" font-weight="700" fill="#B48EF0" text-anchor="middle">策略引擎</text></g>
+      </g>
+
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const COL = (s, t, c, d = 0.3) => tl.to(s, { fill: c, duration: d }, t);
+      const STK = (s, t, c, d = 0.3) => tl.to(s, { stroke: c, duration: d }, t);
+      const PULSE = (s, t) => tl.to(s, { opacity: 0.45, duration: 0.25, yoyo: true, repeat: 1 }, t);
+      // 防静止：长于 1.8 s 的空档里让当前焦点元素描边轻微呼吸
+      const FOCUS = []; const F = (sel, t) => FOCUS.push([t, sel]);
+      const FILL = () => {
+        const iv = tl.getChildren(true, true, false).map(c => [c.startTime(), c.startTime() + c.totalDuration()]).sort((a, b) => a[0] - b[0]);
+        let cur = 0; const gaps = [];
+        for (const [s, e] of iv) { if (s - cur > 1.8) gaps.push([cur, s]); cur = Math.max(cur, e); }
+        if (C.d - 0.5 - cur > 1.8) gaps.push([cur, C.d - 0.5]);
+        for (const [a, b] of gaps) {
+          const f = FOCUS.filter(x => x[0] <= a + 0.05).pop(); if (!f) continue;
+          const el = document.querySelector(f[1]); const bw = parseFloat(el && el.getAttribute("stroke-width")) || 2.5;
+          const n = 2 * Math.ceil((b - a - 0.1) / 2.6), seg = (b - a - 0.1) / n;
+          const sc = (el && el.getAttribute("stroke")) || "#58C4DD";
+          for (let k = 0; k < n; k++) tl.to(f[1], { strokeWidth: k % 2 ? bw : bw + 4, filter: k % 2 ? "drop-shadow(0px 0px 0px " + sc + ")" : "drop-shadow(0px 0px 14px " + sc + ")", duration: seg, ease: "sine.inOut" }, a + 0.05 + k * seg);
+        }
+      };
+const HR = (r, t, n = 1, d = 0.4) => tl.to("#sw-hl", { attr: { y: 260 + (r - 1) * 40.6 - 29, height: n * 40.6 - 2 }, duration: d, ease: "power2.inOut" }, t);
+// L0 意图卡
+IN("#sw-chip", at(0, 0.02), 0.5, { x: -20 }, { x: 0 });
+ARROW("#sw-ca", at(0, 0.12), 0.5);
+IN("#sw-int", at(0, 0.18), 0.5);
+IN("#sw-i1", at(0, 0.45), 0.4, { x: -12 }, { x: 0 });
+IN("#sw-i2", at(0, 0.58), 0.4, { x: -12 }, { x: 0 });
+IN("#sw-i3", at(0, 0.71), 0.4, { x: -12 }, { x: 0 });
+IN("#sw-i4", at(0, 0.84), 0.4, { x: -12 }, { x: 0 });
+F("#sw-intr", at(0, 0.9));
+// L1 代码段一 + 地址来自配置
+OUT("#sw-chip, #sw-ca", at(1, 0.0), 0.3);
+IN("#sw-panel", at(1, 0.04), 0.4); IN("#sw-pa", at(1, 0.06), 0.5);
+IN("#sw-hl", at(1, 0.12), 0.3);
+IN("#sw-cfg", at(1, 0.2), 0.5, { y: 20 }, { y: 0 });
+ARROW("#sw-cfga", at(1, 0.3), 0.4); IN("#sw-cfgl", at(1, 0.32), 0.4);
+tl.to("#sw-pa text:nth-child(2)", { fill: "#58C4DD", duration: 0.3 }, at(1, 0.38));
+ARROW("#sw-fk", at(1, 0.55), 0.6); IN("#sw-fkl", at(1, 0.6), 0.4);
+IN("#sw-wall", at(1, 0.68), 0.3);
+tl.to("#sw-wall", { x: 6, duration: 0.06, yoyo: true, repeat: 5, ease: "none" }, at(1, 0.72));
+tl.to("#sw-wall", { x: 0, duration: 0.05 }, at(1, 0.72) + 0.4);
+// L2 minOut 算一算
+OUT("#sw-int, #sw-i1, #sw-i2, #sw-i3, #sw-i4, #sw-cfg, #sw-cfga, #sw-cfgl, #sw-fk, #sw-fkl, #sw-wall", at(2, 0.0), 0.4);
+tl.to("#sw-pa text:nth-child(2)", { fill: "#e8e6df", duration: 0.3 }, at(2, 0.0));
+HR(3, at(2, 0.03), 4);
+IN("#sw-calc", at(2, 0.06), 0.5);
+IN("#sw-c1", at(2, 0.12), 0.4);
+IN("#sw-c2", at(2, 0.26), 0.4);
+IN("#sw-c3", at(2, 0.42), 0.4);
+IN("#sw-c4", at(2, 0.56), 0.4);
+IN("#sw-c5", at(2, 0.66), 0.4);
+COUNT("#sw-c5n", 0, 990, at(2, 0.66), 1.0);
+IN("#sw-c6", at(2, 0.8), 0.4);
+F("#sw-calcr", at(2, 0.2)); F("#sw-calcr", at(2, 0.9));
+// L3 代码段二 + 两张调用卡
+OUT("#sw-pa, #sw-calc, #sw-c1, #sw-c2, #sw-c3, #sw-c4, #sw-c5, #sw-c6", at(3, 0.0), 0.3);
+IN("#sw-pb", at(3, 0.06), 0.4);
+HR(2, at(3, 0.06));
+IN("#sw-k1", at(3, 0.12), 0.5, { y: 20 }, { y: 0 });
+HR(3, at(3, 0.5), 2);
+IN("#sw-k2", at(3, 0.55), 0.5, { y: 20 }, { y: 0 });
+IN("#sw-b3", at(3, 0.3), 0.5);
+F("#sw-k1r", at(3, 0.2)); F("#sw-k2r", at(3, 0.65));
+// L4 代码段三 + 模拟器
+OUT("#sw-pb, #sw-b3", at(4, 0.0), 0.3);
+IN("#sw-pc", at(4, 0.04), 0.4);
+HR(1, at(4, 0.04), 2);
+IN("#sw-sim", at(4, 0.08), 0.5);
+IN("#sw-v1", at(4, 0.12), 0.4); IN("#sw-v2", at(4, 0.16), 0.4);
+tl.to("#sw-k1M", { x: 600, opacity: 0, duration: 0.9, ease: "power2.in" }, at(4, 0.3));
+IN("#sw-s1", at(4, 0.3) + 0.8, 0.3);
+tl.to("#sw-k2M", { x: 200, opacity: 0, duration: 0.9, ease: "power2.in" }, at(4, 0.5));
+IN("#sw-s2", at(4, 0.5) + 0.8, 0.3);
+IN("#sw-s3", at(4, 0.8), 0.4);
+F("#sw-simr", at(4, 0.85));
+// L5 分叉：失败 / 成功 → 策略引擎
+OUT("#sw-v1, #sw-v2", at(5, 0.0), 0.3);
+HR(3, at(5, 0.02), 2);
+ARROW("#sw-fr", at(5, 0.06), 0.4); IN("#sw-rev", at(5, 0.12), 0.4); IN("#sw-revl", at(5, 0.18), 0.4);
+HR(5, at(5, 0.32), 2);
+ARROW("#sw-fg", at(5, 0.34), 0.4); IN("#sw-tab", at(5, 0.4), 0.4);
+IN("#sw-pe", at(5, 0.52), 0.4);
+OUT("#sw-fg", at(5, 0.58), 0.3);
+tl.to("#sw-tabM", { x: 500, y: 180, duration: 0.7, ease: "power2.inOut" }, at(5, 0.6));
+tl.to("#sw-per", { strokeWidth: 7, duration: 0.25, yoyo: true, repeat: 1 }, at(5, 0.6) + 0.7);
+
+      FILL();
+      tl.to("#sw-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["swap"] = tl;
+    })();
+  </script>
+</template>

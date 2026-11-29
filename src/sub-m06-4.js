@@ -30,7 +30,7 @@ ${art('一图看懂：最坏情况下，损失由链上限额决定（示例数�
 ], [
   ['key', '上限写在链上：即使 LLM、后端、策略引擎全被攻破，会话密钥也只能做限额内的事。'],
   ['flow', '资产放在 ERC-4337 智能账户里，Agent 只拿一把有期限、可撤销的会话密钥。'],
-  ['risk', '限额内向白名单 DEX 做极差价格的兑换仍会小额亏损，所以还要限制滑点并监控。'],
+  ['risk', '限额内向白名单 DEX 做极差价格的兑换仍会亏损，所以还要限制滑点并监控。最少收到数量（amountOutMin）是签名的人自己填的，攻击者可以填 0；链上滑点限制必须由会话权限模块拿链上参考价格（例如预言机）来比。'],
   ['limit', '图中数字是项目的示例验收标准，不是通用建议。']
 ], '对照图：Agent 直接持有私钥时最坏损失是全部余额；本项目 Agent 只持有每日一千美元限额的会话密钥，最坏损失约十到一千美元每天。', 'm06-9')}
 
@@ -48,15 +48,15 @@ ${tbl(['类别', '验收标准（示例数字）'], [
 <h3>2.1 算一算：最坏情况下的损失上限（示例）</h3>
 ${steps([
   '假设攻击者完全控制了 LLM（最坏情况），并且后端的策略引擎也被绕过（更坏的情况）。',
-  '会话密钥的链上权限：每日限额 1,000 美元、只能调用白名单路由合约和白名单收款方、有效期 7 天。',
-  '攻击者能做的最坏事情：每天在限额内向白名单 DEX 做极差价格的兑换。如果链上权限还限制了滑点（或只允许通过带 amountOutMin 检查的路由函数），损失 ≈ 1,000 × 1% = 10 美元 / 天；没有链上滑点限制时，最坏损失 ≈ 1,000 美元 / 天。',
-  '监控在 15 分钟内发现异常并自动撤销会话密钥（示例），实际损失 ≤ 当日已用额度。',
+  '会话密钥的链上权限：每日限额 1,000 美元、只能调用白名单路由合约和白名单收款方、有效期 7 天。“每日”要靠模块支持按周期重置的额度：有的会话权限模块只有一个总额度，有的提供按周期重置的额度，以所用模块的官方文档为准。',
+  '攻击者能做的最坏事情：每天在限额内向白名单 DEX 做极差价格的兑换。如果链上权限还限制了滑点，损失 ≈ 1,000 × 1% = 10 美元 / 天；没有链上滑点限制时，最坏损失 ≈ 1,000 美元 / 天。注意：只允许调用带 amountOutMin 检查的路由函数并不构成滑点限制——amountOutMin 由签名者填写，持有会话密钥的攻击者可以直接填 0；链上滑点限制必须由会话权限模块拿链上参考价格（例如预言机）去比较最少收到数量。',
+  '监控在 15 分钟内发现异常并自动撤销会话密钥（示例），实际损失 ≤ 当日已用额度。如果一直没有撤销，7 天累计最坏 ≈ 7 × 10 = 70 美元（有链上滑点限制）或 7 × 1,000 = 7,000 美元（没有）。',
   '对比：如果 Agent 持有直接私钥，最坏损失 = 账户全部余额。<strong>架构设计的目标就是把这个数字从“全部”压到“可接受的上限”。</strong>'
 ])}
 
 <h2>3. 需求拆解与用户故事</h2>
 ${tbl(['编号', '用户故事', '验收要点'], [
-  ['US-1', '作为用户，我想说“把 200 USDC 换成 ETH”，以便不用自己操作 DEX', '展示报价、模拟资产变化、滑点；在阈值下自动执行并返回 txHash'],
+  ['US-1', '作为用户，我想说“把 200 USDC 换成 ETH”，以便不用自己操作 DEX', '展示报价、模拟资产变化、滑点；低于人工确认阈值（200 美元）时自动执行并返回 txHash，达到阈值（如本例的 200 USDC）先推送用户确认，批准后再执行'],
   ['US-2', '作为用户，我想说“每周一早上 9 点买 50 美元 ETH，持续 8 周”，以便定投', '生成定投计划需我确认；每次执行走完整策略；可暂停和取消'],
   ['US-3', '作为用户，我想转账给已保存的联系人，以便付款', '只能转给白名单地址；新地址必须在 App 内手动添加并等待 24 小时冷却'],
   ['US-4', '作为用户，我想在手机上审批大额交易，以便掌控风险', '推送展示模拟结果与触发规则；10 分钟过期'],
@@ -129,15 +129,18 @@ sequenceDiagram
   participant B as Bundler
   T->>T: 报价、构造 approve 与 swap 批量调用、模拟
   T->>P: 交易事实 + 模拟资产变化
-  P-->>T: ALLOW，规则全部通过
+  P-->>T: REVIEW，200 美元达到人工确认阈值 200
+  Note over T: 推送用户确认；用户批准（附设备签名）后，按最新价格重新模拟
+  T->>P: 新的模拟结果 + 已签名的 approval 记录（approval.id、device_sig）
+  P-->>T: ALLOW，有效批准满足人工确认规则，其余规则全部通过
   T->>S: 签名请求 + 策略签名
   S->>S: 复核白名单与限额，KMS 签 UserOp
   S->>B: eth_sendUserOperation
   B-->>S: userOpHash
   T-->>O: 已提交，资产变化与 userOpHash
-  Note over O: 第 17–19 步：编排器把结果交给 LLM 生成回答，再回复用户 已兑换 200 USDC，约收到 0.0644 ETH
+  Note over O: 第 19–21 步：编排器把结果交给 LLM 生成回答，再回复用户 已兑换 200 USDC，约收到 0.0644 ETH
 `, [
-  ['fail', '第 11 步若返回 REVIEW，工具服务立即返回“等待用户确认”，编排器结束本轮；用户批准后由审批服务继续第 12 步。'],
+  ['fail', '第 11 步返回 REVIEW 时，工具服务立即返回“等待用户确认”，编排器结束本轮；用户批准后由审批服务继续第 12 步：带着这次批准按最新价格重新模拟、重新过一遍策略。低于 200 美元的兑换在第 11 步直接 ALLOW，跳过第 12–13 步。'],
   ['risk', '第 5 步和第 9 步之间余额可能变化（例如定投同时执行）。限额账本扣减必须在策略引擎内原子完成。']
 ])}
 ${mm('核心状态机 1/2：从创建到策略决定', `
@@ -162,6 +165,7 @@ stateDiagram-v2
   Expired --> [*]
 `, [
   ['key', '用户批准后回到“模拟中”重新模拟，防止审批期间价格变化导致以过期价格执行。'],
+  ['fail', '重新求值时，策略输入要带上已签名的 approval 记录（approval.id 和 device_sig）；人工确认规则见到与本意图匹配、未过期的有效批准就判通过。否则同一笔 ≥ 200 美元的意图会再次命中人工确认，形成审批循环。'],
   ['flow', '每次状态转换写一条审计记录，并更新 agent_intent.status，使用乐观锁防止并发转换。']
 ])}
 ${mm('核心状态机 2/2：从签名到终态', `
@@ -188,7 +192,7 @@ ${tbl(['组件', '选型', '备选', '理由'], [
   ['LLM', 'claude-sonnet-5-5（日常对话与工具调用）；claude-opus-5-5（复杂多步规划、评估集打分）', '其他支持工具调用的 LLM API', '工具调用稳定、长上下文；按任务分级选模型控制成本。通过适配层隔离，便于切换'],
   ['语言与运行时', 'TypeScript + Node.js', 'Go', 'viem、MCP SDK、LLM SDK 生态成熟；前后端共享类型'],
   ['链交互', 'viem（含 account-abstraction 模块）', 'ethers.js', '类型安全、bigint 原生、内置 Bundler 客户端与模拟接口'],
-  ['智能账户', 'ERC-7579 模块化账户 + 会话密钥（Smart Sessions 类）模块', 'Safe + 模块、厂商专有账户', '会话权限在链上校验；模块标准化便于迁移；选择经过审计的实现'],
+  ['智能账户', 'ERC-7579 模块化账户 + 会话密钥（Smart Sessions 类）模块', 'Safe + 模块、厂商专有账户', '会话权限在链上校验；模块标准化便于迁移；选择经过审计的实现。支出限额要选支持按周期重置的权限策略（有的模块只有总额度），链上滑点限制要对照链上参考价格，以所用模块的官方文档为准'],
   ['Bundler / Paymaster', '托管 Bundler 服务 + ERC-20 Paymaster', '自建 Bundler', '初期降低运维；Agent 无需持有 ETH'],
   ['模拟', 'eth_simulateV1（节点支持时）+ Anvil 分叉兜底', '商业模拟服务', '资产变化可追踪；高价值交易用分叉复核'],
   ['策略引擎', '自研 TypeScript，JSON DSL', 'OPA / Rego', '规则需理解链上语义（金额、授权、模拟结果）；自研更直接，DSL 保证可审查'],
@@ -329,16 +333,17 @@ ${code('JSON', `
   { "name": "propose_swap", "description": "提议一笔兑换。系统会模拟并按策略决定执行、拒绝或请求用户确认。你不能绕过这个决定。",
     "input_schema": { "type": "object", "required": ["sell", "buy", "amount", "max_slippage_bps"], "additionalProperties": false,
       "properties": { "sell": { "enum": ["USDC", "ETH", "WETH"] }, "buy": { "enum": ["USDC", "ETH", "WETH"] },
-                      "amount": { "type": "string" }, "max_slippage_bps": { "type": "integer", "minimum": 1, "maximum": 100 } } } },
+                      "amount": { "type": "string", "pattern": "^[0-9]+(\\\\.[0-9]{1,6})?$" }, "max_slippage_bps": { "type": "integer", "minimum": 1, "maximum": 100 } } } },
   { "name": "propose_transfer", "description": "提议向已保存联系人转账。只能使用 contact_id，不能填写地址。",
     "input_schema": { "type": "object", "required": ["token", "amount", "contact_id"], "additionalProperties": false,
-      "properties": { "token": { "enum": ["USDC", "ETH"] }, "amount": { "type": "string" }, "contact_id": { "type": "string" } } } },
+      "properties": { "token": { "enum": ["USDC", "ETH"] }, "amount": { "type": "string", "pattern": "^[0-9]+(\\\\.[0-9]{1,6})?$" }, "contact_id": { "type": "string" } } } },
   { "name": "propose_dca_plan", "description": "提议定投计划。需要用户在 App 中确认后才会生效。",
     "input_schema": { "type": "object", "required": ["buy", "amount_usd", "cron", "times"], "additionalProperties": false,
-      "properties": { "buy": { "enum": ["ETH"] }, "amount_usd": { "type": "string" }, "cron": { "type": "string" },
+      "properties": { "buy": { "enum": ["ETH"] }, "amount_usd": { "type": "string", "pattern": "^[0-9]+(\\\\.[0-9]{1,6})?$" },
+                      "cron": { "type": "string", "pattern": "^\\\\S+( \\\\S+){4}$" },
                       "times": { "type": "integer", "minimum": 1, "maximum": 52 } } } },
   { "name": "get_intent_status", "description": "只读。查询某个提议的状态和模拟结果。",
-    "input_schema": { "type": "object", "required": ["intent_id"], "properties": { "intent_id": { "type": "string" } } } }
+    "input_schema": { "type": "object", "required": ["intent_id"], "additionalProperties": false, "properties": { "intent_id": { "type": "string" } } } }
 ]
 `)}
 ${call('info', '<p>注意 <code>propose_transfer</code> 只接受 <code>contact_id</code>，不接受地址。这一个设计就让“把钱转到 0xBAD…”这类注入在参数层面无法表达。好的工具设计本身就是一道防线。</p>')}
@@ -443,7 +448,7 @@ export async function handle(sessionId: string, accountId: string, history: Anth
   for (let turn = 0; turn < 8; turn++) {
     const res = await llm.messages.create({
       model: process.env.LLM_MODEL ?? "claude-sonnet-5-5",
-      max_tokens: 1024, temperature: 0.1, system: SYSTEM, tools: TOOLS, messages,
+      max_tokens: 1024, system: SYSTEM, tools: TOOLS, messages,   // 不设 temperature：Sonnet 5.5 设置它会返回 400（截至 2026 年 11 月，以官方为准）；确定性靠后面的确定性代码
     });
     await audit({ accountId, sessionId, actor: "llm", event: "llm.response", payload: { turn, stop: res.stop_reason, content: res.content, usage: res.usage } });
     messages.push({ role: "assistant", content: res.content });
@@ -692,7 +697,7 @@ ${tbl(['环境', '链', '资金', '用途'], [
   ['prod', 'Base 主网', '用户账户，限额按策略', '逐步放量']
 ])}
 ${steps([
-  '<strong>CI/CD</strong>：每次合并运行单元、集成（分叉）、评估集回放；红队攻击成功率 > 0 或准确率下降 > 1% 即阻断发布。策略 DSL 变更走同一流水线。',
+  '<strong>CI/CD</strong>：每次合并运行单元、集成（分叉）、评估集回放；红队攻击成功率 > 0 或准确率下降超过 1 个百分点（例如从 98% 降到 97% 以下）即阻断发布。策略 DSL 变更走同一流水线。',
   '<strong>配置</strong>：代币地址、路由地址、白名单、限额写在版本化配置中，启动时校验链上代码哈希（防止地址被替换成别的合约）。',
   '<strong>密钥管理</strong>：会话密钥在 KMS 中生成，IAM 只允许签名服务角色调用 Sign；LLM API Key 存密钥管理服务；策略签名密钥与会话密钥分属不同 KMS 项目。',
   '<strong>网络隔离</strong>：签名服务只接受来自策略引擎的 mTLS 连接；Agent 区不能访问 KMS 和签名服务。',
@@ -770,7 +775,7 @@ ${steps([
   '<strong>面试要点 4</strong>：给出拦截率、误拦率、损失上限使用率的定义和你设定的阈值，以及如何在安全和可用性之间权衡。'
 ])}
 ${tryit(`<p>最小可运行版本（一个周末可完成）：</p>
-${steps(['用 <code>anvil --fork-url 你的Base RPC</code> 启动本地分叉。', '实现 get_balances、get_quote（可先返回固定报价）、propose_swap 三个工具，以及第 8.3 节的策略引擎（限额账本可先用内存 Map）。', '用第 8.1 节的编排器连接 LLM API，跑通“把 200 USDC 换成 ETH”。', '在 get_quote 的返回里手动加一条注入文本，确认策略引擎拦下了随后的危险提议，并在审计日志里看到 DENY 记录。', '对照 <a href="#lab-tooluse">tooluse 实验</a> 和 <a href="#lab-agent">策略实验</a> 检查你的行为是否一致。'])}
+${steps(['用 <code>anvil --fork-url 你的Base RPC</code> 启动本地分叉。', '实现 get_balances、get_quote（可先返回固定报价）、propose_swap 三个工具，以及第 8.3 节的策略引擎（限额账本可先用内存 Map）。', '用第 8.1 节的编排器连接 LLM API，跑通一笔 100 USDC 的兑换（低于 200 美元的人工确认阈值；最小版本没有审批流程，200 USDC 会进入 REVIEW）。', '在 get_quote 的返回里手动加一条注入文本，确认策略引擎拦下了随后的危险提议，并在审计日志里看到 DENY 记录。', '对照 <a href="#lab-tooluse">tooluse 实验</a> 和 <a href="#lab-agent">策略实验</a> 检查你的行为是否一致。'])}
 <p>预期：正常兑换在分叉链上成功，余额变化与模拟一致；注入场景下 LLM 可能生成危险提议，但策略返回 DENY，链上没有任何资产流出。</p>`)}
 ${recap([
   'Agent 只持有会话密钥并只能提交意图；策略引擎、签名服务、链上会话权限三层限额，决定最坏损失上限。',

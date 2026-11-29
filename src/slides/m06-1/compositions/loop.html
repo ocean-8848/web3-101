@@ -1,0 +1,178 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 loop，id 前缀 lo- -->
+  <div id="root" data-composition-id="loop" data-duration="60.03" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="lo-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="lo-arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#83C167" />
+        </marker>
+      </defs>
+      <g id="lo-all">
+        <rect id="lo-panel" class="h" x="60" y="160" width="1120" height="510" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/>
+        <rect id="lo-hl" class="h" x="70" y="171" width="1100" height="40" rx="6" fill="#58C4DD" fill-opacity="0.15"/>
+        <text id="lo-c1" class="h mono" x="90" y="200" font-size="28" fill="#e8e6df" xml:space="preserve">for (let turn = 0; turn &lt; 8; turn++) {</text>
+        <text id="lo-c2" class="h mono" x="90" y="240" font-size="28" fill="#e8e6df" xml:space="preserve">  const res = await client.messages.create({ …, messages });</text>
+        <text id="lo-c3" class="h mono" x="90" y="280" font-size="28" fill="#e8e6df" xml:space="preserve">  messages.push({ role: "assistant", content: res.content });</text>
+        <text id="lo-c4" class="h mono" x="90" y="320" font-size="28" fill="#e8e6df" xml:space="preserve">  if (res.stop_reason !== "tool_use") return textOf(res);</text>
+        <text id="lo-c5" class="h mono" x="90" y="360" font-size="28" fill="#e8e6df" xml:space="preserve">  const results = [];</text>
+        <text id="lo-c6" class="h mono" x="90" y="400" font-size="28" fill="#e8e6df" xml:space="preserve">  for (const block of res.content.filter(isToolUse)) {</text>
+        <text id="lo-c7" class="h mono" x="90" y="440" font-size="28" fill="#e8e6df" xml:space="preserve">    const out = await runTool(block.name, block.input);</text>
+        <text id="lo-c8" class="h mono" x="90" y="480" font-size="28" fill="#e8e6df" xml:space="preserve">    results.push({ type: "tool_result", … });</text>
+        <text id="lo-c9" class="h mono" x="90" y="520" font-size="28" fill="#e8e6df" xml:space="preserve">  }</text>
+        <text id="lo-c10" class="h mono" x="90" y="560" font-size="28" fill="#e8e6df" xml:space="preserve">  messages.push({ role: "user", content: results });</text>
+        <text id="lo-c11" class="h mono" x="90" y="600" font-size="28" fill="#e8e6df" xml:space="preserve">}</text>
+        <text id="lo-c12" class="h mono" x="90" y="640" font-size="28" fill="#e8e6df" xml:space="preserve">throw new Error("超过最大轮数，任务中止");</text>
+        <rect id="lo-t8" class="h" x="402" y="173" width="148" height="38" rx="6" fill="none" stroke="#83C167" stroke-width="3"/>
+        <text id="lo-short" class="h" x="1160" y="640" font-size="28" fill="#b8c0cc" text-anchor="end">textOf / isToolUse 为简写</text>
+        <g id="lo-cnt" class="h">
+<rect x="60" y="695" width="1120" height="80" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2"/>
+<text x="90" y="746" font-size="30" fill="#b8c0cc">轮次 <tspan id="lo-vt" class="mono" fill="#e8e6df">0</tspan><tspan class="mono" fill="#e8e6df">/8</tspan></text>
+<text x="360" y="746" font-size="30" fill="#b8c0cc">消息 <tspan id="lo-vm" class="mono" fill="#e8e6df">0</tspan></text>
+<text x="580" y="746" font-size="30" fill="#b8c0cc">输入 token <tspan id="lo-vk" class="mono" fill="#58C4DD">0</tspan></text>
+<text x="920" y="746" font-size="30" fill="#b8c0cc">计时 <tspan id="lo-vs" class="mono" fill="#e8e6df">0.0</tspan> s</text>
+</g>
+        <g id="lo-lim0" class="h"><rect x="60" y="805" width="200" height="60" rx="30" fill="none" stroke="#83C167" stroke-width="2.5"/><text x="160" y="846" font-size="30" fill="#83C167" text-anchor="middle">最大 token</text></g>
+        <g id="lo-lim1" class="h"><rect x="300" y="805" width="170" height="60" rx="30" fill="none" stroke="#83C167" stroke-width="2.5"/><text x="385" y="846" font-size="30" fill="#83C167" text-anchor="middle">最大花费</text></g>
+        <g id="lo-lim2" class="h"><rect x="510" y="805" width="110" height="60" rx="30" fill="none" stroke="#83C167" stroke-width="2.5"/><text x="565" y="846" font-size="30" fill="#83C167" text-anchor="middle">超时</text></g>
+        <text id="lo-liml" class="h" x="660" y="846" font-size="30" fill="#e8e6df">← 程序计数 · 程序判断</text>
+        <text id="lo-a1" class="h" x="1220" y="210" font-size="30" fill="#83C167">硬性上限：写在程序里</text>
+        <path id="lo-exit" class="dr h" pathLength="1" d="M1190 310 L1300 310" stroke="#83C167" stroke-width="4" fill="none" marker-end="url(#lo-arrg)"/>
+        <text id="lo-exitt" class="h" x="1320" y="321" font-size="30" fill="#83C167">结束 · 返回文字</text>
+        <g id="lo-gear" class="h"><polygon points="1284.6,424.9 1284.6,435.1 1276.5,434.9 1273.6,441.7 1279.5,447.3 1272.3,454.5 1266.7,448.6 1259.9,451.5 1260.1,459.6 1249.9,459.6 1250.1,451.5 1243.3,448.6 1237.7,454.5 1230.5,447.3 1236.4,441.7 1233.5,434.9 1225.4,435.1 1225.4,424.9 1233.5,425.1 1236.4,418.3 1230.5,412.7 1237.7,405.5 1243.3,411.4 1250.1,408.5 1249.9,400.4 1260.1,400.4 1259.9,408.5 1266.7,411.4 1272.3,405.5 1279.5,412.7 1273.6,418.3 1276.5,425.1" fill="none" stroke="#58C4DD" stroke-width="3"/><circle cx="1255" cy="430" r="8" fill="#58C4DD"/></g>
+        <text id="lo-geart" class="h" x="1300" y="440" font-size="30" fill="#58C4DD">程序执行工具</text>
+        <g id="lo-err" class="h"><rect x="1220" y="575" width="560" height="74" rx="12" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/>
+<text class="mono" x="1246" y="623" font-size="28" fill="#FF9F43">{ error: "UNKNOWN_TOOL" }</text></g>
+<text id="lo-errt" class="h" x="1220" y="710" font-size="30" fill="#FF9F43">返回错误，不抛异常</text>
+        <g id="lo-run">
+<g id="lo-tool" class="h"><rect x="1220" y="230" width="300" height="70" rx="12" fill="#161a22" stroke="#b8c0cc" stroke-width="2.5"/>
+<text class="mono" x="1250" y="276" font-size="28" fill="#e8e6df">get_quote</text></g>
+<text id="lo-callx" class="h mono" x="1550" y="278" font-size="32" fill="#FC6255">×<tspan id="lo-vc">1</tspan></text>
+<text id="lo-spl" class="h" x="1220" y="380" font-size="28" fill="#b8c0cc">花费</text>
+<rect id="lo-spb" class="h" x="1220" y="400" width="0" height="44" rx="6" fill="#F0B90B"/>
+<line id="lo-gate" class="h" x1="1640" y1="384" x2="1640" y2="460" stroke="#FC6255" stroke-width="8" stroke-linecap="round"/>
+<text id="lo-gatet" class="h" x="1640" y="500" font-size="28" fill="#FC6255" text-anchor="middle">8 轮上限</text>
+<text id="lo-abort" class="h" x="1220" y="650" font-size="30" fill="#FC6255">8 轮用完 → 中止</text>
+</g>
+        <g id="lo-log">
+<rect id="lo-logb" class="h" x="1220" y="230" width="620" height="420" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2"/>
+<text id="lo-logh" class="h" x="1250" y="290" font-size="32" font-weight="700" fill="#58C4DD">日志</text>
+<text id="lo-log0" class="h" x="1250" y="360" font-size="30" fill="#e8e6df">· 模型版本</text>
+<text id="lo-log1" class="h" x="1250" y="420" font-size="30" fill="#e8e6df">· 每轮输入 / 输出</text>
+<text id="lo-log2" class="h" x="1250" y="480" font-size="30" fill="#e8e6df">· 请求 ID</text>
+<g id="lo-rep" class="h"><circle cx="1290" cy="580" r="34" fill="none" stroke="#83C167" stroke-width="3"/><path d="M1280 562 L1304 580 L1280 598 z" fill="#83C167"/></g>
+<text id="lo-rept" class="h" x="1344" y="591" font-size="30" fill="#83C167">任何一次都能回放</text>
+</g>
+        <g id="lo-try">
+<rect id="lo-tryb" class="h" x="1220" y="230" width="620" height="420" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="2"/>
+<text id="lo-tryh" class="h" x="1250" y="292" font-size="34" font-weight="700" fill="#FF9F43">动手试试</text>
+<text id="lo-try1" class="h" x="1250" y="356" font-size="30" fill="#e8e6df">打印每轮的 stop_reason</text>
+<g id="lo-s1" class="h"><rect x="1250" y="400" width="260" height="110" rx="12" fill="none" stroke="#58C4DD" stroke-width="2.5"/>
+<text x="1380" y="442" font-size="28" fill="#b8c0cc" text-anchor="middle">第 1 轮</text>
+<text class="mono" x="1380" y="488" font-size="28" fill="#58C4DD" text-anchor="middle">tool_use</text></g>
+<path id="lo-sa" class="dr h" pathLength="1" d="M1520 455 L1570 455" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#lo-arr)"/>
+<g id="lo-s2" class="h"><rect x="1580" y="400" width="240" height="110" rx="12" fill="none" stroke="#83C167" stroke-width="2.5"/>
+<text x="1700" y="442" font-size="28" fill="#b8c0cc" text-anchor="middle">第 2 轮</text>
+<text class="mono" x="1700" y="488" font-size="28" fill="#83C167" text-anchor="middle">end_turn</text></g>
+<text id="lo-npx" class="h mono" x="1250" y="600" font-size="28" fill="#b8c0cc">npx tsx agent.ts</text>
+</g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const PULSE = (sel, t, k = 1.08, o = "960 540") => tl.to(sel, { scale: k, svgOrigin: o, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const HL = (i, t, h = 40) => tl.to("#lo-hl", { attr: { y: 171 + (i - 1) * 40, height: h }, duration: 0.35, ease: "power2.inOut" }, t);
+      const SET = (sel, v, t) => tl.call(() => { document.querySelector(sel).textContent = v; }, null, t);
+      const fmt = v => Math.round(v).toLocaleString("en-US");
+      // L0 code appears, counters zero
+      IN("#lo-panel", at(0, 0), 0.4);
+      for (let i = 1; i <= 12; i++) IN("#lo-c" + i, at(0, 0.05) + i * 0.12, 0.35, { x: -10 }, { x: 0 });
+      IN("#lo-cnt", at(0, 0.75), 0.4);
+      // L1 hard limit
+      IN("#lo-hl", at(1, 0.03), 0.3);
+      IN("#lo-t8", at(1, 0.15), 0.4); PULSE("#lo-t8", at(1, 0.45), 1.12, "476 192");
+      IN("#lo-a1", at(1, 0.3), 0.5, { x: 20 }, { x: 0 });
+      tl.to("#lo-vt", { fill: "#83C167", duration: 0.3 }, at(1, 0.6));
+      PULSE("#lo-cnt", at(1, 0.8), 1.03, "620 735");
+      // L2 call model, append, exit
+      OUT("#lo-a1", at(2, 0), 0.3); OUT("#lo-t8", at(2, 0), 0.3);
+      HL(2, at(2, 0.03)); SET("#lo-vt", "1", at(2, 0.05));
+      COUNT("#lo-vk", 0, 1050, at(2, 0.08), 1.2, fmt); SET("#lo-vm", "1", at(2, 0.06));
+      tl.fromTo({ v: 0 }, { v: 0 }, { v: 7.6, duration: at(4, 0.8) - at(2, 0.08), ease: "none", immediateRender: false, onUpdate: function () { document.querySelector("#lo-vs").textContent = this.targets()[0].v.toFixed(1); } }, at(2, 0.08));
+      HL(3, at(2, 0.3)); SET("#lo-vm", "2", at(2, 0.35)); PULSE("#lo-cnt", at(2, 0.36), 1.03, "620 735");
+      HL(4, at(2, 0.55)); IN("#lo-short", at(2, 0.6), 0.4);
+      ARROW("#lo-exit", at(2, 0.68), 0.5); IN("#lo-exitt", at(2, 0.72), 0.4);
+      PULSE("#lo-exitt", at(2, 0.9), 1.06, "1430 310");
+      // L3 run tools
+      OUT("#lo-exit, #lo-exitt", at(3, 0), 0.3);
+      HL(6, at(3, 0.03)); HL(7, at(3, 0.22));
+      IN("#lo-gear", at(3, 0.27), 0.3); IN("#lo-geart", at(3, 0.3), 0.4);
+      tl.to("#lo-gear", { rotation: 360, svgOrigin: "1255 430", duration: 2.4, ease: "none" }, at(3, 0.3));
+      HL(8, at(3, 0.42)); HL(10, at(3, 0.55));
+      SET("#lo-vm", "3", at(3, 0.58)); SET("#lo-vt", "2", at(3, 0.6)); COUNT("#lo-vk", 1050, 2300, at(3, 0.58), 1.0, fmt);
+      IN("#lo-err", at(3, 0.66), 0.5, { x: 20 }, { x: 0 }); IN("#lo-errt", at(3, 0.72), 0.4);
+      PULSE("#lo-err", at(3, 0.9), 1.04, "1500 612");
+      // L4 runaway, hard stop
+      OUT("#lo-gear, #lo-geart, #lo-err, #lo-errt", at(4, 0), 0.3);
+      HL(12, at(4, 0.04)); tl.to("#lo-hl", { fill: "#FC6255", duration: 0.3 }, at(4, 0.04));
+      IN("#lo-tool", at(4, 0.08), 0.4); IN("#lo-callx", at(4, 0.1), 0.3);
+      COUNT("#lo-vc", 1, 24, at(4, 0.12), at(4, 0.7) - at(4, 0.12), v => Math.round(v));
+      tl.to("#lo-tool", { scale: 1.06, svgOrigin: "1370 265", duration: 0.25, yoyo: true, repeat: 9, ease: "sine.inOut" }, at(4, 0.12));
+      IN("#lo-spl", at(4, 0.14), 0.3); IN("#lo-spb", at(4, 0.14), 0.2);
+      IN("#lo-gate", at(4, 0.2), 0.3); IN("#lo-gatet", at(4, 0.22), 0.3);
+      tl.to("#lo-spb", { attr: { width: 410 }, duration: at(4, 0.7) - at(4, 0.16), ease: "power1.in" }, at(4, 0.16));
+      tl.to("#lo-spb", { fill: "#FC6255", duration: 0.3 }, at(4, 0.5));
+      COUNT("#lo-vt", 2, 8, at(4, 0.12), at(4, 0.7) - at(4, 0.12));
+      COUNT("#lo-vm", 3, 17, at(4, 0.12), at(4, 0.7) - at(4, 0.12));
+      tl.to("#lo-vt", { fill: "#FC6255", duration: 0.2 }, at(4, 0.7));
+      PULSE("#lo-gate", at(4, 0.7), 1.2, "1640 422");
+      IN("#lo-abort", at(4, 0.74), 0.4, { x: 20 }, { x: 0 });
+      // L5 more limits
+      OUT("#lo-run", at(5, 0), 0.4);
+      tl.to("#lo-hl", { fill: "#58C4DD", opacity: 0, duration: 0.3 }, at(5, 0));
+      IN("#lo-lim0", at(5, 0.1), 0.4, { y: 10 }, { y: 0 }); IN("#lo-lim1", at(5, 0.25), 0.4, { y: 10 }, { y: 0 }); IN("#lo-lim2", at(5, 0.4), 0.4, { y: 10 }, { y: 0 });
+      IN("#lo-liml", at(5, 0.6), 0.5, { x: -20 }, { x: 0 });
+      PULSE("#lo-cnt", at(5, 0.85), 1.03, "620 735");
+      // L6 log
+      IN("#lo-logb", at(6, 0.03), 0.4); IN("#lo-logh", at(6, 0.08), 0.4);
+      IN("#lo-log0", at(6, 0.2), 0.4); IN("#lo-log1", at(6, 0.35), 0.4); IN("#lo-log2", at(6, 0.5), 0.4);
+      IN("#lo-rep", at(6, 0.66), 0.4); IN("#lo-rept", at(6, 0.7), 0.4);
+      PULSE("#lo-rep", at(6, 0.88), 1.15, "1290 580");
+      // L7 try it
+      OUT("#lo-log", at(7, 0), 0.4);
+      IN("#lo-tryb", at(7, 0.05), 0.4); IN("#lo-tryh", at(7, 0.08), 0.4);
+      IN("#lo-try1", at(7, 0.2), 0.4);
+      IN("#lo-s1", at(7, 0.4), 0.4, { y: 10 }, { y: 0 }); ARROW("#lo-sa", at(7, 0.55), 0.4);
+      IN("#lo-s2", at(7, 0.62), 0.4, { y: 10 }, { y: 0 });
+      IN("#lo-npx", at(7, 0.8), 0.4);
+
+      tl.to("#lo-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["loop"] = tl;
+    })();
+  </script>
+</template>

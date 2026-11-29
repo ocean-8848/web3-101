@@ -1,0 +1,181 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 lifecycle，id 前缀 li- -->
+  <div id="root" data-composition-id="lifecycle" data-duration="64.54" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="li-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="li-all">
+        <defs>
+          <marker id="li-ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+          <marker id="li-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+          <marker id="li-ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+          <marker id="li-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        </defs>
+        <!-- 两条生命线 -->
+        <g id="li-heads" class="h">
+          <rect x="250" y="150" width="300" height="70" rx="14" fill="#161a22" stroke="#B48EF0" stroke-width="3"/>
+          <text x="400" y="196" font-size="30" font-weight="700" fill="#B48EF0" text-anchor="middle">宿主 / 客户端</text>
+          <rect x="1350" y="150" width="300" height="70" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
+          <text x="1500" y="196" font-size="30" font-weight="700" fill="#58C4DD" text-anchor="middle">MCP 服务端</text>
+        </g>
+        <line id="li-ll" class="dr" pathLength="1" x1="400" y1="222" x2="400" y2="1000" stroke="#4a505c" stroke-width="3"/>
+        <line id="li-lr" class="dr" pathLength="1" x1="1500" y1="222" x2="1500" y2="1000" stroke="#4a505c" stroke-width="3"/>
+        <!-- 模型 -->
+        <g id="li-model" class="h">
+          <circle id="li-mc" cx="220" cy="430" r="54" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
+          <rect x="194" y="410" width="52" height="40" rx="9" fill="none" stroke="#58C4DD" stroke-width="3"/>
+          <circle cx="210" cy="430" r="5" fill="#58C4DD"/><circle cx="230" cy="430" r="5" fill="#58C4DD"/>
+          <text x="220" y="516" font-size="28" fill="#e8e6df" text-anchor="middle">模型</text>
+        </g>
+        <g id="li-fix" class="h">
+          <text x="220" y="642" font-size="28" fill="#FF9F43" text-anchor="middle">修正参数</text>
+          <path d="M292 628 C 336 600, 336 506, 282 468" fill="none" stroke="#FF9F43" stroke-width="3" marker-end="url(#li-ao)"/>
+        </g>
+        <!-- 消息行 -->
+        <g id="li-rows">
+          <line id="li-a1" class="dr h" pathLength="1" x1="404" y1="300" x2="1494" y2="300" stroke="#58C4DD" stroke-width="3" marker-end="url(#li-ab)"/>
+          <text id="li-t1" class="h mono" x="950" y="282" font-size="28" fill="#58C4DD" text-anchor="middle">tools/list</text>
+          <line id="li-a2" class="dr h" pathLength="1" x1="1496" y1="390" x2="406" y2="390" stroke="#58C4DD" stroke-width="3" marker-end="url(#li-ab)"/>
+          <text id="li-t2" class="h mono" x="950" y="372" font-size="28" fill="#e8e6df" text-anchor="middle">name · description · inputSchema</text>
+          <line id="li-a3" class="dr h" pathLength="1" x1="404" y1="480" x2="1494" y2="480" stroke="#58C4DD" stroke-width="3" marker-end="url(#li-ab)"/>
+          <text id="li-t3" class="h mono" x="950" y="462" font-size="28" fill="#58C4DD" text-anchor="middle">tools/call get_wallet_balances {address}</text>
+          <line id="li-a4" class="dr h" pathLength="1" x1="1496" y1="570" x2="406" y2="570" stroke="#83C167" stroke-width="3" marker-end="url(#li-ag)"/>
+          <text id="li-t4" class="h mono" x="950" y="552" font-size="28" fill="#83C167" text-anchor="middle">content + structuredContent</text>
+          <line id="li-a5" class="dr h" pathLength="1" x1="404" y1="660" x2="1494" y2="660" stroke="#58C4DD" stroke-width="3" marker-end="url(#li-ab)"/>
+          <text id="li-t5" class="h mono" x="950" y="642" font-size="28" fill="#58C4DD" text-anchor="middle">tools/call  address: "0x123"</text>
+          <line id="li-a6" class="dr h" pathLength="1" x1="1496" y1="750" x2="406" y2="750" stroke="#FF9F43" stroke-width="3" marker-end="url(#li-ao)"/>
+          <text id="li-t6" class="h mono" x="950" y="732" font-size="28" fill="#FF9F43" text-anchor="middle">isError: true · INVALID_ADDRESS</text>
+          <text id="li-g6" class="h" x="1520" y="760" font-size="28" fill="#FF9F43">工具执行错误</text>
+          <line id="li-a7" class="dr h" pathLength="1" x1="404" y1="840" x2="1494" y2="840" stroke="#58C4DD" stroke-width="3" marker-end="url(#li-ab)"/>
+          <text id="li-t7" class="h mono" x="950" y="822" font-size="28" fill="#58C4DD" text-anchor="middle">tools/call no_such_tool</text>
+          <line id="li-a8" class="dr h" pathLength="1" x1="1496" y1="930" x2="406" y2="930" stroke="#FC6255" stroke-width="3" marker-end="url(#li-ar)"/>
+          <text id="li-t8" class="h mono" x="950" y="912" font-size="28" fill="#FC6255" text-anchor="middle">JSON-RPC error -32602 Unknown tool</text>
+          <text id="li-g8" class="h" x="1520" y="940" font-size="28" font-weight="700" fill="#FC6255">协议错误</text>
+          <circle id="li-dot" class="h" cx="420" cy="480" r="9" fill="#58C4DD"/>
+        </g>
+        <g id="li-fly1" class="h"><rect x="-80" y="-26" width="160" height="52" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="0" y="10" font-size="28" fill="#58C4DD" text-anchor="middle">工具列表</text></g>
+        <g id="li-fly2" class="h"><rect x="-80" y="-26" width="160" height="52" rx="10" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/><text class="mono" x="0" y="10" font-size="28" fill="#FF9F43" text-anchor="middle">isError</text></g>
+        <!-- 版本徽章 -->
+        <g id="li-badge" class="h">
+          <rect id="li-badger" x="1190" y="44" width="660" height="72" rx="36" fill="#FF9F43" fill-opacity="0.12" stroke="#FF9F43" stroke-width="2.5"/>
+          <text x="1520" y="91" font-size="30" fill="#e8e6df" text-anchor="middle">最新规范 <tspan class="mono" fill="#FF9F43">2026-07-28</tspan> · 以官方为准</text>
+        </g>
+        <!-- 新旧流程 -->
+        <text id="li-oldl" class="h" x="950" y="290" font-size="28" fill="#b8c0cc" text-anchor="middle">旧版：先握手协商</text>
+        <g id="li-old" class="h">
+          <rect x="590" y="312" width="720" height="70" rx="12" fill="#1a1e27" stroke="#8a8f99" stroke-width="2.5"/>
+          <text class="mono" x="950" y="357" font-size="28" fill="#b8c0cc" text-anchor="middle">initialize → initialized → tools/list</text>
+        </g>
+        <text id="li-newl" class="h" x="950" y="450" font-size="30" font-weight="700" fill="#83C167" text-anchor="middle">新版：无状态</text>
+        <line id="li-n1" class="dr h" pathLength="1" x1="404" y1="560" x2="1494" y2="560" stroke="#58C4DD" stroke-width="3" marker-end="url(#li-ab)"/>
+        <text id="li-n1t" class="h mono" x="560" y="540" font-size="28" fill="#58C4DD">tools/list</text>
+        <g id="li-m1" class="h"><rect x="760" y="500" width="460" height="46" rx="10" fill="#FF9F43" fill-opacity="0.14" stroke="#FF9F43" stroke-width="2"/><text x="782" y="533" font-size="28" fill="#e8e6df"><tspan class="mono" fill="#FF9F43">_meta:</tspan> 协议版本 · 客户端能力</text></g>
+        <line id="li-n2" class="dr h" pathLength="1" x1="404" y1="720" x2="1494" y2="720" stroke="#58C4DD" stroke-width="3" marker-end="url(#li-ab)"/>
+        <text id="li-n2t" class="h mono" x="560" y="700" font-size="28" fill="#58C4DD">tools/call</text>
+        <g id="li-m2" class="h"><rect x="760" y="660" width="460" height="46" rx="10" fill="#FF9F43" fill-opacity="0.14" stroke="#FF9F43" stroke-width="2"/><text x="782" y="693" font-size="28" fill="#e8e6df"><tspan class="mono" fill="#FF9F43">_meta:</tspan> 协议版本 · 客户端能力</text></g>
+        <circle id="li-dot2" class="h" cx="420" cy="560" r="9" fill="#58C4DD"/>
+        <g id="li-disc" class="h">
+          <rect id="li-discr" x="1530" y="590" width="300" height="60" rx="14" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD" stroke-width="2.5"/>
+          <text class="mono" x="1680" y="630" font-size="28" fill="#e8e6df" text-anchor="middle">server/discover</text>
+          <text x="1680" y="700" font-size="28" fill="#b8c0cc" text-anchor="middle">我支持的版本</text>
+        </g>
+        <text id="li-opt" class="h" x="1680" y="760" font-size="28" fill="#b8c0cc" text-anchor="middle">客户端可不先问</text>
+        <text id="li-sub" class="h" x="950" y="860" font-size="28" fill="#b8c0cc" text-anchor="middle">列表变更：<tspan class="mono">subscriptions/listen</tspan></text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const PULSE = (s, t, n = 1, o = 0.3, d = 0.6) => tl.to(s, { opacity: o, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t);
+      const GLOW = (s, t, n = 1, w = 6, w0 = 3, d = 0.6) => { tl.fromTo(s, { attr: { "stroke-width": w0 } }, { attr: { "stroke-width": w * 1.5 }, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut", immediateRender: false }, t); tl.to(s, { opacity: 0.4, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t); };
+      const MOVE = (s, x1, y1, x2, y2, t, d = 1, n = 1) => {
+        tl.fromTo(s, { attr: { cx: x1, cy: y1 } }, { attr: { cx: x2, cy: y2 }, duration: d, ease: "none", repeat: n - 1, immediateRender: false }, t);
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, t);
+        tl.to(s, { opacity: 0, duration: 0.01 }, t + d * n);
+      };
+      const SHAKE = (s, t, n = 5, a = 6) => tl.to(s, { x: a, duration: 0.05, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t);
+      const ROW = (k, t, ret) => { ARROW(`#li-a${k}`, t, 0.6); IN(`#li-t${k}`, t + 0.2, 0.4, { x: ret ? 20 : -20 }, { x: 0 }); };
+      // L0 tools/list
+      IN("#li-heads", at(0, 0.02), 0.5);
+      DRAW("#li-ll", at(0, 0.06), 0.8); DRAW("#li-lr", at(0, 0.06), 0.8);
+      ROW(1, at(0, 0.2));
+      ROW(2, at(0, 0.48), true);
+      PULSE("#li-t2", at(0, 0.78), 1, 0.45);
+      // L1 交给模型，调用
+      IN("#li-model", at(1, 0.01), 0.5);
+      tl.fromTo("#li-fly1", { opacity: 0, x: 950, y: 372 }, { opacity: 1, x: 950, y: 372, duration: 0.3 }, at(1, 0.08));
+      tl.to("#li-fly1", { x: 220, y: 430, duration: 1.0, ease: "power2.inOut" }, at(1, 0.08) + 0.4);
+      tl.to("#li-fly1", { opacity: 0, duration: 0.3 }, at(1, 0.08) + 1.4);
+      GLOW("#li-mc", at(1, 0.08) + 1.4, 1, 6, 3);
+      ROW(3, at(1, 0.35));
+      MOVE("#li-dot", 420, 480, 1480, 480, at(1, 0.52), 1.2, 1);
+      ROW(4, at(1, 0.7), true);
+      PULSE("#li-t4", at(1, 0.88), 1, 0.45);
+      // L2 isError
+      ROW(5, at(2, 0.03));
+      MOVE("#li-dot", 420, 660, 1480, 660, at(2, 0.2), 1.2, 1);
+      ROW(6, at(2, 0.42), true);
+      IN("#li-g6", at(2, 0.48), 0.4);
+      tl.fromTo("#li-fly2", { opacity: 0, x: 950, y: 800 }, { opacity: 1, x: 950, y: 800, duration: 0.3 }, at(2, 0.58));
+      tl.to("#li-fly2", { x: 260, y: 800, duration: 0.6, ease: "power2.inOut" }, at(2, 0.58) + 0.4);
+      tl.to("#li-fly2", { x: 220, y: 430, duration: 0.4, ease: "power2.out" }, at(2, 0.58) + 1.0);
+      tl.to("#li-fly2", { opacity: 0, duration: 0.3 }, at(2, 0.58) + 1.4);
+      tl.to("#li-mc", { stroke: "#FF9F43", duration: 0.3 }, at(2, 0.58) + 1.4);
+      IN("#li-fix", at(2, 0.78), 0.5);
+      tl.to("#li-mc", { stroke: "#58C4DD", duration: 0.3 }, at(2, 0.9));
+      // L3 协议错误
+      ROW(7, at(3, 0.03));
+      ROW(8, at(3, 0.35), true);
+      IN("#li-g8", at(3, 0.45), 0.4);
+      PULSE("#li-t8, #li-g8", at(3, 0.7), 2, 0.45);
+      // L4 版本徽章
+      tl.to("#li-rows, #li-fix", { opacity: 0.5, duration: 0.5 }, at(4, 0.05));
+      IN("#li-badge", at(4, 0.25), 0.6, { y: -20 }, { y: 0 });
+      GLOW("#li-badger", at(4, 0.6), 2, 5, 2.5);
+      // L5 旧版握手 → 新版无状态
+      OUT("#li-rows, #li-fix, #li-model", at(5, 0.0), 0.4);
+      IN("#li-oldl", at(5, 0.033), 0.4); IN("#li-old", at(5, 0.05), 0.5);
+      tl.to("#li-old", { y: -12, opacity: 0, duration: 0.5, ease: "power2.in" }, at(5, 0.2));
+      OUT("#li-oldl", at(5, 0.2), 0.4);
+      IN("#li-newl", at(5, 0.25), 0.4);
+      ARROW("#li-n1", at(5, 0.27), 0.6); IN("#li-n1t", at(5, 0.29), 0.4);
+      IN("#li-m1", at(5, 0.31), 0.4, { y: -14 }, { y: 0 });
+      ARROW("#li-n2", at(5, 0.38), 0.6); IN("#li-n2t", at(5, 0.4), 0.4);
+      IN("#li-m2", at(5, 0.42), 0.4, { y: -14 }, { y: 0 });
+      IN("#li-disc", at(5, 0.51), 0.5, { x: 20 }, { x: 0 });
+      GLOW("#li-discr", at(5, 0.6), 1, 5, 2.5);
+      IN("#li-opt", at(5, 0.66), 0.5, { y: 10 }, { y: 0 });
+      IN("#li-sub", at(5, 0.8), 0.5);
+      MOVE("#li-dot2", 420, 560, 1480, 560, at(5, 0.88), 1.2, 1);
+
+
+      tl.to("#li-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["lifecycle"] = tl;
+    })();
+  </script>
+</template>

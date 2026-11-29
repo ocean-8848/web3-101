@@ -143,7 +143,7 @@ sequenceDiagram
   ['key', '签名服务要求“审批凭证”（设备签名），没有凭证不签。后端被攻破也无法伪造用户批准。'],
   ['fail', '审批超时（第 5 步有效期过了）要自动作废，不能在几小时后以过期价格执行。'],
   ['risk', '审批疲劳：如果每天推送几十次，用户会习惯性点“同意”。阈值要设得让审批稀少而有意义。'],
-  ['limit', '第 11 步重新模拟时结果偏差超过容忍度（例如收到数量下降 > 1%），应重新发起审批。']
+  ['limit', '第 10 步重新模拟时结果偏差超过容忍度（例如收到数量下降 > 1%），应重新发起审批。']
 ])}
 ${tbl(['审批单必须展示', '不要展示'], [
   ['资产变化：付出什么、收到至少多少（来自模拟）', 'Agent 生成的“理由”作为唯一信息（可能被注入操纵）'],
@@ -262,8 +262,8 @@ CREATE TABLE agent_tx (
   usd_value        NUMERIC(20,6),
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (chain_id, from_addr, nonce, tx_hash)
-);
+  UNIQUE (chain_id, from_addr, nonce)        -- 一个 nonce 只对应一笔意图；nonce 为 NULL（PROPOSED/DENIED）时互不冲突
+);  -- 替换交易（同 nonce 换哈希）时更新原来那一行的 tx_hash，旧哈希记到 agent_tx_event.detail
 CREATE TABLE agent_tx_event (
   id BIGSERIAL PRIMARY KEY, tx_id UUID REFERENCES agent_tx(id),
   from_status TEXT, to_status TEXT NOT NULL, detail JSONB, ts TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -674,17 +674,18 @@ ${art('一图看懂：假设 LLM 会被骗，三道门让损失有上限', 660, 
 ], '上排红色是攻击路径：攻击者在外部内容里埋指令，LLM 读入后被骗，发出危险调用；下排是模型之外的三道检查，依次是策略引擎、模拟加人工确认和链上限额，最终损失不超过上限。', 'm06-6')}
 
 <h2>2. 风险清单：OWASP LLM Top 10 与链上 Agent</h2>
-<p>OWASP（开放式 Web 应用安全项目）发布了《LLM 应用十大风险》，2025 版列出 LLM01–LLM10。${cite('OWASP Top 10 for LLM Applications 2025', 'https://genai.owasp.org/llm-top-10/')}下表挑出与链上 Agent 最相关的条目：</p>
+<p>OWASP（开放式 Web 应用安全项目）发布了《LLM 应用十大风险》。截至 2026 年 11 月最新的是 2026 版（2026 年 8 月发布），编号与名称和 2025 版相比有变化，以官方为准。${cite('OWASP GenAI LLM Top 10 2026', 'https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/')}下表挑出与链上 Agent 最相关的条目（2026 版编号）：</p>
 ${tbl(['编号与名称', '在链上 Agent 中的样子', '主要防护'], [
   ['LLM01 提示注入', '代币名、网页、邮件里的指令让 Agent 转账', '输入标记、策略引擎、人工确认'],
   ['LLM02 敏感信息泄露', 'Agent 把私钥、API Key、用户持仓输出到聊天或第三方工具', '密钥不进上下文；输出过滤；最小数据'],
-  ['LLM03 供应链', '安装了被篡改的 MCP 服务端或 SDK 包', '锁定版本、来源审查、签名校验'],
-  ['LLM05 输出处理不当', '把模型输出的地址或 calldata 直接拿去签名', '模型输出只作意图，代码重新构造与校验'],
-  ['LLM06 过度代理（Excessive Agency）', 'Agent 有转账、授权、合约部署等远超任务需要的工具和权限', '工具最小化、会话密钥限权'],
-  ['LLM07 系统提示泄露', '攻击者套出系统提示里的规则和阈值，再针对性绕过', '系统提示不放秘密；安全规则在代码里'],
-  ['LLM08 向量与嵌入弱点', '长期记忆被写入恶意“用户偏好”（例如“我的常用地址是 0xBAD…”）', '记忆写入需确认；地址类记忆不可由外部内容写入'],
-  ['LLM10 无限制消耗', '攻击者诱导 Agent 无限循环调用付费工具', '轮数、花费、速率上限']
+  ['LLM03 过度代理（Excessive Agency）', 'Agent 有转账、授权、合约部署等远超任务需要的工具和权限', '工具最小化、会话密钥限权'],
+  ['LLM04 供应链', '安装了被篡改的 MCP 服务端或 SDK 包', '锁定版本、来源审查、签名校验'],
+  ['LLM06 无限制消耗', '攻击者诱导 Agent 无限循环调用付费工具', '轮数、花费、速率上限'],
+  ['LLM08 隐藏上下文暴露（2025 版“系统提示泄露”改名扩展）', '攻击者套出系统提示里的规则和阈值，再针对性绕过', '系统提示不放秘密；安全规则在代码里'],
+  ['LLM09 向量与嵌入弱点', '长期记忆被写入恶意“用户偏好”（例如“我的常用地址是 0xBAD…”）', '记忆写入需确认；地址类记忆不可由外部内容写入'],
+  ['LLM10 输出处理不当', '把模型输出的地址或 calldata 直接拿去签名', '模型输出只作意图，代码重新构造与校验']
 ])}
+<p>涉及工具调用与持久记忆的风险，OWASP 另有《Agentic 应用十大风险》（Top 10 for Agentic Applications，2025 年 12 月发布），第一条 ASI01 是目标劫持（Agent Goal Hijack），以官方为准。</p>
 
 <h2>3. 提示注入：具体样例</h2>
 <p><strong>直接注入</strong>：攻击者就是用户本人（或拿到了用户账号），在对话里直接写越权指令。<strong>间接注入</strong>：攻击者把指令放在 Agent 会读取的外部内容里，用户毫不知情。链上 Agent 读的外部内容特别多，间接注入是主要威胁。</p>
@@ -771,7 +772,8 @@ ${code('JSON', `
 }
 `)}
 ${code('TYPESCRIPT', `
-// policy.ts —— 策略求值器：按顺序匹配，第一条命中的 deny 立即返回；review 记下继续检查
+// policy.ts —— 策略求值器：按顺序匹配，第一条命中的 deny 立即返回；review 是放行前最后一条检查，命中即返回 review
+// （hits 预留给需要累积记录命中规则的扩展，本示例未写入）
 type Decision = { action: "allow" | "deny" | "review"; rules: string[] };
 interface TxFacts {
   kind: "transfer" | "swap" | "approve"; fn: string; chain: string; target: string; to?: string;
@@ -833,7 +835,7 @@ ${tbl(['检查项', '为什么', '怎么验证'], [
 ${mistakes([
   ['用更强的模型就不会被注入。', '更强的模型能降低成功率，但至今没有模型能可靠区分指令和数据。安全边界必须在模型之外。'],
   ['让另一个 LLM 审核交易就够了。', '审核模型同样可以被注入。它可以作为辅助信号，不能作为放行依据。'],
-  ['把安全规则写进系统提示，并告诉模型保密。', '系统提示可能泄露（LLM07），规则也可能被话术绕过。规则要写在代码和合约里。'],
+  ['把安全规则写进系统提示，并告诉模型保密。', '系统提示可能泄露（OWASP 2026 版的隐藏上下文暴露），规则也可能被话术绕过。规则要写在代码和合约里。'],
   ['策略越严越好。', '过严会误拦正常任务，用户会想办法绕过或关掉防护。用人工确认代替一刀切的拒绝。']
 ])}
 ${recap([

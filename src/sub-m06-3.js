@@ -98,12 +98,13 @@ ${code('JSON', `
   }]
 }
 `)}
-${call('info', '<p>本节流程按 x402 公开规范的第一版（v1）描述。2025 年 12 月发布的 v2 已调整命名：请求头 X-PAYMENT 改为 PAYMENT-SIGNATURE，X-PAYMENT-RESPONSE 改为 PAYMENT-RESPONSE，支付要求改放在 PAYMENT-REQUIRED 响应头里，网络标识改用 CAIP-2 格式（例如 eip155:8453）。' + cite('x402 规范 v2（x402-foundation/x402）', 'https://raw.githubusercontent.com/x402-foundation/x402/main/specs/x402-specification-v2.md') + cite('x402.org：x402 V2 launch', 'https://www.x402.org/writing/x402-v2-launch') + '协议仍在演进，官方也提供了客户端和服务端 SDK 与中间件。实现前请以 x402 官方仓库的最新规范为准，不要照抄字段名。</p>')}
+${call('info', '<p>本节流程按 x402 公开规范的第一版（v1）描述。2025 年 12 月发布的 v2 已调整命名：请求头 X-PAYMENT 改为 PAYMENT-SIGNATURE，X-PAYMENT-RESPONSE 改为 PAYMENT-RESPONSE，支付要求改放在 PAYMENT-REQUIRED 响应头里，网络标识改用 CAIP-2 格式（例如 eip155:8453），PaymentRequirements 里的金额字段由 <code>maxAmountRequired</code> 改为 <code>amount</code>（下面的 JSON 与代码用的是 v1 字段）。截至 2026 年 11 月，v2 规范的 <code>specs/schemes/</code> 除 <code>exact</code> 外还有 <code>upto</code>（授权上限、按实际用量结算）、<code>batch-settlement</code>（基于支付通道的批量结算）和 <code>auth-capture</code>。治理上，Linux 基金会于 2026 年 4 月 2 日宣布成立 x402 基金会，7 月 14 日宣布正式运作，Coinbase 完成协议移交。' + cite('Linux 基金会：x402 Foundation 正式运作', 'https://www.linuxfoundation.org/press/linux-foundation-announces-operational-launch-of-x402-foundation-to-standardize-internet-native-payments-for-ai-agents-and-applications') + cite('x402 规范 v2（x402-foundation/x402）', 'https://raw.githubusercontent.com/x402-foundation/x402/main/specs/x402-specification-v2.md') + cite('x402.org：x402 V2 launch', 'https://www.x402.org/writing/x402-v2-launch') + '协议仍在演进，官方也提供了客户端和服务端 SDK 与中间件。实现前请以 x402 官方仓库的最新规范为准，不要照抄字段名。</p>')}
 ${code('TYPESCRIPT', `
 // Agent 侧：遇到 402 时先过预算检查，再签名支付（示意，签名部分用 viem 的 EIP-712 签名）
 import { createWalletClient, http, type Address } from "viem";
 import { base } from "viem/chains";
 
+// v1 字段名；v2 的金额字段为 amount，network 用 CAIP-2
 type Requirement = { scheme: string; network: string; maxAmountRequired: string; payTo: Address; asset: Address; maxTimeoutSeconds: number; resource: string };
 
 export async function paidFetch(url: string, budget: Budget, sign: (r: Requirement) => Promise<string>) {
@@ -133,10 +134,10 @@ flowchart TB
   subgraph P1["逐笔结算 x402 exact"]
     A1["每次请求签一张授权"] --> B1["每次上链一笔"]
   end
-  subgraph P2["批量结算"]
+  subgraph P2["批量结算（服务商记账后合并上链）"]
     A2["每次请求签一张授权<br/>服务商先记账"] --> B2["攒满 N 张或每小时<br/>一次性上链"]
   end
-  subgraph P3["支付通道"]
+  subgraph P3["支付通道（x402 v2 batch-settlement 方案基于此）"]
     A3["开通道：锁定 10 USDC 到合约"] --> B3["每次请求签一张累计金额凭证<br/>链下，毫秒级"]
     B3 --> C3["关通道：提交最后一张凭证<br/>合约按金额分账"]
   end
@@ -145,7 +146,8 @@ flowchart TB
   ['key', '支付通道的凭证是“累计金额”：第 100 次请求签的是“累计已付 1.00 USDC”。收款方只需保留最新一张。'],
   ['risk', '批量结算中，付款方可能在结算前转走余额，服务商收不到钱。通道方案用预先锁定资金消除这个风险。'],
   ['fail', '通道一方离线或提交旧凭证时，需要挑战期和仲裁逻辑，合约更复杂。'],
-  ['limit', '通道只适合固定双方之间的高频交易；对“一次性访问陌生服务”不划算。']
+  ['limit', '通道只适合固定双方之间的高频交易；对“一次性访问陌生服务”不划算。'],
+  ['key', '批量与通道并不在 x402 之外：截至 2026 年 11 月，x402 v2 规范列出 upto（授权上限、按实际用量结算）与 batch-settlement（基于支付通道）等方案，Coinbase CDP Facilitator 文档写明在 EVM 网络上支持后者；以官方规范为准。']
 ])}
 <h3>4.1 算一算：通道什么时候划算（示例）</h3>
 ${steps([
@@ -161,7 +163,7 @@ ${tbl(['基础设施', '解决什么', '现状（截至 2026 年公开资料）'
   ['服务发现', '去哪里找能干这件事的 Agent，价格多少', '服务目录、MCP 服务端注册表、402 响应本身就是报价'],
   ['身份与信誉', '对方是不是骗子，过往完成率如何', '以太坊有 Agent 身份与信誉的标准草案 ERC-8004（2025 年 8 月提出，仍为 Draft；身份注册表与信誉注册表已部署到以太坊主网等多条链，验证注册表仍在修订），仍处于早期，尚未普及' + cite('ERC-8004: Trustless Agents', 'https://eips.ethereum.org/EIPS/eip-8004') + cite('erc-8004-contracts 部署地址', 'https://github.com/erc-8004/erc-8004-contracts') + '（链上 Agent 身份与信誉层的更多背景见 <a href="#m06-60">M13.8 AI × Crypto 全景</a>）'],
   ['托管与仲裁', '先付钱还是先交货', '链上托管合约：交付验证后放款；超时退款'],
-  ['支付协议', '怎么付', 'x402、支付通道；各大科技公司也在推出 Agent 支付相关协议']
+  ['支付协议', '怎么付', 'x402（exact、upto、batch-settlement 等方案）、支付通道；各大科技公司也在推出 Agent 支付相关协议，举个例子：谷歌的 AP2（含与 x402 配合的稳定币扩展）、OpenAI 与 Stripe 的 ACP；以官方为准']
 ])}
 
 <h2>5. 预算与费用控制、合规考虑</h2>
@@ -238,8 +240,8 @@ ${quiz([
   { q: '为什么预算扣减要用“带条件的 UPDATE”或事务？', o: ['防止并发请求同时通过检查导致超支', '让数据库更快', '因为区块链要求', '为了支持多币种'], a: 0, why: '先查后扣的两步操作在并发下会同时读到“余额充足”。条件更新把检查和扣减合并成原子操作。其他选项不是原因。' },
   { q: 'EIP-3009 在 x402 中的作用是：', o: ['让代币价格稳定', '加密 HTTP 请求', '让付款方离线签署转账授权，由他人提交上链', '为 Agent 生成身份'], a: 2, why: 'transferWithAuthorization 允许持有人签名授权、第三方提交，付款方无需 Gas。其他选项与 EIP-3009 无关。' }
 ])}
-${exercises([["计算题（示例）：卡手续费为 0.30 美元固定费 + 2.9%。一次 API 调用价格 0.05 美元。卡手续费是价格的几倍？L2 上一笔转账成本 0.002 美元，占价格多少？每 200 次批量结算一次呢？", "<p>卡：0.30 + 0.05 × 2.9% ≈ 0.30145 美元，约是价格的 <strong>6 倍</strong>。</p><p>L2 逐笔：0.002 ÷ 0.05 = <strong>4%</strong>。</p><p>批量 200 次：0.002 ÷ 200 = 0.00001 美元每次，占价格 <strong>0.02%</strong>。</p>"], ["计算题（示例）：一个 Agent 每天调用同一服务 20,000 次，每次 0.0005 美元。链上转账 0.002 美元一笔，通道开关的合约调用 0.004 美元一笔。比较逐笔、每 1,000 次批量、每天开关一次通道的 Gas 成本。", "<p>日服务费 = 20,000 × 0.0005 = 10 美元。</p><p>逐笔：20,000 × 0.002 = <strong>40 美元</strong>，是服务费的 4 倍。批量：20 笔 × 0.002 = <strong>0.04 美元</strong>，占 0.4%。通道：2 笔 × 0.004 = <strong>0.008 美元</strong>，占 0.08%，而且付款延迟降到毫秒级。</p><p>高频固定服务应该用通道或批量。</p>"], ["设计题：Agent 收到一个 402，maxAmountRequired 为 500000（Base 上的 USDC），payTo 不在白名单。单笔上限是 0.10 USDC。预算闸门应怎样处理？", "<p>先换算：500,000 ÷ 10⁶ = 0.5 USDC。</p><p>收款方不在白名单，第一道闸门就转人工确认。即使收款方在白名单，0.5 USDC 也超过单笔上限 0.10，同样转人工。全部检查由代码在签名前完成。通过后用带条件的 UPDATE 原子扣减预算，影响行数为 0 时拒绝付款。</p>"]])}
-${checklist(["能说出稳定币微支付相比银行卡在注册、手续费、结算、全球覆盖上的优势。", "能画出 x402 的请求、402、签名、重试、验证、结算流程，并说出 EIP-3009 的作用。", "能把 402 中 maxAmountRequired 的原始单位换算成 USDC 金额。", "能比较逐笔、批量、通道三种结算方式的成本、延迟和信用风险。", "能设计收款方、单笔、任务、日预算四道闸门，并用带条件的 UPDATE 原子扣减预算。"])}
+${exercises([["计算题（示例）：卡手续费为 0.30 美元固定费 + 2.9%。一次 API 调用价格 0.05 美元。卡手续费是价格的几倍？L2 上一笔转账成本 0.002 美元，占价格多少？每 200 次批量结算一次呢？", "<p>卡：0.30 + 0.05 × 2.9% ≈ 0.30145 美元，约是价格的 <strong>6 倍</strong>。</p><p>L2 逐笔：0.002 ÷ 0.05 = <strong>4%</strong>。</p><p>批量 200 次：0.002 ÷ 200 = 0.00001 美元每次，占价格 <strong>0.02%</strong>。</p>"], ["计算题（示例）：一个 Agent 每天调用同一服务 20,000 次，每次 0.0005 美元。链上转账 0.002 美元一笔，通道开关的合约调用 0.004 美元一笔。比较逐笔、每 1,000 次批量、每天开关一次通道的 Gas 成本。", "<p>日服务费 = 20,000 × 0.0005 = 10 美元。</p><p>逐笔：20,000 × 0.002 = <strong>40 美元</strong>，是服务费的 4 倍。批量：20 笔 × 0.002 = <strong>0.04 美元</strong>，占 0.4%。通道：2 笔 × 0.004 = <strong>0.008 美元</strong>，占 0.08%，而且付款延迟降到毫秒级。</p><p>高频固定服务应该用通道或批量。</p>"], ["设计题：Agent 收到一个 402，maxAmountRequired（v1 字段名，v2 为 amount）为 500000（Base 上的 USDC），payTo 不在白名单。单笔上限是 0.10 USDC。预算闸门应怎样处理？", "<p>先换算：500,000 ÷ 10⁶ = 0.5 USDC。</p><p>收款方不在白名单，第一道闸门就转人工确认。即使收款方在白名单，0.5 USDC 也超过单笔上限 0.10，同样转人工。全部检查由代码在签名前完成。通过后用带条件的 UPDATE 原子扣减预算，影响行数为 0 时拒绝付款。</p>"]])}
+${checklist(["能说出稳定币微支付相比银行卡在注册、手续费、结算、全球覆盖上的优势。", "能画出 x402 的请求、402、签名、重试、验证、结算流程，并说出 EIP-3009 的作用。", "能把 402 中金额字段（v1 为 maxAmountRequired，v2 为 amount）的原始单位换算成 USDC 金额。", "能比较逐笔、批量、通道三种结算方式的成本、延迟和信用风险。", "能设计收款方、单笔、任务、日预算四道闸门，并用带条件的 UPDATE 原子扣减预算。"])}
 ${terms([
   ['微支付', 'Micropayment', '单笔金额极小的付款'],
   ['x402', 'x402 Protocol', '基于 HTTP 402 状态码的链上支付协议，由 Coinbase 于 2025 年发布'],

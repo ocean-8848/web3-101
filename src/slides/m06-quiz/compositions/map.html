@@ -1,0 +1,293 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    #root .kd { fill: #161a22; stroke: #3a4252; stroke-width: 2.5; }
+  </style>
+  <!-- 场景 map，id 前缀 ma- -->
+  <div id="root" data-composition-id="map" data-duration="137.94" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ma-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="ma-arrb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+        <marker id="ma-arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="ma-arro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+        <marker id="ma-arrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="ma-arrp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker>
+      </defs>
+      <g id="ma-all">
+        <!-- 蛇形轨道：上排 y 260，下排 y 800 -->
+        <path id="ma-track" class="dr" pathLength="1" d="M240 260 L1620 260 C1800 260 1800 800 1620 800 L240 800" fill="none" stroke="#3a4252" stroke-width="5" stroke-linecap="round" />
+        <path id="ma-glow" class="dr" pathLength="1" d="M240 260 L1620 260 C1800 260 1800 800 1620 800 L240 800" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+        <g id="ma-s1" class="h"><circle id="ma-s1h" cx="240" cy="260" r="16" fill="none" stroke="#58C4DD" stroke-width="3" opacity="0" /><circle id="ma-s1c" cx="240" cy="260" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-s1n" x="240" y="316" font-size="30" fill="#b8c0cc" text-anchor="middle">Agent 地基</text></g>
+        <g id="ma-s2" class="h"><circle id="ma-s2h" cx="700" cy="260" r="16" fill="none" stroke="#58C4DD" stroke-width="3" opacity="0" /><circle id="ma-s2c" cx="700" cy="260" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-s2n" x="700" y="316" font-size="30" fill="#b8c0cc" text-anchor="middle">MCP</text></g>
+        <g id="ma-s3" class="h"><circle id="ma-s3h" cx="1160" cy="260" r="16" fill="none" stroke="#58C4DD" stroke-width="3" opacity="0" /><circle id="ma-s3c" cx="1160" cy="260" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-s3n" x="1160" y="316" font-size="30" fill="#b8c0cc" text-anchor="middle">读链</text></g>
+        <g id="ma-s4" class="h"><circle id="ma-s4h" cx="1620" cy="260" r="16" fill="none" stroke="#58C4DD" stroke-width="3" opacity="0" /><circle id="ma-s4c" cx="1620" cy="260" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-s4n" x="1585" y="316" font-size="30" fill="#b8c0cc" text-anchor="middle">写链与钱包</text></g>
+        <g id="ma-s5" class="h"><circle id="ma-s5h" cx="1620" cy="800" r="16" fill="none" stroke="#58C4DD" stroke-width="3" opacity="0" /><circle id="ma-s5c" cx="1620" cy="800" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-s5n" x="1620" y="856" font-size="30" fill="#b8c0cc" text-anchor="middle">安全</text></g>
+        <g id="ma-s6" class="h"><circle id="ma-s6h" cx="1160" cy="800" r="16" fill="none" stroke="#58C4DD" stroke-width="3" opacity="0" /><circle id="ma-s6c" cx="1160" cy="800" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-s6n" x="1160" y="856" font-size="30" fill="#b8c0cc" text-anchor="middle">支付</text></g>
+        <g id="ma-s7" class="h"><circle id="ma-s7h" cx="700" cy="800" r="16" fill="none" stroke="#58C4DD" stroke-width="3" opacity="0" /><circle id="ma-s7c" cx="700" cy="800" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-s7n" x="700" y="856" font-size="30" fill="#b8c0cc" text-anchor="middle">应用与全景</text></g>
+        <g id="ma-s8" class="h"><circle id="ma-s8h" cx="240" cy="800" r="16" fill="none" stroke="#58C4DD" stroke-width="3" opacity="0" /><circle id="ma-s8c" cx="240" cy="800" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-s8n" x="240" y="856" font-size="30" fill="#b8c0cc" text-anchor="middle">实战</text></g>
+
+        <!-- 卡 1 Agent 地基 x 100–1100 y 360–760 --> <g id="ma-k1" class="h"> <rect class="kd" x="100" y="360" width="1000" height="400" rx="16" />
+          <g id="ma-k1loop" class="h"> <rect id="ma-k1n0" x="345" y="394" width="110" height="52" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" /><text x="400" y="431" font-size="30" fill="#58C4DD" text-anchor="middle">感知</text> <rect id="ma-k1n1" x="485" y="534" width="110" height="52" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" /><text x="540" y="571" font-size="30" fill="#58C4DD" text-anchor="middle">规划</text>
+            <rect id="ma-k1n2" x="345" y="674" width="110" height="52" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" /><text x="400" y="711" font-size="30" fill="#58C4DD" text-anchor="middle">行动</text> <rect id="ma-k1n3" x="205" y="534" width="110" height="52" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" /><text x="260" y="571" font-size="30" fill="#58C4DD" text-anchor="middle">观察</text> <path d="M462 420 Q540 422 540 524" fill="none" stroke="#58C4DD" stroke-width="3" marker-end="url(#ma-arrb)" />
+            <path d="M540 596 Q540 700 465 700" fill="none" stroke="#58C4DD" stroke-width="3" marker-end="url(#ma-arrb)" /> <path d="M338 700 Q260 700 260 596" fill="none" stroke="#58C4DD" stroke-width="3" marker-end="url(#ma-arrb)" /> <path d="M260 524 Q260 422 335 420" fill="none" stroke="#58C4DD" stroke-width="3" marker-end="url(#ma-arrb)" />
+            <text x="400" y="570" font-size="28" fill="#b8c0cc" text-anchor="middle">程序驱动</text> </g> <circle id="ma-k1dot" class="h" cx="400" cy="380" r="9" fill="#F0B90B" />
+          <g id="ma-k1p1" class="h"><rect x="650" y="396" width="190" height="52" rx="26" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-width="2.5" /><text x="745" y="432" font-size="30" fill="#58C4DD" text-anchor="middle">模型：提议</text></g> <g id="ma-k1p2" class="h"><rect x="860" y="396" width="190" height="52" rx="26" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="2.5" /><text x="955" y="432" font-size="30" fill="#83C167" text-anchor="middle">程序：执行</text></g> <g id="ma-k1cnt" class="h">
+            <rect id="ma-k1cr" x="650" y="490" width="400" height="120" rx="14" fill="#161a22" stroke="#83C167" stroke-width="3" /> <text x="680" y="540" font-size="32" font-weight="700" fill="#83C167">最大轮数 · 预算</text> <rect x="680" y="572" width="340" height="14" rx="7" fill="#2a2f3a" />
+            <rect id="ma-k1bar" x="680" y="572" width="0" height="14" rx="7" fill="#83C167" /> </g> <g id="ma-k1note" class="h">
+            <rect x="650" y="650" width="360" height="76" rx="10" fill="#1b1f28" stroke="#8a8f99" stroke-width="2.5" /> <text id="ma-k1nt" x="675" y="699" font-size="30" fill="#e8e6df">提示词：请尽快结束</text> </g>
+          <line id="ma-k1x" class="dr" pathLength="1" x1="664" y1="689" x2="960" y2="689" stroke="#8a8f99" stroke-width="4" /> </g>
+        <!-- 卡 2 MCP x 240–1440 y 360–760 --> <g id="ma-k2" class="h"> <rect class="kd" x="240" y="360" width="1200" height="400" rx="16" />
+          <g id="ma-k2h" class="h"><rect x="290" y="420" width="200" height="100" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="390" y="481" font-size="30" fill="#58C4DD" text-anchor="middle">宿主</text></g> <line id="ma-k2l1" class="dr" pathLength="1" x1="490" y1="470" x2="560" y2="470" stroke="#58C4DD" stroke-width="3" /> <g id="ma-k2c" class="h"><rect x="560" y="420" width="200" height="100" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="660" y="481" font-size="30" fill="#58C4DD" text-anchor="middle">客户端</text></g>
+          <line id="ma-k2l2" class="dr" pathLength="1" x1="760" y1="470" x2="900" y2="470" stroke="#B48EF0" stroke-width="3" /> <g id="ma-k2s" class="h"><rect id="ma-k2sr" x="900" y="420" width="200" height="100" rx="12" fill="#161a22" stroke="#B48EF0" stroke-width="3" /><text x="1000" y="481" font-size="30" fill="#B48EF0" text-anchor="middle">服务端</text></g> <circle id="ma-k2dot" class="h" cx="500" cy="470" r="8" fill="#F0B90B" />
+          <g id="ma-k2d" class="h"><rect id="ma-k2dr" x="290" y="570" width="680" height="60" rx="30" fill="#FF9F43" fill-opacity="0.12" stroke="#FF9F43" stroke-width="2.5" /><text x="630" y="610" font-size="30" fill="#FF9F43" text-anchor="middle">规范 2026-07-28 · 无状态 · 以官方为准</text></g> <text id="ma-k2pr" class="h" x="290" y="705" font-size="30" fill="#e8e6df">工具要窄 · 参数要严 · 读写分开</text> <g id="ma-k2r" class="h"><rect x="1160" y="404" width="110" height="52" rx="26" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-width="2.5" /><text x="1215" y="440" font-size="30" fill="#58C4DD" text-anchor="middle">读</text></g>
+          <g id="ma-k2w" class="h"><rect id="ma-k2wr" x="1160" y="490" width="250" height="52" rx="26" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="2.5" /><text x="1285" y="526" font-size="30" fill="#83C167" text-anchor="middle">写（只收意图）</text></g> </g>
+        <!-- 卡 3 读链 x 520–1680 y 360–760 --> <g id="ma-k3" class="h"> <rect class="kd" x="520" y="360" width="1160" height="400" rx="16" />
+          <g id="ma-k3raw" class="h"><rect x="560" y="430" width="240" height="70" rx="10" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" /><text class="mono" x="680" y="475" font-size="30" fill="#b8c0cc" text-anchor="middle">0x0bebc200</text></g> <path id="ma-k3a1" class="dr h" pathLength="1" d="M808 465 L862 465" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" /> <g id="ma-k3g" class="h">
+            <g id="ma-k3gi"><circle cx="940" cy="465" r="40" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><circle cx="940" cy="465" r="14" fill="none" stroke="#58C4DD" stroke-width="3" /> <path d="M940 418 L940 428 M940 502 L940 512 M893 465 L903 465 M977 465 L987 465 M907 432 L914 439 M966 491 L973 498 M973 432 L966 439 M914 491 L907 498" stroke="#58C4DD" stroke-width="5" /></g> <text x="940" y="550" font-size="28" fill="#b8c0cc" text-anchor="middle">取数 · 换算 · 解码</text>
+          </g> <path id="ma-k3a2" class="dr h" pathLength="1" d="M990 465 L1044 465" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" /> <g id="ma-k3res" class="h"><rect id="ma-k3rr" x="1056" y="425" width="460" height="80" rx="12" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="3" /><text x="1286" y="477" font-size="32" fill="#58C4DD" text-anchor="middle">200 USDC · 区块号 · 来源</text></g>
+          <g id="ma-k3ok" class="h"><circle cx="1556" cy="465" r="22" fill="#83C167" /><path d="M1545 465 L1553 474 L1568 456" fill="none" stroke="#0f1117" stroke-width="4" stroke-linecap="round" /><text x="1556" y="532" font-size="28" fill="#83C167" text-anchor="middle">有出处</text></g> <path id="ma-k3a3" class="dr h" pathLength="1" d="M1286 512 L1286 600" stroke="#58C4DD" stroke-width="3" fill="none" marker-end="url(#ma-arrb)" /> <g id="ma-k3m" class="h"><rect id="ma-k3mr" x="1146" y="612" width="280" height="76" rx="38" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="1286" y="661" font-size="32" fill="#e8e6df" text-anchor="middle">讲成人话</text><text x="1120" y="661" font-size="28" fill="#58C4DD" text-anchor="end">模型</text></g>
+        </g>
+        <!-- 卡 4 写链与钱包 x 100–1680 y 360–760 --> <g id="ma-k4" class="h"> <rect class="kd" x="100" y="360" width="1580" height="400" rx="16" />
+          <g id="ma-k4c0" class="h"><rect id="ma-k4r0" x="130" y="400" width="170" height="90" rx="12" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-width="3" /><text x="215" y="456" font-size="30" fill="#58C4DD" text-anchor="middle">意图</text></g> <g id="ma-k4c1" class="h"><rect id="ma-k4r1" x="322" y="400" width="170" height="90" rx="12" fill="#161a22" stroke="#83C167" stroke-width="3" /><text x="407" y="456" font-size="30" fill="#83C167" text-anchor="middle">构造</text></g> <g id="ma-k4c2" class="h"><rect id="ma-k4r2" x="514" y="400" width="170" height="90" rx="12" fill="#161a22" stroke="#83C167" stroke-width="3" /><text x="599" y="456" font-size="30" fill="#83C167" text-anchor="middle">模拟</text></g>
+          <g id="ma-k4c3" class="h"><rect id="ma-k4r3" x="706" y="400" width="170" height="90" rx="12" fill="#161a22" stroke="#83C167" stroke-width="3" /><text x="791" y="456" font-size="30" fill="#83C167" text-anchor="middle">策略</text></g> <g id="ma-k4c4" class="h"><rect id="ma-k4r4" x="898" y="400" width="170" height="90" rx="12" fill="#161a22" stroke="#83C167" stroke-width="3" /><text x="983" y="456" font-size="30" fill="#83C167" text-anchor="middle">审批</text></g> <g id="ma-k4c5" class="h"><rect id="ma-k4r5" x="1090" y="400" width="170" height="90" rx="12" fill="#161a22" stroke="#83C167" stroke-width="3" /><text x="1175" y="456" font-size="30" fill="#83C167" text-anchor="middle">签名</text></g>
+          <g id="ma-k4c6" class="h"><rect id="ma-k4r6" x="1282" y="400" width="170" height="90" rx="12" fill="#161a22" stroke="#83C167" stroke-width="3" /><text x="1367" y="456" font-size="30" fill="#83C167" text-anchor="middle">广播</text></g> <g id="ma-k4c7" class="h"><rect id="ma-k4r7" x="1474" y="400" width="170" height="90" rx="12" fill="#161a22" stroke="#83C167" stroke-width="3" /><text x="1559" y="456" font-size="30" fill="#83C167" text-anchor="middle">确认</text></g> <g id="ma-k4lm" class="h"><text x="215" y="548" font-size="28" fill="#58C4DD" text-anchor="middle">模型</text></g>
+          <g id="ma-k4lc" class="h"><path d="M330 508 L330 518 L1636 518 L1636 508" fill="none" stroke="#83C167" stroke-width="3" /><text x="983" y="560" font-size="28" fill="#83C167" text-anchor="middle">代码</text></g> <g id="ma-k4lk1" class="h"><rect id="ma-k4lr1" x="420" y="610" width="190" height="56" rx="28" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" /><text x="515" y="648" font-size="28" fill="#FF9F43" text-anchor="middle">最少收到</text></g> <g id="ma-k4lk2" class="h"><rect id="ma-k4lr2" x="630" y="610" width="130" height="56" rx="28" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" /><text x="695" y="648" font-size="28" fill="#FF9F43" text-anchor="middle">限额</text></g>
+          <g id="ma-k4lk3" class="h"><rect id="ma-k4lr3" x="780" y="610" width="150" height="56" rx="28" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" /><text x="855" y="648" font-size="28" fill="#FF9F43" text-anchor="middle">白名单</text></g> <path id="ma-k4lkl" class="dr" pathLength="1" d="M599 498 L599 506 M515 604 L515 580 L1025 580 L1025 604" fill="none" stroke="#FF9F43" stroke-width="2.5" /> <g id="ma-k4lk4" class="h"><rect id="ma-k4lr4" x="950" y="610" width="150" height="56" rx="28" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" /><text x="1025" y="648" font-size="28" fill="#FF9F43" text-anchor="middle">有效期</text></g>
+          <g id="ma-k4w" class="h"><rect id="ma-k4wr" x="1130" y="606" width="520" height="64" rx="14" fill="#161a22" stroke="#83C167" stroke-width="3" /><text x="1390" y="649" font-size="30" fill="#e8e6df" text-anchor="middle">规则在哪执行 → 决定最坏情况</text></g>
+          <g id="ma-k4sa" class="h"><rect x="130" y="688" width="190" height="56" rx="28" fill="#B48EF0" fill-opacity="0.15" stroke="#B48EF0" stroke-width="2.5" /><text x="225" y="726" font-size="28" fill="#B48EF0" text-anchor="middle">智能账户</text></g>
+          <path id="ma-k4sk" class="dr h" pathLength="1" d="M328 716 L372 716" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <g id="ma-k4sess" class="h"><rect id="ma-k4sr" x="380" y="688" width="190" height="56" rx="28" fill="#F0B90B" fill-opacity="0.15" stroke="#F0B90B" stroke-width="2.5" /><text x="475" y="726" font-size="28" fill="#F0B90B" text-anchor="middle">会话密钥</text></g>
+          <g id="ma-k4rev" class="h"><rect id="ma-k4rvr" x="600" y="688" width="300" height="56" rx="28" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="2.5" /><text x="750" y="726" font-size="28" fill="#83C167" text-anchor="middle">主密钥随时可撤销</text></g>
+          <circle id="ma-k4dot" class="h" cx="215" cy="390" r="8" fill="#F0B90B" /> </g>
+        <!-- 卡 5 安全 x 520–1680 y 360–770 --> <g id="ma-k5" class="h"> <rect class="kd" x="520" y="356" width="1160" height="418" rx="16" />
+          <circle id="ma-k5r1" class="h" cx="880" cy="565" r="190" fill="none" stroke="#5a6272" stroke-width="3" /> <circle id="ma-k5r2" class="h" cx="880" cy="565" r="168" fill="none" stroke="#5a6272" stroke-width="3" /> <circle id="ma-k5r3" class="h" cx="880" cy="565" r="146" fill="none" stroke="#5a6272" stroke-width="3" />
+          <circle id="ma-k5r4" class="h" cx="880" cy="565" r="124" fill="none" stroke="#5a6272" stroke-width="3" /> <circle id="ma-k5r5" class="h" cx="880" cy="565" r="102" fill="none" stroke="#5a6272" stroke-width="3" /> <circle id="ma-k5r6" class="h" cx="880" cy="565" r="80" fill="none" stroke="#5a6272" stroke-width="3" />
+          <circle id="ma-k5r7" class="h" cx="880" cy="565" r="58" fill="none" stroke="#5a6272" stroke-width="3" /> <circle id="ma-k5core" class="h" cx="880" cy="565" r="26" fill="#F0B90B" fill-opacity="0.3" stroke="#F0B90B" stroke-width="3" /> <text id="ma-k5as" class="h" x="1140" y="418" font-size="30" fill="#FF9F43">假设：模型一定会被骗</text>
+          <line id="ma-k5l3" class="dr" pathLength="1" x1="985" y1="463" x2="1125" y2="463" stroke="#83C167" stroke-width="2.5" /> <text id="ma-k5t3" class="h" x="1140" y="474" font-size="32" font-weight="700" fill="#83C167">确定性策略</text> <line id="ma-k5l6" class="dr" pathLength="1" x1="952" y1="600" x2="1125" y2="600" stroke="#83C167" stroke-width="2.5" />
+          <text id="ma-k5t6" class="h" x="1140" y="611" font-size="32" font-weight="700" fill="#83C167">链上限额</text> <text id="ma-k5loss" class="h" x="1140" y="724" font-size="30" fill="#F0B90B">被骗也只丢有限金额</text> <path id="ma-k5atk" class="dr h" pathLength="1" d="M560 565 L722 565" stroke="#FC6255" stroke-width="5" fill="none" marker-end="url(#ma-arrr)" />
+          <path id="ma-k5stop" class="h" d="M722 545 L722 585" stroke="#FC6255" stroke-width="5" stroke-linecap="round" />
+          <g id="ma-k5k1" class="h"><rect id="ma-k5k1r" x="540" y="430" width="140" height="50" rx="25" fill="#161a22" stroke="#FC6255" stroke-width="2.5" /><text id="ma-k5k1t" x="610" y="465" font-size="28" fill="#FC6255" text-anchor="middle">提示注入</text></g>
+          <g id="ma-k5k2" class="h"><rect id="ma-k5k2r" x="540" y="540" width="140" height="50" rx="25" fill="#161a22" stroke="#FC6255" stroke-width="2.5" /><text id="ma-k5k2t" x="610" y="575" font-size="28" fill="#FC6255" text-anchor="middle">无限授权</text></g>
+          <g id="ma-k5k3" class="h"><rect id="ma-k5k3r" x="540" y="650" width="140" height="50" rx="25" fill="#161a22" stroke="#FC6255" stroke-width="2.5" /><text id="ma-k5k3t" x="610" y="685" font-size="28" fill="#FC6255" text-anchor="middle">私钥暴露</text></g> </g>
+        <!-- 卡 6 支付 x 300–1680 y 360–770 --> <g id="ma-k6" class="h"> <rect class="kd" x="300" y="356" width="1380" height="418" rx="16" />
+          <g id="ma-k6a" class="h"><rect x="340" y="380" width="180" height="56" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="430" y="418" font-size="30" fill="#58C4DD" text-anchor="middle">Agent</text><line x1="430" y1="436" x2="430" y2="764" stroke="#3a4252" stroke-width="3" stroke-dasharray="8 8" /></g> <g id="ma-k6b" class="h"><rect x="1460" y="380" width="180" height="56" rx="12" fill="#161a22" stroke="#B48EF0" stroke-width="3" /><text x="1550" y="418" font-size="30" fill="#B48EF0" text-anchor="middle">服务</text><line x1="1550" y1="436" x2="1550" y2="764" stroke="#3a4252" stroke-width="3" stroke-dasharray="8 8" /></g> <text id="ma-k6x" class="h mono" x="990" y="418" font-size="30" fill="#b8c0cc" text-anchor="middle">x402 · HTTP 402</text>
+          <path id="ma-k6r1" class="dr h" pathLength="1" d="M440 490 L1538 490" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" /> <text id="ma-k6t1" class="h" x="990" y="472" font-size="28" fill="#e8e6df" text-anchor="middle">请求</text> <path id="ma-k6r2" class="dr h" pathLength="1" d="M1540 560 L442 560" stroke="#FF9F43" stroke-width="3" fill="none" marker-end="url(#ma-arro)" />
+          <text id="ma-k6t2" class="h" x="990" y="542" font-size="28" fill="#FF9F43" text-anchor="middle">402 报价</text> <g id="ma-k6g" class="h"><rect id="ma-k6gr" x="460" y="582" width="240" height="56" rx="12" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="3" /><text x="580" y="620" font-size="30" fill="#83C167" text-anchor="middle">预算闸门</text></g> <path id="ma-k6r3" class="dr h" pathLength="1" d="M440 680 L1538 680" stroke="#F0B90B" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <text id="ma-k6t3" class="h" x="990" y="662" font-size="28" fill="#F0B90B" text-anchor="middle">签授权 · 重试</text> <g id="ma-k6coin" class="h"><rect x="1220" y="620" width="110" height="44" rx="22" fill="#F0B90B" fill-opacity="0.2" stroke="#F0B90B" stroke-width="2.5" /><text class="mono" x="1275" y="652" font-size="28" fill="#F0B90B" text-anchor="middle">0.01</text></g> <path id="ma-k6r4" class="dr h" pathLength="1" d="M1540 750 L442 750" stroke="#83C167" stroke-width="3" fill="none" marker-end="url(#ma-arrg)" />
+          <text id="ma-k6t4" class="h mono" x="990" y="732" font-size="28" fill="#83C167" text-anchor="middle">200</text> </g>
+        <!-- 卡 7 应用与全景 x 100–1300 y 360–770 --> <g id="ma-k7" class="h"> <rect class="kd" x="100" y="356" width="1200" height="418" rx="16" />
+          <g id="ma-k7a" class="h"><rect id="ma-k7ar" x="140" y="384" width="420" height="80" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="350" y="436" font-size="32" fill="#58C4DD" text-anchor="middle">只读：准确率</text></g> <g id="ma-k7b" class="h"><rect id="ma-k7br" x="600" y="384" width="460" height="80" rx="12" fill="#161a22" stroke="#F0B90B" stroke-width="3" /><text x="830" y="436" font-size="32" fill="#F0B90B" text-anchor="middle">写入：损失上限</text></g> <g id="ma-k7m1" class="h"><rect x="140" y="506" width="130" height="64" rx="12" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-width="3" /><text x="205" y="549" font-size="30" fill="#58C4DD" text-anchor="middle">模型</text></g>
+          <path id="ma-k7e1" class="dr h" pathLength="1" d="M276 538 L326 538" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" /> <g id="ma-k7m2" class="h"><rect x="336" y="506" width="130" height="64" rx="12" fill="#161a22" stroke="#8a8f99" stroke-width="3" /><text x="401" y="549" font-size="30" fill="#e8e6df" text-anchor="middle">参数</text></g> <path id="ma-k7e2" class="dr h" pathLength="1" d="M472 538 L522 538" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <g id="ma-k7m3" class="h"><rect id="ma-k7m3r" x="532" y="506" width="230" height="64" rx="12" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="3" /><text x="647" y="549" font-size="30" fill="#83C167" text-anchor="middle">确定性程序</text></g> <path id="ma-k7e3" class="dr h" pathLength="1" d="M768 538 L818 538" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" /> <g id="ma-k7m4" class="h"><rect x="828" y="506" width="130" height="64" rx="12" fill="#161a22" stroke="#F0B90B" stroke-width="3" /><text x="893" y="549" font-size="30" fill="#F0B90B" text-anchor="middle">下单</text></g>
+          <circle id="ma-k7dot" class="h" cx="205" cy="590" r="8" fill="#F0B90B" /> <g id="ma-k7off" class="h"><rect x="140" y="640" width="370" height="80" rx="12" fill="#161a22" stroke="#8a8f99" stroke-width="3" /><text x="325" y="692" font-size="30" fill="#e8e6df" text-anchor="middle">链下：GPU / 模型</text></g> <g id="ma-k7on" class="h"><rect id="ma-k7onr" x="540" y="640" width="720" height="80" rx="12" fill="#58C4DD" fill-opacity="0.1" stroke="#58C4DD" stroke-width="3" /><text x="900" y="692" font-size="30" fill="#58C4DD" text-anchor="middle">链上：验证 · 结算 · 协调 · 所有权</text></g>
+        </g>
+        <!-- 卡 8 实战 x 100–1300 y 360–770 --> <g id="ma-k8" class="h"> <rect class="kd" x="100" y="356" width="1200" height="418" rx="16" />
+          <g id="ma-k8ax" class="h"> <line x1="160" y1="470" x2="560" y2="470" stroke="#8a8f99" stroke-width="3" /> <path d="M160 462 L160 478 M240 462 L240 478 M320 462 L320 478 M400 462 L400 478 M480 462 L480 478 M560 462 L560 478" stroke="#8a8f99" stroke-width="3" />
+            <path d="M440 380 L440 410 M440 478 L440 515" stroke="#FF9F43" stroke-width="4" /> <text x="440" y="552" font-size="28" fill="#FF9F43" text-anchor="middle">人工确认线</text> </g>
+          <g id="ma-k8blk" class="h"><rect id="ma-k8br" x="370" y="415" width="140" height="52" rx="10" fill="#F0B90B" fill-opacity="0.2" stroke="#F0B90B" stroke-width="3" /> <text id="ma-k8b200" class="mono" x="440" y="452" font-size="32" fill="#F0B90B" text-anchor="middle">200</text> <text id="ma-k8brv" class="mono" x="440" y="451" font-size="28" fill="#FF9F43" text-anchor="middle" opacity="0">REVIEW</text></g>
+          <path id="ma-k8a1" class="dr h" pathLength="1" d="M522 441 L578 441" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" /> <g id="ma-k8ph" class="h"><rect x="590" y="401" width="52" height="80" rx="9" fill="#161a22" stroke="#e8e6df" stroke-width="3" /><path d="M603 442 L613 452 L630 430" fill="none" stroke="#83C167" stroke-width="4" stroke-linecap="round" /></g> <path id="ma-k8a2" class="dr h" pathLength="1" d="M652 441 L702 441" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <g id="ma-k8sim" class="h"><rect id="ma-k8simr" x="712" y="413" width="180" height="56" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="802" y="452" font-size="30" fill="#e8e6df" text-anchor="middle">重新模拟</text></g> <path id="ma-k8a3" class="dr h" pathLength="1" d="M900 441 L950 441" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" /> <g id="ma-k8ok" class="h"><rect x="960" y="413" width="150" height="56" rx="12" fill="#83C167" fill-opacity="0.18" stroke="#83C167" stroke-width="3" /><text class="mono" x="1035" y="451" font-size="30" font-weight="700" fill="#83C167" text-anchor="middle">ALLOW</text></g>
+          <g id="ma-k8ch"> <rect id="ma-k8c0" class="h" x="160" y="610" width="80" height="60" rx="8" fill="#58C4DD" fill-opacity="0.1" stroke="#58C4DD" stroke-width="3" /> <rect id="ma-k8c1" class="h" x="280" y="610" width="80" height="60" rx="8" fill="#58C4DD" fill-opacity="0.1" stroke="#58C4DD" stroke-width="3" />
+            <rect id="ma-k8c2" class="h" x="400" y="610" width="80" height="60" rx="8" fill="#58C4DD" fill-opacity="0.1" stroke="#58C4DD" stroke-width="3" /> <rect id="ma-k8c3" class="h" x="520" y="610" width="80" height="60" rx="8" fill="#58C4DD" fill-opacity="0.1" stroke="#58C4DD" stroke-width="3" /> <rect id="ma-k8c4" class="h" x="640" y="610" width="80" height="60" rx="8" fill="#58C4DD" fill-opacity="0.1" stroke="#58C4DD" stroke-width="3" />
+            <rect id="ma-k8c5" class="h" x="760" y="610" width="80" height="60" rx="8" fill="#58C4DD" fill-opacity="0.1" stroke="#58C4DD" stroke-width="3" /> <line id="ma-k8j0" class="h" x1="240" y1="640" x2="280" y2="640" stroke="#58C4DD" stroke-width="3" /> <line id="ma-k8j1" class="h" x1="360" y1="640" x2="400" y2="640" stroke="#58C4DD" stroke-width="3" />
+            <g id="ma-k8j2" class="h"><line id="ma-k8j2a" x1="480" y1="640" x2="500" y2="640" stroke="#58C4DD" stroke-width="3" /><line id="ma-k8j2b" x1="500" y1="640" x2="520" y2="640" stroke="#58C4DD" stroke-width="3" /></g> <line id="ma-k8j3" class="h" x1="600" y1="640" x2="640" y2="640" stroke="#58C4DD" stroke-width="3" /> <line id="ma-k8j4" class="h" x1="720" y1="640" x2="760" y2="640" stroke="#58C4DD" stroke-width="3" />
+            <text id="ma-k8chl" class="h" x="880" y="650" font-size="28" fill="#b8c0cc">哈希链日志</text> <text id="ma-k8brk" class="h" x="500" y="730" font-size="28" fill="#FC6255" text-anchor="middle">断开 → 记录被改过</text>
+            <path id="ma-k8an" class="dr h" pathLength="1" d="M1030 640 L1072 640" stroke="#F0B90B" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+            <g id="ma-k8anc" class="h"><rect id="ma-k8ancr" x="1080" y="612" width="200" height="56" rx="12" fill="#F0B90B" fill-opacity="0.15" stroke="#F0B90B" stroke-width="3" /><path d="M1108 626 L1108 654 M1098 634 L1118 634 M1096 646 Q1108 660 1120 646" fill="none" stroke="#F0B90B" stroke-width="3" stroke-linecap="round" /><text x="1196" y="650" font-size="28" fill="#F0B90B" text-anchor="middle">外部锚定</text></g>
+            <text id="ma-k8ant" class="h" x="1100" y="730" font-size="28" fill="#F0B90B" text-anchor="middle">没法悄悄改写整条链</text> </g>
+        </g>
+
+        <!-- L8 串成一条线 -->
+        <g id="ma-sum">
+          <g id="ma-p1" class="h"><rect x="150" y="440" width="250" height="76" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="275" y="489" font-size="30" fill="#e8e6df" text-anchor="middle">承认模型会错</text></g>
+          <path id="ma-pa1" class="dr h" pathLength="1" d="M408 478 L458 478" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <g id="ma-p2" class="h"><rect x="468" y="440" width="380" height="76" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3" /><text x="658" y="489" font-size="30" fill="#e8e6df" text-anchor="middle">窄工具 · 干净数据</text></g>
+          <path id="ma-pa2" class="dr h" pathLength="1" d="M856 478 L906 478" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <g id="ma-p3" class="h"><rect id="ma-p3r" x="916" y="440" width="320" height="76" rx="14" fill="#83C167" fill-opacity="0.15" stroke="#83C167" stroke-width="3" /><text x="1076" y="489" font-size="30" fill="#83C167" text-anchor="middle">钱在规则后面</text></g>
+          <path id="ma-pa3" class="dr h" pathLength="1" d="M1244 478 L1294 478" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <g id="ma-p4" class="h"><rect x="1304" y="440" width="320" height="76" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="3" /><text x="1464" y="489" font-size="30" fill="#F0B90B" text-anchor="middle">支付 · 应用 · 实战</text></g>
+          <rect id="ma-frame" class="h" x="110" y="196" width="1690" height="700" rx="28" fill="none" stroke="#83C167" stroke-width="3" stroke-dasharray="14 10" />
+          <text id="ma-frl" class="h" x="960" y="166" font-size="40" font-weight="700" fill="#83C167" text-anchor="middle">规则在模型之外</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const PULSE = (s, t, w = 5) => tl.to(s, { strokeWidth: w, duration: 0.25, yoyo: true, repeat: 1 }, t);
+      const LIT = (k, t, col = "#58C4DD") => { tl.to(`#ma-s${k}c`, { fill: col, stroke: col, duration: 0.3 }, t); tl.to(`#ma-s${k}n`, { fill: "#e8e6df", duration: 0.3 }, t); };
+      const PAST = (k, t) => { tl.to(`#ma-s${k}c`, { fill: "#0f1117", stroke: "#8a8f99", duration: 0.3 }, t); tl.to(`#ma-s${k}n`, { fill: "#b8c0cc", duration: 0.3 }, t); };
+      const HALO = (k, t) => tl.fromTo(`#ma-s${k}h`, { opacity: 0.9, attr: { r: 16 } }, { opacity: 0, attr: { r: 40 }, duration: 0.9, ease: "power2.out", immediateRender: false }, t);
+      const CARD = (s, t) => IN(s, t, 0.5, { y: -12 }, { y: 0 });
+      // 沿点列跳动的小圆点：pts = [[x,y],...]，从 t0 起每 step 秒跳一格，直到 t1
+      const HOP = (s, pts, t0, t1, step = 1.0) => {
+        IN(s, t0, 0.2);
+        let i = 0;
+        for (let t = t0 + 0.2; t < t1 - step; t += step) { i++; const p = pts[i % pts.length]; tl.to(s, { attr: { cx: p[0], cy: p[1] }, duration: step * 0.7, ease: "power1.inOut" }, t); }
+        OUT(s, t1 - 0.3, 0.3);
+      };
+
+      // 轨道 + 八站
+      DRAW("#ma-track", at(0, 0.0), 1.4);
+      [1, 2, 3, 4, 5, 6, 7, 8].forEach((k, i) => IN(`#ma-s${k}`, at(0, 0.0) + i * 0.12, 0.3));
+
+      // L0 Agent 地基
+      LIT(1, at(0, 0.04)); HALO(1, at(0, 0.04));
+      CARD("#ma-k1", at(0, 0.07));
+      IN("#ma-k1loop", at(0, 0.12), 0.6);
+      HOP("#ma-k1dot", [[400, 380], [610, 470], [610, 650], [400, 744], [190, 650], [190, 470]], at(0, 0.16), at(0, 1.0), 1.1);
+      IN("#ma-k1p1", at(0, 0.3), 0.4, { x: -10 }, { x: 0 });
+      IN("#ma-k1p2", at(0, 0.36), 0.4, { x: -10 }, { x: 0 });
+      IN("#ma-k1cnt", at(0, 0.5), 0.5, { y: 10 }, { y: 0 });
+      tl.fromTo("#ma-k1bar", { attr: { width: 0 } }, { attr: { width: 340 }, duration: at(0, 0.82) - at(0, 0.55), ease: "none", immediateRender: false }, at(0, 0.55));
+      PULSE("#ma-k1cr", at(0, 0.66), 5);
+      IN("#ma-k1note", at(0, 0.8), 0.4, { y: 10 }, { y: 0 });
+      DRAW("#ma-k1x", at(0, 0.9), 0.4);
+      tl.to("#ma-k1nt", { fill: "#8a8f99", duration: 0.3 }, at(0, 0.9));
+      // L1 MCP
+      OUT("#ma-k1", at(1, 0.0), 0.35); PAST(1, at(1, 0.0)); LIT(2, at(1, 0.02)); HALO(2, at(1, 0.02));
+      CARD("#ma-k2", at(1, 0.04));
+      IN("#ma-k2h", at(1, 0.1), 0.4, { y: 10 }, { y: 0 });
+      DRAW("#ma-k2l1", at(1, 0.14), 0.3);
+      IN("#ma-k2c", at(1, 0.16), 0.4, { y: 10 }, { y: 0 });
+      DRAW("#ma-k2l2", at(1, 0.2), 0.3);
+      IN("#ma-k2s", at(1, 0.22), 0.4, { y: 10 }, { y: 0 });
+      HOP("#ma-k2dot", [[500, 470], [890, 470]], at(1, 0.26), at(1, 0.98), 1.2);
+      IN("#ma-k2d", at(1, 0.4), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#ma-k2dr", at(1, 0.6), 5);
+      PULSE("#ma-k2sr", at(1, 0.68), 6);
+      IN("#ma-k2pr", at(1, 0.76), 0.5, { y: 10 }, { y: 0 });
+      IN("#ma-k2r", at(1, 0.84), 0.4, { x: -10 }, { x: 0 });
+      IN("#ma-k2w", at(1, 0.9), 0.4, { x: -10 }, { x: 0 });
+      PULSE("#ma-k2wr", at(1, 0.96), 5);
+      // L2 读链
+      OUT("#ma-k2", at(2, 0.0), 0.35); PAST(2, at(2, 0.0)); LIT(3, at(2, 0.02)); HALO(3, at(2, 0.02));
+      CARD("#ma-k3", at(2, 0.04));
+      IN("#ma-k3raw", at(2, 0.1), 0.4, { x: -10 }, { x: 0 });
+      ARROW("#ma-k3a1", at(2, 0.17), 0.3);
+      IN("#ma-k3g", at(2, 0.2), 0.4);
+      tl.to("#ma-k3gi", { rotation: 90, svgOrigin: "940 465", duration: 1.6, ease: "power1.inOut" }, at(2, 0.24));
+      ARROW("#ma-k3a2", at(2, 0.36), 0.3);
+      IN("#ma-k3res", at(2, 0.4), 0.4, { x: -10 }, { x: 0 });
+      ARROW("#ma-k3a3", at(2, 0.5), 0.3);
+      IN("#ma-k3m", at(2, 0.54), 0.4, { y: 10 }, { y: 0 });
+      PULSE("#ma-k3mr", at(2, 0.66), 5);
+      IN("#ma-k3ok", at(2, 0.8), 0.4, { scale: 0.5, svgOrigin: "1556 465" }, { scale: 1, svgOrigin: "1556 465" });
+      PULSE("#ma-k3rr", at(2, 0.88), 5);
+      // 不透明度脉动（检测器可见）
+      const PO = (s, t, n = 1, d = 0.4) => tl.to(s, { opacity: 0.55, duration: d, ease: "sine.inOut", yoyo: true, repeat: n * 2 - 1 }, t);
+      // L3 写链与钱包
+      OUT("#ma-k3", at(3, 0.0), 0.35); PAST(3, at(3, 0.0)); LIT(4, at(3, 0.02)); HALO(4, at(3, 0.02));
+      CARD("#ma-k4", at(3, 0.03));
+      [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => IN(`#ma-k4c${i}`, at(3, 0.14) + i * 0.6, 0.35, { y: 10 }, { y: 0 }));
+      IN("#ma-k4lm", at(3, 0.6), 0.4);
+      PULSE("#ma-k4r0", at(3, 0.61), 6); PO("#ma-k4c0", at(3, 0.62));
+      IN("#ma-k4lc", at(3, 0.66), 0.4);
+      HOP("#ma-k4dot", [[215, 390], [407, 390], [599, 390], [791, 390], [983, 390], [1175, 390], [1367, 390], [1559, 390]], at(3, 0.66), at(3, 0.99), 0.5);
+      PULSE("#ma-k4r2", at(3, 0.76), 6); PO("#ma-k4c2", at(3, 0.76));
+      DRAW("#ma-k4lkl", at(3, 0.82), 0.5);
+      IN("#ma-k4lk1", at(3, 0.86), 0.4, { y: 8 }, { y: 0 });
+      PO("#ma-k4lk1", at(3, 0.95));
+      // L4 智能账户 + 会话密钥
+      IN("#ma-k4sa", at(4, 0.04), 0.4, { x: -10 }, { x: 0 });
+      ARROW("#ma-k4sk", at(4, 0.2), 0.3);
+      IN("#ma-k4sess", at(4, 0.24), 0.4, { x: -10 }, { x: 0 });
+      IN("#ma-k4lk2", at(4, 0.38), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-k4lk4", at(4, 0.44), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-k4lk3", at(4, 0.5), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-k4rev", at(4, 0.58), 0.4, { x: -10 }, { x: 0 });
+      PO("#ma-k4sess", at(4, 0.66));
+      PO("#ma-k4rev", at(4, 0.7));
+      IN("#ma-k4w", at(4, 0.76), 0.5, { x: 12 }, { x: 0 });
+      PULSE("#ma-k4wr", at(4, 0.9), 6); PO("#ma-k4w", at(4, 0.9));
+      // L5 安全
+      OUT("#ma-k4", at(5, 0.0), 0.35); PAST(4, at(5, 0.0)); LIT(5, at(5, 0.02)); HALO(5, at(5, 0.02));
+      CARD("#ma-k5", at(5, 0.03));
+      IN("#ma-k5as", at(5, 0.18), 0.4);
+      IN("#ma-k5core", at(5, 0.22), 0.4);
+      [1, 2, 3, 4, 5, 6, 7].forEach((k, i) => IN(`#ma-k5r${k}`, at(5, 0.26) + i * 0.22, 0.35, { scale: 1.1, svgOrigin: "880 565" }, { scale: 1, svgOrigin: "880 565" }));
+      IN("#ma-k5loss", at(5, 0.6), 0.4);
+      ARROW("#ma-k5atk", at(5, 0.72), 0.5);
+      IN("#ma-k5stop", at(5, 0.84), 0.2);
+      tl.to("#ma-k5as, #ma-k5loss, #ma-k5core", { opacity: 0.45, duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: 1 }, at(5, 0.93));
+      // L6 三类风险
+      OUT("#ma-k5atk, #ma-k5stop", at(6, 0.0), 0.3);
+      IN("#ma-k5k1", at(6, 0.11), 0.4, { x: -12 }, { x: 0 });
+      IN("#ma-k5k2", at(6, 0.21), 0.4, { x: -12 }, { x: 0 });
+      IN("#ma-k5k3", at(6, 0.3), 0.4, { x: -12 }, { x: 0 });
+      const FIX = (k, t) => { tl.to(`#ma-k5k${k}r`, { stroke: "#83C167", duration: 0.3 }, t); tl.to(`#ma-k5k${k}t`, { fill: "#83C167", duration: 0.3 }, t); PO(`#ma-k5k${k}`, t); };
+      FIX(1, at(6, 0.45)); FIX(2, at(6, 0.63)); FIX(3, at(6, 0.82));
+      // L7 七层防御
+      tl.to("#ma-k5r3, #ma-k5r6", { stroke: "#83C167", strokeWidth: 7, duration: 0.4 }, at(7, 0.1));
+      DRAW("#ma-k5l3", at(7, 0.2), 0.3); IN("#ma-k5t3", at(7, 0.24), 0.4);
+      DRAW("#ma-k5l6", at(7, 0.42), 0.3); IN("#ma-k5t6", at(7, 0.46), 0.4);
+      PULSE("#ma-k5core", at(7, 0.78), 6); PO("#ma-k5loss", at(7, 0.78));
+      // L8 支付
+      OUT("#ma-k5", at(8, 0.0), 0.35); PAST(5, at(8, 0.0)); LIT(6, at(8, 0.02)); HALO(6, at(8, 0.02));
+      CARD("#ma-k6", at(8, 0.03)); IN("#ma-k6a", at(8, 0.06), 0.4); IN("#ma-k6b", at(8, 0.08), 0.4); IN("#ma-k6x", at(8, 0.1), 0.4);
+      ARROW("#ma-k6r1", at(8, 0.18), 0.5); IN("#ma-k6t1", at(8, 0.2), 0.3); ARROW("#ma-k6r2", at(8, 0.3), 0.5); IN("#ma-k6t2", at(8, 0.32), 0.3);
+      IN("#ma-k6g", at(8, 0.44), 0.4, { y: 8 }, { y: 0 }); ARROW("#ma-k6r3", at(8, 0.52), 0.5); IN("#ma-k6t3", at(8, 0.54), 0.3);
+      IN("#ma-k6coin", at(8, 0.58), 0.4, { y: 12 }, { y: 0 }); ARROW("#ma-k6r4", at(8, 0.66), 0.5); IN("#ma-k6t4", at(8, 0.68), 0.3);
+      PULSE("#ma-k6gr", at(8, 0.8), 6); PULSE("#ma-k6gr", at(8, 0.94), 6);
+      // L9 应用与全景
+      OUT("#ma-k6", at(9, 0.0), 0.35); PAST(6, at(9, 0.0)); LIT(7, at(9, 0.02)); HALO(7, at(9, 0.02));
+      CARD("#ma-k7", at(9, 0.03)); IN("#ma-k7a", at(9, 0.07), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-k7b", at(9, 0.16), 0.4, { y: 8 }, { y: 0 }); PULSE("#ma-k7br", at(9, 0.24), 6);
+      IN("#ma-k7m1", at(9, 0.3), 0.35); ARROW("#ma-k7e1", at(9, 0.33), 0.25); IN("#ma-k7m2", at(9, 0.35), 0.35); ARROW("#ma-k7e2", at(9, 0.4), 0.25);
+      IN("#ma-k7m3", at(9, 0.43), 0.35); ARROW("#ma-k7e3", at(9, 0.47), 0.25); IN("#ma-k7m4", at(9, 0.49), 0.35);
+      HOP("#ma-k7dot", [[205, 590], [401, 590], [647, 590], [893, 590]], at(9, 0.5), at(9, 0.99), 1.0); PULSE("#ma-k7m3r", at(9, 0.56), 6);
+      IN("#ma-k7off", at(9, 0.66), 0.4, { y: 8 }, { y: 0 }); IN("#ma-k7on", at(9, 0.76), 0.4, { y: 8 }, { y: 0 });
+      PULSE("#ma-k7onr", at(9, 0.9), 6);
+      // L10 实战
+      OUT("#ma-k7", at(10, 0.0), 0.35); PAST(7, at(10, 0.0)); LIT(8, at(10, 0.02)); HALO(8, at(10, 0.02));
+      CARD("#ma-k8", at(10, 0.03)); IN("#ma-k8ax", at(10, 0.12), 0.4);
+      IN("#ma-k8blk", at(10, 0.2), 0.5, { y: -60 }, { y: 0, ease: "bounce.out" }); tl.to("#ma-k8br", { stroke: "#FF9F43", fill: "#FF9F43", duration: 0.3 }, at(10, 0.32));
+      tl.to("#ma-k8b200", { opacity: 0, duration: 0.25 }, at(10, 0.32)); tl.to("#ma-k8brv", { opacity: 1, duration: 0.3 }, at(10, 0.36));
+      ARROW("#ma-k8a1", at(10, 0.38), 0.3); IN("#ma-k8ph", at(10, 0.4), 0.4); ARROW("#ma-k8a2", at(10, 0.46), 0.3); IN("#ma-k8sim", at(10, 0.48), 0.4);
+      PULSE("#ma-k8simr", at(10, 0.52), 6); ARROW("#ma-k8a3", at(10, 0.56), 0.3); IN("#ma-k8ok", at(10, 0.58), 0.4, { scale: 0.7, svgOrigin: "1035 441" }, { scale: 1, svgOrigin: "1035 441" });
+      [0, 1, 2, 3, 4, 5].forEach(i => IN(`#ma-k8c${i}`, at(10, 0.64) + i * 0.1, 0.3, { x: -10 }, { x: 0 })); [0, 1, 2, 3, 4].forEach(i => IN(`#ma-k8j${i}`, at(10, 0.66) + i * 0.1, 0.2));
+      IN("#ma-k8chl", at(10, 0.7), 0.4); tl.to("#ma-k8j2a", { attr: { x2: 488 }, stroke: "#FC6255", duration: 0.3 }, at(10, 0.84));
+      tl.to("#ma-k8j2b", { attr: { x1: 512 }, stroke: "#FC6255", duration: 0.3 }, at(10, 0.84)); tl.to("#ma-k8c3, #ma-k8c4, #ma-k8c5", { stroke: "#FC6255", duration: 0.3 }, at(10, 0.86));
+      IN("#ma-k8brk", at(10, 0.88), 0.4);
+      // L11 外部锚定
+      ARROW("#ma-k8an", at(11, 0.08), 0.3);
+      IN("#ma-k8anc", at(11, 0.14), 0.4, { x: -10 }, { x: 0 }); PO("#ma-k8anc", at(11, 0.42));
+      IN("#ma-k8ant", at(11, 0.55), 0.4, { y: 8 }, { y: 0 }); PO("#ma-k8ant", at(11, 0.85));
+      // L12 串成一条线
+      OUT("#ma-k8", at(12, 0.0), 0.35);
+      [1, 2, 3, 6, 7, 8].forEach((k, i) => { LIT(k, at(12, 0.03) + i * 0.08); HALO(k, at(12, 0.03) + i * 0.08); });
+      LIT(4, at(12, 0.05), "#83C167"); LIT(5, at(12, 0.07), "#83C167");
+      DRAW("#ma-glow", at(12, 0.05), 1.6);
+      IN("#ma-p1", at(12, 0.1), 0.4, { y: 8 }, { y: 0 });
+      ARROW("#ma-pa1", at(12, 0.2), 0.25);
+      IN("#ma-p2", at(12, 0.24), 0.4, { y: 8 }, { y: 0 });
+      ARROW("#ma-pa2", at(12, 0.42), 0.25);
+      IN("#ma-p3", at(12, 0.46), 0.4, { y: 8 }, { y: 0 });
+      ARROW("#ma-pa3", at(12, 0.6), 0.25);
+      IN("#ma-p4", at(12, 0.64), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-frame", at(12, 0.74), 0.5, { scale: 1.02, svgOrigin: "955 546" }, { scale: 1, svgOrigin: "955 546" });
+      IN("#ma-frl", at(12, 0.78), 0.4, { y: -8 }, { y: 0 });
+      PULSE("#ma-p3r", at(12, 0.9), 6);
+
+      tl.to("#ma-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["map"] = tl;
+    })();
+  </script>
+</template>
