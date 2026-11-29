@@ -1,0 +1,173 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 axie，id 前缀 ax- -->
+  <div id="root" data-composition-id="axie" data-duration="72.74" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ax-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ax-all">
+        <!-- L0-L2 循环 -->
+        <g id="ax-loop">
+          <g id="ax-n1" class="h"><rect id="ax-n1r" x="200" y="440" width="320" height="120" rx="18" fill="#161a22" stroke="#e8e6df" stroke-width="3"/><text x="360" y="514" font-size="42" font-weight="700" fill="#e8e6df" text-anchor="middle">新玩家</text></g>
+          <g id="ax-n2" class="h"><rect x="800" y="260" width="320" height="120" rx="18" fill="#1d1828" stroke="#B48EF0" stroke-width="3"/><text x="960" y="334" font-size="40" font-weight="700" fill="#B48EF0" text-anchor="middle">老玩家 / 公会</text></g>
+          <g id="ax-n3" class="h"><rect id="ax-n3r" x="1380" y="440" width="320" height="120" rx="18" fill="#2a2410" stroke="#F0B90B" stroke-width="3"/><text x="1540" y="514" font-size="42" font-weight="700" fill="#F0B90B" text-anchor="middle">产出 SLP</text></g>
+          <g id="ax-b" class="h"><rect id="ax-br" x="760" y="640" width="400" height="130" rx="18" fill="#1a2418" stroke="#83C167" stroke-width="3"/><text x="960" y="696" font-size="38" font-weight="700" fill="#83C167" text-anchor="middle">繁殖新角色</text><text x="960" y="746" font-size="30" fill="#b8c0cc" text-anchor="middle">消耗 SLP + AXS</text></g>
+          <g id="ax-p" class="h"><rect x="1380" y="690" width="320" height="110" rx="18" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="1420" y="758" font-size="36" font-weight="700" fill="#e8e6df">SLP 价格</text></g>
+          <path id="ax-pa" class="h" d="M1640 706 L1640 748 M1622 732 L1640 752 L1658 732" stroke="#FC6255" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path id="ax-a1" class="dr h" pathLength="1" d="M520 470 Q640 330 790 320" stroke="#e8e6df" stroke-width="5" fill="none" marker-end="url(#ax-arr)"/>
+          <text id="ax-a1t" class="h" x="560" y="332" font-size="30" fill="#F0B90B" text-anchor="end">付 ETH / USDC</text>
+          <path id="ax-a2" class="dr h" pathLength="1" d="M1120 320 Q1300 330 1400 430" stroke="#e8e6df" stroke-width="5" fill="none" marker-end="url(#ax-arr)"/>
+          <text id="ax-a2t" class="h" x="1250" y="300" font-size="30" fill="#b8c0cc">用角色玩游戏</text>
+          <path id="ax-a3" class="dr h" pathLength="1" d="M1540 566 L1540 680" stroke="#FC6255" stroke-width="5" fill="none" marker-end="url(#ax-arr)"/>
+          <text id="ax-a3t" class="h" x="1562" y="634" font-size="30" fill="#FC6255">卖出</text>
+          <path id="ax-a4" class="dr h" pathLength="1" d="M1380 540 Q1250 640 1170 690" stroke="#83C167" stroke-width="5" fill="none" marker-end="url(#ax-arr)"/>
+          <path id="ax-a5" class="dr h" pathLength="1" d="M760 705 Q560 700 440 570" stroke="#e8e6df" stroke-width="5" fill="none" marker-end="url(#ax-arr)"/>
+          <text id="ax-a5t" class="h" x="300" y="734" font-size="30" fill="#b8c0cc">新角色卖给新玩家</text>
+          <text id="ax-gt" class="h" x="960" y="504" font-size="44" font-weight="700" fill="#FC6255" text-anchor="middle">产出 &gt; 消耗</text>
+          <text id="ax-rv" class="h" x="960" y="574" font-size="34" fill="#FF9F43" text-anchor="middle">新玩家变少 → 循环反转</text>
+          <text id="ax-sm" class="h" x="1800" y="200" font-size="28" fill="#8a8f99" text-anchor="end">简化模型</text>
+        </g>
+        <!-- L3 柱 -->
+        <g id="ax-bars">
+          <text id="ax-t1" class="h" x="160" y="230" font-size="38" font-weight="700" fill="#e8e6df">月 NFT 销售额（美元）</text>
+          <text id="ax-t2" class="h" x="1060" y="230" font-size="38" font-weight="700" fill="#e8e6df">日活</text>
+          <text id="ax-src" class="h" x="1800" y="230" font-size="28" fill="#8a8f99" text-anchor="end">公开统计</text>
+          <line id="ax-base1" class="dr" pathLength="1" x1="160" y1="830" x2="900" y2="830" stroke="#3a3f4a" stroke-width="3"/>
+          <line id="ax-base2" class="dr" pathLength="1" x1="1060" y1="830" x2="1800" y2="830" stroke="#3a3f4a" stroke-width="3"/>
+          <rect id="ax-b1" x="260" y="830" width="200" height="0" fill="#F0B90B"/>
+          <text id="ax-v1" class="h" x="360" y="308" font-size="36" font-weight="700" fill="#F0B90B" text-anchor="middle">&gt; 8.48 亿</text>
+          <text id="ax-d1" class="h mono" x="360" y="876" font-size="30" fill="#b8c0cc" text-anchor="middle">2021-08</text>
+          <rect id="ax-b2" x="600" y="830" width="200" height="0" fill="#FC6255"/>
+          <text id="ax-v2" class="h" x="700" y="796" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle">1,940 万</text>
+          <text id="ax-d2" class="h mono" x="700" y="876" font-size="30" fill="#b8c0cc" text-anchor="middle">2022-04</text>
+          <text id="ax-pct" class="h" x="700" y="640" font-size="80" font-weight="800" fill="#FC6255" text-anchor="middle">−98%</text>
+          <rect id="ax-b3" x="1160" y="830" width="200" height="0" fill="#58C4DD"/>
+          <text id="ax-v3" class="h" x="1260" y="408" font-size="36" font-weight="700" fill="#58C4DD" text-anchor="middle">250 万</text>
+          <text id="ax-d3" class="h mono" x="1260" y="876" font-size="30" fill="#b8c0cc" text-anchor="middle">2021-11</text>
+          <rect id="ax-b4" x="1500" y="830" width="200" height="0" fill="#FC6255"/>
+          <text id="ax-v4" class="h" x="1600" y="616" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle">120 万</text>
+          <text id="ax-d4" class="h mono" x="1600" y="876" font-size="30" fill="#b8c0cc" text-anchor="middle">2022-04</text>
+        </g>
+        <!-- L4 对策 -->
+        <g id="ax-c1" class="h"><rect x="200" y="360" width="700" height="200" rx="18" fill="#161a22" stroke="#83C167" stroke-width="3"/><text x="550" y="474" font-size="40" font-weight="700" fill="#e8e6df" text-anchor="middle">鼓励质押 SLP 换 RON</text></g>
+        <g id="ax-c2" class="h"><rect x="1020" y="360" width="700" height="200" rx="18" fill="#161a22" stroke="#83C167" stroke-width="3"/><text x="1370" y="440" font-size="36" font-weight="700" fill="#e8e6df" text-anchor="middle">取消每天最多 75 SLP 的日常任务</text><text x="1370" y="500" font-size="30" fill="#b8c0cc" text-anchor="middle">和冒险模式奖励</text></g>
+        <g id="ax-st" class="h"><rect x="760" y="640" width="400" height="120" rx="14" fill="none" stroke="#FF9F43" stroke-width="6"/><text x="960" y="720" font-size="54" font-weight="800" fill="#FF9F43" text-anchor="middle">效果有限</text></g>
+        <!-- L5 Ronin 桥 -->
+        <path id="ax-brg" class="dr" pathLength="1" d="M560 400 Q960 220 1360 400" stroke="#FF9F43" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <text id="ax-brt" class="h" x="960" y="420" font-size="40" font-weight="700" fill="#e8e6df" text-anchor="middle">Ronin 桥 · 9 个验证者</text>
+<g id="ax-k0" class="h"><circle cx="380" cy="560" r="26" fill="none" stroke="#b8c0cc" stroke-width="8"/><path d="M380 588 L380 668 M380 640 L400 640 M380 660 L396 660" fill="none" stroke="#b8c0cc" stroke-width="8" stroke-linecap="round"/></g><g id="ax-k1" class="h"><circle cx="525" cy="560" r="26" fill="none" stroke="#b8c0cc" stroke-width="8"/><path d="M525 588 L525 668 M525 640 L545 640 M525 660 L541 660" fill="none" stroke="#b8c0cc" stroke-width="8" stroke-linecap="round"/></g><g id="ax-k2" class="h"><circle cx="670" cy="560" r="26" fill="none" stroke="#b8c0cc" stroke-width="8"/><path d="M670 588 L670 668 M670 640 L690 640 M670 660 L686 660" fill="none" stroke="#b8c0cc" stroke-width="8" stroke-linecap="round"/></g><g id="ax-k3" class="h"><circle cx="815" cy="560" r="26" fill="none" stroke="#b8c0cc" stroke-width="8"/><path d="M815 588 L815 668 M815 640 L835 640 M815 660 L831 660" fill="none" stroke="#b8c0cc" stroke-width="8" stroke-linecap="round"/></g><g id="ax-k4" class="h"><circle cx="960" cy="560" r="26" fill="none" stroke="#b8c0cc" stroke-width="8"/><path d="M960 588 L960 668 M960 640 L980 640 M960 660 L976 660" fill="none" stroke="#b8c0cc" stroke-width="8" stroke-linecap="round"/></g><g id="ax-k5" class="h"><circle cx="1105" cy="560" r="26" fill="none" stroke="#b8c0cc" stroke-width="8"/><path d="M1105 588 L1105 668 M1105 640 L1125 640 M1105 660 L1121 660" fill="none" stroke="#b8c0cc" stroke-width="8" stroke-linecap="round"/></g><g id="ax-k6" class="h"><circle cx="1250" cy="560" r="26" fill="none" stroke="#b8c0cc" stroke-width="8"/><path d="M1250 588 L1250 668 M1250 640 L1270 640 M1250 660 L1266 660" fill="none" stroke="#b8c0cc" stroke-width="8" stroke-linecap="round"/></g><g id="ax-k7" class="h"><circle cx="1395" cy="560" r="26" fill="none" stroke="#b8c0cc" stroke-width="8"/><path d="M1395 588 L1395 668 M1395 640 L1415 640 M1395 660 L1411 660" fill="none" stroke="#b8c0cc" stroke-width="8" stroke-linecap="round"/></g><g id="ax-k8" class="h"><circle cx="1540" cy="560" r="26" fill="none" stroke="#b8c0cc" stroke-width="8"/><path d="M1540 588 L1540 668 M1540 640 L1560 640 M1540 660 L1556 660" fill="none" stroke="#b8c0cc" stroke-width="8" stroke-linecap="round"/></g>
+        <text id="ax-k5t" class="h" x="960" y="760" font-size="40" font-weight="700" fill="#FC6255" text-anchor="middle">5 / 9 私钥被攻击者控制</text>
+        <text id="ax-loss" class="h" x="960" y="870" font-size="60" font-weight="800" fill="#FC6255" text-anchor="middle">约 6.25 亿美元 ETH + USDC · 2022-03</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      /*ANIM*/
+const PULSE = (s, t, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+// L0
+IN("#ax-n1", at(0, 0.03), 0.5, { x: -20 }, { x: 0 });
+PULSE("#ax-n1r", at(0, 0.12), { strokeWidth: 7 });
+ARROW("#ax-a1", at(0, 0.24), 0.7); IN("#ax-a1t", at(0, 0.3), 0.4);
+IN("#ax-n2", at(0, 0.4), 0.5, { y: -16 }, { y: 0 });
+ARROW("#ax-a2", at(0, 0.62), 0.7); IN("#ax-a2t", at(0, 0.66), 0.4);
+IN("#ax-n3", at(0, 0.78), 0.5, { x: 20 }, { x: 0 });
+PULSE("#ax-n3r", at(0, 0.9), { strokeWidth: 7 });
+// L1
+ARROW("#ax-a3", at(1, 0.05), 0.5); IN("#ax-a3t", at(1, 0.08), 0.4);
+IN("#ax-p", at(1, 0.14), 0.5); IN("#ax-pa", at(1, 0.18), 0.4);
+ARROW("#ax-a4", at(1, 0.34), 0.6);
+IN("#ax-b", at(1, 0.4), 0.5, { y: 16 }, { y: 0 });
+PULSE("#ax-br", at(1, 0.56), { strokeWidth: 7 });
+ARROW("#ax-a5", at(1, 0.72), 0.7); IN("#ax-a5t", at(1, 0.78), 0.4);
+PULSE("#ax-n1r", at(1, 0.9), { strokeWidth: 7 });
+// L2
+IN("#ax-sm", at(2, 0.0), 0.5);
+tl.to("#ax-a5, #ax-a1", { stroke: "#F0B90B", duration: 0.5 }, at(2, 0.04));
+tl.to("#ax-n1r", { stroke: "#F0B90B", strokeWidth: 8, duration: 0.5 }, at(2, 0.1));
+PULSE("#ax-n1", at(2, 0.2));
+PULSE("#ax-n1", at(2, 0.32));
+IN("#ax-gt", at(2, 0.44), 0.5, { y: 12 }, { y: 0 });
+tl.to("#ax-n3r", { strokeWidth: 10, duration: 0.5 }, at(2, 0.48));
+tl.to("#ax-br", { strokeWidth: 1.5, duration: 0.5 }, at(2, 0.48));
+tl.to("#ax-pa", { y: 18, duration: 0.8, ease: "power2.in" }, at(2, 0.55));
+tl.to("#ax-a1", { strokeWidth: 1.5, duration: 0.8 }, at(2, 0.68));
+tl.to("#ax-a1, #ax-a2, #ax-a5, #ax-a4", { stroke: "#FC6255", duration: 0.6 }, at(2, 0.74));
+IN("#ax-rv", at(2, 0.76), 0.5);
+PULSE("#ax-rv", at(2, 0.92));
+// L3
+OUT("#ax-loop", at(3, 0.0), 0.45);
+IN("#ax-t1", at(3, 0.04), 0.4); IN("#ax-src", at(3, 0.04), 0.4);
+DRAW("#ax-base1", at(3, 0.05), 0.5);
+IN("#ax-d1", at(3, 0.1), 0.3);
+tl.to("#ax-b1", { attr: { y: 330, height: 500 }, duration: 0.8, ease: "power2.out" }, at(3, 0.12));
+IN("#ax-v1", at(3, 0.18), 0.4);
+IN("#ax-d2", at(3, 0.3), 0.3);
+tl.to("#ax-b2", { attr: { y: 819, height: 11 }, duration: 0.5, ease: "power2.out" }, at(3, 0.32));
+IN("#ax-v2", at(3, 0.34), 0.4);
+IN("#ax-pct", at(3, 0.42), 0.5, { scale: 0.6, svgOrigin: "700 610" }, { scale: 1, svgOrigin: "700 610" });
+IN("#ax-t2", at(3, 0.52), 0.4);
+DRAW("#ax-base2", at(3, 0.53), 0.5);
+IN("#ax-d3", at(3, 0.58), 0.3);
+tl.to("#ax-b3", { attr: { y: 430, height: 400 }, duration: 0.8, ease: "power2.out" }, at(3, 0.6));
+IN("#ax-v3", at(3, 0.64), 0.4);
+IN("#ax-d4", at(3, 0.78), 0.3);
+tl.to("#ax-b4", { attr: { y: 638, height: 192 }, duration: 0.8, ease: "power2.out" }, at(3, 0.8));
+IN("#ax-v4", at(3, 0.84), 0.4);
+PULSE("#ax-pct", at(3, 0.94));
+// L4
+OUT("#ax-bars", at(4, 0.0), 0.4);
+IN("#ax-c1", at(4, 0.06), 0.5, { y: 20 }, { y: 0 });
+IN("#ax-c2", at(4, 0.36), 0.5, { y: 20 }, { y: 0 });
+PULSE("#ax-c2 rect", at(4, 0.6), { strokeWidth: 7 });
+IN("#ax-st", at(4, 0.8), 0.35, { scale: 1.4, svgOrigin: "960 700" }, { scale: 1, svgOrigin: "960 700" });
+// L5
+OUT("#ax-c1, #ax-c2, #ax-st", at(5, 0.0), 0.4);
+DRAW("#ax-brg", at(5, 0.04), 0.8);
+IN("#ax-brt", at(5, 0.08), 0.5);
+IN("#ax-k0", at(5, 0.140), 0.3, { y: 14 }, { y: 0 });
+IN("#ax-k1", at(5, 0.155), 0.3, { y: 14 }, { y: 0 });
+IN("#ax-k2", at(5, 0.170), 0.3, { y: 14 }, { y: 0 });
+IN("#ax-k3", at(5, 0.185), 0.3, { y: 14 }, { y: 0 });
+IN("#ax-k4", at(5, 0.200), 0.3, { y: 14 }, { y: 0 });
+IN("#ax-k5", at(5, 0.215), 0.3, { y: 14 }, { y: 0 });
+IN("#ax-k6", at(5, 0.230), 0.3, { y: 14 }, { y: 0 });
+IN("#ax-k7", at(5, 0.245), 0.3, { y: 14 }, { y: 0 });
+IN("#ax-k8", at(5, 0.260), 0.3, { y: 14 }, { y: 0 });
+[0, 2, 4, 6, 8].forEach((i, k) => tl.to("#ax-k" + i + " circle, #ax-k" + i + " path", { stroke: "#FC6255", duration: 0.3 }, at(5, 0.3) + k * 0.35));
+IN("#ax-k5t", at(5, 0.46), 0.5);
+IN("#ax-loss", at(5, 0.62), 0.6, { y: 16 }, { y: 0 });
+tl.to("#ax-loss", { y: -10, duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(5, 0.72));
+PULSE("#ax-loss", at(5, 0.8));
+tl.to("#ax-k5t", { y: -8, duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(5, 0.86));
+PULSE("#ax-brg", at(5, 0.92));
+      /*ENDANIM*/
+
+      tl.to("#ax-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["axie"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,150 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+    <!-- 场景 threat，id 前缀 th- -->
+  <div id="root" data-composition-id="threat" data-duration="66.04" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="th-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="th-all">
+        <text id="th-t" class="h" x="100" y="160" font-size="48" font-weight="700" fill="#e8e6df">威胁模型</text>
+        <text id="th-tl" class="h" x="420" y="158" font-size="30" fill="#83C167">每一行都要有测试编号或文档项</text>
+        <g id="th-hd" class="h">
+          <text x="120" y="250" font-size="28" fill="#8a8f99">编号</text>
+          <text x="290" y="250" font-size="28" fill="#8a8f99">威胁</text>
+          <text x="760" y="250" font-size="28" fill="#8a8f99">防护</text>
+          <text id="th-hdt" x="1400" y="250" font-size="28" font-weight="700" fill="#83C167">测试</text>
+          <line x1="100" y1="268" x2="1820" y2="268" stroke="#3a3f4a" stroke-width="2" />
+        </g>
+        <rect id="th-band" x="100" y="273" width="1720" height="70" rx="8" fill="#58C4DD" opacity="0" />
+        <g id="th-rows">
+        <g id="th-r0">
+          <g id="th-r0a" class="h"><text class="mono" x="120" y="318" font-size="28" fill="#c9ccd3">TH-01</text><text x="290" y="318" font-size="28" fill="#e8e6df">通胀攻击</text></g>
+          <text id="th-r0b" class="h" x="760" y="318" font-size="28" fill="#83C167">offset 6 + 种子存款</text>
+          <text id="th-r0c" class="h" x="1400" y="318" font-size="28" fill="#58C4DD">T-07 单元 · I-02 不变量</text>
+          <line id="th-r0l" class="h" x1="100" y1="345" x2="1820" y2="345" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="th-r1">
+          <g id="th-r1a" class="h"><text class="mono" x="120" y="390" font-size="28" fill="#c9ccd3">TH-02</text><text x="290" y="390" font-size="28" fill="#e8e6df">harvest 把新存款算成收益</text></g>
+          <text id="th-r1b" class="h" x="760" y="390" font-size="28" fill="#83C167">存取时同步 lastTotalAssets</text>
+          <text id="th-r1c" class="h" x="1400" y="390" font-size="28" fill="#58C4DD">T-11 单元 · I-03 不变量</text>
+          <line id="th-r1l" class="h" x1="100" y1="417" x2="1820" y2="417" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="th-r2">
+          <g id="th-r2a" class="h"><text class="mono" x="120" y="462" font-size="28" fill="#c9ccd3">TH-03</text><text x="290" y="462" font-size="28" fill="#e8e6df">策略亏损</text></g>
+          <text id="th-r2b" class="h" x="760" y="462" font-size="28" fill="#83C167">maxLossBps 暂停 · emergencyExit · 存款上限</text>
+          <text id="th-r2c" class="h" x="1400" y="462" font-size="28" fill="#58C4DD">T-14 模拟亏损</text>
+          <line id="th-r2l" class="h" x1="100" y1="489" x2="1820" y2="489" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="th-r3">
+          <g id="th-r3a" class="h"><text class="mono" x="120" y="534" font-size="28" fill="#c9ccd3">TH-04</text><text x="290" y="534" font-size="28" fill="#e8e6df">换成恶意策略</text></g>
+          <text id="th-r3b" class="h" x="760" y="534" font-size="28" fill="#83C167">时间锁 48h + 监控 CallScheduled</text>
+          <text id="th-r3c" class="h" x="1400" y="534" font-size="28" fill="#58C4DD">T-16</text>
+          <line id="th-r3l" class="h" x1="100" y1="561" x2="1820" y2="561" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="th-r4">
+          <g id="th-r4a" class="h"><text class="mono" x="120" y="606" font-size="28" fill="#c9ccd3">TH-05</text><text x="290" y="606" font-size="28" fill="#e8e6df">keeper 私钥泄露</text></g>
+          <text id="th-r4b" class="h" x="760" y="606" font-size="28" fill="#83C167">只有 harvest / rebalance，转不出资金</text>
+          <text id="th-r4c" class="h" x="1400" y="606" font-size="28" fill="#58C4DD">T-17</text>
+          <line id="th-r4l" class="h" x1="100" y1="633" x2="1820" y2="633" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="th-r5">
+          <g id="th-r5a" class="h"><text class="mono" x="120" y="678" font-size="28" fill="#c9ccd3">TH-06</text><text x="290" y="678" font-size="28" fill="#e8e6df">份额价格被当预言机</text></g>
+          <text id="th-r5b" class="h" x="760" y="678" font-size="28" fill="#83C167">集成须知 + 单块跳变监控</text>
+          <text id="th-r5c" class="h" x="1400" y="678" font-size="28" fill="#58C4DD">文档项</text>
+          <line id="th-r5l" class="h" x1="100" y1="705" x2="1820" y2="705" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="th-r6">
+          <g id="th-r6a" class="h"><text class="mono" x="120" y="750" font-size="28" fill="#c9ccd3">TH-07</text><text x="290" y="750" font-size="28" fill="#e8e6df">流动性枯竭</text></g>
+          <text id="th-r6b" class="h" x="760" y="750" font-size="28" fill="#83C167">bufferBps 闲置缓冲 + maxWithdraw</text>
+          <text id="th-r6c" class="h" x="1400" y="750" font-size="28" fill="#58C4DD">T-19</text>
+          <line id="th-r6l" class="h" x1="100" y1="777" x2="1820" y2="777" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="th-r7">
+          <g id="th-r7a" class="h"><text class="mono" x="120" y="822" font-size="28" fill="#c9ccd3">TH-08</text><text x="290" y="822" font-size="28" fill="#e8e6df">前端被篡改 / 仿站</text></g>
+          <text id="th-r7b" class="h" x="760" y="822" font-size="28" fill="#83C167">产物哈希、CSP、公示合约地址</text>
+          <text id="th-r7c" class="h" x="1400" y="822" font-size="28" fill="#58C4DD">文档：前端安全</text>
+          <line id="th-r7l" class="h" x1="100" y1="849" x2="1820" y2="849" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="th-r8">
+          <g id="th-r8a" class="h"><text class="mono" x="120" y="894" font-size="28" fill="#c9ccd3">TH-09</text><text x="290" y="894" font-size="28" fill="#e8e6df">受限地区 / 制裁地址</text></g>
+          <text id="th-r8b" class="h" x="760" y="894" font-size="28" fill="#83C167">地域提示 + 地址筛查</text>
+          <text id="th-r8c" class="h" x="1400" y="894" font-size="28" fill="#58C4DD">文档：合规</text>
+          <line id="th-r8l" class="h" x1="100" y1="921" x2="1820" y2="921" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        </g>
+        <!-- L4 练习：第十行 -->
+        <rect id="th-new" class="h" x="100" y="921" width="1720" height="68" rx="10" fill="#FF9F43" fill-opacity="0.06" stroke="#FF9F43" stroke-width="2.5" stroke-dasharray="10 6" />
+        <text id="th-n0" class="h mono" x="120" y="966" font-size="28" fill="#FF9F43">TH-10</text>
+        <text id="th-n1" class="h" x="290" y="966" font-size="28" fill="#e8e6df">业绩费设成 100% → 收益全归国库</text>
+        <text id="th-n2" class="h" x="760" y="966" font-size="28" fill="#83C167">MAX_FEE_BPS = 2000 + 时间锁</text>
+        <text id="th-n3" class="h" x="1400" y="966" font-size="28" fill="#58C4DD">setParams(2001) → revert</text>
+        <g id="th-xm" class="h">
+          <line x1="1778" y1="944" x2="1802" y2="968" stroke="#FC6255" stroke-width="5" stroke-linecap="round" />
+          <line x1="1802" y1="944" x2="1778" y2="968" stroke="#FC6255" stroke-width="5" stroke-linecap="round" />
+        </g>
+        <text id="th-ok" class="h" x="1790" y="968" font-size="34" font-weight="700" fill="#83C167" text-anchor="middle">✓</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const PULSE = (s, t, n = 1, d = 0.5, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: Math.max(d, 1.2), yoyo: true, repeat: n * 2 - 1, ease: "sine.inOut" }, t);
+      // 一行：编号+威胁 → 防护 → 测试，间隔 dt；高亮条移到该行
+      const ROW = (k, t, dt) => {
+        tl.to("#th-band", { attr: { y: 273 + 72 * k }, opacity: 0.1, duration: 0.4, ease: "power2.inOut" }, t);
+        tl.to(`#th-r${k}a`, { opacity: 1, duration: 0.45, ease: "power3.out" }, t);
+        IN(`#th-r${k}l`, t, 0.45);
+        IN(`#th-r${k}b`, t + dt, 0.45, { x: -12 }, { x: 0 });
+        IN(`#th-r${k}c`, t + 2 * dt, 0.45, { x: -12 }, { x: 0 });
+      };
+      const DIM = (ks, t) => tl.to(ks.map(k => `#th-r${k}`).join(", "), { opacity: 0.6, duration: 0.4 }, t);
+
+      // L0 表头；测试列标绿
+      IN("#th-t", at(0, 0.0), 0.5, { y: 10 }, { y: 0 });
+      IN("#th-hd", at(0, 0.2), 0.5);
+      IN("#th-tl", at(0, 0.5), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#th-hdt", at(0, 0.7), 1, 0.4, { opacity: 0.4 });
+      // 九行先以淡色占位（编号 + 威胁名），念到哪行点亮哪行
+      tl.fromTo([0,1,2,3,4,5,6,7,8].map(k => `#th-r${k}a`).join(", "), { opacity: 0 }, { opacity: 0.6, duration: 0.4, stagger: 0.12, ease: "power2.out" }, at(0, 0.3));
+      // L1 TH-01 至 TH-03
+      ROW(0, at(1, 0.03), 1.8); ROW(1, at(1, 0.35), 1.8); ROW(2, at(1, 0.66), 1.8);
+      // L2 TH-04、TH-05
+      DIM([0, 1, 2], at(2, 0.0));
+      ROW(3, at(2, 0.03), 1.4); ROW(4, at(2, 0.5), 1.4);
+      PULSE("#th-r4c", at(2, 0.86), 1, 0.4, { opacity: 0.5 });
+      // L3 TH-06 至 TH-09
+      DIM([3, 4], at(3, 0.0));
+      ROW(5, at(3, 0.03), 1.3); ROW(6, at(3, 0.27), 1.3); ROW(7, at(3, 0.5), 1.3); ROW(8, at(3, 0.75), 1.3);
+      // L4 练习：补第十行，断言 revert
+      DIM([5, 6, 7, 8], at(4, 0.0));
+      tl.to("#th-band", { opacity: 0, duration: 0.3 }, at(4, 0.0));
+      IN("#th-new", at(4, 0.04), 0.5);
+      IN("#th-n0", at(4, 0.1), 0.4);
+      IN("#th-n1", at(4, 0.18), 0.5, { x: -12 }, { x: 0 });
+      IN("#th-n2", at(4, 0.42), 0.5, { x: -12 }, { x: 0 });
+      IN("#th-n3", at(4, 0.66), 0.5, { x: -12 }, { x: 0 });
+      IN("#th-xm", at(4, 0.74), 0.3, { scale: 1.5, svgOrigin: "1790 956" }, { scale: 1, svgOrigin: "1790 956" });
+      OUT("#th-xm", at(4, 0.86), 0.25);
+      IN("#th-ok", at(4, 0.88), 0.35, { scale: 1.5, svgOrigin: "1790 956" }, { scale: 1, svgOrigin: "1790 956" });
+      tl.to("#th-new", { stroke: "#83C167", duration: 0.4 }, at(4, 0.9));
+
+      tl.to("#th-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["threat"] = tl;
+    })();
+  </script>
+</template>

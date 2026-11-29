@@ -1,0 +1,232 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 resolver，id 前缀 re- -->
+  <div id="root" data-composition-id="resolver" data-duration="70.24" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="re-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="re-arR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255"/></marker>
+        <marker id="re-arP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0"/></marker>
+        <marker id="re-arG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167"/></marker>
+        <marker id="re-arO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43"/></marker>
+      </defs>
+      <g id="re-all">
+
+<text id="re-ti" class="h" x="100" y="150" font-size="48" fill="#B48EF0" font-weight="700">CredResolver：签发时把关</text>
+<text id="re-tag" class="h" x="1820" y="148" font-size="28" fill="#8a8f99" text-anchor="end">示例代码节选 · 完整版见仓库</text>
+<g id="re-c" class="h">
+<rect id="re-c-box" x="100" y="220" width="1200" height="578" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2"/>
+<text class="mono" x="124" y="263" font-size="28" fill="#58C4DD">CredResolver.sol</text>
+<line x1="100" y1="282" x2="1300" y2="282" stroke="#2a3140" stroke-width="2"/>
+<rect id="re-c-hl" x="106" y="299" width="1188" height="40" rx="6" fill="#58C4DD" fill-opacity="0.15" opacity="0"/>
+<text class="mono" x="150" y="328" font-size="28" fill="#8a8f99" text-anchor="end">1</text>
+<text class="mono" x="168" y="328" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">function</tspan> onAttest(Attestation <tspan fill="#58C4DD">calldata</tspan> a, <tspan fill="#58C4DD">uint256</tspan> value)</text>
+<text class="mono" x="150" y="368" font-size="28" fill="#8a8f99" text-anchor="end">2</text>
+<text class="mono" x="168" y="368" font-size="28" fill="#e8e6df" xml:space="preserve">    <tspan fill="#58C4DD">internal</tspan> <tspan fill="#58C4DD">override</tspan> <tspan fill="#58C4DD">returns</tspan> (<tspan fill="#58C4DD">bool</tspan>) {</text>
+<text class="mono" x="150" y="408" font-size="28" fill="#8a8f99" text-anchor="end">3</text>
+<text class="mono" x="168" y="408" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">if</tspan> (value != 0 || !isIssuer[a.attester]</text>
+<text class="mono" x="150" y="448" font-size="28" fill="#8a8f99" text-anchor="end">4</text>
+<text class="mono" x="168" y="448" font-size="28" fill="#e8e6df" xml:space="preserve">      || a.recipient == <tspan fill="#58C4DD">address</tspan>(0)) <tspan fill="#58C4DD">return</tspan> <tspan fill="#58C4DD">false</tspan>;</text>
+<text class="mono" x="150" y="488" font-size="28" fill="#8a8f99" text-anchor="end">5</text>
+<text class="mono" x="168" y="488" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">if</tspan> (a.schema == courseSchema) {</text>
+<text class="mono" x="150" y="528" font-size="28" fill="#8a8f99" text-anchor="end">6</text>
+<text class="mono" x="168" y="528" font-size="28" fill="#e8e6df" xml:space="preserve">    (, <tspan fill="#58C4DD">uint8</tspan> score, , ) = abi.decode(a.data,</text>
+<text class="mono" x="150" y="568" font-size="28" fill="#8a8f99" text-anchor="end">7</text>
+<text class="mono" x="168" y="568" font-size="28" fill="#e8e6df" xml:space="preserve">        (<tspan fill="#58C4DD">string</tspan>, <tspan fill="#58C4DD">uint8</tspan>, <tspan fill="#58C4DD">uint64</tspan>, <tspan fill="#58C4DD">bytes32</tspan>));</text>
+<text class="mono" x="150" y="608" font-size="28" fill="#8a8f99" text-anchor="end">8</text>
+<text class="mono" x="168" y="608" font-size="28" fill="#e8e6df" xml:space="preserve">    <tspan fill="#58C4DD">if</tspan> (score &gt; 100) <tspan fill="#58C4DD">return</tspan> <tspan fill="#58C4DD">false</tspan>;</text>
+<text class="mono" x="150" y="648" font-size="28" fill="#8a8f99" text-anchor="end">9</text>
+<text class="mono" x="168" y="648" font-size="28" fill="#e8e6df" xml:space="preserve">    <tspan fill="#58C4DD">if</tspan> (score &gt;= 60) badge.mintFor(a.recipient, a.uid);</text>
+<text class="mono" x="150" y="688" font-size="28" fill="#8a8f99" text-anchor="end">10</text>
+<text class="mono" x="168" y="688" font-size="28" fill="#e8e6df" xml:space="preserve">  }</text>
+<text class="mono" x="150" y="728" font-size="28" fill="#8a8f99" text-anchor="end">11</text>
+<text class="mono" x="168" y="728" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">return</tspan> <tspan fill="#58C4DD">true</tspan>;</text>
+<text class="mono" x="150" y="768" font-size="28" fill="#8a8f99" text-anchor="end">12</text>
+<text class="mono" x="168" y="768" font-size="28" fill="#e8e6df" xml:space="preserve">}</text>
+</g>
+<g id="re-v" class="h">
+<rect id="re-v-box" x="100" y="826" width="1200" height="154" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2"/>
+<rect id="re-v-hl" x="106" y="841" width="1188" height="40" rx="6" fill="#58C4DD" fill-opacity="0.15" opacity="0"/>
+<text class="mono" x="150" y="870" font-size="28" fill="#8a8f99" text-anchor="end">1</text>
+<text class="mono" x="168" y="870" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">function</tspan> onRevoke(...) <tspan fill="#58C4DD">internal</tspan> <tspan fill="#58C4DD">override</tspan> <tspan fill="#58C4DD">returns</tspan> (<tspan fill="#58C4DD">bool</tspan>) {</text>
+<text class="mono" x="150" y="910" font-size="28" fill="#8a8f99" text-anchor="end">2</text>
+<text class="mono" x="168" y="910" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">if</tspan> (a.schema == courseSchema) badge.burnFor(a.uid);</text>
+<text class="mono" x="150" y="950" font-size="28" fill="#8a8f99" text-anchor="end">3</text>
+<text class="mono" x="168" y="950" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">return</tspan> <tspan fill="#58C4DD">true</tspan>; }</text>
+</g>
+<g id="re-r0" class="h">
+  <rect id="re-eas" x="1400" y="260" width="400" height="90" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
+  <text x="1600" y="318" font-size="32" fill="#e8e6df" text-anchor="middle">EAS 合约</text>
+  <path d="M1600 352 L1600 452" stroke="#e8e6df" stroke-width="3" marker-end="url(#re-arr)"/>
+  <text x="1622" y="414" font-size="28" fill="#e8e6df">只有它能调用</text>
+  <rect id="re-hk" x="1400" y="462" width="400" height="90" rx="14" fill="#161a22" stroke="#B48EF0" stroke-width="3"/>
+  <text class="mono" x="1600" y="518" font-size="28" fill="#B48EF0" text-anchor="middle">onAttest / onRevoke</text>
+</g>
+<g id="re-r1" class="h">
+  <path d="M1600 554 L1600 632" stroke="#FC6255" stroke-width="3" marker-end="url(#re-arR)"/>
+  <rect id="re-rf" x="1400" y="642" width="400" height="80" rx="12" fill="#FC6255" fill-opacity="0.1" stroke="#FC6255" stroke-width="3"/>
+  <text class="mono" x="1600" y="692" font-size="30" fill="#FC6255" text-anchor="middle">return false</text>
+  <text x="1600" y="790" font-size="30" fill="#e8e6df" text-anchor="middle">凭证整条不写入</text>
+</g>
+<text id="re-l2a" class="h" x="1600" y="640" font-size="30" fill="#FC6255" text-anchor="middle">成绩 &gt; 100 → <tspan class="mono" font-family="JetBrains Mono, SF Mono, Menlo, monospace">false</tspan></text>
+<g id="re-rc" class="h"><rect id="re-rcr" x="1420" y="760" width="380" height="90" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/><text x="1548" y="816" font-size="30" fill="#e8e6df">收款人</text></g>
+<g id="re-bdm"><g id="re-bd" class="h">
+  <circle id="re-bdc" cx="1480" cy="805" r="34" fill="#83C167" fill-opacity="0.2" stroke="#83C167" stroke-width="3"/>
+  <rect x="1468" y="800" width="24" height="18" rx="3" fill="#83C167"/><path d="M1472 800 v-6 a8 8 0 0 1 16 0 v6" fill="none" stroke="#83C167" stroke-width="3"/>
+</g></g>
+<text id="re-l2b" class="h" x="1600" y="920" font-size="30" fill="#83C167" text-anchor="middle">≥ 60 分 → 铸徽章（示例）</text>
+<text id="re-l2c" class="h" x="1600" y="920" font-size="30" fill="#FC6255" text-anchor="middle">撤销 → 按 UID 销毁徽章</text>
+<g id="re-f" class="h">
+  <rect id="re-fr" x="1350" y="250" width="480" height="190" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
+  <text x="1380" y="306" font-size="30" fill="#58C4DD" font-weight="700">schema UID =</text>
+  <text id="re-f2" class="h" x="1380" y="358" font-size="28" fill="#e8e6df">f( 格式字符串,</text>
+  <text id="re-f3" class="h" x="1400" y="406" font-size="28" fill="#e8e6df"><tspan fill="#B48EF0">Resolver 地址</tspan>, 可撤销 )</text>
+</g>
+<g id="re-s1" class="h"><rect id="re-s1r" x="1350" y="500" width="480" height="80" rx="12" fill="#161a22" stroke="#B48EF0" stroke-width="2.5"/><text x="1380" y="552" font-size="30" fill="#e8e6df">① 部署 Resolver</text></g>
+<path id="re-a1" class="dr h" pathLength="1" d="M1590 582 L1590 634" stroke="#e8e6df" stroke-width="3" marker-end="url(#re-arr)"/>
+<g id="re-s2" class="h"><rect x="1350" y="640" width="480" height="80" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="1380" y="692" font-size="30" fill="#e8e6df">② 用它的地址注册 schema</text></g>
+<path id="re-a2" class="dr h" pathLength="1" d="M1590 722 L1590 774" stroke="#e8e6df" stroke-width="3" marker-end="url(#re-arr)"/>
+<g id="re-s3" class="h"><rect id="re-s3r" x="1350" y="780" width="480" height="80" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="1380" y="832" font-size="28" fill="#e8e6df">③ <tspan class="mono" font-family="JetBrains Mono, SF Mono, Menlo, monospace">setCourseSchema(uid)</tspan></text></g>
+<g id="re-ex" class="h"><rect id="re-exr" x="1350" y="250" width="480" height="700" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="3"/>
+<text x="1380" y="316" font-size="34" fill="#F0B90B" font-weight="700">练习：一年后失效</text>
+</g>
+<g id="re-e0" class="h"><text x="1380" y="390" font-size="28" fill="#8a8f99">签发时</text>
+<text class="mono" x="1380" y="440" font-size="28" fill="#e8e6df">expirationTime =</text></g>
+<text id="re-e0b" class="h" x="1400" y="490" font-size="28" fill="#F0B90B">签发时刻 + 365 天</text>
+<g id="re-e1" class="h"><text x="1380" y="580" font-size="28" fill="#8a8f99">Resolver 加检查</text>
+<text x="1380" y="630" font-size="28" fill="#FC6255">过期时间为 0 → 拒绝</text>
+<text x="1380" y="680" font-size="28" fill="#FC6255">&gt; 400 天 → 拒绝</text></g>
+<text id="re-e2" class="h" x="1380" y="780" font-size="28" fill="#83C167">防止忘了设过期</text>
+<g id="re-k0" class="h">
+  <rect id="re-A" x="1360" y="250" width="200" height="80" rx="12" fill="#161a22" stroke="#FF9F43" stroke-width="3"/>
+  <text x="1460" y="302" font-size="30" fill="#e8e6df" text-anchor="middle">签发方 A</text>
+  <rect id="re-sf" x="1640" y="250" width="180" height="80" rx="12" fill="#161a22" stroke="#B48EF0" stroke-width="3"/>
+  <text x="1730" y="302" font-size="30" fill="#e8e6df" text-anchor="middle">Safe 多签</text>
+</g>
+<path id="re-ka" class="dr h" pathLength="1" d="M1636 290 L1570 290" stroke="#B48EF0" stroke-width="3" marker-end="url(#re-arP)"/>
+<text id="re-kl" class="h mono" x="1590" y="384" font-size="28" fill="#B48EF0" text-anchor="middle">setIssuer(A, false)</text>
+<g id="re-cd" class="h">
+  <rect x="1360" y="430" width="460" height="230" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
+  <text x="1390" y="486" font-size="30" fill="#e8e6df">A 签过的凭证</text>
+  <circle cx="1780" cy="474" r="18" fill="none" stroke="#FF9F43" stroke-width="3"/>
+  <rect id="re-btn" x="1390" y="574" width="150" height="56" rx="10" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/>
+  <text x="1465" y="612" font-size="28" fill="#e8e6df" text-anchor="middle">撤销</text>
+</g>
+<text id="re-k1" class="h" x="1390" y="762" font-size="30" fill="#e8e6df">管理员来撤销</text>
+<path id="re-x1" class="dr" pathLength="1" d="M1744 736 L1784 776 M1784 736 L1744 776" fill="none" stroke="#FC6255" stroke-width="5" stroke-linecap="round"/>
+<text id="re-k2" class="h" x="1390" y="850" font-size="30" fill="#e8e6df">A 的地址来撤销</text>
+<path id="re-v2" class="dr" pathLength="1" d="M1748 838 L1760 850 L1782 824" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round"/>
+<text id="re-k3" class="h" x="1590" y="950" font-size="30" fill="#FF9F43" text-anchor="middle">地址在 KMS · 不是个人钱包</text>
+
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      const COL = (s, t, c, d = 0.3) => tl.to(s, { fill: c, duration: d }, t);
+      const STK = (s, t, c, d = 0.3) => tl.to(s, { stroke: c, duration: d }, t);
+      const S = (i, dt) => L[i][0] + dt;
+      const HL = (p, a, b, t, c = "#58C4DD") => { const [y0, lh] = PAN[p]; tl.to("#" + p + "-hl", { attr: { y: y0 + (a - 1) * lh, height: (b - a + 1) * lh }, fill: c, opacity: 1, duration: 0.35, ease: "power2.inOut" }, t); };
+      const HLOFF = (p, t) => tl.to("#" + p + "-hl", { opacity: 0, duration: 0.3 }, t);
+      const PULSE = (s, t, v = { strokeWidth: 6 }) => tl.to(s, { ...v, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const FOCUS = []; const F = (sel, t) => FOCUS.push([t, sel]);
+      const FILL = () => {
+        const iv = tl.getChildren(true, true, false).map(c => [c.startTime(), c.startTime() + c.totalDuration()]).sort((a, b) => a[0] - b[0]);
+        let cur = 0; const gaps = [];
+        for (const [s, e] of iv) { if (s - cur > 1.8) gaps.push([cur, s]); cur = Math.max(cur, e); }
+        if (C.d - 0.5 - cur > 1.8) gaps.push([cur, C.d - 0.5]);
+        for (const [a, b] of gaps) {
+          const f = FOCUS.filter(x => x[0] <= a + 0.05).pop(); if (!f) continue;
+          const el = document.querySelector(f[1]); const bw = parseFloat(el && el.getAttribute("stroke-width")) || 2.5;
+          const n = 2 * Math.ceil((b - a - 0.1) / 2.6), seg = (b - a - 0.1) / n;
+          const sc = (el && el.getAttribute("stroke")) || "#58C4DD";
+          for (let k = 0; k < n; k++) tl.to(f[1], { strokeWidth: k % 2 ? bw : bw + 4, filter: k % 2 ? "drop-shadow(0px 0px 0px " + sc + ")" : "drop-shadow(0px 0px 14px " + sc + ")", duration: seg, ease: "sine.inOut" }, a + 0.05 + k * seg);
+        }
+      };
+      const PAN = {"re-c": [299, 40], "re-v": [841, 40]};
+
+IN("#re-ti", at(0, 0.0), 0.5, { y: 12 }, { y: 0 }); IN("#re-tag", at(0, 0.05), 0.5);
+IN("#re-c", at(0, 0.08), 0.6, { y: 20 }, { y: 0 });
+HL("re-c", 1, 2, at(0, 0.3));
+IN("#re-r0", at(0, 0.5), 0.6, { x: 20 }, { x: 0 });
+PULSE("#re-eas", at(0, 0.75)); F("#re-hk", at(0, 0.85));
+// L1
+HL("re-c", 3, 4, S(1, 0.1));
+IN("#re-r1", at(1, 0.35), 0.5, { y: -12 }, { y: 0 });
+PULSE("#re-rf", at(1, 0.7)); F("#re-rf", at(1, 0.8));
+// L2
+OUT("#re-r1", S(2, 0), 0.35);
+HL("re-c", 5, 7, S(2, 0.45));
+HL("re-c", 8, 8, at(2, 0.2));
+IN("#re-l2a", at(2, 0.22), 0.4);
+OUT("#re-l2a", at(2, 0.42), 0.3);
+HL("re-c", 9, 9, at(2, 0.4), "#83C167");
+IN("#re-rc", at(2, 0.45), 0.4);
+IN("#re-bd", at(2, 0.47), 0.3);
+tl.fromTo("#re-bdm", { y: -205, x: 120 }, { y: 0, x: 0, duration: 0.9, ease: "power2.inOut", immediateRender: false }, at(2, 0.47));
+IN("#re-l2b", at(2, 0.55), 0.4);
+F("#re-bdc", at(2, 0.6));
+IN("#re-v", at(2, 0.68), 0.5, { y: 16 }, { y: 0 });
+HLOFF("re-c", at(2, 0.7));
+HL("re-v", 2, 2, at(2, 0.74), "#FC6255");
+OUT("#re-l2b", at(2, 0.74), 0.3);
+STK("#re-bdc", at(2, 0.8), "#FC6255"); OUT("#re-bd", at(2, 0.86), 0.5);
+IN("#re-l2c", at(2, 0.84), 0.4);
+F("#re-rcr", at(2, 0.9));
+// L3
+OUT("#re-r0, #re-rc, #re-l2c", S(3, 0), 0.35);
+HLOFF("re-v", S(3, 0));
+IN("#re-f", S(3, 0.45), 0.6, { y: 16 }, { y: 0 });
+IN("#re-f2", at(3, 0.18), 0.4); IN("#re-f3", at(3, 0.3), 0.4); PULSE("#re-fr", at(3, 0.42));
+IN("#re-s1", at(3, 0.55), 0.4, { x: 16 }, { x: 0 }); PULSE("#re-s1r", at(3, 0.6));
+ARROW("#re-a1", at(3, 0.68), 0.4);
+IN("#re-s2", at(3, 0.72), 0.4, { x: 16 }, { x: 0 });
+ARROW("#re-a2", at(3, 0.84), 0.4);
+IN("#re-s3", at(3, 0.87), 0.4, { x: 16 }, { x: 0 });
+F("#re-s3r", at(3, 0.9));
+// L4
+OUT("#re-f, #re-s1, #re-s2, #re-s3, #re-a1, #re-a2", S(4, 0), 0.35);
+HL("re-v", 1, 3, S(4, 0.4));
+IN("#re-k0", S(4, 0.45), 0.5, { y: 12 }, { y: 0 });
+ARROW("#re-ka", at(4, 0.24), 0.4); IN("#re-kl", at(4, 0.27), 0.4);
+tl.to("#re-A", { stroke: "#8a8f99", strokeDasharray: "8 6", duration: 0.4 }, at(4, 0.32));
+IN("#re-cd", at(4, 0.4), 0.5, { y: 12 }, { y: 0 });
+IN("#re-k1", at(4, 0.48), 0.4); PULSE("#re-btn", at(4, 0.5)); DRAW("#re-x1", at(4, 0.53), 0.4);
+IN("#re-k2", at(4, 0.6), 0.4); PULSE("#re-btn", at(4, 0.62), { strokeWidth: 6, stroke: "#83C167" }); DRAW("#re-v2", at(4, 0.65), 0.4);
+IN("#re-k3", at(4, 0.76), 0.5); F("#re-A", at(4, 0.8));
+// L5 exercise
+OUT("#re-k0, #re-ka, #re-kl, #re-cd, #re-k1, #re-x1, #re-k2, #re-v2, #re-k3", S(5, 0), 0.35);
+HLOFF("re-v", S(5, 0));
+IN("#re-ex", S(5, 0.45), 0.5, { y: 12 }, { y: 0 });
+IN("#re-e0", at(5, 0.12), 0.4, { x: -12 }, { x: 0 });
+IN("#re-e0b", at(5, 0.26), 0.4, { x: -12 }, { x: 0 });
+IN("#re-e1", at(5, 0.5), 0.5, { x: -12 }, { x: 0 });
+IN("#re-e2", at(5, 0.85), 0.4); PULSE("#re-exr", at(5, 0.88), { strokeWidth: 6 });
+F("#re-exr", at(5, 0.92));
+
+      FILL();
+      tl.to("#re-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["resolver"] = tl;
+    })();
+  </script>
+</template>

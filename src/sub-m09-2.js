@@ -38,7 +38,7 @@ ${art('一图看懂：RWA 代币是链上提货单，货和名册在链下', 660
 
 <h2>2. RWA 全景：哪些资产在上链，规模多大</h2>
 <p>上链的现实资产主要有五类：<strong>美国国债与货币基金</strong>（BUIDL、BENJI、USDY）、<strong>私募信贷</strong>（Maple、Centrifuge 等平台上的贷款池，风险在借款人违约和链下催收）、<strong>房地产</strong>（SPV 股权，流动性最差）、<strong>大宗商品</strong>（金库黄金的提取权）和<strong>代币化股票 / 基金</strong>（受证券法限制最多）。</p>
-<p>截至 2026-11-22，rwa.xyz 统计的链上 RWA（不含稳定币）中，能在钱包之间转移的“distributed”资产约 409 亿美元，只在链上登记、不能自由转移的“represented”资产约 4,514 亿美元，持有地址约 587 万个${cite('rwa.xyz：RWA 总览（2026-11-22）', 'https://app.rwa.xyz/')}。其中代币化美国国债约 141 亿美元、123 个产品；单个产品中，Ondo USDY 约 23.7 亿美元，BlackRock BUIDL 约 15.5 亿美元，Franklin BENJI 约 13.9 亿美元${cite('rwa.xyz：代币化美国国债（2026-11-22）', 'https://app.rwa.xyz/treasuries')}。代币化信贷的 distributed 部分约 82 亿美元${cite('rwa.xyz：代币化信贷（2026-11-22）', 'https://app.rwa.xyz/private-credit')}。同一天，稳定币总量约 2,732 亿美元，是 RWA 的六倍多。这些数字每天变化，引用时请写日期。</p>
+<p>截至 2026-11-22，rwa.xyz 统计的链上 RWA（不含稳定币）中，能在钱包之间转移的“distributed”资产约 409 亿美元，只在链上登记、不能自由转移的“represented”资产约 4,514 亿美元，持有地址约 587 万个${cite('rwa.xyz：RWA 总览（2026-11-22）', 'https://app.rwa.xyz/')}。其中代币化美国国债约 141 亿美元、123 个产品；单个产品中，Ondo USDY 约 23.7 亿美元，BlackRock BUIDL 约 15.5 亿美元，Franklin BENJI 约 13.9 亿美元${cite('rwa.xyz：代币化美国国债（2026-11-22）', 'https://app.rwa.xyz/treasuries')}。代币化信贷的 distributed 部分约 82 亿美元${cite('rwa.xyz：代币化信贷（2026-11-22）', 'https://app.rwa.xyz/private-credit')}。同一天，稳定币总量约 2,732 亿美元，是 distributed 部分的六倍多（2,732 ÷ 409 ≈ 6.7；比 represented 部分小）。这些数字每天变化，引用时请写日期：截至 2026-11-29，rwa.xyz 显示 represented 已降到约 3,046 亿美元（30 天跌约 23%），distributed 约 416 亿美元，稳定币约 2,729 亿美元，持有地址约 596 万个；represented 口径波动很大，以平台最新数据为准。</p>
 ${call('info', '<p>“represented”的规模大，不代表链上有那么多可交易资产。大部分是机构把已有的登记簿镜像到链上，持有人不能像转 USDC 那样把它转给任何人。看 RWA 数据时，先问口径：<strong>能不能在钱包之间自由转移？</strong></p>')}
 <p>三个代表产品，三种结构：</p>
 ${tbl(['产品', '结构', '关键事实'], [
@@ -132,9 +132,9 @@ ${call('info', '<p>PoR 不是审计。Chainlink 文档提醒：链下储备数�
 <p><strong>算一算（示例）：</strong>一只代币化基金按 NAV 认购，并按日计提收益。</p>
 ${steps([
   '基金总资产 100,200,000 美元，负债 0，已发行 100,000,000 份。NAV = 100,200,000 ÷ 100,000,000 = <strong>1.002 美元 / 份</strong>。',
-  '投资者用 1,000,000 USDC 认购。应得份额 = 1,000,000 ÷ 1.002 ≈ <strong>998,004 份</strong>（向下取整，零头留在基金里，对其他持有人公平）。',
+  '投资者用 1,000,000 USDC 认购。应得份额 = 1,000,000 ÷ 1.002 ≈ 998,003.99，向下取整为 <strong>998,003 份</strong>（零头留在基金里，对其他持有人公平）。',
   '另一类基金把每份固定为 1 美元，用“发新代币”的方式发收益（BUIDL 即按月发放新代币）。某投资者持有 10,000,000 份，年化收益 5%，按 365 天日计提：每天应计 10,000,000 × 5% ÷ 365 ≈ <strong>1,369.86 份</strong>，月底一次性铸给他。',
-  '如果预言机 NAV 停在 1.002 三天没更新，而真实 NAV 已经到 1.0025，每认购 100 万美元就多给约 499 份。所以认购合约必须检查 NAV 的更新时间。'
+  '如果预言机 NAV 停在 1.002 三天没更新，而真实 NAV 已经到 1.0025，每认购 100 万美元就多给 1,000,000 ÷ 1.002 − 1,000,000 ÷ 1.0025 ≈ 497.76，约 498 份。所以认购合约必须检查 NAV 的更新时间。'
 ])}
 
 <h2>6. 链上支付：商户收款、代付 Gas 与跨境结算</h2>
@@ -259,7 +259,7 @@ ${quiz([
   { q: 'ERC-3643 的代币在 transfer 时，身份检查主要针对谁？', o: ['发送方', '收款方', '交易的 Gas 付款人', '区块提议者'], a: 1, why: 'IdentityRegistry.isVerified 检查收款方是否登记并持有所需声明。发送方已经持有代币，只检查是否被冻结。' },
   { q: '为什么商户收款时建议用发票号派生 EIP-3009 的 nonce？', o: ['让签名更短', '降低 Gas', '同一张发票的签名只能被使用一次，防止重复扣款', '让 USDC 价格稳定'], a: 2, why: 'EIP-3009 的 nonce 是 bytes32，用过即失效。用发票号派生，同一张发票的第二次提交在合约层失败。' },
   { q: '收款方是一个处理存款逻辑的合约时，应该用哪个函数？', o: ['receiveWithAuthorization', 'transferWithAuthorization', 'approve', 'permit'], a: 0, why: 'receiveWithAuthorization 要求调用者就是收款方，防止攻击者抢先提交 transferWithAuthorization 导致钱到了但合约逻辑没执行。' },
-  { q: '一只基金 NAV 为 1.002 美元，用 1,000,000 USDC 认购，应得约多少份？', o: ['1,002,000', '1,000,000', '999,000', '998,004'], a: 3, why: '1,000,000 ÷ 1.002 ≈ 998,004，向下取整。' },
+  { q: '一只基金 NAV 为 1.002 美元，用 1,000,000 USDC 认购，应得约多少份？', o: ['1,002,000', '1,000,000', '999,000', '998,003'], a: 3, why: '1,000,000 ÷ 1.002 ≈ 998,003.99，向下取整为 998,003。' },
   { q: '关于 rwa.xyz 统计的 represented 资产，哪项说法正确？', o: ['它们和稳定币一样可以自由转账', '它们在链上登记，但不能在钱包之间自由转移', '它们是已经违约的贷款', '它们不包含任何真实资产'], a: 1, why: 'rwa.xyz 区分 distributed（可在钱包间转移）和 represented（只在链上登记）。看规模时要先看口径。' }
 ])}
 ${exercises([
@@ -413,7 +413,7 @@ ${layers('游戏常见的链层次', [
   ['limit', '应用链上的资产和 DeFi 主流动性隔离：玩家想把道具卖成 USDC，需要先跨链。'],
   ['key', '选型问题不是“哪条链最快”，而是“谁来保证这条链的安全”：独立验证者集合、L2 的欺诈证明或有效性证明，还是一个中心化排序器。']
 ], ['结算', '结算'])}
-<p>两个真实例子：Axie Infinity 的开发商 Sky Mavis 在 2021 年为它建了独立侧链 Ronin，2025-08 宣布转为以太坊 L2${cite('The Block：Ronin 将转为以太坊 L2', 'https://www.theblock.co/post/367152/ethereum-is-back-ronin-chain-to-transition-into-layer-2-citing-network-security-scalability-and-success')}，并在 2026-05-12 通过硬分叉迁移到基于 OP Stack 的 L2，用 EigenDA 做数据可用性${cite('crypto.news：Ronin L2 硬分叉完成', 'https://crypto.news/ronin-l2-hard-fork-completes-as-gaming-chain-returns/')}。Offchain Labs 支持的 Xai 在 2023-06 被宣布为基于 Arbitrum Orbit 的游戏 L3${cite('The Block：游戏 L3 Xai 将在 Arbitrum 上线', 'https://www.theblock.co/post/234647/gaming-focused-layer-3-xai-arbitrum-launch')}。从侧链转 L2 的理由之一是：付给以太坊的数据可用性费用，比用代币奖励自己的验证者更便宜，而且安全性更高。Rollup 的安全模型见 <a href="#m05-5">M04.5 Rollup 深入</a>。</p>
+<p>两个真实例子：Axie Infinity 的开发商 Sky Mavis 在 2021 年为它建了独立侧链 Ronin，2025-08 宣布转为以太坊 L2${cite('The Block：Ronin 将转为以太坊 L2', 'https://www.theblock.co/post/367152/ethereum-is-back-ronin-chain-to-transition-into-layer-2-citing-network-security-scalability-and-success')}，并在 2026-05-12 通过硬分叉迁移到基于 OP Stack 的 L2，用 EigenDA 做数据可用性${cite('crypto.news：Ronin L2 硬分叉完成', 'https://crypto.news/ronin-l2-hard-fork-completes-as-gaming-chain-returns/')}。Offchain Labs 支持的 Xai 在 2023-06 被宣布为基于 Arbitrum Orbit 的游戏 L3${cite('The Block：游戏 L3 Xai 将在 Arbitrum 上线', 'https://www.theblock.co/post/234647/gaming-focused-layer-3-xai-arbitrum-launch')}。从侧链转 L2 的理由之一是：结算到以太坊、数据交给 EigenDA 的成本，比用代币奖励自己的验证者更低，而且由以太坊结算，安全性更高（迁移于 2026-05-12 硬分叉触发、05-13 宣布完成；L2BEAT 把它归为 OP Stack Optimium，以官方为准）。Rollup 的安全模型见 <a href="#m05-5">M04.5 Rollup 深入</a>。</p>
 
 <h2>5. P2E 经济：Axie Infinity 的兴衰</h2>
 ${mm('P2E 经济的循环：谁在付钱', `
@@ -537,7 +537,7 @@ ${beginner(`<p><strong>凭证 / 证明（Attestation）</strong>：某个签发�
 <p><strong>EAS（以太坊证明服务，Ethereum Attestation Service）</strong>：一套开源合约，提供两件事：登记凭证格式的 SchemaRegistry，和签发、撤销凭证的 EAS 合约。</p>
 <p><strong>Schema</strong>：凭证的数据格式，例如 <code>string courseId, uint8 score</code>。每个 schema 注册后得到一个唯一的 UID。</p>
 <p><strong>Resolver（解析器合约）</strong>：注册 schema 时可以指定的合约。每次有人用这个 schema 签发或撤销凭证，EAS 都会先调用它；它返回 false，签发就失败。</p>
-<p><strong>灵魂绑定代币（Soulbound Token，SBT）</strong>：不能转让的 NFT。ERC-5192 规定了最小接口：<code>locked(tokenId)</code> 返回 true 表示不可转让。</p>
+<p><strong>灵魂绑定代币（Soulbound Token，SBT）</strong>：不能转让的 NFT。ERC-5192 规定了最小接口：<code>locked(tokenId)</code> 返回 true 表示不可转让（对存在的 tokenId；查询不存在的 tokenId 会回滚）。</p>
 <p><strong>ENS（以太坊域名服务）</strong>：把 <code>alice.eth</code> 这样的名字和地址、头像、社交账号等文本记录对应起来。</p>`)}
 ${one('这个项目让一个组织（培训机构、开源社区、DAO）把“谁完成了什么、贡献了什么”签发成 EAS 凭证；Resolver 合约在链上把关“只有登记过的签发方才能签”，并自动给收款人铸造一枚不可转让的徽章；前端把凭证和 ENS 档案拼成一个可验证的声誉主页，并用凭证决定谁能进入某个页面或调用某个合约。')}
 ${call('analogy', `<p>像一张<strong>电子毕业证 + 校徽 + 门禁卡</strong>：学校教务处（签发服务）在公共登记册（EAS）上写下“某人毕业”，登记册只接受教务处盖章的条目（Resolver）；毕业生自动收到一枚别不下来的校徽（SBT）；校友会门禁（访问控制）扫一下登记册就知道放不放行。</p>
@@ -545,7 +545,7 @@ ${call('analogy', `<p>像一张<strong>电子毕业证 + 校徽 + 门禁卡</str
 ${art('一图看懂：只有登记过的签发方能签，签完自动发一枚不可转让的徽章', 660, 326, [
   S.box(10, 36, 210, 46, { k: 'warn', icon: 'key', t: '签发方', s: '私钥在 KMS 里' }),
   S.box(10, 112, 210, 150, { k: 'info', left: 1, icon: 'doc', t: 'EAS 凭证', s: 'schema：课程成绩\nattester：签发方地址\nrecipient：0x1111…\n数据：成绩 85（示例）\n撤销与过期时间' }),
-  S.box(262, 36, 180, 226, { k: 'key', left: 1, icon: 'shield', t: 'CredResolver', s: 'EAS 写入前先问它\n① 签发方在白名单\n② 不带 ETH\n③ 成绩不超过 100\n④ 成绩达 60 才发徽章\n\n任一项为 false\n整条凭证作废', mono: 1 }),
+  S.box(262, 36, 180, 226, { k: 'key', left: 1, icon: 'shield', t: 'CredResolver', s: 'EAS 写入前先问它\n① 签发方在白名单\n② 不带 ETH\n③ 成绩不超过 100\n④ 成绩 ≥ 60 才发徽章\n\n①②③ 任一不通过\n整条凭证作废\n④ 只决定发不发徽章', mono: 1 }),
   S.box(490, 36, 160, 46, { k: 'tint', icon: 'person', t: '收款人', s: '0x1111…', mono: 1 }),
   S.box(490, 112, 160, 110, { k: 'ok', icon: 'lock', t: 'CredBadge', s: 'ERC-5192\n只能铸造和销毁\n不能转让', mono: 1 }),
   S.arrow(115, 84, 115, 110, { k: 'plain' }),
@@ -557,13 +557,13 @@ ${art('一图看懂：只有登记过的签发方能签，签完自动发一枚�
 ], [
   ['flow', '签发方签一条 EAS 凭证；EAS 先调用 Resolver 把关；通过后收款人得到一枚徽章。'],
   ['key', '信任边界在 Resolver：即使签发服务被攻破，攻击者也只能用已登记的签发方地址签发。'],
-  ['fail', 'Resolver 返回 false 或回滚，凭证不会写入，徽章也不会铸造。'],
+  ['fail', 'Resolver 返回 false 或回滚，凭证不会写入，徽章也不会铸造。成绩低于 60 不算失败：凭证照常写入，只是不铸徽章。'],
   ['limit', '凭证和徽章都公开可读，成绩姓名等隐私不要直接写进数据里。']
-], '签发方签出一条 EAS 凭证，EAS 调用 CredResolver 做四项检查，通过后 CredBadge 给收款人铸造一枚不可转让的徽章。', 'm09-6')}
+], '签发方签出一条 EAS 凭证，EAS 调用 CredResolver 做三项硬性检查，通过后凭证写入；成绩达到 60 时，CredBadge 再给收款人铸造一枚不可转让的徽章。', 'm09-6')}
 ${recall('<p>DID、可验证凭证、EAS 的基本概念和 ENS 的解析原理见 <a href="#m09-1">M14.1 链上身份</a>。ERC-721 的铸造见 <a href="#m02-50">M02.6 NFT 与代币发行</a>；“用钱包签名登录”（SIWE）见 <a href="#m07-6">M03.6 签名与登录</a>。本篇只讲把它们组装成一个可交付的项目。</p>')}
 
 <h2>1. 项目目标与验收标准</h2>
-<p>项目代号 <strong>CredBoard</strong>。部署在 Base Sepolia 测试网（EAS 在 Base 和 Base Sepolia 上是预部署合约：EAS 地址 <code>0x4200…0021</code>，SchemaRegistry 地址 <code>0x4200…0020</code>）${cite('EAS 合约仓库：部署地址', 'https://github.com/ethereum-attestation-service/eas-contracts')}；ENS 在以太坊主网（或 Sepolia）解析。</p>
+<p>项目代号 <strong>CredBoard</strong>。部署在 Base Sepolia 测试网（EAS 在 Base 和 Base Sepolia 上是预部署合约：EAS 地址 <code>0x4200…0021</code>，SchemaRegistry 地址 <code>0x4200…0020</code>）${cite('EAS 合约仓库：部署地址', 'https://github.com/ethereum-attestation-service/eas-contracts')}；ENS 在以太坊主网（或 Sepolia）解析。截至 2026-11-29：ENS Labs 在 2026-02-06 宣布放弃自建 Namechain L2，ENSv2 已于 2026-10-27 在以太坊主网上线；老 .eth 名字照常可用，升级自愿、没有截止日期。解析请用 viem 等库自带的函数并保持最新版本，以 ENS 官方文档为准${cite('The Block：ENS Labs 放弃 Namechain，ENSv2 改在以太坊主网部署', 'https://www.theblock.co/post/388932/ens-labs-scraps-namechain-l2-shifts-ensv2-fully-ethereum-mainnet')}。</p>
 ${tbl(['类别', '验收标准（示例）'], [
   ['功能', '组织管理员能登记 / 移除签发方；签发方能对单个或批量（≤ 100 条）地址签发“课程完成”和“贡献”两种凭证；签发方能撤销；Resolver 拒绝非登记签发方的凭证'],
   ['徽章', '成绩 ≥ 60 的课程凭证自动铸造一枚 ERC-5192 灵魂绑定徽章；凭证被撤销时徽章同步销毁；任何转让都回滚'],
@@ -625,8 +625,9 @@ sequenceDiagram
   A->>D: 插入请求 唯一键防重复
   A-->>O: 202 已受理 返回 requestId
   W->>D: 取待处理任务 加锁
-  W->>K: 签名 attest 交易
-  W->>E: attest schema recipient data
+  W->>K: 签名 attest 交易 不发送
+  W->>D: 先写 txHash nonce 状态 SUBMITTED
+  W->>E: 广播已签名的 attest 交易
   E->>R: onAttest 校验签发方与数据
   R->>B: 成绩达标则 mintFor recipient uid
   R-->>E: 返回 true
@@ -635,7 +636,7 @@ sequenceDiagram
 `, [
   ['flow', 'API 只入库并立即返回 202，上链由 Worker 异步完成，所以签发 API 的延迟和链上拥堵无关。'],
   ['key', 'Resolver 在 EAS 内部同步执行：它返回 false 或回滚，整条凭证都不会被写入，徽章也不会铸造。'],
-  ['fail', 'Worker 发出交易后崩溃：重启后先按 nonce 和 txHash 查询链上结果，再决定是否重发，否则可能重复签发。'],
+  ['fail', 'Worker 发出交易后崩溃：因为广播前已把 txHash 和 nonce 写进数据库，重启后先按 txHash 查回执；查不到就等待，或用同一 nonce 加价替换，绝不换新 nonce 再发一笔，否则会重复签发。'],
   ['risk', '数据库唯一键是幂等的第一道防线；链上无法阻止同一签发方对同一地址签两条相同凭证。']
 ])}
 ${mm('凭证生命周期', `
@@ -833,7 +834,7 @@ return (true, "");
 ${call('warn', '<p>只检查“凭证存在”是最常见的漏洞：任何人都能用任意 schema 签发凭证。验证时必须同时检查 <strong>schema、接收人、签发方、撤销时间、过期时间</strong>五项，少一项就能被绕过。<code>isAttestationValid(uid)</code> 只说明 UID 存在，不检查其他四项。</p>')}
 
 <h3>7.4 签发 Worker：幂等上链</h3>
-<p>EAS SDK 基于 ethers v6。新版 SDK 的 <code>attest()</code> 先构造交易，调用 <code>wait()</code> 时才发送并等待回执，返回新凭证的 UID${cite('EAS SDK README', 'https://github.com/ethereum-attestation-service/eas-sdk')}。</p>
+<p>EAS SDK 基于 ethers v6。新版 SDK 的 <code>attest()</code> 先构造交易，调用 <code>wait()</code> 时才发送并等待回执，返回新凭证的 UID${cite('EAS SDK README', 'https://github.com/ethereum-attestation-service/eas-sdk')}。所以如果直接用 <code>attest().wait()</code>，txHash 要等交易确认后才拿得到；Worker 在等待确认时崩溃，库里没有 txHash，重启会再发一笔。下面的写法先签名、把 txHash 和 nonce 写库，再广播（要求 KMS Signer 实现 <code>signTransaction</code>）。</p>
 ${code('TYPESCRIPT', `
 import { EAS, SchemaEncoder, NO_EXPIRATION, ZERO_BYTES32 } from '@ethereum-attestation-service/eas-sdk'
 import { ethers } from 'ethers'
@@ -847,11 +848,17 @@ const enc = new SchemaEncoder('string courseId,uint8 score,uint64 completedAt,by
 export async function processOne() {
   const job = await db.claimNext()                 // SELECT ... FOR UPDATE SKIP LOCKED
   if (!job) return
-  if (job.txHash) {                                // 崩溃恢复：先查链上，不要重发
+  if (job.txHash) {                                // 崩溃恢复：库里已有 txHash，只查链上，绝不新发
     const rc = await provider.getTransactionReceipt(job.txHash)
-    if (rc?.status === 1) return db.confirmFromReceipt(job.id, rc)
+    if (rc?.status === 1) return db.confirmFromReceipt(job.id, rc)   // 从 Attested 事件解析 UID
+    if (rc?.status === 0) return db.fail(job.id, 'reverted', true)
+    // rc === null：仍在内存池或已被丢弃。重播同一笔已签名交易，下一轮再查；
+    // 需要加价时用同一 nonce 签替换交易并更新 txHash，绝不换新 nonce 再发
+    await provider.broadcastTransaction(job.rawTx).catch(() => {})  // 已在池中会报错，忽略
+    return db.retryLater(job.id)
   }
-  eas.connect(await kmsSigner(job.issuer, provider))
+  const signer = await kmsSigner(job.issuer, provider)
+  eas.connect(signer)
   const f = job.payload
   const data = enc.encodeData([
     { name: 'courseId', value: f.courseId, type: 'string' },
@@ -859,13 +866,24 @@ export async function processOne() {
     { name: 'completedAt', value: BigInt(f.completedAt), type: 'uint64' },
     { name: 'evidenceHash', value: ethers.keccak256(ethers.concat([job.evidenceSalt, ethers.toUtf8Bytes(f.evidenceJson)])), type: 'bytes32' },
   ])
+  let submitted = false
   try {
-    const tx = await eas.attest({ schema: job.schemaUid,
-      data: { recipient: job.recipient, expirationTime: NO_EXPIRATION, revocable: true, refUID: ZERO_BYTES32, data } })
-    const uid = await tx.wait(2)                   // 发送并等 2 个确认，返回凭证 UID
-    await db.confirm(job.id, { uid, txHash: tx.receipt!.hash })
+    // 1. 只构造并签名，不发送（估算 Gas 时 Resolver 拒绝会在这里报错）
+    const req = await eas.contract.attest.populateTransaction({ schema: job.schemaUid,
+      data: { recipient: job.recipient, expirationTime: NO_EXPIRATION, revocable: true, refUID: ZERO_BYTES32, data, value: 0n } })
+    const txReq = await signer.populateTransaction(req)        // 填好 nonce、Gas、chainId
+    const rawTx = await signer.signTransaction(txReq)
+    const txHash = ethers.keccak256(rawTx)
+    // 2. 先落库（状态 SUBMITTED），再广播：之后任何时候崩溃，重启都能查到 txHash
+    await db.markSubmitted(job.id, { txHash, nonce: txReq.nonce, rawTx })
+    submitted = true
+    await provider.broadcastTransaction(rawTx)
+    const rc = await provider.waitForTransaction(txHash, 2)    // 等 2 个确认
+    if (rc?.status === 1) await db.confirmFromReceipt(job.id, rc)
+    else if (rc?.status === 0) await db.fail(job.id, 'reverted', true)
   } catch (e: any) {
-    // Resolver 拒绝属于永久失败，不自动重试；网络错误回到队列
+    if (submitted) return                          // 已落库：交给下一轮的恢复分支查链上，不重发
+    // 签名前失败：Resolver 拒绝属于永久失败，不自动重试；网络错误回到队列
     await db.fail(job.id, String(e?.message).slice(0, 500), /InvalidAttestation/.test(String(e?.message)))
   }
 }
@@ -896,12 +914,16 @@ export async function loadProfile(addr: string, schemaIds: string[], trusted: st
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ query, variables: { r: address, s: schemaIds } }),
   }).then(r => r.json())
-  // 3. 只采信可信签发方（比较前统一大小写）
-  const items = res.data.attestations.filter((a: any) => trusted.includes(getAddress(a.attester)))
+  // 3. 只采信可信签发方（两边都用 getAddress 统一大小写），并去掉已过期的凭证（GraphQL 没按过期过滤）
+  const now = Math.floor(Date.now() / 1000)
+  const trustedSet = trusted.map((t) => getAddress(t))
+  const items = res.data.attestations
+    .filter((a: any) => a.expirationTime === 0 || a.expirationTime > now)
+    .filter((a: any) => trustedSet.includes(getAddress(a.attester)))
   return { address, ens, attestations: items }
 }
 `)}
-<p>EAS 浏览器为各条链提供 GraphQL 接口（例如 base-sepolia.easscan.org/graphql），可以按 recipient、schemaId、revoked 过滤。档案页可以用它起步，但 7.3 的访问控制必须直接读合约。</p>
+<p>EAS 浏览器为各条链提供 GraphQL 接口（例如 base-sepolia.easscan.org/graphql），可以按 recipient、schemaId、revoked 过滤，但上面的查询没有按过期时间过滤，所以代码里再筛一遍。档案页可以用它起步，但 7.3 的访问控制必须直接读合约。</p>
 
 <h3>7.6 页面访问控制（Next.js Route Handler）</h3>
 <p><code>app/api/gate/route.ts</code> 做三步：① 从 SIWE 会话取出已登录地址（未登录返回 401）；② 用 viem 的 <code>readContract</code> 调用 <code>CredGate.check(session.address, uid)</code>；③ 通过返回 200 和 <code>{ allowed: true }</code>，否则返回 403 和失败原因。地址只取自会话，绝不取自请求参数。</p>
@@ -923,7 +945,7 @@ ${steps([
   '<strong>环境：</strong>local（anvil + 本地 EAS 部署）→ staging（Base Sepolia，测试 schema）→ production（Base 主网，正式 schema）。三套环境的 schema UID、合约地址、签发方地址分开配置。',
   '<strong>部署顺序：</strong>预测 Resolver 地址 → 部署 CredBadge → 部署 CredResolver（owner = Safe 多签）→ 用 SchemaRegistry 注册两条 schema → <code>setCourseSchema</code> → 部署 CredGate → Safe 提案 <code>setIssuer</code>。全部写成 forge script，地址输出到 deployments/&lt;chain&gt;.json。',
   '<strong>CI/CD：</strong>每个 PR 跑 forge test、slither、前端单测；合并到 main 部署 staging；打 tag 后人工审批部署 production。合约部署后在区块浏览器验证源码。',
-  '<strong>密钥：</strong>管理员权限只在 Safe 多签（2/3 或 3/5）；签发方私钥在 KMS，Worker 的云身份只有“签名”权限；轮换签发方时先登记新地址、再移除旧地址（旧地址保留用于撤销）。企业密钥体系见 <a href="#m03-8">M08.9 企业钱包系统设计</a>。',
+  '<strong>密钥：</strong>管理员权限只在 Safe 多签（2/3 或 3/5）；签发方私钥在 KMS，Worker 的云身份只有“签名”权限；轮换签发方时先登记新地址、再移除旧地址（旧地址保留用于撤销）。注意：CredGate 和档案页都按当前的 isIssuer 判断，移除旧地址后，它以前签过、未撤销的凭证在门禁和档案页会一起失效。要区分“退役”（停止新签发、老凭证仍有效，例如 Resolver 增加 retired 状态，门禁对 retired 签发方照常放行它的老凭证）和“吊销”（私钥泄露时让它签的凭证整体失效）。企业密钥体系见 <a href="#m03-8">M08.9 企业钱包系统设计</a>。',
   '<strong>配置：</strong>可信签发方列表以链上 isIssuer 为准，前端和 API 启动时读取并缓存 5 分钟（示例）。'
 ])}
 ${tbl(['指标', '含义', '告警阈值（示例）'], [
@@ -1011,7 +1033,7 @@ ${quiz([
 ])}
 ${exercises([
   ['组织想让凭证在 1 年后自动失效，学员需要重新考核。你要改哪些地方？', '<p>签发时把 expirationTime 设为签发时间 + 365 天；CredGate 和档案页已经检查过期，不用改；Resolver 可以加一条检查：课程凭证的 expirationTime 不能为 0 且不能超过 400 天，防止签发方忘记设置；徽章要么在过期后由运营批量撤销对应凭证以销毁，要么在 locked 之外增加一个“是否有效”的查询，前端据此显示灰色。</p>'],
-  ['签发 Worker 发出交易后进程被杀，数据库里状态是 SUBMITTING、有 txHash。重启后应该怎么做？', '<p>先用 txHash 查回执：成功则从回执的 Attested 事件里解析 UID，标记 CONFIRMED；失败则看错误原因，Resolver 拒绝就标 FAILED，否则回到 QUEUED；查不到回执且该 nonce 已被其他交易使用，说明交易被替换，按替换交易的结果处理；仍在内存池中则等待或加价替换。绝不能直接再发一笔新的 attest。</p>'],
+  ['签发 Worker 发出交易后进程被杀，数据库里状态是 SUBMITTED（已提交）、有 txHash。重启后应该怎么做？', '<p>先用 txHash 查回执：成功则从回执的 Attested 事件里解析 UID，标记 CONFIRMED；失败则看错误原因，Resolver 拒绝就标 FAILED，否则回到 QUEUED；查不到回执且该 nonce 已被其他交易使用，说明交易被替换，按替换交易的结果处理；仍在内存池中则等待，或用同一 nonce 加价替换。绝不能直接再发一笔新的 attest。</p>'],
   ['计算题（示例）：一次 attest（含 Resolver 和铸徽章）消耗 250,000 Gas，Base 上 Gas 价格 0.01 gwei，ETH 价格 3,000 美元。签发 10,000 条的 L2 执行费是多少？', '<p>每条 = 250,000 × 0.01 gwei = 2,500 gwei = 0.0000025 ETH ≈ 0.0075 美元。10,000 条 ≈ <strong>75 美元</strong>。另外还有 L1 数据费，随 L1 拥堵变化，要在测试网实测后留出余量。</p>']
 ])}
 ${checklist([

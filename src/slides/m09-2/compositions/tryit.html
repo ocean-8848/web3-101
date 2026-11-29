@@ -1,0 +1,145 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 tryit，id 前缀 tr- -->
+  <div id="root" data-composition-id="tryit" data-duration="57.66" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="tr-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="tr-all">
+        <text id="tr-title" class="h" x="100" y="160" font-size="48" font-weight="700" fill="#e8e6df">读一个 fid 的最近 cast</text>
+        <!-- 终端 -->
+        <g id="tr-term" class="h">
+          <rect x="100" y="220" width="900" height="550" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+          <circle cx="130" cy="248" r="8" fill="#FC6255" /><circle cx="156" cy="248" r="8" fill="#F0B90B" /><circle cx="182" cy="248" r="8" fill="#83C167" />
+        </g>
+        <rect id="tr-h0" class="h" x="110" y="620" width="880" height="40" rx="5" fill="#58C4DD" fill-opacity="0.15" />
+        <rect id="tr-h1" class="h" x="110" y="660" width="880" height="40" rx="5" fill="#58C4DD" fill-opacity="0.15" />
+        <rect id="tr-h2" class="h" x="110" y="700" width="880" height="40" rx="5" fill="#58C4DD" fill-opacity="0.15" />
+        <text id="tr-la" class="h" x="130" y="300" font-size="28" fill="#8a8f99">方式一 · 自建 Snapchain 节点</text>
+        <text id="tr-a1" class="mono h" xml:space="preserve" x="130" y="342" font-size="28" fill="#e8e6df">$ curl "http://127.0.0.1:<tspan id="tr-port">3381</tspan>/v1/castsByFid</text>
+        <text id="tr-a2" class="mono h" xml:space="preserve" x="130" y="382" font-size="28" fill="#e8e6df">    ?fid=3&amp;pageSize=5&amp;reverse=true"</text>
+        <text id="tr-lb" class="h" x="130" y="440" font-size="28" fill="#8a8f99">方式二 · Neynar 托管 API（Key 换成你的测试 Key）</text>
+        <text id="tr-b1" class="mono h" xml:space="preserve" x="130" y="482" font-size="28" fill="#e8e6df">$ curl "https://api.neynar.com/v2/farcaster</text>
+        <text id="tr-b2" class="mono h" xml:space="preserve" x="130" y="522" font-size="28" fill="#e8e6df">    /feed/user/casts/?fid=3&amp;limit=5"</text>
+        <text id="tr-b3" class="mono h" xml:space="preserve" x="130" y="562" font-size="28" fill="#e8e6df">    -H "x-api-key: &lt;YOUR_TEST_KEY&gt;"</text>
+        <text id="tr-j0" class="mono h" xml:space="preserve" x="130" y="606" font-size="28" fill="#8a8f99">{ "data": {</text>
+        <text id="tr-j1" class="mono h" xml:space="preserve" x="130" y="646" font-size="28" fill="#e8e6df">    "fid": <tspan fill="#58C4DD">3</tspan>,</text>
+        <text id="tr-j2" class="mono h" xml:space="preserve" x="130" y="686" font-size="28" fill="#e8e6df">    "timestamp": <tspan id="tr-ts" fill="#F0B90B">150000000</tspan>,</text>
+        <text id="tr-j3" class="mono h" xml:space="preserve" x="130" y="726" font-size="28" fill="#e8e6df">    "castAddBody": { "text": "…" } } }</text>
+        <text id="tr-n0" class="h" x="980" y="646" font-size="28" fill="#58C4DD" text-anchor="end">作者</text>
+        <text id="tr-n1" class="h" x="980" y="686" font-size="28" fill="#F0B90B" text-anchor="end">时间戳</text>
+        <text id="tr-n2" class="h" x="980" y="726" font-size="28" fill="#e8e6df" text-anchor="end">正文</text>
+        <!-- 计算板 -->
+        <g id="tr-calc">
+          <rect id="tr-cb" class="h" x="1080" y="220" width="740" height="780" rx="16" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+          <text id="tr-ex" class="h" x="1790" y="268" font-size="28" fill="#8a8f99" text-anchor="end">示例</text>
+          <text id="tr-e0" class="mono h" x="1760" y="330" font-size="32" fill="#F0B90B" text-anchor="end">150,000,000</text>
+          <text id="tr-e0n" class="h" x="1110" y="330" font-size="28" fill="#8a8f99">时间戳</text>
+          <text id="tr-e1" class="mono h" x="1760" y="385" font-size="32" fill="#F0B90B" text-anchor="end">+ 1,609,459,200</text>
+          <text id="tr-e1n" class="h" x="1760" y="430" font-size="28" fill="#8a8f99" text-anchor="end">2021-01-01 的 Unix 秒数</text>
+          <line id="tr-ln" class="h" x1="1110" y1="455" x2="1790" y2="455" stroke="#8a8f99" stroke-width="2" />
+          <text id="tr-e2" class="mono h" x="1760" y="510" font-size="32" font-weight="700" fill="#F0B90B" text-anchor="end">= <tspan id="tr-sum">1,759,459,200</tspan></text>
+          <text id="tr-e2n" class="h" x="1110" y="510" font-size="28" fill="#8a8f99">Unix 秒</text>
+          <text id="tr-e3" class="mono h" x="1760" y="600" font-size="32" fill="#F0B90B" text-anchor="end">÷ 31,557,600</text>
+          <text id="tr-e3n" class="h" x="1110" y="600" font-size="28" fill="#8a8f99">一年的秒数</text>
+          <text id="tr-e4" class="h" x="1760" y="680" font-size="32" fill="#F0B90B" text-anchor="end"><tspan class="mono">≈ 55.75</tspan> 年</text>
+          <text id="tr-e5" class="mono h" x="1760" y="770" font-size="32" fill="#F0B90B" text-anchor="end">1970 + 55.75</text>
+          <g id="tr-res" class="h"><rect x="1250" y="815" width="530" height="96" rx="14" fill="#2a2412" stroke="#F0B90B" stroke-width="3" /><text x="1515" y="878" font-size="40" font-weight="700" fill="#F0B90B" text-anchor="middle">≈ 2025 年 10 月</text></g>
+        </g>
+        <!-- 浏览器小卡 -->
+        <g id="tr-br" class="h">
+          <rect x="100" y="800" width="900" height="200" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2" />
+          <text x="130" y="850" font-size="28" fill="#e8e6df">OP Mainnet 浏览器 · <tspan class="mono" fill="#58C4DD">IdRegistry</tspan></text>
+        </g>
+        <g id="tr-rc" class="h"><rect x="640" y="818" width="220" height="46" rx="8" fill="#13222a" stroke="#58C4DD" stroke-width="2" /><text x="750" y="851" font-size="28" fill="#58C4DD" text-anchor="middle">Read Contract</text></g>
+        <text id="tr-cu" class="mono h" xml:space="preserve" x="130" y="950" font-size="28" fill="#e8e6df">custodyOf(3)</text>
+        <path id="tr-ca" class="dr h" pathLength="1" d="M350 940 L420 940" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#tr-arr)" />
+        <g id="tr-key" class="h"><circle cx="452" cy="940" r="12" fill="none" stroke="#F0B90B" stroke-width="3" /><line x1="464" y1="940" x2="490" y2="940" stroke="#F0B90B" stroke-width="3" /><line x1="484" y1="940" x2="484" y2="950" stroke="#F0B90B" stroke-width="3" /></g>
+        <text id="tr-ad" class="h" x="505" y="950" font-size="28" fill="#F0B90B">以 0x 开头的托管地址</text>
+        <!-- 收尾 -->
+        <g id="tr-v0" class="h"><path d="M1130 380 l16 18 l30 -36" fill="none" stroke="#83C167" stroke-width="6" stroke-linecap="round" /><text x="1200" y="392" font-size="36" fill="#e8e6df">作者 fid</text></g>
+        <g id="tr-v1" class="h"><path d="M1130 490 l16 18 l30 -36" fill="none" stroke="#83C167" stroke-width="6" stroke-linecap="round" /><text x="1200" y="502" font-size="36" fill="#e8e6df">签名密钥</text></g>
+        <g id="tr-v2" class="h"><path d="M1130 600 l16 18 l30 -36" fill="none" stroke="#83C167" stroke-width="6" stroke-linecap="round" /><text x="1200" y="612" font-size="36" fill="#e8e6df">时间</text></g>
+        <text id="tr-fin" class="h" x="1450" y="780" font-size="48" font-weight="700" fill="#83C167" text-anchor="middle">不上链，也能验证</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      const PULSE = (s, t, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const FMT = v => Math.round(v).toLocaleString("en-US");
+      // L0
+      IN("#tr-title", at(0, 0.04), 0.6, { y: 12 }, { y: 0 });
+      IN("#tr-term", at(0, 0.0) + 0.7, 0.5);
+      // L1 两种方式 + 返回字段
+      IN("#tr-la", at(0, 0.0) + 1.0, 0.4);
+      IN("#tr-a1", at(0, 0.0) + 1.3, 0.4, { x: -10 }, { x: 0 });
+      IN("#tr-a2", at(0, 0.0) + 1.6, 0.4, { x: -10 }, { x: 0 });
+      // L1 方式一：3381 端口
+      PULSE("#tr-la", at(1, 0.01));
+      tl.to("#tr-port", { fill: "#F0B90B", duration: 0.3 }, at(1, 0.1));
+      IN("#tr-j0", at(1, 0.26), 0.3);
+      IN("#tr-j1", at(1, 0.3), 0.3); IN("#tr-j2", at(1, 0.33), 0.3); IN("#tr-j3", at(1, 0.36), 0.3);
+      IN("#tr-h0", at(1, 0.44), 0.3); IN("#tr-n0", at(1, 0.44), 0.3);
+      IN("#tr-h1", at(1, 0.52), 0.3); IN("#tr-n1", at(1, 0.52), 0.3);
+      IN("#tr-h2", at(1, 0.6), 0.3); IN("#tr-n2", at(1, 0.6), 0.3);
+      IN("#tr-lb", at(1, 0.72), 0.4);
+      IN("#tr-b1", at(1, 0.78), 0.4, { x: -10 }, { x: 0 });
+      IN("#tr-b2", at(1, 0.84), 0.4, { x: -10 }, { x: 0 });
+      IN("#tr-b3", at(1, 0.9), 0.4, { x: -10 }, { x: 0 });
+      // L2 时间戳 + 纪元
+      OUT("#tr-h0, #tr-h2, #tr-n0, #tr-n2", at(2, 0.0), 0.3);
+      IN("#tr-cb", at(2, 0.02), 0.4); IN("#tr-ex", at(2, 0.06), 0.4);
+      PULSE("#tr-ts", at(2, 0.14));
+      IN("#tr-e0", at(2, 0.16), 0.4, { x: -30 }, { x: 0 }); IN("#tr-e0n", at(2, 0.2), 0.4);
+      IN("#tr-e1", at(2, 0.4), 0.4, { y: 10 }, { y: 0 });
+      IN("#tr-e1n", at(2, 0.48), 0.4);
+      DRAW("#tr-ln", at(2, 0.62), 0.4); IN("#tr-ln", at(2, 0.62), 0.1);
+      IN("#tr-e2", at(2, 0.7), 0.4); IN("#tr-e2n", at(2, 0.72), 0.4);
+      COUNT("#tr-sum", 1609459200, 1759459200, at(2, 0.7), 1.4, FMT);
+      // L3 ÷ 一年秒数 → 日期
+      IN("#tr-e3", at(3, 0.05), 0.4, { y: 10 }, { y: 0 }); IN("#tr-e3n", at(3, 0.1), 0.4);
+      IN("#tr-e4", at(3, 0.3), 0.4, { y: 10 }, { y: 0 });
+      IN("#tr-e5", at(3, 0.6), 0.4, { y: 10 }, { y: 0 });
+      IN("#tr-res", at(3, 0.76), 0.5, { scale: 0.8, svgOrigin: "1515 863" }, { scale: 1, svgOrigin: "1515 863" });
+      // L4 浏览器读 custodyOf(3)
+      IN("#tr-br", at(4, 0.04), 0.4, { y: 12 }, { y: 0 });
+      IN("#tr-rc", at(4, 0.3), 0.4);
+      IN("#tr-cu", at(4, 0.45), 0.4);
+      ARROW("#tr-ca", at(4, 0.58), 0.4);
+      IN("#tr-key", at(4, 0.66), 0.3); IN("#tr-ad", at(4, 0.7), 0.4);
+      // L5 收尾
+      OUT("#tr-calc, #tr-h1, #tr-n1", at(5, 0.0), 0.35);
+      IN("#tr-v0", at(5, 0.1), 0.35, { x: -12 }, { x: 0 });
+      IN("#tr-v1", at(5, 0.22), 0.35, { x: -12 }, { x: 0 });
+      IN("#tr-v2", at(5, 0.34), 0.35, { x: -12 }, { x: 0 });
+      IN("#tr-fin", at(5, 0.5), 0.5, { y: 12 }, { y: 0 });
+
+      tl.to("#tr-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["tryit"] = tl;
+    })();
+  </script>
+</template>

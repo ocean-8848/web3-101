@@ -6,7 +6,7 @@ addCh({ id: 'm09', nav: '更多应用赛道', title: 'M14 更多应用赛道：�
 ${meta(['说出六个应用赛道（身份、社交、存储与 DePIN、RWA 与支付、游戏、NFT 市场与 Memecoin）各自要解决的问题，以及它们依赖哪些基础设施。', '为一个应用想法判断：哪些数据必须上链，哪些放链下，信任落在谁身上。', '按本模块的顺序，做出一个“链上凭证与声誉”DApp，并能讲清它用到的每一块积木。'], '<a href="#m02">M02 智能合约开发</a>、<a href="#m13">M05 DeFi 协议</a>、<a href="#m07">M03 Web3 大前端</a>')}
 
 <h2>1. 一句话理解</h2>
-${one('学完合约（M02）和前端（M03），你已经会“造零件”。本模块回答下一个问题：这些零件能拼出什么产品？我们看六个赛道，每个赛道都拆成三层：用户看到什么、协议怎么设计、底下依赖哪些链和服务。')}
+${one('学完合约（M02）和前端（M03），你已经会“造零件”。本模块回答下一个问题：这些零件能拼出什么产品？我们看六个赛道，每个赛道都拆成三层：用户看到什么、协议怎么设计、底下依赖哪些链和服务；做完实战后，再补一篇法币出入金，看链上资金怎样进出银行体系。')}
 ${call('analogy', `<p>公链和基础设施像一座城市的道路、水和电。合约和钱包像建筑材料。应用赛道是城市里的店铺：身份是“户籍和证件”，社交是“广场和信箱”，存储是“仓库”，RWA 和支付是“银行和收银台”，游戏是“游乐场”。</p>
 <p>类比的局限：城市的店铺由政府发牌照；Web3 的大多数协议无需许可，任何人都能开店，所以“谁来背书、谁来担责”要在设计里写清楚。</p>`)}
 
@@ -68,12 +68,13 @@ ${tbl(['赛道', '核心问题', '代表协议（示例）', '上链的是什么
 <h2>4. 阅读顺序与文章关系</h2>
 ${steps([
   '<a href="#m09-1">M14.1 链上身份</a>：ENS 解析、DID 与可验证凭证、EAS 证明、灵魂绑定代币、人格证明。后面每篇都会用到“地址 + 名字 + 证明”。',
-  '<a href="#m09-2">M14.2 链上社交</a>：用 Farcaster 和 Lens 看“账户上链、内容在链下网络”的混合架构，以及 2026 年两个协议的治理变化。',
+  '<a href="#m09-2">M14.2 链上社交</a>：用 Farcaster 和 Lens 看“账户上链、内容在链下网络”的混合架构，以及 2026 年两个协议都换了主导团队：2026-01-20 Lens 的消费端产品交给 Mask Network（Avara 转为顾问），2026-01-21 Neynar 收购 Farcaster（协议、客户端与 Clanker），2026-10 Network School 又从 Neynar 收购 Farcaster（以官方公告为准）。',
   '<a href="#m09-3">M14.3 去中心化存储与 DePIN</a>：内容寻址、Filecoin 与 Arweave 的保证、数据可用性和长期存储的区别、DePIN 的单位经济。',
   '<a href="#m09-4">M14.4 RWA 与链上支付</a>：许可型代币、代币化国债、稳定币收款与结算。',
   '<a href="#m09-5">M14.5 GameFi 与链上游戏</a>：资产上链、全链游戏、游戏经济与常见崩盘方式。',
   '<a href="#m09-7">M14.6 NFT 市场、版税与 Memecoin 发行</a>：签名订单和 Seaport、版税之争、联合曲线发射台，以及买币前的检查清单。',
-  '<a href="#m09-6">M14.7 ★ 实战：链上凭证与声誉 DApp</a>：用 EAS 签发凭证，用 ENS 显示身份，把证明元数据放到 IPFS，再做一个声誉分查询前端。'
+  '<a href="#m09-6">M14.7 ★ 实战：链上凭证与声誉 DApp</a>：用 EAS 签发凭证，用 ENS 显示身份，把证明元数据放到 IPFS，再做一个声誉分查询前端。',
+  '<a href="#m09-8">M14.8 法币出入金、加密卡与机构 OTC 清算</a>：法币通道架构、稳定币一级铸造与赎回、加密卡的实时授权与事后清算、机构 OTC 的询价与结算，以及各环节的合规节点。'
 ])}
 ${call('info', '<p>M14.1–M14.3 可以按顺序读；M14.4、M14.5、M14.6 相互独立，可以按兴趣先读其中一篇。动手做 M14.7 之前，至少读完 M14.1 和 M14.3。</p>')}
 
@@ -85,6 +86,7 @@ ${call('info', '<p>M14.1–M14.3 可以按顺序读；M14.4、M14.5、M14.6 相�
   <li>为 NFT、前端或证明文件选择存储方案，并写出可用性监控。</li>
   <li>用“需求收入 / 代币排放”这类指标，评估一个 DePIN 或游戏项目的经济是否可持续。</li>
   <li>读懂一笔 Seaport 成交的签名订单，并给一个 Memecoin 做买前检查。</li>
+  <li>能说清法币出入金、加密卡和机构 OTC 清算各自的流程与合规节点。</li>
 </ul>
 <p><strong>前置知识：</strong>能读写简单的 Solidity 合约（<a href="#m02-3">M02.3 Solidity 基础 II</a>），会用 viem 或 wagmi 读写合约（<a href="#m07-3">M03.3 读合约</a>、<a href="#m07-5">M03.5 写合约</a>），理解签名登录（<a href="#m07-6">M03.6 签名与登录</a>）。</p>
 ` });
@@ -303,7 +305,7 @@ ${tbl(['方案', '怎么证明', '抗女巫强度', '隐私与排除代价'], [
   ['World ID（World / Tools for Humanity）', '专用设备 Orb 扫描虹膜，生成唯一性凭证；应用侧用零知识证明（见 <a href="#m10-1">M07.1</a>）证明“我是已验证的人”，不暴露是谁', '强：一个人只能注册一次', '采集生物特征。多国监管机构已暂停或叫停：例如肯尼亚高等法院在 2025 年 5 月裁定其须在 7 天内删除在当地收集的生物特征数据' + cite('Decrypt：肯尼亚法院命令删除生物特征数据（2025-05-06）', 'https://decrypt.co/318029/kenyan-court-orders-sam-altmans-crypto-project-delete-bi-user-data') + '；需要到线下 Orb 网点'],
   ['Human Passport（原 Gitcoin Passport）', '收集多种“戳记”（stamps）：社交账号、链上历史、手机号、证件或生物特征等，按权重算出一个分数', '中：分数可被刷，但成本随戳记数量上升', '把多个账号关联到一个地址，有关联暴露风险；没有这些账号的人分数低。2025 年 2 月被 Holonym 收购并改名' + cite('Biometric Update：Holonym 收购 Gitcoin Passport（2025-02）', 'https://www.biometricupdate.com/202502/holonym-acquires-gitcoin-passport-in-proof-of-personhood-expansion')]
 ])}
-<p>World 自称截至 2026 年 4 月已在 160 个国家验证超过 1,800 万人；同一报道列出了巴西、西班牙、葡萄牙、香港、德国、印度尼西亚、菲律宾、泰国等地的叫停或限制措施${cite('Rest of World：World 的合作与各国监管（2026-04-27）', 'https://restofworld.org/2026/sam-altman-worldcoin-zoom-tinder-partnerships/')}。工程上的结论：</p>
+<p>据 2026 年 4 月的媒体报道，World 自称已在 160 个国家验证超过 1,800 万人（同年其他媒体报道约 1,200 万人经 Orb 验证，各家统计口径不同，以官方为准）；同一报道列出了巴西、西班牙、葡萄牙、香港、德国、印度尼西亚、菲律宾、泰国等地的叫停或限制措施${cite('Rest of World：World 的合作与各国监管（2026-04-27）', 'https://restofworld.org/2026/sam-altman-worldcoin-zoom-tinder-partnerships/')}。工程上的结论：</p>
 ${steps([
   '先问“错放一个机器人的损失有多大”：小额活动用行为评分即可，一人一票的治理才值得用强人格证明。',
   '只接收“是否通过”的结果或零知识证明，不保存生物特征和原始证件；并提供替代路径，避免排除没有 Orb 网点或社交账号的人。',
@@ -402,7 +404,7 @@ ${art('一图看懂：身份和授权放链上，帖子点赞放链下', 660, 33
 <p>“用户拥有的社交图谱”需要两样东西：账户不归平台控制；数据能被任何人读取和验证。最直接的办法是全部上链，但成本太高。</p>
 <p><strong>算一算（示例）：</strong>把一条 300 字节的帖子写进以太坊 L1 合约存储。</p>
 ${steps([
-  '300 字节需要 ⌈300 ÷ 32⌉ = 10 个存储槽。每个新槽 SSTORE 约 20,000 Gas，共约 200,000 Gas。',
+  '300 字节需要 ⌈300 ÷ 32⌉ = 10 个存储槽。每个新槽 SSTORE 约 20,000 Gas，共约 200,000 Gas（从 Berlin 升级（EIP-2929）起，首次写一个未访问过的槽还要加 2,100 Gas 冷访问费，即 22,100 Gas，10 槽约 221,000 Gas、约 0.66 美元一条，量级不变）。',
   'Gas 价格 1 gwei、ETH 3,000 美元时：200,000 × 1 gwei = 0.0002 ETH ≈ 0.60 美元一条。',
   '一个日均 100 万条帖子的网络：每天约 60 万美元，还没算点赞和关注。',
   '结论：社交数据量大、单条价值低，只能把“必须全局一致且涉及安全”的少量操作上链，其余放进专门的链下网络，用签名保证真实。'
@@ -485,7 +487,7 @@ ${compare('Farcaster 与 Lens 的设计取舍', [
 ])}
 
 <h3>2026 年：两个协议都换了主人</h3>
-<p>2026 年 1 月，基础设施公司 Neynar 从 Merkle Manufactory 收购 Farcaster，范围包括协议合约、Farcaster App 和 Clanker；创始团队表示协议不会关闭，并计划向风险投资人退还约 1.8 亿美元${cite('The Block：Neynar 收购 Farcaster（2026-01-21）', 'https://www.theblock.co/news/deals/2026-01-21-haun-backed-neynar-acquires-farcaster-after-founders-pivot-to-wallet-app-386549')}。同月，Mask Network 从 Aave 方面接手 Lens 的运营管理，Aave 保留顾问角色${cite('The Block：Mask Network 接手 Lens', 'https://www.theblock.co/amp/post/386293/mask-network-takes-over-lens-protocol-with-goal-to-build-products-people-actually-use')}。2026 年 10 月，Balaji Srinivasan 的 Network School 又从 Neynar 收购 Farcaster，并要求用户接受一份“社交智能合约”式的社区规则；不接受的用户在主 App 里只能只读，他们的密钥、资金、关注者和历史帖子会迁移到另一个客户端${cite('The Block：Network School 收购 Farcaster（2026-10-15）', 'https://www.theblock.co/news/ecosystems/2026-10-15-network-school-acquires-farcaster-from-neynar-418720')}。</p>
+<p>2026 年 1 月，基础设施公司 Neynar 从 Merkle Manufactory 收购 Farcaster，范围包括协议合约、Farcaster App 和 Clanker；创始团队表示协议不会关闭，并计划向风险投资人退还约 1.8 亿美元${cite('The Block：Neynar 收购 Farcaster（2026-01-21）', 'https://www.theblock.co/news/deals/2026-01-21-haun-backed-neynar-acquires-farcaster-after-founders-pivot-to-wallet-app-386549')}。同月，Mask Network 从 Aave 方面接手 Lens 的运营管理，Aave 保留顾问角色${cite('The Block：Mask Network 接手 Lens', 'https://www.theblock.co/amp/post/386293/mask-network-takes-over-lens-protocol-with-goal-to-build-products-people-actually-use')}。2026 年 10 月，Balaji Srinivasan 的 Network School 又从 Neynar 收购 Farcaster，并要求用户接受一份“社交智能合约”式的社区规则；规则包括 AI 审核和逐步引入的人格证明，接受规则的用户会收到一枚链上 NFT；不接受的用户在主 App 里只能只读，他们的密钥、资金、关注者和历史帖子会迁移到另一个客户端。Network School 还计划把 Farcaster 改名为 Network State Protocol，协议保持开放，任何人仍可无许可地在上面开发（截至 2026-11-29，以官方公告为准）${cite('Crypto Briefing：Network School 收购 Farcaster 并计划改名 Network State Protocol（2026-10-15）', 'https://cryptobriefing.com/network-school-acquires-farcaster-network-state-protocol/')}${cite('The Block：Network School 收购 Farcaster（2026-10-15）', 'https://www.theblock.co/news/ecosystems/2026-10-15-network-school-acquires-farcaster-from-neynar-418720')}。</p>
 ${call('info', '<p>这是“用户拥有社交图谱”的一次真实检验：<strong>主 App 换了规则，账户和关注关系仍能被带到别的客户端</strong>，因为它们属于链上 fid 和链下网络，而不属于某个 App 的数据库。反过来也要看到：协议合约、主要客户端和数据服务集中在少数公司手里，规则变化对大多数用户的影响仍然很大。</p>')}
 
 <h2>5. 垃圾号、女巫与变现</h2>
@@ -641,7 +643,7 @@ stateDiagram-v2
   ['limit', '封装很耗时，Filecoin 传统交易适合冷数据，不适合频繁更新。']
 ])}
 <p>为补上“随时可取”的缺口，Filecoin Onchain Cloud 于 2026 年 3 月 26 日上线主网：用<strong>数据持有证明（Proof of Data Possession，PDP）</strong>每 24 小时在链上校验一次热数据，用 Filecoin Pay 合约按 epoch 结算，证明停止时付款自动停止${cite('Filecoin 博客：Filecoin Onchain Cloud is live on mainnet', 'https://filecoin.io/blog/filecoin-onchain-cloud-is-live-on-mainnet')}。网络规模方面，2025 年第三季度承诺容量约 3.0 EiB，利用率 36%，有效交易中的数据约 1,110 PiB${cite('Messari / Blockworks：State of Filecoin Q3 2025（2025-11-13）', 'https://app.blockworks.com/report/state-of-filecoin-q3-2025')}。这组数字说明供给远大于付费需求，后面讲 DePIN 时会再用到。</p>
-<p><strong>Arweave</strong> 走“一次付费、永久存储”。上传时一次性付 AR：一部分覆盖 200 年的存储成本，其余进入捐赠基金，用收益支付以后的存储；模型假设存储成本每年下降 0.5%，下降越快，资金能支撑越久${cite('ar.io：What is Arweave', 'https://ar.io/articles/what-is-arweave/')}。</p>
+<p><strong>Arweave</strong> 走“一次付费、永久存储”。上传时一次性付 AR：一部分覆盖 200 年的存储成本，其余以 AR 存入捐赠基金，随存储成本下降逐步释放给矿工，用于支付以后的存储（不是靠投资利息或质押收益）；模型假设存储成本每年下降 0.5%，下降越快，资金能支撑越久${cite('ar.io：What is Arweave', 'https://ar.io/articles/what-is-arweave/')}。</p>
 ${compare('三种存储方案的保证边界', [
   { name: 'IPFS', tag: '寻址与传输协议', kind: 'info', points: ['保证：拿到的内容与 CID 一致', '不保证：有人保存', '持久性靠自己或固定服务 pin', '适合：分发、去重、前端'] },
   { name: 'Filecoin', tag: '有期限的存储市场', kind: 'key', points: ['保证：SP 在合约期内持续证明数据在', '不保证：到期后仍在；传统交易不保证快速检索', '到期要续约，要监控', '适合：大规模冷存储、归档；热数据用 PDP 服务'] },
@@ -693,7 +695,7 @@ flowchart LR
   ['risk', '工作证明越弱，虚假供给越多：伪造位置的热点、自己给自己刷流量。证明机制是 DePIN 的安全核心。'],
   ['key', '看一个 DePIN 项目，第一眼看“需求方真实付费 ÷ 代币排放价值”这个比例和它的趋势，而不是硬件数量。']
 ])}
-<p>Helium 在 2023 年 4 月 18 日把网络迁移到 Solana，热点以 NFT 形式存在于 Solana 上${cite('Helium 文档：Solana 迁移', 'https://docs.helium.com/solana')}。按 Helium 官方披露，2026 年 5 月网络日均传输约 128 TB 数据，2026 年一季度日活用户约 340 万；2026 年 6 月 2 日 Helium Mobile 业务被 Noble Mobile 收购，Helium 团队转向运营商基础设施平台${cite('Helium：Network snapshot', 'https://www.helium.com/snapshot')}。这些是项目方自报数据，评估时要和链上 DC 燃烧数据交叉核对。</p>
+<p>Helium 在 2023 年 4 月 18 日把网络迁移到 Solana，热点以 NFT 形式存在于 Solana 上${cite('Helium 文档：Solana 迁移', 'https://docs.helium.com/solana')}。按 Helium 官方披露，2026 年 5 月网络日均传输约 128 TB 数据，2026 年一季度日活用户约 340 万；2026 年 6 月 2 日 Noble Mobile 收购了 Helium Mobile 面向消费者的运营商业务和客户，Helium 热点网络本身不在出售范围内，仍由 Nova Labs 运营，后者转向为运营商提供数据分流（据 Fortune、Decrypt 2026-06-02 报道，以官方为准）${cite('Helium：Network snapshot', 'https://www.helium.com/snapshot')}。这些是项目方自报数据，评估时要和链上 DC 燃烧数据交叉核对。</p>
 <p><strong>算一算（示例）：</strong>一个热点的回本周期，以及网络层面的“需求覆盖率”。数字都是假设。</p>
 ${steps([
   '设备价格 400 美元；每月代币奖励按当前币价值 12 美元；电费和网络费每月 4 美元。月净收入 = 12 − 4 = 8 美元，回本 = 400 ÷ 8 = 50 个月。',
@@ -758,7 +760,7 @@ ${terms([
   ['复制证明', 'PoRep, Proof of Replication', '证明存储提供者把数据封装成一份唯一独立副本的证明。'],
   ['时空证明', 'PoSt, Proof of Spacetime', '证明存储提供者在一段时间内持续保存数据的证明，分 WindowPoSt 和 WinningPoSt。'],
   ['数据持有证明', 'PDP, Proof of Data Possession', 'Filecoin 热存储服务使用的定期链上校验，证明数据仍可被访问。'],
-  ['存储捐赠基金', 'Storage endowment', 'Arweave 用上传费的一部分建立的基金，用收益支付未来的存储成本。'],
+  ['存储捐赠基金', 'Storage endowment', 'Arweave 用上传费的一部分（以 AR 计）建立的基金，随存储成本下降逐步释放给矿工，用于支付未来的存储成本。'],
   ['去中心化物理基础设施网络', 'DePIN', '用代币奖励个人或公司提供真实硬件服务的网络。'],
   ['覆盖证明', 'Proof of Coverage', 'Helium 用来验证热点确实在声明位置提供无线覆盖的机制。'],
   ['燃烧铸造均衡', 'Burn-and-Mint Equilibrium', '需求方燃烧代币换取服务、供给方按排放获得代币的经济模型。']

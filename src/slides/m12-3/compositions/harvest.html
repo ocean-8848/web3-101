@@ -1,0 +1,218 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 harvest，id 前缀 ha- -->
+  <div id="root" data-composition-id="harvest" data-duration="72.4" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ha-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="ha-arrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#FC6255" />
+        </marker>
+      </defs>
+      <g id="ha-all">
+        <!-- 左：代码面板 -->
+        <g id="ha-panel" class="h">
+          <rect x="70" y="200" width="920" height="800" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2" />
+          <text class="mono" x="96" y="248" font-size="28" fill="#8a8f99">YieldVault.sol</text>
+          <line x1="86" y1="268" x2="974" y2="268" stroke="#2a303b" stroke-width="2" />
+        </g>
+        <rect id="ha-hl" class="h" x="72" y="291" width="916" height="40" fill="#58C4DD" fill-opacity="0.15" />
+        <rect id="ha-hlb" class="h" x="72" y="291" width="4" height="40" fill="#58C4DD" />
+        <g id="ha-ca" class="mono h" font-size="28" fill="#e8e6df">
+          <text x="96" y="320" xml:space="preserve">function harvest() external</text>
+          <text x="96" y="361" xml:space="preserve">    onlyRole(KEEPER_ROLE) whenNotPaused {</text>
+          <text x="96" y="402" xml:space="preserve">    uint256 nowAssets = totalAssets();</text>
+          <text x="96" y="443" xml:space="preserve">    if (nowAssets &gt;= lastTotalAssets) {</text>
+          <text x="96" y="484" xml:space="preserve">        uint256 fee = (nowAssets - lastTotalAssets)</text>
+          <text x="96" y="525" xml:space="preserve">            * performanceFeeBps / 10_000;</text>
+          <text x="96" y="566" xml:space="preserve">        feeShares = fee.mulDiv(totalSupply()</text>
+          <text x="96" y="607" xml:space="preserve">            + 10 ** 6, nowAssets - fee + 1, Floor);</text>
+          <text x="96" y="648" xml:space="preserve">        _mint(treasury, feeShares);</text>
+          <text x="96" y="689" xml:space="preserve">    } else { … }</text>
+          <text x="96" y="730" xml:space="preserve">    lastTotalAssets = nowAssets;</text>
+          <text x="96" y="771" xml:space="preserve">}</text>
+        </g>
+        <g id="ha-cb" class="mono h" font-size="28" fill="#e8e6df">
+          <text x="96" y="320" xml:space="preserve">function harvest() external … {</text>
+          <text x="96" y="361" xml:space="preserve" fill="#8a8f99">    …</text>
+          <text x="96" y="402" xml:space="preserve">    } else {</text>
+          <text x="96" y="443" xml:space="preserve">        uint256 loss = lastTotalAssets - nowAssets;</text>
+          <text x="96" y="484" xml:space="preserve">        if (loss * 10_000 &gt;</text>
+          <text x="96" y="525" xml:space="preserve">            lastTotalAssets * maxLossBps)</text>
+          <text x="96" y="566" xml:space="preserve">            _pause();                  <tspan fill="#8a8f99">// TH-03</tspan></text>
+          <text x="96" y="607" xml:space="preserve">        emit Harvest(0, loss, 0, nowAssets);</text>
+          <text x="96" y="648" xml:space="preserve">    }</text>
+          <text x="96" y="689" xml:space="preserve">    lastTotalAssets = nowAssets;</text>
+          <text x="96" y="730" xml:space="preserve">}</text>
+        </g>
+
+        <!-- L0：比较两个总资产 -->
+        <text id="ha-n0" class="h" x="1070" y="470" font-size="30" fill="#e8e6df">现在总资产</text>
+        <rect id="ha-n0b" class="h" x="1260" y="440" width="440" height="44" fill="#F0B90B" fill-opacity="0.75" />
+        <text id="ha-n1" class="h" x="1070" y="560" font-size="30" fill="#e8e6df">上次结算</text>
+        <rect id="ha-n1b" class="h" x="1260" y="530" width="380" height="44" fill="#58C4DD" fill-opacity="0.6" />
+        <text id="ha-n2" class="h" x="1440" y="690" font-size="34" font-weight="700" fill="#58C4DD" text-anchor="middle">只记账 · 不移动资金</text>
+
+        <!-- L1：国库收份额，不收 USDC -->
+        <g id="ha-jar" class="h">
+          <rect x="1360" y="420" width="160" height="22" rx="6" fill="#B48EF0" fill-opacity="0.35" stroke="#B48EF0" stroke-width="3" />
+          <rect x="1340" y="442" width="200" height="200" rx="24" fill="#161a22" stroke="#B48EF0" stroke-width="3" />
+          <text x="1440" y="700" font-size="32" font-weight="700" fill="#B48EF0" text-anchor="middle">国库</text>
+        </g>
+        <g id="ha-tk" class="h">
+          <rect x="1380" y="510" width="120" height="64" rx="8" fill="#F0B90B" fill-opacity="0.2" stroke="#F0B90B" stroke-width="3" />
+          <text x="1440" y="553" font-size="30" font-weight="700" fill="#F0B90B" text-anchor="middle">份额</text>
+        </g>
+        <g id="ha-coin" class="h">
+          <circle cx="1140" cy="540" r="52" fill="none" stroke="#F0B90B" stroke-width="4" />
+          <text class="mono" x="1140" y="550" font-size="28" fill="#F0B90B" text-anchor="middle">USDC</text>
+        </g>
+        <path id="ha-coinx" class="dr h" pathLength="1" d="M1095 495 L1185 585" stroke="#FC6255" stroke-width="5" fill="none" />
+        <text id="ha-coinl" class="h" x="1140" y="650" font-size="28" fill="#FC6255" text-anchor="middle">不转 USDC</text>
+        <text id="ha-post" class="h" x="1440" y="810" font-size="32" fill="#F0B90B" text-anchor="middle">按扣费后的价格铸</text>
+
+        <!-- L2–L4：计算板 -->
+        <g id="ha-tag" class="h">
+          <rect x="1730" y="205" width="100" height="50" rx="10" fill="none" stroke="#8a8f99" stroke-width="2" />
+          <text x="1780" y="240" font-size="28" fill="#8a8f99" text-anchor="middle">示例</text>
+        </g>
+        <text id="ha-k0" class="h" x="1070" y="320" font-size="30" fill="#e8e6df">初始：<tspan class="mono" fill="#F0B90B">1,000,000 USDC · 1,000,000</tspan> 份</text>
+        <text id="ha-k1" class="h" x="1070" y="390" font-size="30" fill="#e8e6df">总资产 → <tspan class="mono" fill="#F0B90B">1,001,000</tspan></text>
+        <text id="ha-k2" class="h" x="1070" y="460" font-size="30" fill="#e8e6df">收益 = <tspan class="mono" fill="#F0B90B">1,000</tspan></text>
+        <text id="ha-k3" class="h" x="1070" y="530" font-size="30" fill="#e8e6df">业绩费 = <tspan class="mono" fill="#F0B90B">1,000 × 10% = 100 USDC</tspan></text>
+        <text id="ha-k4" class="mono h" x="1070" y="620" font-size="30" fill="#F0B90B">feeShares = 100 × 1,000,000</text>
+        <text id="ha-k5" class="mono h" x="1250" y="680" font-size="30" fill="#F0B90B">÷ (1,001,000 − 100)</text>
+        <text id="ha-k6" class="mono h" x="1070" y="750" font-size="30" fill="#F0B90B">= 100,000,000 ÷ 1,000,900</text>
+        <g id="ha-k7" class="h">
+          <rect x="1060" y="788" width="300" height="64" rx="10" fill="none" stroke="#F0B90B" stroke-width="3" />
+          <text x="1080" y="832" font-size="34" font-weight="700" fill="#F0B90B"><tspan class="mono">≈ 99.91</tspan> 份</text>
+        </g>
+        <text id="ha-m0" class="h" x="1070" y="320" font-size="30" fill="#e8e6df"><tspan class="mono" fill="#F0B90B">feeShares ≈ 99.91</tspan> 份</text>
+        <text id="ha-m1" class="h" x="1070" y="390" font-size="30" fill="#e8e6df">总份额 ≈ <tspan class="mono" fill="#F0B90B">1,000,099.91</tspan></text>
+        <text id="ha-m2" class="h" x="1070" y="460" font-size="30" fill="#e8e6df">份额价格 = <tspan class="mono" fill="#F0B90B">1,001,000 ÷ 1,000,099.91</tspan></text>
+        <text id="ha-m3" class="mono h" x="1070" y="545" font-size="40" font-weight="700" fill="#F0B90B">≈ 1.000900</text>
+        <text id="ha-m4" class="h" x="1070" y="640" font-size="28" fill="#8a8f99">周收益（示例）</text>
+        <rect id="ha-m5" class="h" x="1070" y="670" width="360" height="50" fill="#F0B90B" fill-opacity="0.8" />
+        <text id="ha-m5l" class="h" x="1450" y="707" font-size="30" fill="#e8e6df"><tspan class="mono" fill="#F0B90B">0.09%</tspan> 有业绩费</text>
+        <rect id="ha-m6" class="h" x="1070" y="750" width="400" height="50" fill="#F0B90B" fill-opacity="0.4" />
+        <text id="ha-m6l" class="h" x="1490" y="787" font-size="30" fill="#e8e6df"><tspan class="mono" fill="#F0B90B">0.10%</tspan> 无业绩费</text>
+
+        <!-- L5：亏损超阈值 → 暂停 -->
+        <text id="ha-pl" class="h" x="1280" y="700" font-size="30" fill="#F0B90B" text-anchor="end">总资产</text>
+        <rect id="ha-pb" class="h" x="1300" y="400" width="140" height="540" fill="#F0B90B" fill-opacity="0.6" />
+        <line id="ha-th" class="h" x1="1260" y1="470" x2="1520" y2="470" stroke="#FF9F43" stroke-width="4" stroke-dasharray="12 8" />
+        <text id="ha-thl" class="h" x="1540" y="481" font-size="30" font-weight="700" fill="#FF9F43">−0.5% 阈值</text>
+        <circle id="ha-lt" class="h" cx="1640" cy="760" r="40" fill="#2a303b" stroke="#FF9F43" stroke-width="3" />
+        <text id="ha-ltl" class="h" x="1700" y="772" font-size="32" font-weight="700" fill="#FF9F43">暂停</text>
+        <text id="ha-rec" class="h" x="1070" y="992" font-size="30" font-weight="700" fill="#83C167">记录并暂停 → 正常返回</text>
+
+        <!-- L6：回滚 vs 正常返回 -->
+        <text id="ha-ra" class="mono h" x="1080" y="330" font-size="30" fill="#FC6255">revert LossTooHigh()</text>
+        <circle id="ha-la" class="h" cx="1680" cy="320" r="34" fill="#FF9F43" stroke="#FF9F43" stroke-width="3" />
+        <path id="ha-undo" class="dr h" pathLength="1" d="M1640 370 C1590 440 1500 440 1460 372" stroke="#FC6255" stroke-width="5" fill="none" marker-end="url(#ha-arrr)" />
+        <text id="ha-rax" class="h" x="1080" y="450" font-size="32" font-weight="700" fill="#FC6255">✕ 熔断失效</text>
+        <text id="ha-rb" class="h" x="1080" y="580" font-size="30" fill="#83C167"><tspan class="mono">_pause()</tspan> 正常返回</text>
+        <circle id="ha-lb" class="h" cx="1680" cy="570" r="34" fill="#FF9F43" stroke="#FF9F43" stroke-width="3" />
+        <text id="ha-rbv" class="h" x="1080" y="650" font-size="32" font-weight="700" fill="#83C167">✓ 暂停保留</text>
+        <g id="ha-fee" class="h">
+          <rect x="1060" y="760" width="780" height="150" rx="14" fill="#161a22" stroke="#4a5160" stroke-width="2" />
+          <text class="mono" x="1090" y="818" font-size="30" fill="#e8e6df">MAX_FEE_BPS = 2000</text>
+          <text x="1090" y="876" font-size="30" fill="#e8e6df">最高 <tspan class="mono" fill="#F0B90B">20%</tspan> · 超过 <tspan class="mono" fill="#FC6255">FeeTooHigh</tspan></text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const HL = (i, t, n = 1, c = "#58C4DD") => {
+        tl.to("#ha-hl", { opacity: 1, attr: { y: 291 + 41 * i, height: 40 + 41 * (n - 1), fill: c }, duration: 0.4, ease: "power2.out" }, t);
+        tl.to("#ha-hlb", { opacity: 1, attr: { y: 291 + 41 * i, height: 40 + 41 * (n - 1), fill: c }, duration: 0.4, ease: "power2.out" }, t);
+      };
+
+      // L0：只比较、只记账
+      IN("#ha-panel", at(0, 0.02), 0.6);
+      IN("#ha-ca", at(0, 0.08));
+      IN(["#ha-n0", "#ha-n0b"], at(0, 0.28), 0.6);
+      tl.fromTo("#ha-n0b", { attr: { width: 0 } }, { attr: { width: 440 }, duration: 0.6, immediateRender: false }, at(0, 0.28));
+      IN(["#ha-n1", "#ha-n1b"], at(0, 0.4));
+      HL(2, at(0, 0.46), 2);
+      IN("#ha-n2", at(0, 0.72));
+
+      // L1：给国库铸份额
+      OUT(["#ha-n0", "#ha-n0b", "#ha-n1", "#ha-n1b", "#ha-n2"], at(1, 0), 0.35);
+      IN("#ha-jar", at(1, 0.06));
+      HL(6, at(1, 0.14), 3);
+      IN("#ha-tk", at(1, 0.2), 0.9, { x: 300, y: -200 }, { x: 0, y: 0 });
+      IN("#ha-coin", at(1, 0.4)); DRAW("#ha-coinx", at(1, 0.48), 0.4);
+      tl.set("#ha-coinx", { opacity: 1 }, at(1, 0.48));
+      IN("#ha-coinl", at(1, 0.52));
+      IN("#ha-post", at(1, 0.76));
+
+      // L2：业绩费
+      OUT(["#ha-jar", "#ha-tk", "#ha-coin", "#ha-coinx", "#ha-coinl", "#ha-post"], at(2, 0), 0.35);
+      IN("#ha-tag", at(2, 0.05));
+      IN("#ha-k0", at(2, 0.14)); HL(3, at(2, 0.28)); IN("#ha-k1", at(2, 0.42));
+      IN("#ha-k2", at(2, 0.62)); IN("#ha-k3", at(2, 0.8));
+      HL(4, at(2, 0.8), 2, "#F0B90B");
+      tl.to("#ha-hl", { attr: { "fill-opacity": 0.3 }, duration: 0.4, yoyo: true, repeat: 1 }, at(2, 0.93));
+
+      // L3：费换成份额
+      HL(6, at(3, 0.04), 2, "#F0B90B");
+      IN("#ha-k4", at(3, 0.08)); IN("#ha-k5", at(3, 0.34));
+      IN("#ha-k6", at(3, 0.58)); IN("#ha-k7", at(3, 0.82));
+
+      // L4：份额价格与对比
+      OUT(["#ha-k0", "#ha-k1", "#ha-k2", "#ha-k3", "#ha-k4", "#ha-k5", "#ha-k6", "#ha-k7"], at(4, 0), 0.35);
+      HL(8, at(4, 0.03), 1, "#F0B90B");
+      IN("#ha-m0", at(4, 0.05)); IN("#ha-m1", at(4, 0.16));
+      IN("#ha-m2", at(4, 0.3)); IN("#ha-m3", at(4, 0.45));
+      IN("#ha-m4", at(4, 0.6));
+      IN("#ha-m5", at(4, 0.66), 0.6, { attr: { width: 0 } }, { attr: { width: 360 } }); IN("#ha-m5l", at(4, 0.7));
+      IN("#ha-m6", at(4, 0.8), 0.6, { attr: { width: 0 } }, { attr: { width: 400 } }); IN("#ha-m6l", at(4, 0.84));
+
+      // L5：亏损分支
+      OUT(["#ha-m0", "#ha-m1", "#ha-m2", "#ha-m3", "#ha-m4", "#ha-m5", "#ha-m5l", "#ha-m6", "#ha-m6l", "#ha-tag", "#ha-ca"], at(5, 0), 0.35);
+      IN("#ha-cb", at(5, 0.04), 0.5);
+      HL(3, at(5, 0.12), 3);
+      IN(["#ha-pb", "#ha-pl"], at(5, 0.14));
+      IN(["#ha-th", "#ha-thl"], at(5, 0.26));
+      tl.to("#ha-pb", { attr: { y: 520, height: 420 }, duration: 1.2, ease: "power2.in" }, at(5, 0.36));
+      IN("#ha-lt", at(5, 0.5), 0.3);
+      tl.to("#ha-lt", { attr: { fill: "#FF9F43" }, duration: 0.3 }, at(5, 0.54));
+      IN("#ha-ltl", at(5, 0.56));
+      HL(6, at(5, 0.54), 1, "#FF9F43");
+      HL(7, at(5, 0.76), 1, "#83C167");
+      IN("#ha-rec", at(5, 0.8));
+
+      // L6：回滚会撤销暂停
+      OUT(["#ha-pb", "#ha-pl", "#ha-th", "#ha-thl", "#ha-lt", "#ha-ltl", "#ha-rec"], at(6, 0), 0.35);
+      HL(6, at(6, 0.04), 1, "#FC6255");
+      IN(["#ha-ra", "#ha-la"], at(6, 0.06));
+      ARROW("#ha-undo", at(6, 0.2), 0.6);
+      tl.to("#ha-la", { attr: { fill: "#2a303b", stroke: "#6b6f7a" }, duration: 0.4 }, at(6, 0.28));
+      IN("#ha-rax", at(6, 0.34));
+      IN(["#ha-rb", "#ha-lb"], at(6, 0.5));
+      IN("#ha-rbv", at(6, 0.6));
+      IN("#ha-fee", at(6, 0.76));
+
+      tl.to("#ha-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["harvest"] = tl;
+    })();
+  </script>
+</template>

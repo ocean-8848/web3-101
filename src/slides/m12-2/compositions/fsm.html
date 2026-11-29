@@ -1,0 +1,141 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 fsm，id 前缀 fs- -->
+  <div id="root" data-composition-id="fsm" data-duration="58.26" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="fs-mw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="fs-mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+        <marker id="fs-my" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+        <marker id="fs-mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="fs-mo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+        <marker id="fs-mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="fs-mp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker>
+        <marker id="fs-mk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a8f99" /></marker>
+      </defs>
+      <g id="fs-all">
+        <!-- 四个状态 -->
+        <g id="fs-s0" class="h"><rect id="fs-r0" x="260" y="400" width="360" height="200" rx="18" fill="#121c14" stroke="#83C167" stroke-width="3.5" /><text x="440" y="470" font-size="36" fill="#83C167" text-anchor="middle" font-weight="700">正常运行</text><text class="mono" x="440" y="512" font-size="28" fill="#8a8f99" text-anchor="middle">Active</text></g>
+        <g id="fs-s1" class="h"><rect id="fs-r1" x="800" y="400" width="360" height="200" rx="18" fill="#1f1a12" stroke="#FF9F43" stroke-width="3.5" /><text x="980" y="470" font-size="36" fill="#FF9F43" text-anchor="middle" font-weight="700">已暂停</text></g>
+        <text id="fs-p1" class="h mono" x="980" y="512" font-size="28" fill="#8a8f99" text-anchor="middle">Paused</text>
+        <text id="fs-p1b" class="h" x="980" y="512" font-size="28" fill="#FF9F43" text-anchor="middle">停：存款 · 策略操作</text>
+        <g id="fs-s2" class="h"><rect id="fs-r2" x="1340" y="400" width="360" height="200" rx="18" fill="#1f1a12" stroke="#FF9F43" stroke-width="3.5" /><text x="1520" y="470" font-size="36" fill="#FF9F43" text-anchor="middle" font-weight="700">紧急撤回</text></g>
+        <text id="fs-p2" class="h mono" x="1520" y="512" font-size="28" fill="#8a8f99" text-anchor="middle">Exited</text>
+        <text id="fs-p2b" class="h" x="1520" y="512" font-size="28" fill="#8a8f99" text-anchor="middle">闲置，无收益</text>
+        <g id="fs-s3" class="h"><rect id="fs-r3" x="1340" y="760" width="360" height="180" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="3" /><text x="1520" y="824" font-size="36" fill="#c9ccd3" text-anchor="middle" font-weight="700">退役</text><text class="mono" x="1520" y="864" font-size="28" fill="#8a8f99" text-anchor="middle">Retired</text></g>
+        <!-- 取出门 -->
+        <g id="fs-d0" class="h"><text x="430" y="578" font-size="28" fill="#83C167" text-anchor="middle">取出</text><path d="M466 566 L478 578 L502 552" fill="none" stroke="#83C167" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        <g id="fs-d1" class="h"><text x="960" y="578" font-size="28" fill="#83C167" text-anchor="middle">留：取出</text><path d="M1024 566 L1036 578 L1060 552" fill="none" stroke="#83C167" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        <g id="fs-d2" class="h"><text x="1510" y="578" font-size="28" fill="#83C167" text-anchor="middle">取出</text><path d="M1546 566 L1558 578 L1582 552" fill="none" stroke="#83C167" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        <g id="fs-d3" class="h"><text x="1510" y="914" font-size="28" fill="#83C167" text-anchor="middle">取出</text><path d="M1546 902 L1558 914 L1582 888" fill="none" stroke="#83C167" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        <!-- 起点 -->
+        <circle id="fs-st" class="h" cx="160" cy="300" r="14" fill="#e8e6df" />
+        <path id="fs-a0" class="dr h" pathLength="1" d="M174 310 L286 392" fill="none" stroke="#e8e6df" stroke-width="3.5" marker-end="url(#fs-mw)" />
+        <text id="fs-a0l" class="h" x="110" y="262" font-size="28" fill="#e8e6df">部署 + 时间锁设置策略</text>
+        <!-- Active → Paused -->
+        <path id="fs-a1" class="dr h" pathLength="1" d="M626 450 L792 450" fill="none" stroke="#83C167" stroke-width="3.5" marker-end="url(#fs-mg)" />
+        <g id="fs-a1l" class="h"><text x="710" y="496" font-size="28" fill="#83C167" text-anchor="middle">守护者</text><text class="mono" x="710" y="532" font-size="28" fill="#83C167" text-anchor="middle">pause</text></g>
+        <path id="fs-a2" class="dr h" pathLength="1" d="M520 396 Q690 300 862 392" fill="none" stroke="#FC6255" stroke-width="3.5" marker-end="url(#fs-mr)" />
+        <text id="fs-a2l" class="h" x="690" y="300" font-size="28" fill="#FC6255" text-anchor="middle">亏损 &gt; maxLossBps（示例 0.5%）自动</text>
+        <!-- Paused → Active（慢） -->
+        <path id="fs-a3" class="dr h" pathLength="1" d="M794 575 L628 575" fill="none" stroke="#FF9F43" stroke-width="3.5" marker-end="url(#fs-mo)" />
+        <g id="fs-a3l" class="h"><text x="710" y="622" font-size="28" fill="#FF9F43" text-anchor="middle">时间锁</text><text class="mono" x="710" y="658" font-size="28" fill="#FF9F43" text-anchor="middle">unpause</text></g>
+        <!-- Paused → Exited -->
+        <path id="fs-a4" class="dr h" pathLength="1" d="M1166 470 L1332 470" fill="none" stroke="#FF9F43" stroke-width="3.5" marker-end="url(#fs-mo)" />
+        <text id="fs-a4l" class="h" x="1250" y="378" font-size="28" fill="#FF9F43" text-anchor="middle">守护者 <tspan class="mono">emergencyExit</tspan></text>
+        <circle id="fs-coin" class="h" cx="1650" cy="300" r="16" fill="#F0B90B" />
+        <!-- Exited → Active -->
+        <path id="fs-a5" class="dr h" pathLength="1" d="M1390 606 L1390 700 L300 700 L300 608" fill="none" stroke="#83C167" stroke-width="3.5" marker-end="url(#fs-mg)" />
+        <text id="fs-a5l" class="h" x="845" y="746" font-size="28" fill="#83C167" text-anchor="middle">时间锁设置新策略 + <tspan class="mono">unpause</tspan></text>
+        <!-- Exited → Retired -->
+        <path id="fs-a6" class="dr h" pathLength="1" d="M1520 606 L1520 752" fill="none" stroke="#8a8f99" stroke-width="3.5" marker-end="url(#fs-mk)" />
+        <text id="fs-a6l" class="h mono" x="1540" y="690" font-size="28" fill="#8a8f99">depositCap = 0</text>
+        <!-- 反例：全冻结 -->
+        <g id="fs-fk" class="h">
+          <rect x="800" y="800" width="360" height="140" rx="18" fill="#1e1214" stroke="#FC6255" stroke-width="3" stroke-dasharray="12 8" />
+          <text x="900" y="884" font-size="36" fill="#FC6255" text-anchor="middle" font-weight="700">全冻结</text>
+          <rect x="1000" y="860" width="40" height="32" rx="5" fill="#FC6255" /><path d="M1008 860 L1008 846 A12 12 0 0 1 1032 846 L1032 860" fill="none" stroke="#FC6255" stroke-width="5" />
+          <circle cx="1070" cy="878" r="12" fill="#F0B90B" /><circle cx="1100" cy="878" r="12" fill="#F0B90B" /><circle cx="1130" cy="878" r="12" fill="#F0B90B" />
+        </g>
+        <text id="fs-fkl" class="h" x="980" y="1000" font-size="30" fill="#FF9F43" text-anchor="middle">仅当取出会放大损失才禁止 → 写进威胁模型</text>
+        <!-- 用户离开 -->
+        <g id="fs-us" class="h" fill="#8a8f99">
+          <circle cx="1740" cy="436" r="11" /><rect x="1730" y="450" width="20" height="30" rx="7" />
+          <circle cx="1780" cy="476" r="11" /><rect x="1770" y="490" width="20" height="30" rx="7" />
+          <circle cx="1760" cy="526" r="11" /><rect x="1750" y="540" width="20" height="30" rx="7" />
+        </g>
+
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 箭头：画线期间先隐藏箭头尖，画到 90% 时再挂上 marker
+      const ARROW = (s, t, d = 0.6) => {
+        document.querySelectorAll(s).forEach(el => { const m = el.getAttribute("marker-end"); if (m) { el.setAttribute("marker-end", "none"); tl.set(el, { attr: { "marker-end": m } }, t + d * 0.9); } });
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d);
+      };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const PULSE = (s, t, n = 1, d = 0.5, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: Math.max(d, 1.1), yoyo: true, repeat: n * 2 - 1, ease: "sine.inOut" }, t);
+      // 术语卡：句 i 的 f 处淡入，句 j 结束后 1 s 淡出（或在 tOut 提前淡出）
+      const TERM = (s, i, f, j, tOut) => { IN(s, at(i, f), 0.5); OUT(s, tOut !== undefined ? tOut : L[j][1] + 1, 0.4); };
+
+      // L0 四个状态；部署 → 正常运行
+      for (let i = 0; i < 4; i++) IN(`#fs-s${i}`, at(0, 0.03) + i * 0.15, 0.45, { y: 12 }, { y: 0 });
+      IN("#fs-p1, #fs-p2", at(0, 0.2), 0.4);
+      IN("#fs-st", at(0, 0.46), 0.3);
+      ARROW("#fs-a0", at(0, 0.5), 0.5);
+      IN("#fs-a0l", at(0, 0.58), 0.4);
+      PULSE("#fs-r0", at(0, 0.84), 1, 0.35, { opacity: 0.4 });
+      // L1 → 已暂停（守护者 / 亏损自动）
+      ARROW("#fs-a1", at(1, 0.04), 0.5); IN("#fs-a1l", at(1, 0.1), 0.4);
+      PULSE("#fs-r1", at(1, 0.24), 1, 0.35, { opacity: 0.4 });
+      ARROW("#fs-a2", at(1, 0.4), 0.7); IN("#fs-a2l", at(1, 0.48), 0.4);
+      PULSE("#fs-a2l", at(1, 0.78), 1, 0.35, { opacity: 0.5 });
+      // L2 恢复（慢）；紧急撤回；新策略 / 退役
+      ARROW("#fs-a3", at(2, 0.03), 1.6); IN("#fs-a3l", at(2, 0.08), 0.4);
+      ARROW("#fs-a4", at(2, 0.28), 0.5); IN("#fs-a4l", at(2, 0.31), 0.4);
+      IN("#fs-coin", at(2, 0.38), 0.2);
+      tl.to("#fs-coin", { attr: { cy: 442 }, duration: 0.6, ease: "bounce.out" }, at(2, 0.39));
+      PULSE("#fs-r2", at(2, 0.46), 1, 0.35, { opacity: 0.4 });
+      ARROW("#fs-a5", at(2, 0.58), 1.0); IN("#fs-a5l", at(2, 0.64), 0.4);
+      ARROW("#fs-a6", at(2, 0.83), 0.5); IN("#fs-a6l", at(2, 0.87), 0.4);
+      // L3 任何状态都能取出
+      for (let i = 0; i < 4; i++) IN(`#fs-d${i}`, at(3, 0.06) + i * 0.1, 0.35, { y: 8 }, { y: 0 });
+      OUT("#fs-p1", at(3, 0.54), 0.3);
+      IN("#fs-p1b", at(3, 0.56) + 0.3, 0.4);
+      PULSE("#fs-d0, #fs-d1, #fs-d2, #fs-d3", at(3, 0.86), 1, 0.35, { opacity: 0.45 });
+      // L4 反例：暂停连取出也禁止
+      IN("#fs-fk", at(4, 0.05), 0.5, { y: 12 }, { y: 0 });
+      PULSE("#fs-fk", at(4, 0.28), 1, 0.4, { opacity: 0.5 });
+      IN("#fs-fkl", at(4, 0.58), 0.5);
+      PULSE("#fs-fkl", at(4, 0.78), 1, 0.35, { opacity: 0.5 });
+      OUT("#fs-fk, #fs-fkl", at(4, 0.95), 0.5);
+      // L5 紧急撤回后：闲置无收益，用户会走
+      OUT("#fs-p2", at(5, 0.06), 0.3);
+      IN("#fs-p2b", at(5, 0.06) + 0.3, 0.4);
+      PULSE("#fs-coin", at(5, 0.3), 1, 0.35, { opacity: 0.4 });
+      IN("#fs-us", at(5, 0.46), 0.3);
+      tl.to("#fs-us", { x: 40, opacity: 0, duration: 1.4, ease: "power1.in" }, at(5, 0.62));
+
+      tl.to("#fs-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["fsm"] = tl;
+    })();
+  </script>
+</template>

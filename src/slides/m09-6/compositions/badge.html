@@ -1,0 +1,188 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 badge，id 前缀 ba- -->
+  <div id="root" data-composition-id="badge" data-duration="47.54" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ba-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="ba-arR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255"/></marker>
+        <marker id="ba-arG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167"/></marker>
+        <marker id="ba-arO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43"/></marker>
+      </defs>
+      <g id="ba-all">
+
+<text id="ba-ti" class="h" x="100" y="150" font-size="48" fill="#83C167" font-weight="700">CredBadge：灵魂绑定徽章</text>
+<text id="ba-tag" class="h" x="1820" y="148" font-size="28" fill="#8a8f99" text-anchor="end">示例代码节选</text>
+<g id="ba-cw"><g id="ba-c" class="h">
+<rect id="ba-c-box" x="100" y="220" width="1200" height="578" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2"/>
+<text class="mono" x="124" y="263" font-size="28" fill="#58C4DD">CredBadge.sol · ERC-721</text>
+<line x1="100" y1="282" x2="1300" y2="282" stroke="#2a3140" stroke-width="2"/>
+<rect id="ba-c-hl" x="106" y="299" width="1188" height="40" rx="6" fill="#58C4DD" fill-opacity="0.15" opacity="0"/>
+<text class="mono" x="150" y="328" font-size="28" fill="#8a8f99" text-anchor="end">1</text>
+<text class="mono" x="168" y="328" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">function</tspan> mintFor(<tspan fill="#58C4DD">address</tspan> to, <tspan fill="#58C4DD">bytes32</tspan> uid) <tspan fill="#58C4DD">external</tspan> {</text>
+<text class="mono" x="150" y="368" font-size="28" fill="#8a8f99" text-anchor="end">2</text>
+<text class="mono" x="168" y="368" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">require</tspan>(msg.sender == resolver);</text>
+<text class="mono" x="150" y="408" font-size="28" fill="#8a8f99" text-anchor="end">3</text>
+<text class="mono" x="168" y="408" font-size="28" fill="#e8e6df" xml:space="preserve">  tokenOfAttestation[uid] = nextId;</text>
+<text class="mono" x="150" y="448" font-size="28" fill="#8a8f99" text-anchor="end">4</text>
+<text class="mono" x="168" y="448" font-size="28" fill="#e8e6df" xml:space="preserve">  _mint(to, nextId);          <tspan fill="#8a8f99">// not _safeMint</tspan></text>
+<text class="mono" x="150" y="488" font-size="28" fill="#8a8f99" text-anchor="end">5</text>
+<text class="mono" x="168" y="488" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">emit</tspan> Locked(nextId++); }</text>
+<text class="mono" x="150" y="528" font-size="28" fill="#8a8f99" text-anchor="end">6</text>
+<text class="mono" x="168" y="528" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">function</tspan> _update(<tspan fill="#58C4DD">address</tspan> to, <tspan fill="#58C4DD">uint256</tspan> id, <tspan fill="#58C4DD">address</tspan> auth)</text>
+<text class="mono" x="150" y="568" font-size="28" fill="#8a8f99" text-anchor="end">7</text>
+<text class="mono" x="168" y="568" font-size="28" fill="#e8e6df" xml:space="preserve">    <tspan fill="#58C4DD">internal</tspan> <tspan fill="#58C4DD">override</tspan> <tspan fill="#58C4DD">returns</tspan> (<tspan fill="#58C4DD">address</tspan>) {</text>
+<text class="mono" x="150" y="608" font-size="28" fill="#8a8f99" text-anchor="end">8</text>
+<text class="mono" x="168" y="608" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">if</tspan> (_ownerOf(id) != <tspan fill="#58C4DD">address</tspan>(0) &amp;&amp; to != <tspan fill="#58C4DD">address</tspan>(0))</text>
+<text class="mono" x="150" y="648" font-size="28" fill="#8a8f99" text-anchor="end">9</text>
+<text class="mono" x="168" y="648" font-size="28" fill="#e8e6df" xml:space="preserve">      <tspan fill="#58C4DD">revert</tspan> Soulbound();</text>
+<text class="mono" x="150" y="688" font-size="28" fill="#8a8f99" text-anchor="end">10</text>
+<text class="mono" x="168" y="688" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">return</tspan> super._update(to, id, auth); }</text>
+<text class="mono" x="150" y="728" font-size="28" fill="#8a8f99" text-anchor="end">11</text>
+<text class="mono" x="168" y="728" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">function</tspan> locked(<tspan fill="#58C4DD">uint256</tspan> id) <tspan fill="#58C4DD">external</tspan> <tspan fill="#58C4DD">view</tspan> <tspan fill="#58C4DD">returns</tspan> (<tspan fill="#58C4DD">bool</tspan>)</text>
+<text class="mono" x="150" y="768" font-size="28" fill="#8a8f99" text-anchor="end">12</text>
+<text class="mono" x="168" y="768" font-size="28" fill="#e8e6df" xml:space="preserve">  { _requireOwned(id); <tspan fill="#58C4DD">return</tspan> <tspan fill="#58C4DD">true</tspan>; }</text>
+</g></g>
+<g id="ba-m" class="h">
+  <rect x="1360" y="270" width="460" height="290" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
+  <text x="1590" y="326" font-size="30" fill="#58C4DD" text-anchor="middle">凭证 UID → 徽章 ID</text>
+  <line x1="1380" y1="350" x2="1800" y2="350" stroke="#2a3140" stroke-width="2"/>
+  <text class="mono" x="1400" y="410" font-size="28" fill="#e8e6df">uidA  →  #1</text>
+  <text class="mono" x="1400" y="470" font-size="28" fill="#e8e6df">uidB  →  #2</text>
+  <text id="ba-m3" class="mono h" x="1400" y="530" font-size="28" fill="#83C167">uidC  →  #3</text>
+</g>
+<text id="ba-ml" class="h" x="1590" y="640" font-size="30" fill="#B48EF0" text-anchor="middle">只认 Resolver 调用</text>
+<g id="ba-sf" class="h">
+  <text class="mono" x="1370" y="300" font-size="30" fill="#FC6255">_safeMint</text>
+  <path d="M1460 316 L1460 354" stroke="#FC6255" stroke-width="3" marker-end="url(#ba-arR)"/>
+  <rect id="ba-ev" x="1370" y="362" width="440" height="80" rx="12" fill="#FC6255" fill-opacity="0.1" stroke="#FC6255" stroke-width="2.5"/>
+  <text x="1400" y="412" font-size="30" fill="#e8e6df">回调恶意合约</text>
+  <path d="M1740 372 q24 0 24 26 q0 22 -20 22" fill="none" stroke="#FC6255" stroke-width="4" stroke-linecap="round"/>
+  <text x="1370" y="500" font-size="30" fill="#FC6255">签发被打断</text>
+</g>
+<g id="ba-mt" class="h">
+  <text class="mono" x="1370" y="640" font-size="30" fill="#83C167">_mint</text>
+  <path d="M1470 630 L1600 630" stroke="#83C167" stroke-width="3" marker-end="url(#ba-arG)"/>
+  <circle cx="1650" cy="628" r="30" fill="#83C167" fill-opacity="0.2" stroke="#83C167" stroke-width="3"/><rect x="1639" y="624" width="22" height="17" rx="3" fill="#83C167"/><path d="M1643 624 v-6 a7 7 0 0 1 14 0 v6" fill="none" stroke="#83C167" stroke-width="3"/>
+  <text x="1700" y="640" font-size="30" fill="#83C167">到账</text>
+</g>
+<text id="ba-cm" class="h" x="700" y="880" font-size="30" fill="#e8e6df" text-anchor="middle">不用 <tspan class="mono" font-family="JetBrains Mono, SF Mono, Menlo, monospace">_safeMint</tspan>：不回调接收方</text>
+<g id="ba-t0" class="h"><rect id="ba-t0r" x="1360" y="300" width="460" height="86" rx="12" fill="#161a22" stroke="#83C167" stroke-width="2.5"/>
+<text x="1386" y="354" font-size="30" fill="#e8e6df" font-weight="700">铸造</text><text x="1476" y="354" font-size="28" fill="#e8e6df">0 → 地址</text></g>
+<path id="ba-t0m" class="dr" pathLength="1" d="M1756 343 L1768 355 L1790 329" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round"/><g id="ba-t1" class="h"><rect id="ba-t1r" x="1360" y="410" width="460" height="86" rx="12" fill="#161a22" stroke="#83C167" stroke-width="2.5"/>
+<text x="1386" y="464" font-size="30" fill="#e8e6df" font-weight="700">销毁</text><text x="1476" y="464" font-size="28" fill="#e8e6df">地址 → 0</text></g>
+<path id="ba-t1m" class="dr" pathLength="1" d="M1756 453 L1768 465 L1790 439" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round"/><g id="ba-t2" class="h"><rect id="ba-t2r" x="1360" y="520" width="460" height="86" rx="12" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/>
+<text x="1386" y="574" font-size="30" fill="#e8e6df" font-weight="700">转让</text><text x="1476" y="574" font-size="28" fill="#e8e6df">地址 → 地址</text></g>
+<path id="ba-t2m" class="dr" pathLength="1" d="M1756 547 L1788 579 M1788 547 L1756 579" fill="none" stroke="#FC6255" stroke-width="5" stroke-linecap="round"/>
+<text id="ba-tl" class="h" x="1590" y="690" font-size="30" fill="#e8e6df" text-anchor="middle">只放行铸造和销毁</text>
+<g id="ba-if" class="h">
+  <rect id="ba-ifr" x="1360" y="300" width="460" height="220" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
+  <text class="mono" x="1390" y="364" font-size="28" fill="#e8e6df">supportsInterface(</text>
+  <text class="mono" x="1420" y="410" font-size="28" fill="#58C4DD">0xb45a3c0e)</text>
+  <text class="mono" x="1390" y="470" font-size="28" fill="#83C167">→ true</text>
+</g>
+<g id="ba-lk" class="h"><text class="mono" x="1390" y="600" font-size="28" fill="#e8e6df">locked(id)</text><text class="mono" x="1600" y="600" font-size="28" fill="#83C167">→ true</text></g>
+<g id="ba-lk2" class="h"><text x="1390" y="660" font-size="28" fill="#e8e6df">不存在的编号</text><text class="mono" x="1600" y="660" font-size="28" fill="#FC6255">→ revert</text></g>
+<g id="ba-eg">
+  <g id="ba-cb" class="h"><rect id="ba-cbr" x="300" y="360" width="440" height="150" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/><text class="mono" x="520" y="446" font-size="34" fill="#83C167" text-anchor="middle">CredBadge</text></g>
+  <g id="ba-cr" class="h"><rect id="ba-crr" x="1180" y="360" width="440" height="150" rx="16" fill="#161a22" stroke="#B48EF0" stroke-width="3"/><text class="mono" x="1400" y="446" font-size="34" fill="#B48EF0" text-anchor="middle">CredResolver</text></g>
+  <path id="ba-e1" class="dr h" pathLength="1" d="M520 352 C 620 230, 1300 230, 1390 350" fill="none" stroke="#FF9F43" stroke-width="3.5" marker-end="url(#ba-arO)"/>
+  <path id="ba-e2" class="dr h" pathLength="1" d="M1400 518 C 1300 640, 620 640, 530 520" fill="none" stroke="#FF9F43" stroke-width="3.5" marker-end="url(#ba-arO)"/>
+  <text id="ba-e1l" class="h" x="960" y="222" font-size="30" fill="#FF9F43" text-anchor="middle">构造时要 Resolver 地址</text>
+  <text id="ba-e2l" class="h" x="960" y="660" font-size="30" fill="#FF9F43" text-anchor="middle">构造时要 Badge 地址</text>
+  <g id="ba-s1" class="h"><rect id="ba-s1r" x="200" y="760" width="700" height="130" rx="14" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text x="230" y="814" font-size="32" fill="#e8e6df">① 预测 Resolver 地址</text><text class="mono" x="230" y="864" font-size="28" fill="#8a8f99">CREATE2 / nonce</text></g>
+  <g id="ba-s2" class="h"><rect id="ba-s2r" x="1020" y="760" width="700" height="130" rx="14" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text x="1050" y="814" font-size="32" fill="#e8e6df">② Resolver 只能设置一次</text><text class="mono" x="1050" y="864" font-size="28" fill="#8a8f99">one-time setter</text></g>
+</g>
+
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      const COL = (s, t, c, d = 0.3) => tl.to(s, { fill: c, duration: d }, t);
+      const STK = (s, t, c, d = 0.3) => tl.to(s, { stroke: c, duration: d }, t);
+      const S = (i, dt) => L[i][0] + dt;
+      const HL = (p, a, b, t, c = "#58C4DD") => { const [y0, lh] = PAN[p]; tl.to("#" + p + "-hl", { attr: { y: y0 + (a - 1) * lh, height: (b - a + 1) * lh }, fill: c, opacity: 1, duration: 0.35, ease: "power2.inOut" }, t); };
+      const HLOFF = (p, t) => tl.to("#" + p + "-hl", { opacity: 0, duration: 0.3 }, t);
+      const PULSE = (s, t, v = { strokeWidth: 6 }) => tl.to(s, { ...v, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const FOCUS = []; const F = (sel, t) => FOCUS.push([t, sel]);
+      const FILL = () => {
+        const iv = tl.getChildren(true, true, false).map(c => [c.startTime(), c.startTime() + c.totalDuration()]).sort((a, b) => a[0] - b[0]);
+        let cur = 0; const gaps = [];
+        for (const [s, e] of iv) { if (s - cur > 1.8) gaps.push([cur, s]); cur = Math.max(cur, e); }
+        if (C.d - 0.5 - cur > 1.8) gaps.push([cur, C.d - 0.5]);
+        for (const [a, b] of gaps) {
+          const f = FOCUS.filter(x => x[0] <= a + 0.05).pop(); if (!f) continue;
+          const el = document.querySelector(f[1]); const bw = parseFloat(el && el.getAttribute("stroke-width")) || 2.5;
+          const n = 2 * Math.ceil((b - a - 0.1) / 2.6), seg = (b - a - 0.1) / n;
+          const sc = (el && el.getAttribute("stroke")) || "#58C4DD";
+          for (let k = 0; k < n; k++) tl.to(f[1], { strokeWidth: k % 2 ? bw : bw + 4, filter: k % 2 ? "drop-shadow(0px 0px 0px " + sc + ")" : "drop-shadow(0px 0px 14px " + sc + ")", duration: seg, ease: "sine.inOut" }, a + 0.05 + k * seg);
+        }
+      };
+      const PAN = {"ba-c": [299, 40]};
+
+IN("#ba-ti", at(0, 0.0), 0.5, { y: 12 }, { y: 0 }); IN("#ba-tag", at(0, 0.05), 0.5);
+IN("#ba-c", at(0, 0.06), 0.6, { y: 20 }, { y: 0 });
+HL("ba-c", 1, 3, at(0, 0.25));
+HL("ba-c", 2, 2, at(0, 0.45), "#B48EF0"); IN("#ba-ml", at(0, 0.47), 0.4);
+HL("ba-c", 3, 3, at(0, 0.72));
+IN("#ba-m", at(0, 0.72), 0.5, { x: 16 }, { x: 0 }); IN("#ba-m3", at(0, 0.9), 0.4, { x: -10 }, { x: 0 });
+F("#ba-c-box", at(0, 0.95));
+// L1
+OUT("#ba-m, #ba-ml", S(1, 0), 0.35);
+HL("ba-c", 4, 4, S(1, 0.1));
+IN("#ba-sf", S(1, 0.45), 0.5, { y: -12 }, { y: 0 });
+PULSE("#ba-ev", at(1, 0.55));
+IN("#ba-mt", at(1, 0.35), 0.5, { x: -16 }, { x: 0 });
+IN("#ba-cm", at(1, 0.15), 0.5);
+F("#ba-ev", at(1, 0.7));
+// L2
+OUT("#ba-sf, #ba-mt, #ba-cm", S(2, 0), 0.35);
+HL("ba-c", 6, 10, S(2, 0.1));
+HL("ba-c", 8, 9, at(2, 0.3), "#FC6255");
+IN("#ba-t2", at(2, 0.3), 0.4); DRAW("#ba-t2m", at(2, 0.38), 0.4);
+IN("#ba-t0", at(2, 0.72), 0.4); DRAW("#ba-t0m", at(2, 0.76), 0.4);
+IN("#ba-t1", at(2, 0.8), 0.4); DRAW("#ba-t1m", at(2, 0.84), 0.4);
+IN("#ba-tl", at(2, 0.88), 0.4);
+// L3
+OUT("#ba-t0, #ba-t1, #ba-t2, #ba-t0m, #ba-t1m, #ba-t2m, #ba-tl", S(3, 0), 0.35);
+HL("ba-c", 11, 12, S(3, 0.1));
+IN("#ba-if", S(3, 0.45), 0.5, { y: 12 }, { y: 0 });
+IN("#ba-lk", at(3, 0.42), 0.4); HL("ba-c", 12, 12, at(3, 0.7), "#FC6255"); IN("#ba-lk2", at(3, 0.72), 0.4);
+F("#ba-ifr", at(3, 0.7));
+// L4
+OUT("#ba-if, #ba-lk, #ba-lk2, #ba-cw, #ba-tag", S(4, 0), 0.4);
+IN("#ba-cb", S(4, 0.5), 0.5, { x: -20 }, { x: 0 }); IN("#ba-cr", S(4, 0.6), 0.5, { x: 20 }, { x: 0 });
+ARROW("#ba-e1", at(4, 0.2), 0.7); IN("#ba-e1l", at(4, 0.24), 0.4);
+ARROW("#ba-e2", at(4, 0.3), 0.7); IN("#ba-e2l", at(4, 0.34), 0.4);
+PULSE("#ba-cbr", at(4, 0.42)); PULSE("#ba-crr", at(4, 0.46));
+IN("#ba-s1", at(4, 0.55), 0.5, { y: 16 }, { y: 0 });
+IN("#ba-s2", at(4, 0.8), 0.5, { y: 16 }, { y: 0 });
+F("#ba-s2r", at(4, 0.9));
+
+      FILL();
+      tl.to("#ba-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["badge"] = tl;
+    })();
+  </script>
+</template>

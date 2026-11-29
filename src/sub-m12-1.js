@@ -13,7 +13,7 @@ ${call('analogy', `<p>模块实战像在驾校分别练倒车入库、坡道起�
 <h2>2. 毕业项目和模块实战有什么不同</h2>
 ${tbl(['模块', '已有的 ★ 实战项目', '毕业项目怎样复用'], [
   ['M01 区块链基础', '<a href="#m01-9">M01.9</a> / <a href="#m01-50">M01.10</a> 充值入账服务', '复用“按高度推进 + 重组回滚 + 幂等入库”的索引思路'],
-  ['M02 合约', '<a href="#m02-12">M05.9 质押挖矿协议</a>', '复用 Foundry 测试、审计清单和奖励累加器的数学'],
+  ['M05 DeFi 协议', '<a href="#m02-12">M05.9 质押挖矿协议</a>', '复用 Foundry 测试、审计清单和奖励累加器的数学（Foundry 用法见 <a href="#m02-4">M02.4</a>）'],
   ['M03 前端', '<a href="#m07-10">M03.10</a> / <a href="#m07-50">M03.11</a> DEX 兑换前端', '复用 wagmi + viem 的连接、授权、交易状态流程'],
   ['M14 应用赛道', '<a href="#m09-6">M14.7 链上凭证与声誉 DApp</a>', '选题 C 的起点'],
   ['M08 钱包', '<a href="#m03-9">M08.10</a> / <a href="#m03-50">M08.11</a> 托管钱包服务', '复用多签、密钥分级和 keeper 热钱包的管理办法'],
@@ -28,7 +28,7 @@ ${tbl(['模块', '已有的 ★ 实战项目', '毕业项目怎样复用'], [
 
 <h2>3. 三个选题</h2>
 ${compare('三个毕业选题', [
-  { name: 'A. 链上收益金库产品', tag: '默认，M15.2–M15.4 以它为例', kind: 'key', points: ['ERC-4626 金库 + 一个借贷供应策略', '前端：存入、取出、收益曲线', '索引器：份额价格历史', 'keeper：定时结算收益与再平衡', '运维：Safe 多签 + 时间锁 + 暂停', '主要用到：M02、M03、M01.8、M08.4、M02.10、M12.8'] },
+  { name: 'A. 链上收益金库产品', tag: '默认，M15.2–M15.4 以它为例', kind: 'key', points: ['ERC-4626 金库 + 一个借贷供应策略', '前端：存入、取出、收益曲线', '索引器：份额价格历史', 'keeper：定时结算收益与再平衡', '运维：Safe 多签 + 时间锁 + 暂停', '主要用到：<a href="#m02-4">M02.4</a>、<a href="#m02-8">M02.9</a>、<a href="#m02-12">M05.9</a>、<a href="#m07-5">M03.5</a>、<a href="#m01-8">M01.8</a>、<a href="#m03-4">M08.4</a>、<a href="#m02-62">M02.10</a>、<a href="#m11-6">M12.8</a>'] },
   { name: 'B. 小型兑换聚合', tag: '偏交易与后端', kind: 'info', points: ['在 2–3 个 DEX 之间报价与路由', '后端报价服务 + 模拟执行', '前端：兑换、滑点、授权', '监控：报价偏差、失败率', '主要用到：<a href="#m04-71">M10.1</a>–<a href="#m04-78">M10.8</a>、<a href="#m02-10">M05.2</a>、<a href="#m05-7">M04.7 MEV</a>、<a href="#m07-10">M03.10</a>'] },
   { name: 'C. 链上凭证 + Agent 助手', tag: '偏身份与 AI', kind: '', points: ['给完成任务的用户发可验证凭证', 'Agent 读凭证并在策略约束下代用户操作', '后端：凭证签发 + Agent 策略引擎', '主要用到：<a href="#m09-1">M14.1</a>、<a href="#m09-6">M14.7</a>、<a href="#m06-4">M13.4</a>、<a href="#m06-6">M13.5</a>、<a href="#m07-6">M03.6</a>'] }
 ], [
@@ -82,7 +82,7 @@ addCh({ id: 'm12-1', nav: '毕业项目说明', title: 'M15.1 毕业项目说明
 ${meta(['列出毕业项目的七项交付物，并说清每一项“做到什么程度算合格”。', '用五项评审标准和权重给一个项目打分，并找出最该补的短板。', '按 MoSCoW 方法砍范围，并决定一个人做还是组队做。'], '前置：<a href="#m12">M15 综合毕业项目总览</a>、<a href="#m00-7">M00.7 学习路线与作品集</a>')}
 ${beginner(`<p><strong>交付物（Deliverable）</strong>：项目结束时必须交出去、别人能检查的东西，例如代码仓库、文档、演示链接。</p>
 <p><strong>威胁模型（Threat model）</strong>：一份表格式文档，写清“系统里有什么值钱的东西、谁会来攻击、从哪里攻击、你怎样防”。</p>
-<p><strong>测试网（Testnet）</strong>：和主网规则一样、但代币没有价值的公链，例如 Sepolia。部署和试错都免费。</p>
+<p><strong>测试网（Testnet）</strong>：和主网规则一样、但代币没有价值的公链。举个例子：Sepolia（截至 2026 年 11 月仍在运行，社区已在讨论接替它的新测试网，具体用哪条以以太坊官方公告为准）。部署和试错都免费。</p>
 <p><strong>评审标准（Rubric）</strong>：一张打分表。每一项有权重和“几分是什么样子”的描述。</p>
 <p><strong>MVP（最小可行产品）</strong>：只保留核心流程、能真实使用的最小版本。</p>`)}
 
@@ -120,12 +120,13 @@ ${art('一图看懂：七样交付物分成四层，评审最看重“能信”'
 ${layers('毕业项目的交付物分层', [
   { name: '能用', sub: '评审第一眼看的', chips: ['测试网演示（前端 URL + 已验证合约）', '3–5 分钟演示视频'], kind: 'key' },
   { name: '能读', sub: '评审判断你懂不懂', chips: ['README', '架构文档', '威胁模型'] },
-  { name: '能信', sub: '评审判断它安不安全', chips: ['测试报告（覆盖率 + 模糊 + 不变量）', '自审报告与 Slither 结果'], kind: 'risk' },
-  { name: '能复现', sub: '评审能不能自己跑', chips: ['代码仓库', 'CI 绿灯', '一条命令起本地环境'] }
+  { name: '能信', sub: '评审判断它安不安全', chips: ['测试报告（覆盖率 + 模糊 + 不变量）', '└ 含自审报告与 Slither 结果'], kind: 'risk' },
+  { name: '能复现', sub: '评审能不能自己跑', chips: ['代码仓库', '└ 含 CI 绿灯', '└ 含一条命令起本地环境'] }
 ], [
   ['flow', '评审的阅读顺序通常是从上到下：先看演示，再读文档，再看测试，最后才翻代码。'],
   ['key', '“能用”层决定评审愿不愿意往下看；“能信”层决定最后的分数。'],
-  ['fail', '只有代码、没有文档的仓库，评审只能猜你的设计意图，通常给不到工程质量和文档两项的及格分。']
+  ['fail', '只有代码、没有文档的仓库，评审只能猜你的设计意图，通常给不到工程质量和文档两项的及格分。'],
+  ['limit', '带“└ 含”的是所属交付物的组成部分，不单独计数：自审报告与 Slither 结果归入测试报告，CI 绿灯和一条命令起本地环境归入代码仓库，所以仍是七样。']
 ], ['看懂之后', '相信之后', '想验证时'])}
 ${tbl(['交付物', '合格标准（示例）', '常见缺陷'], [
   ['代码仓库', '单仓多包（<code>contracts/</code> <code>web/</code> <code>indexer/</code> <code>keeper/</code> <code>docs/</code>）；有 LICENSE；没有私钥和 API Key', '把 <code>.env</code> 提交进仓库；依赖不锁版本'],
@@ -141,7 +142,7 @@ ${call('warn', '<p>仓库公开前，用 <code>git log -p | grep -i "private"</c
 <h2>3. 评审标准</h2>
 ${tbl(['维度', '权重', '1 分（不及格）', '3 分（合格）', '5 分（优秀）'], [
   ['功能', '25%', '主流程跑不通', '主流程跑通，边界情况部分处理', '主流程 + 异常流程（暂停、超额、亏损）都能演示'],
-  ['安全', '30%', '没有威胁模型，或有已知高危问题', '威胁模型覆盖主要攻击面，每项有测试；Slither 高危为 0', '有不变量测试和自审报告；对每个“接受的风险”写了理由'],
+  ['安全', '30%', '没有威胁模型，或有已知高危问题', '威胁模型覆盖主要攻击面，每项有测试；Slither 高危为 0', '有不变量测试和自审报告；对每个“接受的风险”写了理由；关键风险有监控和告警'],
   ['工程质量', '20%', '没有测试或 CI', 'CI 跑编译、测试、静态分析；代码有注释', '一条命令起本地全栈；部署脚本可重复；类型安全的前后端接口'],
   ['文档', '15%', '只有 README 默认内容', 'README + 架构文档 + 威胁模型齐全', '文档和代码一致；陌生人 30 分钟内能复现'],
   ['运维', '10%', '没有监控', '关键事件有告警；有暂停开关', '有应急手册并演练过一次；有复盘模板']
@@ -395,17 +396,17 @@ ${steps([
   '用户的周收益 = 0.09%，年化约 0.09% × 52 ≈ 4.68%（未复利，示例）。没有业绩费时是 0.10%，年化约 5.2%。'
 ])}
 <h3>5.1 首位存款人通胀攻击</h3>
-${recall('<p><a href="#m02-8">M02.9 合约安全 II</a> 已经介绍过这种攻击：攻击者向空金库存 1 wei 拿 1 份额，再直接转账“捐赠”大量资产，让每份额极贵，后来者的份额被向下取整成 0。这里用数字把它算清楚，并说明我们的防护参数怎样选。</p>')}
+${recall('<p><a href="#m02-8">M02.9 合约安全 II</a> 已经介绍过这种攻击：攻击者向空金库存 1 个最小单位（USDC 是 0.000001 USDC）拿 1 份额，再直接转账“捐赠”大量资产，让每份额极贵，后来者的份额被向下取整成 0。这里用数字把它算清楚，并说明我们的防护参数怎样选。</p>')}
 <p>OpenZeppelin 的 ERC4626 实现用<strong>虚拟份额与虚拟资产</strong>防护：换算时分子加 <code>10^offset</code> 个虚拟份额，分母加 1 个虚拟资产。源码中的公式是 <code>assets × (totalSupply + 10^offset) / (totalAssets + 1)</code>，offset 由可重写的 <code>_decimalsOffset()</code> 返回${cite('OpenZeppelin Contracts：ERC4626.sol 源码', 'https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/token/ERC20/extensions/ERC4626.sol')}。官方文档说明：offset 为 0 时攻击已无利可图；offset 越大，攻击者要承受的损失越大，可以比能偷到的金额大几个数量级${cite('OpenZeppelin 文档：ERC-4626', 'https://docs.openzeppelin.com/contracts/5.x/erc4626')}${cite('OpenZeppelin：A Novel Defense Against ERC4626 Inflation Attacks', 'https://www.openzeppelin.com/news/a-novel-defense-against-erc4626-inflation-attacks')}。</p>
 <p><strong>算一算（示例，USDC 6 位小数，单位为最小单位）：</strong>攻击者先存 1，再捐赠 10,000 USDC（10¹⁰）；受害者随后存入 10,000 USDC。</p>
 ${tbl(['实现', '攻击者份额', '受害者份额', '受害者可取回', '攻击者结果'], [
   ['朴素公式（无虚拟份额）', '1', '10¹⁰ × 1 ÷ (10¹⁰ + 1) = <strong>0</strong>', '0 USDC，损失 100%', '独占约 20,000 USDC，赚 10,000'],
-  ['OpenZeppelin，offset = 0', '1', '1', '约 6,666.67 USDC', '也只能取回约 6,666.67，亏约 3,333'],
+  ['OpenZeppelin，offset = 0', '1', '1', '约 6,666.67 USDC，损失约 3,333（33%）', '也只能取回约 6,666.67，亏约 3,333'],
   ['OpenZeppelin，offset = 6（本项目）', '1,000,000', '1,999,999', '约 9,999.9975 USDC，损失约 0.0025', '取回约 5,000，亏约 5,000']
 ])}
 ${mm('为什么虚拟份额让攻击亏本', `
 flowchart LR
-  A["攻击者存 1 wei<br/>再捐赠 10000 USDC"] --> B{"换算公式里<br/>有虚拟份额吗"}
+  A["攻击者存 1 个最小单位<br/>再捐赠 10000 USDC"] --> B{"换算公式里<br/>有虚拟份额吗"}
   B -->|"没有"| C["受害者份额取整为 0<br/>捐赠和存款都归攻击者"]:::risk
   B -->|"有 offset 6"| D["10 的 6 次方个虚拟份额<br/>分走一半捐赠"]:::ok
   D --> E["受害者只损失取整误差"]
@@ -418,7 +419,7 @@ flowchart LR
 ])}
 ${call('deep', '<p>另一种常见防护是部署时由团队先存入一笔“死份额”（例如铸给不可用地址），让金库从不为空。OpenZeppelin 的文章把它与虚拟份额做了比较' + cite('OpenZeppelin：A Novel Defense Against ERC4626 Inflation Attacks', 'https://www.openzeppelin.com/news/a-novel-defense-against-erc4626-inflation-attacks') + '。本项目两者都做：offset = 6，并在部署脚本里由国库先存 1 USDC。</p>')}
 <h3>5.2 别人怎样读你的份额价格</h3>
-<p>你的金库份额以后可能被别的协议当作抵押品，它们会用 <code>convertToAssets</code> 给份额定价。EIP-4626 明确提醒：<code>preview</code> 类函数可以通过改变链上状态被操纵，不一定适合当价格预言机${cite('EIP-4626: Tokenized Vaults', 'https://eips.ethereum.org/EIPS/eip-4626')}。2025 年 6 月 Resupply 事件中，攻击者向一个新建、流动性很低的 ERC-4626 金库捐赠资产，抬高其兑换率，使借贷协议的计算取整为 0、绕过健康检查，借走约 960 万美元${cite('The Block：Resupply 被盗逾 900 万美元', 'https://www.theblock.co/news/ecosystems/2025-06-26-resupply-exploited-blocksec-359764')}${cite('BlockSec：Resupply 攻击深度分析', 'https://blocksec.com/blog/in-depth-analysis-and-reflections-on-the-resupply-protocol-attack-incident')}。所以在 README 的“集成须知”里写明：份额价格可以被捐赠瞬间抬高，集成方要用时间加权或限制单块变化。</p>
+<p>你的金库份额以后可能被别的协议当作抵押品，它们会用 <code>convertToAssets</code> 给份额定价。EIP-4626 明确提醒：<code>preview</code> 类函数可以通过改变链上状态被操纵，不一定适合当价格预言机${cite('EIP-4626: Tokenized Vaults', 'https://eips.ethereum.org/EIPS/eip-4626')}。2025 年 6 月 Resupply 事件中，攻击者在新市场部署约 1.5 小时后，向这个新建、流动性很低的 ERC-4626 金库捐赠资产，抬高其兑换率，使借贷协议的计算取整为 0、绕过健康检查，借走约 960 万美元${cite('The Block：Resupply 被盗逾 900 万美元', 'https://www.theblock.co/news/ecosystems/2025-06-26-resupply-exploited-blocksec-359764')}${cite('BlockSec：Resupply 攻击深度分析', 'https://blocksec.com/blog/in-depth-analysis-and-reflections-on-the-resupply-protocol-attack-incident')}。所以在 README 的“集成须知”里写明：份额价格可以被捐赠瞬间抬高，集成方要用时间加权或限制单块变化。</p>
 
 <h2>6. 风控参数</h2>
 ${tbl(['参数', '示例值', '作用', '谁能改'], [
@@ -437,9 +438,9 @@ ${tbl(['组件', '选型', '备选', '理由'], [
   ['金库基类', 'OpenZeppelin ERC4626（v5）', 'Solmate ERC4626', '内置虚拟份额防护，经过广泛审计'],
   ['策略', 'Aave V3 测试网市场或 MockStrategy', 'Compound 测试网', 'Aave 有官方测试网市场和水龙头${cite("Aave 文档：Testing & Debugging", "https://aave.com/docs/aave-v3/smart-contracts/testing-and-debugging")}；不稳定时用 Mock 保证演示'],
   ['权限', 'Safe + TimelockController', '单签 EOA', '单签不满足安全评审标准'],
-  ['索引器', 'Ponder（TypeScript）', 'Go 日志轮询器（<a href="#m01-8">M01.8</a>）、The Graph', 'Ponder 一个进程完成索引 + GraphQL，开发最快'],
+  ['索引器', 'Ponder（TypeScript）', 'Go 日志轮询器（<a href="#m01-8">M01.8</a>）、The Graph', 'Ponder 一个进程完成索引 + GraphQL，开发最快（2026 年 2 月团队加入 Monad Foundation，项目仍开源维护，以官方为准）'],
   ['前端', 'React + wagmi + viem', 'ethers.js', '与 <a href="#m07-10">M03.10</a> 一致'],
-  ['监控', 'OpenZeppelin Monitor（开源）或自写规则', 'Tenderly、Forta', 'Defender 托管服务按官方计划于 2026-07-01 停止服务，官方推荐自托管开源 Monitor${cite("OpenZeppelin：Doubling Down on Open Source and Phasing Out Defender", "https://www.openzeppelin.com/news/doubling-down-on-open-source-and-phasing-out-defender")}']
+  ['监控', 'OpenZeppelin Monitor（开源）或自写规则', 'Tenderly、Forta', 'Defender 已按官方计划于 2025-06-30 停止新注册、2026-07-01 停止托管服务，官方推荐自托管开源 Monitor（以 OpenZeppelin 官方为准）${cite("OpenZeppelin：Doubling Down on Open Source and Phasing Out Defender", "https://www.openzeppelin.com/news/doubling-down-on-open-source-and-phasing-out-defender")}${cite("OpenZeppelin：Defender Sunset FAQ", "https://www.openzeppelin.com/news/defender-sunset-faq")}']
 ])}
 ${call('info', '<p>Aave 测试网市场的 USDC 是 Aave 自己发的测试代币，不是 Circle 在 Sepolia 上发的 USDC。地址以 Aave 官方地址页为准' + cite('Aave 文档：Addresses', 'https://aave.com/docs/resources/addresses') + '，不要从第三方博客复制。</p>')}
 
@@ -516,7 +517,7 @@ ${tbl(['编号', '威胁', '影响', '防护', '测试'], [
   ['TH-09', '受限地区或制裁地址使用', '合规风险', '前端地域提示 + 地址筛查', '见 <a href="#m11-6">M12.8</a>']
 ])}
 ${cases([
-  ['Sonne Finance：新市场上线时被捐赠攻击', '2024-05-15', '<p>Sonne Finance 是部署在 Optimism 上的 Compound v2 分叉借贷协议。团队通过多签排队了一个 2 天时间锁提案，用来新建 VELO 市场并设置抵押系数。时间锁到期后，攻击者抢先执行了这些交易，在新的空市场上用已知的“捐赠攻击”操纵兑换率，造成约 2,000 万美元损失，协议随后暂停了 Optimism 上的市场。</p><p>启示：一、“空市场 / 空金库”是最危险的时刻，部署、种子存款、开启使用要放进<strong>同一笔交易</strong>或用权限保护执行；二、时间锁的 execute 如果对任何人开放，攻击者可以替你按下按钮并插入自己的交易。</p>', [['The Block 报道', 'https://www.theblock.co/news/ecosystems/2024-05-15-lending-protocol-sonne-finance-faces-20-million-exploit-pauses-markets-on-optimism-294508'], ['Sonne 官方复盘', 'https://medium.com/@SonneFinance/post-mortem-sonne-finance-exploit-12f3daa82b06']]]
+  ['Sonne Finance：新市场上线时被捐赠攻击', '2024-05-14（UTC 深夜，多数报道日期为 05-15）', '<p>Sonne Finance 是部署在 Optimism 上的 Compound v2 分叉借贷协议。团队通过多签排队了一个 2 天时间锁提案，用来新建 VELO 市场并设置抵押系数。时间锁到期后，攻击者抢先执行了这些交易，在新的空市场上用已知的“捐赠攻击”操纵兑换率，造成约 2,000 万美元损失，协议随后暂停了 Optimism 上的市场。</p><p>启示：一、“空市场 / 空金库”是最危险的时刻，部署、种子存款、开启使用要放进<strong>同一笔交易</strong>或用权限保护执行；二、时间锁的 execute 如果对任何人开放，攻击者可以替你按下按钮并插入自己的交易。</p>', [['The Block 报道', 'https://www.theblock.co/news/ecosystems/2024-05-15-lending-protocol-sonne-finance-faces-20-million-exploit-pauses-markets-on-optimism-294508'], ['Sonne 官方复盘', 'https://medium.com/@SonneFinance/post-mortem-sonne-finance-exploit-12f3daa82b06']]]
 ], 'h3')}
 
 ${tryit(`<p><strong>动手练习：</strong>在区块浏览器上读一个真实 ERC-4626 金库的份额价格。</p>
@@ -1059,7 +1060,7 @@ runs = 512
 depth = 64
 fail_on_revert = false   # handler 已过滤大部分无效调用；剩余 revert 不算失败
 `)}
-${exq([['把金库里 <code>_deposit</code> 中的 <code>lastTotalAssets += assets;</code> 删掉，哪个测试会先失败？为什么？', '<p>T-11 会失败：第二次 harvest 把 bob 的 5,000 USDC 当成收益，给国库铸了约 500 USDC 的份额。不变量 I-03 也会失败，因为国库份额价值远超累计模拟收益 ghostYield。这正是“先写威胁、再写测试”的价值：一个漏掉的加法被两处同时抓住。</p>']])}
+${exq([['把金库里 <code>_deposit</code> 中的 <code>lastTotalAssets += assets;</code> 删掉，哪个测试会先失败？为什么？', '<p>T-11 会失败：第一次 harvest 已把 alice 的 1,000 USDC 当成收益，收了 100 的业绩费；第二次 harvest 又把 bob 的 5,000 USDC 当成收益，收了 500。第一笔费用的份额被第二次铸造稀释，国库份额最终约值 100 × 5,500 ÷ 6,000 + 500 ≈ 591.67，即两次误收费合计约 590 USDC。不变量 I-03 也会失败，因为国库份额价值远超累计模拟收益 ghostYield。这正是“先写威胁、再写测试”的价值：一个漏掉的加法被两处同时抓住。</p>']])}
 
 <h2>5. 部署脚本</h2>
 ${code('SOLIDITY', `
@@ -1118,17 +1119,19 @@ ${call('info', '<p><code>forge script</code> 会把脚本里的多个调用作�
 
 <h2>6. 前端：存入流程</h2>
 ${code('TYPESCRIPT', `
-// web/src/DepositForm.tsx —— wagmi v2 + viem
+// web/src/DepositForm.tsx —— wagmi 3 + viem（新版部分 hook 改名，例如 useAccount → useConnection，以官方迁移指南为准）
 import { useState } from "react";
-import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
+import { useConnection, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { erc20Abi, formatUnits, parseUnits } from "viem";
 import { vaultAbi } from "./abi/YieldVault";          // 从合约编译产物生成，带 as const
 import { VAULT, USDC } from "./addresses";              // 地址写死在代码里，并在 README 公示
 
 export function DepositForm() {
-  const { address } = useAccount();
+  const { address } = useConnection();
   const [input, setInput] = useState("100");
-  const assets = parseUnits(input || "0", 6);          // USDC 6 位
+  let assets = 0n, badInput = false;
+  try { assets = parseUnits(input || "0", 6); }       // USDC 6 位
+  catch { badInput = true; }                          // “1.2.3”“abc”这类输入会抛错，不能让组件崩溃
   const enabled = Boolean(address);
 
   const { data: allowance = 0n, refetch } = useReadContract({
@@ -1143,11 +1146,11 @@ export function DepositForm() {
     address: VAULT, abi: vaultAbi, functionName: "previewDeposit", args: [assets],
   });
 
-  const { writeContract, data: hash, isPending } = useWriteContract();
+  const { mutate: writeContract, data: hash, isPending } = useWriteContract(); // wagmi 3 返回 mutate
   const { isLoading: confirming } = useWaitForTransactionReceipt({ hash, query: { enabled: Boolean(hash) } });
 
   const needApprove = allowance < assets;
-  const blocked = assets === 0n || assets > maxDep;     // 暂停或超过上限时 maxDeposit 为 0
+  const blocked = badInput || assets === 0n || assets > maxDep;     // 暂停或超过上限时 maxDeposit 为 0
 
   function submit() {
     if (!address) return;
@@ -1163,6 +1166,7 @@ export function DepositForm() {
   return (
     <div>
       <input value={input} onChange={(e) => setInput(e.target.value)} inputMode="decimal" />
+      {badInput && <p>金额格式不对</p>}
       <p>预计得到 {formatUnits(preview, 12)} 份额（份额为 12 位小数）</p>
       {assets > maxDep && <p>超过可存额度：{formatUnits(maxDep, 6)} USDC（金库可能已暂停或已满）</p>}
       <button disabled={blocked || isPending || confirming} onClick={submit}>
@@ -1200,7 +1204,8 @@ export const vaultEvent = onchainTable("vault_event", (t) => ({
   id: t.text().primaryKey(),               // Ponder 的 event.id，全局唯一
   kind: t.text().notNull(),
   account: t.hex(),
-  assets: t.bigint().notNull(),
+  assets: t.bigint().notNull(),             // Harvest 行存 profit
+  loss: t.bigint(),                         // 只有 Harvest 行有值，亏损也要入库，告警和曲线才看得到
   shares: t.bigint().notNull(),
   blockNumber: t.bigint().notNull(),
   timestamp: t.bigint().notNull(),
@@ -1245,7 +1250,7 @@ ponder.on("YieldVault:Deposit", async ({ event, context }) => {
 ponder.on("YieldVault:Harvest", async ({ event, context }) => {
   await context.db.insert(vaultEvent).values({
     id: event.id, kind: event.args.loss > 0n ? "loss" : "harvest", account: null,
-    assets: event.args.profit, shares: event.args.feeShares,
+    assets: event.args.profit, loss: event.args.loss, shares: event.args.feeShares,
     blockNumber: event.block.number, timestamp: event.block.timestamp,
   }).onConflictDoNothing();
   await snapshot(event, context);
@@ -1314,7 +1319,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: contracts } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7             # 举个例子：截至 2026-11 的最新大版本，以 GitHub Marketplace 为准
         with: { submodules: recursive }
       - uses: foundry-rs/foundry-toolchain@v1
       - run: forge fmt --check
@@ -1323,7 +1328,7 @@ jobs:
         env: { FOUNDRY_PROFILE: ci }
       # ABI 一致性：编译产物与前端、索引器使用的 ABI 必须相同
       - run: forge inspect YieldVault abi --json > /tmp/abi.json && diff <(jq -S . /tmp/abi.json) <(jq -S . ../abi/YieldVault.json)
-      - uses: crytic/slither-action@v0.4.0   # 版本以 GitHub Marketplace 为准
+      - uses: crytic/slither-action@v0.4.2   # 举个例子：截至 2026-11 的最新版，以 GitHub Marketplace 为准
         with: { target: contracts, fail-on: high }
   # web / indexer / keeper 三个 job 同理：pnpm install --frozen-lockfile → tsc --noEmit → build
 `)}
@@ -1356,7 +1361,7 @@ ${exercises([
   ['索引器在一次重组中丢掉了两个区块。Ponder 和自写的 Go 轮询器分别怎样恢复？', '<p>Ponder 会检测重组并回滚受影响区块的数据，再重新处理。自写轮询器需要按 <a href="#m01-8">M01.8</a> 的方法：比较父哈希发现分叉，找到共同祖先，删除之后的行，从共同祖先重新扫描；唯一键保证重放不会重复。</p>']
 ])}
 ${checklist([
-  '能写出金库的五个 override：<code>_decimalsOffset</code>、<code>totalAssets</code>、<code>maxDeposit</code>、<code>_deposit</code>、<code>_withdraw</code>，并说出各自防的威胁。',
+  '能写出金库的六个 override：<code>_decimalsOffset</code>、<code>totalAssets</code>、<code>maxDeposit</code>、<code>maxMint</code>（跟随 maxDeposit 换算）、<code>_deposit</code>、<code>_withdraw</code>，并说出各自防的威胁。',
   '能写一个带 handler 的不变量测试，并解释 ghost 变量的作用。',
   '能用 <code>forge script --broadcast --verify</code> 部署到 Sepolia，并用 <code>cast call</code> 验证权限已移交。',
   '能把合约事件接到 Ponder，写出份额价格快照表。',
@@ -1370,7 +1375,7 @@ ${mistakes([
   ['部署脚本里的多个调用是原子的。', 'forge script 会发送多笔交易。要原子化，写一个工厂合约在一笔交易里完成。']
 ])}
 ${recap([
-  '金库只改五处：offset、totalAssets、maxDeposit、_deposit、_withdraw；再加 harvest、rebalance 和权限函数。',
+  '金库只改六处：offset、totalAssets、maxDeposit、maxMint（跟随 maxDeposit 换算）、_deposit、_withdraw；再加 harvest、rebalance 和权限函数。',
   '测试按威胁编号写：单元测试固定场景，模糊测试随机金额，不变量测试随机调用序列。',
   '部署脚本完成种子存款和权限移交，用 cast call 自检。',
   '前端写操作直接读合约校验；索引器按事件写份额价格快照，金额一律用整数。',
@@ -1467,7 +1472,8 @@ slither . --filter-paths "lib/"
 slither . --filter-paths "lib/" --checklist > ../docs/slither.md
 
 # 不变量战役：比 CI 更多轮、更深的调用序列（本地或夜间任务跑）
-FOUNDRY_PROFILE=ci forge test --match-contract Invariant --fuzz-runs 10000 -vvv
+# --fuzz-runs 只管模糊测试；不变量轮数由 [invariant] runs 或 FOUNDRY_INVARIANT_RUNS 控制（默认 256，以 Foundry 官方文档为准）
+FOUNDRY_PROFILE=ci FOUNDRY_INVARIANT_RUNS=10000 forge test --match-contract Invariant -vvv
 
 # 覆盖率：找出没被测到的分支
 forge coverage --report summary --report lcov
@@ -1494,10 +1500,10 @@ flowchart LR
   ['flow', '监控读两类数据：链上事件（实时）和索引器的历史（算变化率）。两者互相校验：索引器停了，监控也要报警。'],
   ['key', '严重告警必须叫醒一个能签名的人。只发到频道、没人值班的告警等于没有。'],
   ['fail', '监控进程本身会挂。给它加心跳：每 5 分钟发一次“我还活着”，超过 15 分钟没有就报警。'],
-  ['risk', 'OpenZeppelin Defender 托管服务按官方计划于 2026-07-01 停止服务，官方已开源 Monitor 和 Relayer 供自托管' + cite('OpenZeppelin：Monitor and Relayers Are Now Open Source', 'https://www.openzeppelin.com/news/monitor-and-relayers-are-now-open-source') + '。选工具时确认它仍在维护。']
+  ['risk', 'OpenZeppelin Defender 已按官方计划于 2026-07-01 停止托管服务（2025-06-30 起已停止新注册），官方已开源 Monitor 和 Relayer 供自托管，以 OpenZeppelin 官方为准' + cite('OpenZeppelin：Monitor and Relayers Are Now Open Source', 'https://www.openzeppelin.com/news/monitor-and-relayers-are-now-open-source') + cite('OpenZeppelin：Defender Sunset FAQ', 'https://www.openzeppelin.com/news/defender-sunset-faq') + '。选工具时确认它仍在维护。']
 ])}
 ${tbl(['指标 / 事件', '规则（示例阈值）', '级别', '响应'], [
-  ['份额价格', '单块下跌 &gt; 0.5%，或 1 小时下跌 &gt; 0.2%', '严重', '守护者评估后 pause'],
+  ['份额价格', '单块下跌 &gt; 0.5%，或 1 小时内累计缓慢下跌 &gt; 0.2%', '严重', '守护者评估后 pause'],
   ['Harvest 事件', '<code>loss &gt; 0</code>', '警告；超过 maxLossBps 时合约已自动暂停', '查策略和借贷协议状态'],
   ['TVL', '1 小时内变化 &gt; 30%', '警告', '确认是否为正常大额存取'],
   ['Paused / Unpaused 事件', '任何一次', '严重', '确认是计划内操作'],
@@ -1524,7 +1530,7 @@ ${tbl(['密钥', '存放', '能做什么', '泄露后的处理'], [
   ['部署者', '<code>cast wallet</code> 加密 keystore', '部署完成后无任何权限', '无需处理（已 renounce）'],
   ['管理 Safe 签名人 ×3', '各自的硬件钱包', '通过时间锁改参数、换策略', '其余签名人通过时间锁换掉该签名人'],
   ['运维 Safe 签名人 ×2', '硬件钱包 + 手机签名应用', '暂停、紧急撤回', '管理 Safe 通过时间锁移除'],
-  ['keeper', '测试网：环境变量；生产：KMS', 'harvest、rebalance', '停掉 keeper，通过时间锁移除角色']
+  ['keeper', '测试网：环境变量；生产：KMS', 'harvest、rebalance', '先由守护者暂停金库或人工盯住份额价格，再换新 keeper 密钥、通过时间锁移除旧角色（要等 48 小时）。注意亏损熔断写在 harvest 里，只停 keeper 会让链上熔断失效']
 ])}
 ${mm('应急响应：从告警到复盘', `
 sequenceDiagram
@@ -1572,7 +1578,7 @@ ${tbl(['检查', '做法（示例）', '局限'], [
   ['服务条款', '首次使用时展示条款与风险提示，记录同意版本号', '条款不能替代各地的许可要求'],
   ['日志', '记录筛查请求的结果与时间，不记录不必要的个人信息', '保存期限和隐私要求要单独评估']
 ])}
-${call('info', '<p>链上的 Chainalysis 制裁预言机合约曾被广泛用于地址筛查，但其官方页面现已标注为不再维护、不建议用于新的集成或生产环境的制裁筛查' + cite('Chainalysis：Sanctions Oracle 文档', 'https://go.chainalysis.com/chainalysis-oracle-docs.html') + '。选择筛查来源时，先确认它仍在维护、名单多久更新一次。</p>')}
+${call('info', '<p>链上的制裁筛查合约（例如 Chainalysis 的 Sanctions Oracle）曾被广泛用于地址筛查，但部分链上筛查合约已不再维护或名单更新不及时，是否仍可用以提供方官方为准。选择筛查来源时，先确认它仍在维护、名单多久更新一次。</p>')}
 
 <h2>7. 复盘模板与演练</h2>
 ${code('MARKDOWN', `
@@ -1598,7 +1604,7 @@ ${steps([
 <p>预期结果：harvest 之后 <code>paused()</code> 为 true，存款按钮变灰，取出仍然成功；你得到一份带真实时间数据的演练复盘。</p>`)}
 
 ${exercises([
-  ['Slither 报告 <code>harvest</code> 里“先做除法再做乘法”的精度提示。你怎样判断它是真问题还是误报？', '<p>找到具体那一行，代入极端数字算一遍：例如收益只有 9 个最小单位、费率 10% 时 fee = 0，这是可以接受的取整；如果某种组合下会让 feeShares 远大于应得值，就是真问题。判断结论和算式写进自审报告，并补一个模糊测试覆盖这个区间。</p>'],
+  ['Slither 报告 <code>harvest</code> 里“先做除法再做乘法”的精度提示。你怎样判断它是真问题还是误报？', '<p>先找到 Slither 指的那两步：<code>fee = profit * performanceFeeBps / 10_000</code> 先除出 fee（这一步本身是先乘后除，但结果被取整），再用 fee 乘出 <code>feeShares</code>（<code>fee.mulDiv(...)</code>），这就是“先除后乘”。代入极端数字算一遍：例如收益只有 9 个最小单位、费率 10% 时，9 × 1,000 ÷ 10,000 = 0.9 取整得 fee = 0，feeShares 也随之为 0，国库少收不到 1 个最小单位，这是可以接受的取整；如果某种组合下会让 feeShares 远大于应得值，就是真问题。判断结论和算式写进自审报告，并补一个模糊测试覆盖这个区间。</p>'],
   ['为什么“时间锁 CallScheduled 事件”要设为告警，即使它通常是团队自己提交的？', '<p>因为管理 Safe 被攻破时，攻击者的第一步就是向时间锁提交恶意提案。48 小时的延迟只有在有人看到并能取消或通知用户退出时才有意义。监控让延迟真正变成防线。</p>'],
   ['TVL 为 50,000 USDC，攻击每 3 分钟抽走 2%，团队从告警到暂停要 12 分钟。估算最大损失；如果 depositCap 降到 20,000 呢？', '<p>12 分钟 = 4 个周期，损失 ≈ 50,000 × 2% × 4 = 4,000 USDC。上限降到 20,000 时，最坏情况 TVL 为 20,000，损失 ≈ 1,600 USDC。上限直接按比例压低最坏损失。</p>'],
   ['前端已经做了地域限制，为什么威胁模型里仍要把“受限地区使用”标成部分缓解？', '<p>合约是公开的，任何人都可以绕过前端直接调用；VPN 也能绕过地域判断。前端限制只能说明运营方没有主动向该地区提供服务，不能阻止链上交互。这一点要在文档里如实写明，并参考 M12 的框架评估是否需要更多措施。</p>']
@@ -1614,7 +1620,7 @@ ${checklist([
 ${mistakes([
   ['Slither 报告全部清零才算安全。', 'Slither 找的是写法问题，逻辑漏洞主要靠人审。每条结果要修复或写明理由，不要靠关闭检测器清零。'],
   ['有时间锁就不需要监控。', '时间锁只给出 48 小时窗口。没有人盯着 CallScheduled 事件，这个窗口就白白过去。'],
-  ['出事先查清根因，再决定是否暂停。', '先暂停再调查。暂停只停存款，取出不受影响，代价远小于犹豫。'],
+  ['出事先查清根因，再决定是否暂停。', '先暂停再调查。暂停只停存款和策略操作，取出不受影响，代价远小于犹豫。'],
   ['前端做了地域限制，就满足了合规要求。', '前端限制可以被绕过，合规义务因地区和业务而不同。毕业项目做的是工程演示，不是法律意见。'],
   ['复盘就是找出谁犯了错。', '复盘关注系统和流程：为什么测试和监控没有提前发现，以及怎样改进。']
 ])}
@@ -1676,7 +1682,7 @@ ${art('一图看懂：同一个项目，在 30 秒、3 分钟、30 分钟、面�
   S.text(330, 290, '每一级都为下一级“值得点开”服务；故障演示是区别于普通作品的一环', { size: 13.5, anchor: 'middle', mw: 620 })
 ], [
   ['flow', '从左到右是评审投入时间的增加：先扫一眼 README，再看视频，再花半小时读文档和跑仓库，最后进面试追问。'],
-  ['key', '3 分钟视频里的故障演示（暂停后仍能取出）最能区分你和其他候选人，大多数作品只演示“能用”。'],
+  ['key', '3 分钟视频里的故障演示（暂停后仍能取出）最能区分你和其他候选人，很多作品只演示“能用”。'],
   ['fail', '常见失败：视频里在等交易确认、README 首屏找不到演示链接，评审在第一级就走了。'],
   ['limit', '时间是本课程建议的示例预算，不是行业标准。']
 ], '四级展示：30秒看README首屏，3分钟看含故障演示的演示视频，30分钟读设计文档和复现仓库，最后是答到三层的面试问题树。', 'm12-5')}
@@ -1699,7 +1705,7 @@ ${steps2('3–5 分钟演示视频的结构（示例）', [
   { t: '3:15 安全', d: '通胀攻击数字对比、权限“停得快开得慢”、不变量', kind: '' },
   { t: '4:00 收尾', d: '最难的一个问题和你的解决方法；仓库链接', kind: '' }
 ], [
-  ['key', '故障演示是区别于普通作品的关键。大多数作品只演示“能用”，你演示的是“出事时也安全”。'],
+  ['key', '故障演示是区别于普通作品的关键。很多作品只演示“能用”，你演示的是“出事时也安全”。'],
   ['fail', '常见问题是视频里在等交易确认。剪掉等待，或在本地 anvil 上录主流程。'],
   ['flow', '视频顺序和 README 顺序一致：先看到产品，再看到架构和安全。']
 ])}
@@ -1748,7 +1754,7 @@ flowchart TB
   Q22 --> Q221["讲一个真实事件"]
 `, [
   ['flow', '面试官通常从一个开放问题开始，然后沿着你回答里最薄弱的地方往下追问三到四层。'],
-  ['key', '每个分支准备到第三层：结论、理由、数字或测试编号。例如“offset = 6：攻击者捐赠 10,000 USDC 会亏约 5,000，受害者只损失约 0.0025”。'],
+  ['key', '每个分支准备到第三层：结论、数字、验证。例如“offset = 6：攻击者先存 1 个最小单位再捐赠 10,000 USDC，受害者随后存 10,000 USDC，攻击者会亏约 5,000，受害者只损失约 0.0025，T-07 测试验证”。'],
   ['risk', '“新存款会不会被算成收益”这类问题是在考你是否真的写过和测过。答“我写了 T-11 和 I-03，删掉那行加法两者都会失败”最有说服力。'],
   ['limit', '问题树只覆盖你的项目。岗位相关的基础题按第 5 节的表格复习。']
 ])}
@@ -1781,7 +1787,7 @@ ${tbl(['做', '不做'], [
   ['用题目指定的工具和版本', '为了炫技换一套陌生框架'],
   ['按时提交，未完成部分写进 README', '超时很多，或谎称完成']
 ])}
-${call('warn', '<p>笔试作业可以用 AI 辅助，但要遵守公司的规则，并且你必须能逐行解释提交的每一段代码。面试官常在后续面试里让你现场修改作业，讲不出来比没写完更糟。</p>')}
+${call('warn', '<p>先看题目说明是否允许使用 AI（截至 2026 年 11 月各公司规则不一：有的允许但要求说明用法，有的禁止），拿不准就问招聘方；允许时，你也必须能逐行解释提交的每一段代码。面试官常在后续面试里让你现场修改作业，讲不出来比没写完更糟。</p>')}
 
 ${tryit(`<p><strong>动手练习：</strong>做一次完整的“作品发布 + 模拟面试”。</p>
 ${steps([
@@ -1794,7 +1800,7 @@ ${steps([
 <p>预期结果：朋友在 30 秒内找到演示链接；你能把问题树的每个分支答到第三层；你有一份按岗位排好的复习清单。</p>`)}
 
 ${exercises([
-  ['面试官问：“你的金库为什么不在每笔存款时直接把资金送进策略？”请用“结论 → 数字 → 验证”回答。', '<p>结论：为了节省用户 Gas 并隔离策略故障，存款先留在金库，由 keeper 统一再平衡。数字：每笔存款少一次外部调用和一次授权（具体节省以 <code>forge test --gas-report</code> 为准）；闲置比例 10% 覆盖日常取出。验证：rebalance 有单元测试，T-14 演示了策略亏损时取出仍然可用。</p>'],
+  ['面试官问：“你的金库为什么不在每笔存款时直接把资金送进策略？”请用“结论 → 数字 → 验证”回答。', '<p>结论：为了节省用户 Gas 并隔离策略故障，存款先留在金库，由 keeper 统一再平衡。数字：每笔存款少一次外部调用和一次授权（具体节省以 <code>forge test --gas-report</code> 为准）；闲置比例 10%（示例值）覆盖日常取出。验证：rebalance 有单元测试，T-14 演示了策略亏损时取出仍然可用。</p>'],
   ['你投递“链上数据分析师”岗位。毕业项目里哪部分最值得在简历上写？怎样写？', '<p>写索引与指标部分：例如“设计份额价格快照表（整数存储、可重算），用快照计算 7 日与 30 日年化，与链上 convertToAssets 结果误差为取整级别”。同时准备 Dune 或 SQL 的复习（<a href="#m05-66">M12.4</a>），因为面试通常会现场写查询。</p>'],
   ['笔试作业只剩 30 分钟，核心功能完成了，但还没写测试和 README。你怎样分配？', '<p>先用 15 分钟写 2–3 个最关键的测试（正常流程、一个边界、一个权限），再用 15 分钟写 README：怎样运行、假设、未完成的部分和计划。可运行 + 有说明，比功能多一点但没人看得懂更好。</p>']
 ])}
@@ -1820,9 +1826,9 @@ ${recap([
   '按岗位对照复习文章；笔试作业按时间预算分配，并写明假设。'
 ])}
 ${quiz([
-  { q: '演示视频里最能区分你和其他候选人的部分通常是？', o: ['精美的界面动画', '故障演示：暂停后仍能取出', '介绍你用了多少个库', '展示代码行数'], a: 1, why: '大多数作品只演示“能用”。展示出事时的安全行为，体现的是生产意识。' },
+  { q: '演示视频里最能区分你和其他候选人的部分通常是？', o: ['精美的界面动画', '故障演示：暂停后仍能取出', '介绍你用了多少个库', '展示代码行数'], a: 1, why: '很多作品只演示“能用”。展示出事时的安全行为，体现的是生产意识。' },
   { q: '一页设计文档中，面试官最常追问的部分是？', o: ['背景', '考虑过的备选与放弃理由', '标题', '技术栈列表'], a: 1, why: '“为什么不用另一种做法”是最常见的追问，备选方案和理由正好回答它。' },
-  { q: '4 小时笔试作业，下面哪种分配最合理？', o: ['全部时间写功能', '功能约 40%，测试约 30%，README 与缓冲约 30%', '先写 README 2 小时', '只写测试不写功能'], a: 1, why: '可运行、有测试、有说明的提交最容易得到好评。全部写功能会没有测试和说明。' },
+  { q: '4 小时笔试作业，下面哪种分配最合理？', o: ['全部时间写功能', '功能约 40%，测试约 30%，读题、README 与缓冲约 30%', '先写 README 2 小时', '只写测试不写功能'], a: 1, why: '可运行、有测试、有说明的提交最容易得到好评。全部写功能会没有测试和说明。' },
   { q: '投递前端岗位，下列哪组文章最该优先复习？', o: ['M04.3 PoS 与 M04.5 Rollup', 'M03.2 连接钱包、M03.4 单位精度、M03.7 交易状态', 'M09.4 账本设计', 'M05.3 借贷协议'], a: 1, why: '前端面试集中在钱包连接、精度与交易状态。其他文章对应协议、交易所和合约岗位。' }
 ])}
 ${terms([

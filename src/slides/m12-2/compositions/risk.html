@@ -1,0 +1,235 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+    <!-- 场景 risk，id 前缀 ri- -->
+  <div id="root" data-composition-id="risk" data-duration="76.86" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ri-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ri-all">
+        <!-- L0–L1 风控参数表 -->
+        <text id="ri-t0" class="h" x="760" y="150" font-size="44" font-weight="700" fill="#e8e6df">风控参数 <tspan font-size="30" font-weight="400" fill="#FF9F43">示例值 · 只能由时间锁修改</tspan></text>
+        <g id="ri-ph" class="h">
+          <text x="140" y="262" font-size="28" fill="#8a8f99">参数</text>
+          <text x="600" y="262" font-size="28" fill="#8a8f99">示例值</text>
+          <text x="1010" y="262" font-size="28" fill="#8a8f99">作用</text>
+          <text x="1480" y="262" font-size="28" fill="#8a8f99">谁能改</text>
+          <line x1="120" y1="285" x2="1800" y2="285" stroke="#3a3f4a" stroke-width="2" />
+        </g>
+        <rect id="ri-hl" x="120" y="290" width="1680" height="80" rx="8" fill="#58C4DD" opacity="0" />
+        <g id="ri-p0" class="h">
+          <text class="mono" x="140" y="330" font-size="28" fill="#F0B90B">depositCap</text>
+          <text x="600" y="330" font-size="30" fill="#F0B90B">100,000 USDC</text>
+          <text x="1010" y="330" font-size="30" fill="#e8e6df">控制最坏损失</text>
+          <text x="1480" y="330" font-size="30" fill="#83C167">时间锁</text>
+          <line x1="120" y1="365" x2="1800" y2="365" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-p1" class="h">
+          <text class="mono" x="140" y="415" font-size="28" fill="#58C4DD">bufferBps</text>
+          <text x="600" y="415" font-size="30" fill="#e8e6df">1000（10%）</text>
+          <text x="1010" y="415" font-size="30" fill="#e8e6df">应付日常取出</text>
+          <text x="1480" y="415" font-size="30" fill="#83C167">时间锁</text>
+          <line x1="120" y1="450" x2="1800" y2="450" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-p2" class="h">
+          <text class="mono" x="140" y="500" font-size="28" fill="#58C4DD">performanceFeeBps</text>
+          <text x="600" y="500" font-size="30" fill="#e8e6df">1000（10%）</text>
+          <text x="1010" y="500" font-size="30" fill="#FC6255">业绩费，硬上限 2000</text>
+          <text x="1480" y="500" font-size="30" fill="#83C167">时间锁 + 合约校验</text>
+          <line x1="120" y1="535" x2="1800" y2="535" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-p3" class="h">
+          <text class="mono" x="140" y="585" font-size="28" fill="#58C4DD">maxLossBps</text>
+          <text x="600" y="585" font-size="30" fill="#e8e6df">50（0.5%）</text>
+          <text x="1010" y="585" font-size="30" fill="#e8e6df">超过就自动暂停</text>
+          <text x="1480" y="585" font-size="30" fill="#83C167">时间锁</text>
+          <line x1="120" y1="620" x2="1800" y2="620" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-p4" class="h">
+          <text x="140" y="670" font-size="30" fill="#c9ccd3">最小 harvest 收益</text>
+          <text x="600" y="670" font-size="30" fill="#c9ccd3">≥ 3 × 预估 Gas</text>
+          <text x="1010" y="670" font-size="30" fill="#c9ccd3">避免 keeper 白花 Gas</text>
+          <text x="1480" y="670" font-size="30" fill="#83C167">keeper 配置（链下）</text>
+          <line x1="120" y1="705" x2="1800" y2="705" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-p5" class="h">
+          <text x="140" y="755" font-size="30" fill="#FF9F43">USDC 脱锚告警</text>
+          <text x="600" y="755" font-size="30" fill="#FF9F43">USDC/USD &lt; 0.98</text>
+          <text x="1010" y="755" font-size="30" fill="#c9ccd3">只告警，不进份额计算</text>
+          <text x="1480" y="755" font-size="30" fill="#83C167">监控配置（链下）</text>
+          <line x1="120" y1="790" x2="1800" y2="790" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <!-- L2 预言机只做告警 -->
+        <text id="ri-t2" class="h" x="100" y="150" font-size="44" font-weight="700" fill="#e8e6df">预言机只做告警和美元显示</text>
+        <g id="ri-orc" class="h">
+          <rect x="200" y="440" width="320" height="120" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="3" />
+          <text x="360" y="515" font-size="40" font-weight="700" fill="#FF9F43" text-anchor="middle">预言机</text>
+        </g>
+        <path id="ri-la" class="dr" pathLength="1" d="M530 470 L990 305" fill="none" stroke="#83C167" stroke-width="3" />
+        <path id="ri-lb" class="dr" pathLength="1" d="M530 500 L990 475" fill="none" stroke="#83C167" stroke-width="3" />
+        <path id="ri-lc" class="dr" pathLength="1" d="M530 530 L990 665" fill="none" stroke="#8a8f99" stroke-width="3" />
+        <g id="ri-oa" class="h">
+          <rect x="1000" y="260" width="340" height="90" rx="14" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
+          <text x="1170" y="318" font-size="34" fill="#e8e6df" text-anchor="middle">告警</text>
+          <text x="1370" y="322" font-size="40" font-weight="700" fill="#83C167">✓</text>
+        </g>
+        <g id="ri-ob" class="h">
+          <rect x="1000" y="430" width="340" height="90" rx="14" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
+          <text x="1170" y="488" font-size="34" fill="#e8e6df" text-anchor="middle">美元显示</text>
+          <text x="1370" y="492" font-size="40" font-weight="700" fill="#83C167">✓</text>
+        </g>
+        <g id="ri-oc" class="h">
+          <rect x="1000" y="620" width="400" height="90" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" />
+          <text class="mono" x="1200" y="676" font-size="32" fill="#F0B90B" text-anchor="middle">totalAssets</text>
+        </g>
+        <g id="ri-x" class="h">
+          <line x1="742" y1="580" x2="778" y2="616" stroke="#FC6255" stroke-width="7" stroke-linecap="round" />
+          <line x1="778" y1="580" x2="742" y2="616" stroke="#FC6255" stroke-width="7" stroke-linecap="round" />
+        </g>
+        <text id="ri-xl" class="h" x="1430" y="676" font-size="32" fill="#FC6255">多一个操纵入口</text>
+        <text id="ri-hb" class="h" x="200" y="860" font-size="30" fill="#8a8f99">读喂价时检查 updatedAt：有没有超过心跳（一般做法）</text>
+        <!-- L3–L4 技术选型 -->
+        <text id="ri-t3" class="h" x="100" y="150" font-size="44" font-weight="700" fill="#e8e6df">技术选型</text>
+        <text id="ri-ex" class="h" x="1500" y="150" font-size="30" fill="#FF9F43">举个例子 · 以官方为准</text>
+        <g id="ri-sh" class="h">
+          <text x="140" y="262" font-size="28" fill="#8a8f99">层</text>
+          <text x="420" y="262" font-size="28" fill="#8a8f99">选择</text>
+          <text x="1180" y="262" font-size="28" fill="#8a8f99">备选</text>
+          <line x1="120" y1="285" x2="1800" y2="285" stroke="#3a3f4a" stroke-width="2" />
+        </g>
+        <g id="ri-s0" class="h">
+          <text x="140" y="335" font-size="30" fill="#c9ccd3">合约框架</text>
+          <text x="420" y="335" font-size="30" fill="#e8e6df">Foundry（自带模糊 / 不变量测试）</text>
+          <text x="1180" y="335" font-size="30" fill="#8a8f99">Hardhat</text>
+          <line x1="120" y1="368" x2="1800" y2="368" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-s1" class="h">
+          <text x="140" y="415" font-size="30" fill="#c9ccd3">金库基类</text>
+          <text x="420" y="415" font-size="30" fill="#e8e6df">OpenZeppelin ERC4626（v5）</text>
+          <text x="1180" y="415" font-size="30" fill="#8a8f99">Solmate ERC4626</text>
+          <line x1="120" y1="448" x2="1800" y2="448" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-s2" class="h">
+          <text x="140" y="495" font-size="30" fill="#c9ccd3">策略</text>
+          <text x="420" y="495" font-size="30" fill="#e8e6df">Aave V3 测试网 / MockStrategy</text>
+          <text x="1180" y="495" font-size="30" fill="#8a8f99">Compound 测试网</text>
+          <line x1="120" y1="528" x2="1800" y2="528" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-s3" class="h">
+          <text x="140" y="575" font-size="30" fill="#c9ccd3">权限</text>
+          <text x="420" y="575" font-size="30" fill="#e8e6df">Safe + TimelockController</text>
+          <text x="1180" y="575" font-size="30" fill="#8a8f99" style="text-decoration: line-through">单签 EOA</text>
+          <text x="1330" y="575" font-size="28" fill="#FC6255">单签过不了安全评审</text>
+          <line x1="120" y1="608" x2="1800" y2="608" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-s4" class="h">
+          <text x="140" y="655" font-size="30" fill="#c9ccd3">索引器</text>
+          <text x="420" y="655" font-size="30" fill="#e8e6df">Ponder</text>
+          <text x="1180" y="655" font-size="30" fill="#8a8f99">Go 日志轮询器、The Graph</text>
+          <line x1="120" y1="688" x2="1800" y2="688" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-s5" class="h">
+          <text x="140" y="735" font-size="30" fill="#c9ccd3">前端</text>
+          <text x="420" y="735" font-size="30" fill="#e8e6df">React + wagmi + viem</text>
+          <text x="1180" y="735" font-size="30" fill="#8a8f99">ethers.js</text>
+          <line x1="120" y1="768" x2="1800" y2="768" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <g id="ri-s6" class="h">
+          <text x="140" y="815" font-size="30" fill="#c9ccd3">监控</text>
+          <text x="420" y="815" font-size="30" fill="#e8e6df">OpenZeppelin Monitor（自托管）</text>
+          <text x="1180" y="815" font-size="30" fill="#8a8f99">Tenderly、Forta</text>
+          <line x1="120" y1="848" x2="1800" y2="848" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <text id="ri-aave" class="h" x="140" y="930" font-size="30" fill="#FF9F43">Aave 测试网的 USDC 是 Aave 发的测试币，不是 Circle USDC · 地址以官方页为准</text>
+        <text id="ri-def" class="h" x="140" y="930" font-size="32" fill="#e8e6df"><tspan fill="#FF9F43" font-weight="700">OpenZeppelin Defender 托管版</tspan><tspan>：按官方计划 2026-07 停服 · 以官方为准</tspan></text>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+      <g id="ri-term" class="h">
+        <rect x="70" y="56" width="600" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">闲置缓冲 <tspan font-size="28" font-weight="400" fill="#8a8f99">Idle Buffer</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">金库留着不投出去、应付取出的钱</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const PULSE = (s, t, n = 1, d = 0.5, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: Math.max(d, 1.2), yoyo: true, repeat: n * 2 - 1, ease: "sine.inOut" }, t);
+      // 高亮条移到第 k 行（行基线 330 + 85k）
+      const HL = (k, t) => tl.to("#ri-hl", { attr: { y: 290 + 85 * k }, duration: 0.4, ease: "power2.inOut" }, t);
+
+      // L0 存款上限、闲置缓冲
+      IN("#ri-t0", at(0, 0.02), 0.5, { y: 10 }, { y: 0 });
+      IN("#ri-ph", at(0, 0.1), 0.5);
+      IN("#ri-p0", at(0, 0.3), 0.5, { x: -12 }, { x: 0 });
+      tl.to("#ri-hl", { opacity: 0.12, duration: 0.3 }, at(0, 0.3));
+      PULSE("#ri-p0", at(0, 0.5), 1, 0.4, { opacity: 0.5 });
+      IN("#ri-term", at(0, 0.7), 0.5);
+      IN("#ri-p1", at(0, 0.72), 0.5, { x: -12 }, { x: 0 });
+      HL(1, at(0, 0.72));
+      PULSE("#ri-p1", at(0, 0.88), 1, 0.4, { opacity: 0.4 });
+      OUT("#ri-term", L[0][1] + 1.0, 0.4);
+      // L1 业绩费、最大亏损、链下两条
+      HL(2, at(1, 0.02)); IN("#ri-p2", at(1, 0.02), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#ri-p2", at(1, 0.14), 1, 0.4, { opacity: 0.5 });
+      HL(3, at(1, 0.3)); IN("#ri-p3", at(1, 0.3), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#ri-p3", at(1, 0.44), 1, 0.4, { opacity: 0.6 });
+      HL(4, at(1, 0.56)); IN("#ri-p4", at(1, 0.56), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#ri-p4", at(1, 0.66), 1, 0.4, { opacity: 0.5 });
+      HL(5, at(1, 0.78)); IN("#ri-p5", at(1, 0.78), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#ri-p5", at(1, 0.85), 1, 0.4, { opacity: 0.5 });
+      // L2 预言机：两个出口 ✓，进 totalAssets 的线被截断
+      OUT("#ri-t0, #ri-ph, #ri-hl, #ri-p0, #ri-p1, #ri-p2, #ri-p3, #ri-p4, #ri-p5", at(2, 0.0), 0.4);
+      IN("#ri-t2", at(2, 0.04), 0.5, { x: -16 }, { x: 0 });
+      IN("#ri-orc", at(2, 0.06), 0.5);
+      DRAW("#ri-la", at(2, 0.12), 0.5); IN("#ri-oa", at(2, 0.16), 0.4);
+      DRAW("#ri-lb", at(2, 0.22), 0.5); IN("#ri-ob", at(2, 0.26), 0.4);
+      IN("#ri-oc", at(2, 0.36), 0.4);
+      DRAW("#ri-lc", at(2, 0.36), 0.6);
+      IN("#ri-x", at(2, 0.48), 0.3, { scale: 1.6, svgOrigin: "760 598" }, { scale: 1, svgOrigin: "760 598" });
+      tl.to("#ri-lc", { stroke: "#FC6255", opacity: 0.5, duration: 0.3 }, at(2, 0.5));
+      IN("#ri-xl", at(2, 0.56), 0.4);
+      IN("#ri-hb", at(2, 0.74), 0.5, { y: 10 }, { y: 0 });
+      PULSE("#ri-orc", at(2, 0.8), 1, 0.4, { opacity: 0.5 });
+      // L3 选型表上半
+      OUT("#ri-t2, #ri-orc, #ri-la, #ri-lb, #ri-lc, #ri-oa, #ri-ob, #ri-oc, #ri-x, #ri-xl, #ri-hb", at(3, 0.0), 0.4);
+      IN("#ri-t3", at(3, 0.03), 0.5, { x: -16 }, { x: 0 });
+      IN("#ri-ex", at(3, 0.05), 0.5);
+      IN("#ri-sh", at(3, 0.1), 0.5);
+      IN("#ri-s0", at(3, 0.16), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#ri-ex", at(3, 0.27), 1, 0.4, { opacity: 0.5 });
+      IN("#ri-s1", at(3, 0.37), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#ri-s1", at(3, 0.46), 1, 0.4, { opacity: 0.5 });
+      IN("#ri-s2", at(3, 0.55), 0.5, { x: -12 }, { x: 0 });
+      IN("#ri-aave", at(3, 0.68), 0.5, { y: 10 }, { y: 0 });
+      PULSE("#ri-aave", at(3, 0.86), 1, 0.3, { opacity: 0.5 });
+      // L4 选型表下半；Defender 托管版停服提示
+      IN("#ri-s3", at(4, 0.02), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#ri-s3", at(4, 0.14), 1, 0.4, { opacity: 0.6 });
+      IN("#ri-s4", at(4, 0.26), 0.5, { x: -12 }, { x: 0 });
+      IN("#ri-s5", at(4, 0.4), 0.5, { x: -12 }, { x: 0 });
+      IN("#ri-s6", at(4, 0.56), 0.5, { x: -12 }, { x: 0 });
+      OUT("#ri-aave", at(4, 0.7), 0.4);
+      IN("#ri-def", at(4, 0.74), 0.5);
+      PULSE("#ri-def", at(4, 0.9), 1, 0.4, { opacity: 0.5 });
+
+      tl.to("#ri-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#ri-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["risk"] = tl;
+    })();
+  </script>
+</template>

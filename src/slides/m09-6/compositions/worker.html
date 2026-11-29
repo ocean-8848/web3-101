@@ -1,0 +1,196 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 worker，id 前缀 wo- -->
+  <div id="root" data-composition-id="worker" data-duration="61.88" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="wo-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="wo-arR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255"/></marker>
+        <marker id="wo-arG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167"/></marker>
+        <marker id="wo-arO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43"/></marker>
+      </defs>
+      <g id="wo-all">
+
+<text id="wo-ti" class="h" x="100" y="150" font-size="48" fill="#58C4DD" font-weight="700">签发 Worker：幂等与崩溃恢复</text>
+<text id="wo-tag" class="h" x="1820" y="148" font-size="28" fill="#8a8f99" text-anchor="end">对照原文的勘误</text>
+<g id="wo-cw"><g id="wo-c" class="h">
+<rect id="wo-c-box" x="80" y="220" width="1240" height="578" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2"/>
+<text class="mono" x="104" y="263" font-size="28" fill="#58C4DD">worker.ts</text>
+<line x1="80" y1="282" x2="1320" y2="282" stroke="#2a3140" stroke-width="2"/>
+<rect id="wo-c-hl" x="86" y="299" width="1228" height="40" rx="6" fill="#58C4DD" fill-opacity="0.15" opacity="0"/>
+<text class="mono" x="130" y="328" font-size="28" fill="#8a8f99" text-anchor="end">1</text>
+<text class="mono" x="148" y="328" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">const</tspan> job = <tspan fill="#58C4DD">await</tspan> db.claimNext()     <tspan fill="#8a8f99">// SKIP LOCKED</tspan></text>
+<text class="mono" x="130" y="368" font-size="28" fill="#8a8f99" text-anchor="end">2</text>
+<text class="mono" x="148" y="368" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">if</tspan> (!job) <tspan fill="#58C4DD">return</tspan></text>
+<text class="mono" x="130" y="408" font-size="28" fill="#8a8f99" text-anchor="end">3</text>
+<text class="mono" x="148" y="408" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">if</tspan> (job.txHash) {</text>
+<text class="mono" x="130" y="448" font-size="28" fill="#8a8f99" text-anchor="end">4</text>
+<text class="mono" x="148" y="448" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">const</tspan> rc = <tspan fill="#58C4DD">await</tspan> provider.getTransactionReceipt(job.txHash)</text>
+<text class="mono" x="130" y="488" font-size="28" fill="#8a8f99" text-anchor="end">5</text>
+<text class="mono" x="148" y="488" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">if</tspan> (rc?.status === 1) <tspan fill="#58C4DD">return</tspan> db.confirmFromReceipt(job.id, rc)</text>
+<text class="mono" x="130" y="528" font-size="28" fill="#8a8f99" text-anchor="end">6</text>
+<text class="mono" x="148" y="528" font-size="28" fill="#e8e6df" xml:space="preserve">}</text>
+<text class="mono" x="130" y="568" font-size="28" fill="#8a8f99" text-anchor="end">7</text>
+<text class="mono" x="148" y="568" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">const</tspan> data = enc.encodeData([...fields, evidenceHash])</text>
+<text class="mono" x="130" y="608" font-size="28" fill="#8a8f99" text-anchor="end">8</text>
+<text class="mono" x="148" y="608" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">try</tspan> {</text>
+<text class="mono" x="130" y="648" font-size="28" fill="#8a8f99" text-anchor="end">9</text>
+<text class="mono" x="148" y="648" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">const</tspan> tx = <tspan fill="#58C4DD">await</tspan> eas.attest({ schema, data: { recipient, data } })</text>
+<text class="mono" x="130" y="688" font-size="28" fill="#8a8f99" text-anchor="end">10</text>
+<text class="mono" x="148" y="688" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">const</tspan> uid = <tspan fill="#58C4DD">await</tspan> tx.wait(2)        <tspan fill="#8a8f99">// send + 2 confirmations</tspan></text>
+<text class="mono" x="130" y="728" font-size="28" fill="#8a8f99" text-anchor="end">11</text>
+<text class="mono" x="148" y="728" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">await</tspan> db.confirm(job.id, { uid, txHash: tx.receipt!.hash })</text>
+<text class="mono" x="130" y="768" font-size="28" fill="#8a8f99" text-anchor="end">12</text>
+<text class="mono" x="148" y="768" font-size="28" fill="#e8e6df" xml:space="preserve">} <tspan fill="#58C4DD">catch</tspan> (e) { <tspan fill="#58C4DD">await</tspan> db.fail(job.id, msg, isResolverReject) }</text>
+</g></g>
+<g id="wo-envm"><g id="wo-env" class="h">
+  <rect id="wo-envr" x="1440" y="290" width="300" height="180" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
+  <path d="M1440 292 L1590 390 L1740 292" fill="none" stroke="#58C4DD" stroke-width="3"/>
+</g></g>
+<g id="wo-e1" class="h"><text class="mono" x="1370" y="560" font-size="30" fill="#58C4DD">attest()</text><text x="1540" y="560" font-size="28" fill="#e8e6df">构造好 · 未发送</text></g>
+<g id="wo-e2" class="h"><text class="mono" x="1370" y="650" font-size="30" fill="#83C167">wait()</text><text x="1540" y="650" font-size="28" fill="#e8e6df">发送 · 返回 UID</text></g>
+<g id="wo-k" class="h">
+  <rect id="wo-job" x="1470" y="280" width="240" height="80" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="1590" y="332" font-size="30" fill="#e8e6df" text-anchor="middle">任务</text>
+  <rect x="1370" y="490" width="200" height="80" rx="12" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text class="mono" x="1470" y="540" font-size="28" fill="#e8e6df" text-anchor="middle">Worker 1</text>
+  <rect id="wo-w2" x="1620" y="490" width="200" height="80" rx="12" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/><text class="mono" x="1720" y="540" font-size="28" fill="#e8e6df" text-anchor="middle">Worker 2</text>
+</g>
+<path id="wo-ka" class="dr h" pathLength="1" d="M1480 484 L1540 368" stroke="#83C167" stroke-width="3" marker-end="url(#wo-arG)"/>
+<path id="wo-kb" class="dr h" pathLength="1" d="M1710 484 L1680 420" stroke="#FF9F43" stroke-width="3" marker-end="url(#wo-arO)"/>
+<text id="wo-kl" class="h" x="1720" y="620" font-size="28" fill="#FF9F43" text-anchor="middle">已锁定</text>
+<g id="wo-rc" class="h"><text x="1370" y="730" font-size="30" fill="#e8e6df">有 <tspan class="mono" font-family="JetBrains Mono, SF Mono, Menlo, monospace">txHash</tspan> → 先查回执</text><text x="1370" y="800" font-size="30" fill="#83C167">成功 → 直接确认</text></g>
+<path id="wo-rcv" class="dr" pathLength="1" d="M1684 790 L1696 802 L1718 776" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round"/>
+<g id="wo-x1" class="h"><rect id="wo-x1r" x="1370" y="280" width="450" height="80" rx="12" fill="#FC6255" fill-opacity="0.1" stroke="#FC6255" stroke-width="3"/><text x="1400" y="332" font-size="30" fill="#e8e6df">Resolver 拒绝</text><text x="1370" y="420" font-size="30" fill="#FC6255">永久失败 · 不自动重试</text></g>
+<g id="wo-x2" class="h"><rect x="1370" y="540" width="450" height="80" rx="12" fill="#FF9F43" fill-opacity="0.1" stroke="#FF9F43" stroke-width="3"/><text x="1400" y="592" font-size="30" fill="#e8e6df">网络错误</text><text x="1450" y="700" font-size="30" fill="#FF9F43">回到队列</text></g>
+<path id="wo-lp" class="dr h" pathLength="1" d="M1420 626 C 1380 700, 1380 740, 1420 690" fill="none" stroke="#FF9F43" stroke-width="3" marker-end="url(#wo-arO)"/>
+<g id="wo-bug">
+  <line id="wo-bl" class="dr" pathLength="1" x1="1390" y1="300" x2="1390" y2="830" stroke="#8a8f99" stroke-width="3"/>
+  <g id="wo-b0" class="h"><circle cx="1390" cy="300" r="10" fill="#58C4DD"/><text x="1420" y="310" font-size="30" fill="#e8e6df">广播交易</text></g>
+  <g id="wo-b1" class="h"><circle cx="1390" cy="410" r="10" fill="#FC6255"/><text x="1420" y="420" font-size="30" fill="#FC6255">等确认时被杀</text><path d="M1770 380 L1748 418 L1768 418 L1746 456" fill="none" stroke="#FC6255" stroke-width="4" stroke-linejoin="round"/></g>
+  <g id="wo-b2" class="h"><circle cx="1390" cy="520" r="10" fill="#FF9F43"/><text x="1420" y="530" font-size="30" fill="#FF9F43">库里 <tspan class="mono" font-family="JetBrains Mono, SF Mono, Menlo, monospace">txHash</tspan>：空</text></g>
+  <g id="wo-b3" class="h"><circle cx="1390" cy="630" r="10" fill="#FC6255"/><text x="1420" y="640" font-size="30" fill="#e8e6df">重启 → 再发一笔</text></g>
+  <g id="wo-b4" class="h"><g><rect x="1420" y="700" width="200" height="110" rx="12" fill="#161a22" stroke="#FC6255" stroke-width="3"/><circle cx="1596" cy="724" r="12" fill="none" stroke="#FC6255" stroke-width="2.5"/><text x="1444" y="770" font-size="28" fill="#e8e6df">凭证</text></g><g><rect x="1640" y="700" width="200" height="110" rx="12" fill="#161a22" stroke="#FC6255" stroke-width="3"/><circle cx="1816" cy="724" r="12" fill="none" stroke="#FC6255" stroke-width="2.5"/><text x="1664" y="770" font-size="28" fill="#e8e6df">凭证</text></g></g>
+</g>
+<g id="wo-fx">
+  <line id="wo-fl" class="dr" pathLength="1" x1="1390" y1="300" x2="1390" y2="560" stroke="#83C167" stroke-width="3"/>
+  <g id="wo-f0" class="h"><circle cx="1390" cy="300" r="10" fill="#83C167"/><text x="1420" y="310" font-size="30" fill="#e8e6df">① 签好交易</text></g>
+  <g id="wo-f1" class="h"><circle cx="1390" cy="385" r="10" fill="#83C167"/><text x="1420" y="395" font-size="30" fill="#e8e6df">② 记下 <tspan class="mono" font-family="JetBrains Mono, SF Mono, Menlo, monospace">txHash</tspan> + <tspan class="mono" font-family="JetBrains Mono, SF Mono, Menlo, monospace">nonce</tspan></text></g>
+  <g id="wo-f2" class="h"><circle cx="1390" cy="470" r="10" fill="#83C167"/><text x="1420" y="480" font-size="30" fill="#e8e6df">③ 再广播</text></g>
+  <g id="wo-f3" class="h"><circle cx="1390" cy="555" r="10" fill="#83C167"/><text x="1420" y="565" font-size="30" fill="#e8e6df">④ 重启后查回执</text></g>
+  <text id="wo-f4" class="h" x="1420" y="645" font-size="30" fill="#83C167">有回执 → 确认</text>
+  <g id="wo-f5" class="h"><text x="1420" y="720" font-size="30" fill="#e8e6df">无回执 → 等待，</text><text x="1420" y="770" font-size="30" fill="#e8e6df">或同 <tspan class="mono" font-family="JetBrains Mono, SF Mono, Menlo, monospace">nonce</tspan> 加价替换</text></g>
+  <text id="wo-f6" class="h" x="1420" y="870" font-size="30" fill="#FC6255">新发一笔</text>
+  <line id="wo-f6x" class="dr" pathLength="1" x1="1410" y1="860" x2="1560" y2="860" stroke="#FC6255" stroke-width="5"/>
+</g>
+<g id="wo-off">
+  <g id="wo-oc" class="h"><rect id="wo-ocr" x="160" y="330" width="520" height="250" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="3" stroke-dasharray="12 8"/><text x="200" y="400" font-size="34" fill="#e8e6df" font-weight="700">链下凭证</text><text x="200" y="460" font-size="28" fill="#8a8f99">同一个编码器</text><text x="200" y="520" font-size="28" fill="#8a8f99">签名后交给用户</text></g>
+  <path id="wo-oa" class="dr h" pathLength="1" d="M690 455 L870 455" stroke="#e8e6df" stroke-width="3" marker-end="url(#wo-arr)"/>
+  <g id="wo-ov" class="h"><rect id="wo-ovr" x="880" y="300" width="900" height="320" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="920" y="370" font-size="34" fill="#58C4DD" font-weight="700">验证方</text></g>
+  <text id="wo-o1" class="h" x="920" y="460" font-size="30" fill="#e8e6df">① 验签名</text>
+  <path id="wo-o1v" class="dr" pathLength="1" d="M1704 450 L1716 462 L1738 436" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round"/>
+  <text id="wo-o2" class="h" x="920" y="550" font-size="30" fill="#e8e6df">② 查链上 <tspan class="mono" font-family="JetBrains Mono, SF Mono, Menlo, monospace">revokeOffchain</tspan> 记录</text>
+  <path id="wo-o2v" class="dr" pathLength="1" d="M1704 540 L1716 552 L1738 526" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round"/>
+</g>
+
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      const COL = (s, t, c, d = 0.3) => tl.to(s, { fill: c, duration: d }, t);
+      const STK = (s, t, c, d = 0.3) => tl.to(s, { stroke: c, duration: d }, t);
+      const S = (i, dt) => L[i][0] + dt;
+      const HL = (p, a, b, t, c = "#58C4DD") => { const [y0, lh] = PAN[p]; tl.to("#" + p + "-hl", { attr: { y: y0 + (a - 1) * lh, height: (b - a + 1) * lh }, fill: c, opacity: 1, duration: 0.35, ease: "power2.inOut" }, t); };
+      const HLOFF = (p, t) => tl.to("#" + p + "-hl", { opacity: 0, duration: 0.3 }, t);
+      const PULSE = (s, t, v = { strokeWidth: 6 }) => tl.to(s, { ...v, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const FOCUS = []; const F = (sel, t) => FOCUS.push([t, sel]);
+      const FILL = () => {
+        const iv = tl.getChildren(true, true, false).map(c => [c.startTime(), c.startTime() + c.totalDuration()]).sort((a, b) => a[0] - b[0]);
+        let cur = 0; const gaps = [];
+        for (const [s, e] of iv) { if (s - cur > 1.8) gaps.push([cur, s]); cur = Math.max(cur, e); }
+        if (C.d - 0.5 - cur > 1.8) gaps.push([cur, C.d - 0.5]);
+        for (const [a, b] of gaps) {
+          const f = FOCUS.filter(x => x[0] <= a + 0.05).pop(); if (!f) continue;
+          const el = document.querySelector(f[1]); const bw = parseFloat(el && el.getAttribute("stroke-width")) || 2.5;
+          const n = 2 * Math.ceil((b - a - 0.1) / 2.6), seg = (b - a - 0.1) / n;
+          const sc = (el && el.getAttribute("stroke")) || "#58C4DD";
+          for (let k = 0; k < n; k++) tl.to(f[1], { strokeWidth: k % 2 ? bw : bw + 4, filter: k % 2 ? "drop-shadow(0px 0px 0px " + sc + ")" : "drop-shadow(0px 0px 14px " + sc + ")", duration: seg, ease: "sine.inOut" }, a + 0.05 + k * seg);
+        }
+      };
+      const PAN = {"wo-c": [299, 40]};
+
+IN("#wo-ti", at(0, 0.0), 0.5, { y: 12 }, { y: 0 });
+IN("#wo-c", at(0, 0.06), 0.6, { y: 20 }, { y: 0 });
+HL("wo-c", 9, 9, at(0, 0.3));
+IN("#wo-env", at(0, 0.3), 0.5, { y: 16 }, { y: 0 }); IN("#wo-e1", at(0, 0.35), 0.4);
+HL("wo-c", 10, 10, at(0, 0.62), "#83C167");
+IN("#wo-e2", at(0, 0.64), 0.4);
+tl.to("#wo-envm", { y: -20, duration: 0.6, ease: "power2.out" }, at(0, 0.66)); STK("#wo-envr", at(0, 0.66), "#83C167");
+F("#wo-envr", at(0, 0.8));
+// L1
+OUT("#wo-env, #wo-e1, #wo-e2", S(1, 0), 0.35);
+HL("wo-c", 1, 1, S(1, 0.1));
+IN("#wo-k", S(1, 0.45), 0.5, { y: 12 }, { y: 0 });
+ARROW("#wo-ka", at(1, 0.2), 0.4); ARROW("#wo-kb", at(1, 0.26), 0.4);
+IN("#wo-kl", at(1, 0.32), 0.4); PULSE("#wo-w2", at(1, 0.34));
+HL("wo-c", 3, 6, at(1, 0.55));
+IN("#wo-rc", at(1, 0.6), 0.5); DRAW("#wo-rcv", at(1, 0.85), 0.4);
+F("#wo-job", at(1, 0.9));
+// L2
+OUT("#wo-k, #wo-ka, #wo-kb, #wo-kl, #wo-rc, #wo-rcv", S(2, 0), 0.35);
+HL("wo-c", 7, 7, S(2, 0.1));
+HL("wo-c", 9, 9, at(2, 0.3)); HL("wo-c", 10, 10, at(2, 0.42)); HL("wo-c", 11, 11, at(2, 0.54));
+HL("wo-c", 12, 12, at(2, 0.66), "#FC6255");
+IN("#wo-x1", at(2, 0.68), 0.5, { x: 16 }, { x: 0 });
+IN("#wo-x2", at(2, 0.84), 0.5, { x: 16 }, { x: 0 }); ARROW("#wo-lp", at(2, 0.88), 0.5);
+F("#wo-x1r", at(2, 0.9));
+// L3 bug
+OUT("#wo-x1, #wo-x2, #wo-lp", S(3, 0), 0.35);
+HL("wo-c", 10, 11, S(3, 0.1), "#FC6255");
+DRAW("#wo-bl", S(3, 0.45), 1.0);
+IN("#wo-b0", S(3, 0.45), 0.4);
+IN("#wo-b1", at(3, 0.35), 0.4); IN("#wo-b2", at(3, 0.5), 0.4);
+IN("#wo-b3", at(3, 0.66), 0.4); IN("#wo-b4", at(3, 0.8), 0.5, { y: 12 }, { y: 0 });
+F("#wo-bl", at(3, 0.2));
+// L4 fix
+OUT("#wo-bug", S(4, 0), 0.35);
+HLOFF("wo-c", S(4, 0));
+IN("#wo-tag", S(4, 0.4), 0.4);
+DRAW("#wo-fl", S(4, 0.45), 1.6);
+IN("#wo-f0", S(4, 0.45), 0.4); IN("#wo-f1", at(4, 0.12), 0.4); IN("#wo-f2", at(4, 0.24), 0.4);
+IN("#wo-f3", at(4, 0.36), 0.4); IN("#wo-f4", at(4, 0.42), 0.4); IN("#wo-f5", at(4, 0.55), 0.4);
+IN("#wo-f6", at(4, 0.82), 0.4); DRAW("#wo-f6x", at(4, 0.88), 0.4);
+F("#wo-fl", at(4, 0.2));
+// L5 off-chain
+OUT("#wo-fx, #wo-cw, #wo-tag", S(5, 0), 0.4);
+IN("#wo-oc", S(5, 0.1), 0.5, { x: -16 }, { x: 0 });
+ARROW("#wo-oa", at(5, 0.2), 0.4); IN("#wo-ov", at(5, 0.24), 0.5);
+IN("#wo-o1", at(5, 0.42), 0.4); DRAW("#wo-o1v", at(5, 0.55), 0.4);
+IN("#wo-o2", at(5, 0.6), 0.4); DRAW("#wo-o2v", at(5, 0.8), 0.4);
+F("#wo-ovr", at(5, 0.9));
+
+      FILL();
+      tl.to("#wo-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["worker"] = tl;
+    })();
+  </script>
+</template>

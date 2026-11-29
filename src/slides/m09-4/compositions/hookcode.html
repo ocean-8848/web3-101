@@ -1,0 +1,153 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 hookcode，id 前缀 he- -->
+  <div id="root" data-composition-id="hookcode" data-duration="40.36" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="he-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="he-arrp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" />
+        </marker>
+      </defs>
+      <g id="he-all">
+        <!-- 代码面板 -->
+        <g id="he-panel" class="h">
+          <rect x="100" y="220" width="1000" height="540" rx="16" fill="#161a22" stroke="#6b6f7a" stroke-width="2" />
+          <text id="he-hd" x="140" y="282" font-size="28" fill="#8a8f99">教学版 · 真实项目用 <tspan class="mono">ERC-3643</tspan> 参考实现</text>
+          <line x1="120" y1="306" x2="1080" y2="306" stroke="#2a2f3a" stroke-width="2" />
+        </g>
+        <rect id="he-hl" class="h" x="116" y="447" width="968" height="84" rx="6" fill="#58C4DD" opacity="0" />
+        <g class="mono" font-size="28">
+          <text id="he-c0" class="h" x="140" y="352" fill="#e8e6df"><tspan fill="#58C4DD">function</tspan> _update(address from, address to, uint256 amt)</text>
+          <text id="he-c1" class="h" x="190" y="393" fill="#58C4DD">internal override</text>
+          <text id="he-c2" class="h" x="140" y="434" fill="#e8e6df">{</text>
+          <text id="he-c3" class="h" x="190" y="475" fill="#e8e6df"><tspan fill="#58C4DD">if</tspan> (to != address(0) &amp;&amp; !verified[to])</text>
+          <text id="he-c4" class="h" x="240" y="516" fill="#e8e6df"><tspan fill="#58C4DD">revert</tspan> <tspan id="he-nv">NotVerified</tspan>(to);</text>
+          <text id="he-c5" class="h" x="190" y="557" fill="#e8e6df"><tspan fill="#58C4DD">if</tspan> (from != address(0) &amp;&amp; frozen[from])</text>
+          <text id="he-c6" class="h" x="240" y="598" fill="#e8e6df"><tspan fill="#58C4DD">revert</tspan> <tspan id="he-fz">Frozen</tspan>(from);</text>
+          <text id="he-c7" class="h" x="190" y="639" fill="#e8e6df"><tspan id="he-sp">super._update(from, to, amt);</tspan></text>
+          <text id="he-c8" class="h" x="140" y="680" fill="#e8e6df">}</text>
+        </g>
+        <text id="he-m0" class="h" x="700" y="516" font-size="28" fill="#FC6255">// 收款方必须已审核</text>
+        <text id="he-m1" class="h" x="700" y="598" font-size="28" fill="#FC6255">// 冻结地址不能转出</text>
+        <text id="he-m2" class="h" x="760" y="639" font-size="28" fill="#83C167">// 两条都过才改余额</text>
+        <text id="he-role" class="h" x="100" y="820" font-size="28" fill="#8a8f99"><tspan class="mono">setVerified / setFrozen</tspan> 仅 <tspan class="mono" fill="#B48EF0">AGENT_ROLE</tspan>（过户代理）</text>
+        <!-- 右侧：三条路径汇入 _update -->
+        <g id="he-r0">
+          <text id="he-mt" class="h mono" x="1200" y="330" font-size="30" fill="#e8e6df">mint</text>
+          <text id="he-tr" class="h mono" x="1200" y="460" font-size="30" fill="#e8e6df">transfer</text>
+          <text id="he-bn" class="h mono" x="1200" y="590" font-size="30" fill="#e8e6df">burn</text>
+          <path id="he-a0" class="dr h" pathLength="1" d="M1290 320 C1420 320 1440 440 1546 448" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#he-arr)" />
+          <path id="he-a1" class="dr h" pathLength="1" d="M1366 450 L1546 450" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#he-arr)" />
+          <path id="he-a2" class="dr h" pathLength="1" d="M1290 580 C1420 580 1440 460 1546 452" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#he-arr)" />
+          <g id="he-ub" class="h">
+            <rect id="he-ubr" x="1560" y="410" width="240" height="80" rx="12" fill="#13242b" stroke="#58C4DD" stroke-width="3" />
+            <text class="mono" x="1680" y="461" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">_update</text>
+          </g>
+        </g>
+        <!-- L2–L3 借贷池 -->
+        <g id="he-user" class="h">
+          <circle cx="1260" cy="560" r="56" fill="#161a22" stroke="#8a8f99" stroke-width="3" />
+          <circle cx="1260" cy="544" r="16" fill="none" stroke="#e8e6df" stroke-width="3" /><path d="M1232 592 a28 26 0 0 1 56 0" fill="none" stroke="#e8e6df" stroke-width="3" />
+          <text x="1260" y="660" font-size="30" fill="#e8e6df" text-anchor="middle">用户</text>
+        </g>
+        <path id="he-ua" class="dr h" pathLength="1" d="M1326 560 L1546 560" fill="none" stroke="#8a8f99" stroke-width="3" stroke-dasharray="1" marker-end="url(#he-arr)" />
+        <g id="he-pool" class="h">
+          <rect id="he-poolr" x="1560" y="490" width="250" height="140" rx="14" fill="#1c1f26" stroke="#8a8f99" stroke-width="3" />
+          <text x="1685" y="550" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">借贷池合约</text>
+        </g>
+        <text id="he-un" class="h" x="1685" y="602" font-size="28" fill="#8a8f99" text-anchor="middle">未登记</text>
+        <text id="he-ok" class="h" x="1685" y="602" font-size="28" font-weight="700" fill="#83C167" text-anchor="middle">已登记</text>
+        <text id="he-nvp" class="h mono" x="1685" y="700" font-size="28" fill="#FC6255" text-anchor="middle">NotVerified(pool)</text>
+        <circle id="he-coin" class="h" cx="1340" cy="520" r="18" fill="#58C4DD" />
+        <g id="he-iss" class="h">
+          <circle cx="1685" cy="300" r="50" fill="#1f1a2b" stroke="#B48EF0" stroke-width="3" />
+          <path d="M1660 312 L1685 280 L1710 312 Z" fill="none" stroke="#B48EF0" stroke-width="3" />
+          <text x="1580" y="312" font-size="30" fill="#B48EF0" text-anchor="end">发行方</text>
+        </g>
+        <path id="he-ia" class="dr h" pathLength="1" d="M1685 354 L1685 484" fill="none" stroke="#B48EF0" stroke-width="3" marker-end="url(#he-arrp)" />
+        <text id="he-ial" class="h" x="1700" y="430" font-size="28" fill="#B48EF0">审查</text>
+        <g id="he-bar" class="h">
+          <rect x="1180" y="880" width="640" height="70" rx="35" fill="#161a22" stroke="#8a8f99" stroke-width="2" />
+          <text x="1500" y="926" font-size="30" fill="#b8c0cc" text-anchor="middle">不能绕过检查</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      // L0 代码面板 + 三条路径汇入 _update
+      IN("#he-panel", at(0, 0.03), 0.5);
+      for (let i = 0; i < 9; i++) IN("#he-c" + i, at(0, 0.1 + i * 0.035), 0.3, { x: -10 }, { x: 0 });
+      IN("#he-ub", at(0, 0.48), 0.4);
+      IN("#he-mt", at(0, 0.56), 0.3); ARROW("#he-a0", at(0, 0.58), 0.5);
+      IN("#he-tr", at(0, 0.64), 0.3); ARROW("#he-a1", at(0, 0.66), 0.5);
+      IN("#he-bn", at(0, 0.72), 0.3); ARROW("#he-a2", at(0, 0.74), 0.5);
+      tl.to("#he-ubr", { strokeWidth: 6, duration: 0.3 }, at(0, 0.88));
+      // L1 逐行高亮
+      tl.fromTo("#he-hl", { opacity: 0 }, { opacity: 0.15, duration: 0.3, immediateRender: false }, at(1, 0.03));
+      tl.to("#he-nv", { fill: "#FC6255", duration: 0.3 }, at(1, 0.12));
+      IN("#he-m0", at(1, 0.18), 0.4);
+      tl.to("#he-hl", { attr: { y: 529 }, duration: 0.5, ease: "power2.inOut" }, at(1, 0.42));
+      tl.to("#he-fz", { fill: "#FC6255", duration: 0.3 }, at(1, 0.5));
+      IN("#he-m1", at(1, 0.56), 0.4);
+      tl.to("#he-hl", { attr: { y: 611, height: 42 }, fill: "#83C167", duration: 0.5, ease: "power2.inOut" }, at(1, 0.76));
+      tl.to("#he-sp", { fill: "#83C167", duration: 0.3 }, at(1, 0.8));
+      IN("#he-m2", at(1, 0.84), 0.4);
+      IN("#he-role", at(1, 0.92), 0.4);
+      // L2 借贷池未登记 → 回滚
+      OUT("#he-r0", at(2, 0) - 0.3, 0.3);
+      OUT("#he-hl", at(2, 0) - 0.3, 0.3);
+      IN("#he-user", at(2, 0.04), 0.4);
+      IN("#he-pool", at(2, 0.14), 0.4);
+      IN("#he-un", at(2, 0.16), 0.4);
+      ARROW("#he-ua", at(2, 0.26), 0.5);
+      IN("#he-coin", at(2, 0.36), 0.2);
+      tl.to("#he-coin", { attr: { cx: 1540 }, duration: 0.7, ease: "power1.in" }, at(2, 0.38));
+      tl.to("#he-poolr", { stroke: "#FC6255", duration: 0.2 }, at(2, 0.38) + 0.7);
+      tl.to("#he-c3, #he-c4", { fill: "#FC6255", duration: 0.3 }, at(2, 0.38) + 0.7);
+      IN("#he-nvp", at(2, 0.38) + 0.7, 0.3);
+      tl.to("#he-coin", { attr: { cx: 1350 }, fill: "#FC6255", duration: 0.6, ease: "power2.out" }, at(2, 0.38) + 0.8);
+      tl.to("#he-pool", { x: 6, duration: 0.07, yoyo: true, repeat: 5 }, at(2, 0.7));
+      // L3 发行方登记池子
+      OUT("#he-nvp", at(3, 0.03), 0.3);
+      tl.to("#he-c3, #he-c4", { fill: "#e8e6df", duration: 0.3 }, at(3, 0.03));
+      tl.to("#he-coin", { fill: "#58C4DD", duration: 0.3 }, at(3, 0.03));
+      IN("#he-iss", at(3, 0.08), 0.4);
+      ARROW("#he-ia", at(3, 0.18), 0.5);
+      IN("#he-ial", at(3, 0.2), 0.4);
+      OUT("#he-un", at(3, 0.28), 0.3);
+      IN("#he-ok", at(3, 0.3), 0.3, { scale: 1.4, svgOrigin: "1685 592" }, { scale: 1, svgOrigin: "1685 592" });
+      tl.to("#he-poolr", { stroke: "#83C167", duration: 0.3 }, at(3, 0.32));
+      tl.to("#he-coin", { attr: { cx: 1580, cy: 520 }, duration: 0.8, ease: "power2.inOut" }, at(3, 0.42));
+      tl.to("#he-coin", { attr: { r: 0 }, duration: 0.3 }, at(3, 0.42) + 0.8);
+      IN("#he-bar", at(3, 0.62), 0.4, { y: 10 }, { y: 0 });
+      tl.to("#he-hd", { fill: "#FF9F43", duration: 0.4 }, at(3, 0.82));
+
+      tl.to("#he-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["hookcode"] = tl;
+    })();
+  </script>
+</template>

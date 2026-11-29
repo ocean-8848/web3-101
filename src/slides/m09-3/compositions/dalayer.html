@@ -1,0 +1,186 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 dalayer，id 前缀 dr- -->
+  <div id="root" data-composition-id="dalayer" data-duration="72.41" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="dr-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="dr-all">
+        <g id="dr-p1">
+          <g id="dr-batch" class="h">
+            <rect x="120" y="440" width="250" height="140" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+            <text x="245" y="500" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">Rollup</text>
+            <text x="245" y="545" font-size="30" fill="#e8e6df" text-anchor="middle">交易批次</text>
+          </g>
+          <path id="dr-ba" class="dr h" pathLength="1" d="M376 510 L 470 510" fill="none" stroke="#58C4DD" stroke-width="3" marker-end="url(#dr-arr)" />
+          <g id="dr-blobw"><g id="dr-blob" class="h">
+            <rect x="490" y="420" width="400" height="180" rx="16" fill="#13222a" stroke="#58C4DD" stroke-width="3" stroke-dasharray="14 10" />
+            <text x="690" y="490" font-size="36" font-weight="700" fill="#58C4DD" text-anchor="middle">blob（DA）</text>
+            <text x="690" y="545" font-size="28" fill="#e8e6df" text-anchor="middle">公开 · 谁都能下载验证</text>
+          </g></g>
+          <text id="dr-nolong" class="h" x="690" y="650" font-size="30" fill="#8a8f99" text-anchor="middle">不承诺长期保存</text>
+          <g id="dr-tl" class="h">
+            <line x1="160" y1="780" x2="880" y2="780" stroke="#8a8f99" stroke-width="3" />
+            <line x1="160" y1="766" x2="160" y2="794" stroke="#8a8f99" stroke-width="3" />
+            <line x1="800" y1="766" x2="800" y2="794" stroke="#8a8f99" stroke-width="3" />
+            <text class="mono" x="160" y="840" font-size="28" fill="#b8c0cc" text-anchor="middle">0</text>
+            <text x="800" y="840" font-size="28" fill="#b8c0cc" text-anchor="middle">约 18 天</text>
+          </g>
+          <circle id="dr-dot" class="h" cx="160" cy="780" r="14" fill="#58C4DD" />
+          <text id="dr-vh" class="h" x="505" y="920" font-size="28" fill="#58C4DD" text-anchor="middle">合约只读得到版本化哈希，读不到内容</text>
+          <text id="dr-del" class="h" x="800" y="730" font-size="30" font-weight="700" fill="#FC6255" text-anchor="middle">节点可删</text>
+          <g id="dr-tbl">
+            <g id="dr-r0" class="h"><rect x="980" y="250" width="860" height="110" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" stroke-dasharray="12 8" />
+              <text x="1010" y="293" font-size="30" font-weight="700" fill="#e8e6df">以太坊 blob（DA）</text>
+              <text x="1010" y="337" font-size="28" fill="#58C4DD">约 18 天后可删</text>
+              <text x="1810" y="337" font-size="28" fill="#b8c0cc" text-anchor="end">Rollup 交易批次</text></g>
+            <g id="dr-r1" class="h"><rect x="980" y="380" width="860" height="110" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" stroke-dasharray="12 8" />
+              <text x="1010" y="423" font-size="30" font-weight="700" fill="#e8e6df">专用 DA 层（Celestia、Avail）</text>
+              <text x="1010" y="467" font-size="28" fill="#58C4DD">按该层规则</text>
+              <text x="1810" y="467" font-size="28" fill="#b8c0cc" text-anchor="end">例：Lens Chain 用 Avail</text></g>
+            <g id="dr-r2" class="h"><rect x="980" y="510" width="860" height="110" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+              <text x="1010" y="553" font-size="30" font-weight="700" fill="#e8e6df">合约存储</text>
+              <text x="1010" y="597" font-size="28" fill="#83C167">永久 · 但贵</text>
+              <text x="1810" y="597" font-size="28" fill="#b8c0cc" text-anchor="end">哈希 · CID · 所有权</text></g>
+            <g id="dr-r3" class="h"><rect x="980" y="640" width="860" height="110" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+              <text x="1010" y="683" font-size="30" font-weight="700" fill="#e8e6df">IPFS + pin / Filecoin / Arweave</text>
+              <text x="1010" y="727" font-size="28" fill="#58C4DD">按 pin、合约或一次付费</text>
+              <text x="1810" y="727" font-size="28" fill="#b8c0cc" text-anchor="end">图片 · JSON · 前端 · 证明</text></g>
+          </g>
+        </g>
+        <g id="dr-p2">
+          <g id="dr-c0" class="h">
+            <rect x="100" y="240" width="840" height="360" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="2.5" />
+            <rect x="130" y="260" width="110" height="48" rx="24" fill="#2a1f12" stroke="#FF9F43" stroke-width="2.5" /><text x="185" y="294" font-size="28" font-weight="700" fill="#FF9F43" text-anchor="middle">坑 1</text>
+            <text x="270" y="296" font-size="34" font-weight="700" fill="#e8e6df">可改的 baseURI</text>
+          </g>
+          <text id="dr-u0" class="h mono" x="140" y="372" font-size="30" fill="#58C4DD">baseURI = ipfs://bafyA…</text>
+          <text id="dr-u1" class="h mono" x="140" y="372" font-size="30" fill="#FC6255">baseURI = ipfs://bafyB…</text>
+          <text id="dr-u1n" class="h" x="620" y="372" font-size="28" fill="#FC6255">所有者随时可换</text>
+          <text id="dr-f0" class="h" x="140" y="440" font-size="28" fill="#83C167">修补：铸造完放弃修改权限</text>
+          <text id="dr-f1" class="h" x="140" y="490" font-size="28" fill="#83C167">或：时间锁 + 多签</text>
+          <text id="dr-f2" class="h" x="140" y="540" font-size="28" fill="#83C167">并用 ERC-4906 事件公开每次修改</text>
+
+          <g id="dr-c1" class="h">
+            <rect x="980" y="240" width="840" height="360" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="2.5" />
+            <rect x="1010" y="260" width="110" height="48" rx="24" fill="#2a1f12" stroke="#FF9F43" stroke-width="2.5" /><text x="1065" y="294" font-size="28" font-weight="700" fill="#FF9F43" text-anchor="middle">坑 2</text>
+            <text x="1150" y="296" font-size="34" font-weight="700" fill="#e8e6df">image 写了网关域名</text>
+          </g>
+          <text id="dr-g0" class="h mono" x="1020" y="380" font-size="28" fill="#FC6255">"image": "https://&lt;gateway&gt;/ipfs/…"</text>
+          <line id="dr-gx" class="dr" pathLength="1" x1="1012" y1="370" x2="1650" y2="370" stroke="#FC6255" stroke-width="4" />
+          <text id="dr-g0n" class="h" x="1020" y="430" font-size="28" fill="#FC6255">网关下线 → 图没了</text>
+          <text id="dr-g1" class="h mono" x="1020" y="500" font-size="30" fill="#83C167">"image": "ipfs://…"</text>
+          <text id="dr-g2" class="h mono" x="1020" y="556" font-size="30" fill="#83C167">"image": "ar://…"</text>
+
+          <g id="dr-c2" class="h">
+            <rect x="100" y="630" width="840" height="360" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="2.5" />
+            <rect x="130" y="650" width="110" height="48" rx="24" fill="#2a1f12" stroke="#FF9F43" stroke-width="2.5" /><text x="185" y="684" font-size="28" font-weight="700" fill="#FF9F43" text-anchor="middle">坑 3</text>
+            <text x="270" y="686" font-size="34" font-weight="700" fill="#e8e6df">只 pin 了 JSON</text>
+          </g>
+          <g id="dr-js" class="h">
+            <rect x="150" y="720" width="170" height="170" rx="12" fill="#13222a" stroke="#58C4DD" stroke-width="3" />
+            <text class="mono" x="235" y="790" font-size="30" fill="#58C4DD" text-anchor="middle">JSON</text>
+            <path d="M205 836 l18 18 l34 -38" fill="none" stroke="#83C167" stroke-width="6" />
+          </g>
+          <g id="dr-im" class="h">
+            <rect x="380" y="720" width="220" height="170" rx="12" fill="#1c1f26" stroke="#5a6272" stroke-width="3" />
+            <rect x="400" y="740" width="40" height="40" fill="#3a3f4a" /><rect x="540" y="830" width="40" height="40" fill="#3a3f4a" />
+            <text x="490" y="822" font-size="48" font-weight="700" fill="#FC6255" text-anchor="middle">404</text>
+          </g>
+          <text id="dr-im404" class="h" x="640" y="820" font-size="28" fill="#FF9F43">开头那张图</text>
+          <text id="dr-fx3" class="h" x="150" y="955" font-size="28" fill="#83C167">目录和媒体都 pin + 定时抽查</text>
+
+          <g id="dr-c3" class="h">
+            <rect x="980" y="630" width="840" height="360" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="2.5" />
+            <rect x="1010" y="650" width="110" height="48" rx="24" fill="#2a1f12" stroke="#FF9F43" stroke-width="2.5" /><text x="1065" y="684" font-size="28" font-weight="700" fill="#FF9F43" text-anchor="middle">坑 4</text>
+            <text x="1150" y="686" font-size="34" font-weight="700" fill="#e8e6df">图片直接写进合约</text>
+          </g>
+          <text id="dr-du" class="h mono" x="1020" y="770" font-size="30" fill="#58C4DD">data:image/svg+xml;…</text>
+          <text id="dr-du2" class="h" x="1430" y="770" font-size="28" fill="#83C167">最持久</text>
+          <rect id="dr-gbg" class="h" x="1020" y="806" width="760" height="36" rx="8" fill="none" stroke="#8a8f99" stroke-width="2" />
+          <rect id="dr-gas" class="h" x="1020" y="806" width="10" height="36" rx="8" fill="#F0B90B" />
+          <text id="dr-gast" class="h" x="1020" y="890" font-size="28" fill="#F0B90B">每个字节都付 Gas</text>
+          <text id="dr-fx4" class="h" x="1020" y="955" font-size="28" fill="#83C167">只适合几 KB 以内：生成艺术 · 徽章</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      // L0 DA 定义
+      IN("#dr-batch", at(0, 0.03), 0.5);
+      ARROW("#dr-ba", at(0, 0.12), 0.4);
+      IN("#dr-blob", at(0, 0.18), 0.6, { x: -16 }, { x: 0 });
+      tl.to("#dr-blob rect", { fill: "#1a3340", duration: 0.4, yoyo: true, repeat: 1 }, at(0, 0.5));
+      IN("#dr-nolong", at(0, 0.82), 0.5);
+      // L1 18 天 + 表
+      IN("#dr-tl, #dr-dot", at(1, 0.01), 0.5);
+      tl.to("#dr-dot", { attr: { cx: 800 }, duration: 2.2, ease: "none" }, at(1, 0.03));
+      tl.to("#dr-blobw", { opacity: 0.25, duration: 0.6 }, at(1, 0.13));
+      IN("#dr-del", at(1, 0.14), 0.4, { y: 10 }, { y: 0 });
+      IN("#dr-r0", at(1, 0.06), 0.5, { x: 16 }, { x: 0 });
+      IN("#dr-vh", at(1, 0.22), 0.5, { y: 10 }, { y: 0 });
+      IN("#dr-r1", at(1, 0.42), 0.5, { x: 16 }, { x: 0 });
+      tl.to("#dr-r1 rect", { stroke: "#F0B90B", duration: 0.4 }, at(1, 0.58));
+      tl.to("#dr-r1 rect", { stroke: "#58C4DD", duration: 0.4 }, at(1, 0.7));
+      IN("#dr-r2", at(1, 0.7), 0.5, { x: 16 }, { x: 0 });
+      IN("#dr-r3", at(1, 0.9), 0.5, { x: 16 }, { x: 0 });
+      // L2 坑 1
+      OUT("#dr-p1", at(2, 0), 0.4);
+      IN("#dr-c0", at(2, 0.04), 0.5);
+      IN("#dr-u0", at(2, 0.15), 0.5);
+      OUT("#dr-u0", at(2, 0.3), 0.2);
+      IN("#dr-u1", at(2, 0.31), 0.3, { scale: 1.08, svgOrigin: "380 362" }, { scale: 1, svgOrigin: "380 362" });
+      IN("#dr-u1n", at(2, 0.36), 0.4);
+      IN("#dr-f0", at(2, 0.5), 0.5, { x: -10 }, { x: 0 });
+      IN("#dr-f1", at(2, 0.68), 0.5, { x: -10 }, { x: 0 });
+      IN("#dr-f2", at(2, 0.82), 0.5, { x: -10 }, { x: 0 });
+      // L3 坑 2、坑 3
+      IN("#dr-c1", at(3, 0.0), 0.5);
+      IN("#dr-g0", at(3, 0.06), 0.5);
+      DRAW("#dr-gx", at(3, 0.2), 0.5);
+      IN("#dr-g0n", at(3, 0.24), 0.4);
+      IN("#dr-g1", at(3, 0.34), 0.5, { x: -10 }, { x: 0 });
+      IN("#dr-g2", at(3, 0.42), 0.5, { x: -10 }, { x: 0 });
+      IN("#dr-c2", at(3, 0.52), 0.5);
+      IN("#dr-js", at(3, 0.6), 0.5);
+      IN("#dr-im", at(3, 0.68), 0.5);
+      IN("#dr-im404", at(3, 0.8), 0.4);
+      IN("#dr-fx3", at(3, 0.88), 0.5);
+      // L4 坑 4
+      IN("#dr-c3", at(4, 0.0), 0.5);
+      IN("#dr-du", at(4, 0.1), 0.5);
+      IN("#dr-du2", at(4, 0.2), 0.4);
+      IN("#dr-gbg, #dr-gas", at(4, 0.3), 0.3);
+      tl.to("#dr-gas", { attr: { width: 760 }, duration: 2.0, ease: "power1.in" }, at(4, 0.32));
+      IN("#dr-gast", at(4, 0.36), 0.4);
+      IN("#dr-fx4", at(4, 0.66), 0.5);
+
+      tl.to("#dr-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["dalayer"] = tl;
+    })();
+  </script>
+</template>

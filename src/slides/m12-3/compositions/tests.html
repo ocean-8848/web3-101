@@ -1,0 +1,230 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 tests，id 前缀 te- -->
+  <div id="root" data-composition-id="tests" data-duration="64.32" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="te-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="te-all">
+        <!-- 测试金字塔：外层负责位移，内层负责缩放 -->
+        <g id="te-pm">
+          <g id="te-ps">
+            <polygon id="te-p1" class="h" points="415.4,820 1184.6,820 1300,1000 300,1000" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="3" />
+            <polygon id="te-p2" class="h" points="537.2,630 1062.8,630 1171.8,800 428.2,800" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="3" />
+            <polygon id="te-p3" class="h" points="659,440 941,440 1050,610 550,610" fill="#83C167" fill-opacity="0.22" stroke="#83C167" stroke-width="4" />
+            <g id="te-top">
+              <polygon id="te-p4" class="h" points="787.2,240 812.8,240 928.2,420 671.8,420" fill="#FF9F43" fill-opacity="0.15" stroke="#FF9F43" stroke-width="3" />
+              <text id="te-lb4" class="h" x="800" y="398" font-size="32" font-weight="700" fill="#FF9F43" text-anchor="middle">分叉 2</text>
+            </g>
+          </g>
+        </g>
+        <g id="te-lb1" class="h">
+          <text x="800" y="895" font-size="34" font-weight="700" fill="#e8e6df" text-anchor="middle">单元 约 30</text>
+          <text class="mono" x="800" y="950" font-size="28" fill="#b8bcc6" text-anchor="middle">T-01 … T-30</text>
+        </g>
+        <text id="te-lb2" class="h" x="800" y="728" font-size="34" font-weight="700" fill="#e8e6df" text-anchor="middle">模糊 约 8</text>
+        <g id="te-lb3" class="h">
+          <text x="800" y="518" font-size="34" font-weight="700" fill="#83C167" text-anchor="middle">不变量 3</text>
+          <text class="mono" x="800" y="572" font-size="28" fill="#83C167" text-anchor="middle">I-01 … I-03</text>
+        </g>
+        <path id="te-up" class="dr h" pathLength="1" d="M1400 960 L1400 262" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#te-arr)" />
+        <text id="te-upl0" class="h" x="1440" y="560" font-size="32" font-weight="700" fill="#e8e6df">越往上</text>
+        <text id="te-upl1" class="h" x="1440" y="612" font-size="30" fill="#b8bcc6">覆盖越多 · 越慢</text>
+
+        <!-- L1：威胁模型 = 需求文档 -->
+        <g id="te-th" class="h">
+          <rect x="1420" y="300" width="420" height="124" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="3" />
+          <text x="1450" y="352" font-size="34" font-weight="700" fill="#FF9F43">威胁模型</text>
+          <text class="mono" x="1450" y="402" font-size="28" fill="#e8e6df">TH-01 … TH-09</text>
+        </g>
+        <path id="te-d1" class="h" d="M1414 380 L1246 900" stroke="#FF9F43" stroke-width="3" stroke-dasharray="10 8" fill="none" />
+        <path id="te-d3" class="h" d="M1414 350 L1000 520" stroke="#FF9F43" stroke-width="3" stroke-dasharray="10 8" fill="none" />
+        <text id="te-thl" class="h" x="1630" y="472" font-size="28" fill="#FF9F43" text-anchor="middle">每项至少一个测试</text>
+        <text id="te-s0" class="h" x="1460" y="720" font-size="34" font-weight="700" fill="#FC6255">写威胁</text>
+        <path id="te-sa0" class="dr h" pathLength="1" d="M1511 738 L1511 794" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#te-arr)" />
+        <text id="te-s1" class="h" x="1460" y="836" font-size="34" font-weight="700" fill="#83C167">写测试</text>
+        <path id="te-sa1" class="dr h" pathLength="1" d="M1511 854 L1511 910" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#te-arr)" />
+        <text id="te-s2" class="h" x="1460" y="952" font-size="34" font-weight="700" fill="#58C4DD">写代码</text>
+
+        <!-- 代码面板 -->
+        <g id="te-panel" class="h">
+          <rect x="900" y="200" width="940" height="640" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2" />
+          <text class="mono" x="925" y="248" font-size="28" fill="#8a8f99">test/*.t.sol</text>
+          <line x1="916" y1="268" x2="1824" y2="268" stroke="#2a303b" stroke-width="2" />
+        </g>
+        <rect id="te-hl" class="h" x="902" y="291" width="936" height="40" fill="#58C4DD" fill-opacity="0.15" />
+        <rect id="te-hlb" class="h" x="902" y="291" width="4" height="40" fill="#58C4DD" />
+        <g id="te-c0" class="mono h" font-size="28" fill="#e8e6df">
+          <text x="925" y="320" xml:space="preserve">function test_T11_depositIsNotProfit() public {</text>
+          <text x="925" y="361" xml:space="preserve">    _deposit(alice, 1_000e6);</text>
+          <text x="925" y="402" xml:space="preserve">    vm.prank(keeper);  vault.harvest();</text>
+          <text x="925" y="443" xml:space="preserve">    _deposit(bob, 5_000e6);</text>
+          <text x="925" y="484" xml:space="preserve">    vm.prank(keeper);  vault.harvest();</text>
+          <text x="925" y="525" xml:space="preserve">    assertEq(vault.balanceOf(treasury), 0);</text>
+          <text x="925" y="566" xml:space="preserve">}</text>
+        </g>
+        <text id="te-c0ok" class="h" x="1690" y="525" font-size="34" font-weight="700" fill="#83C167">✓</text>
+        <g id="te-c1" class="mono h" font-size="28" fill="#e8e6df">
+          <text x="925" y="320" xml:space="preserve">function test_T14_lossPausesButWithdrawWorks()</text>
+          <text x="925" y="361" xml:space="preserve">    public {</text>
+          <text x="925" y="402" xml:space="preserve">    uint256 shares = _deposit(alice, 10_000e6);</text>
+          <text x="925" y="443" xml:space="preserve">    vm.prank(keeper); vault.rebalance();</text>
+          <text x="925" y="484" xml:space="preserve">    strat.simulateLoss(100e6);</text>
+          <text x="925" y="525" xml:space="preserve">    vm.prank(keeper); vault.harvest();</text>
+          <text x="925" y="566" xml:space="preserve">    assertTrue(vault.paused());</text>
+          <text x="925" y="607" xml:space="preserve">    assertEq(vault.maxDeposit(bob), 0);</text>
+          <text x="925" y="648" xml:space="preserve">    vm.prank(alice);</text>
+          <text x="925" y="689" xml:space="preserve">    uint256 got = vault.redeem(shares, alice, alice);</text>
+          <text x="925" y="730" xml:space="preserve">    assertApproxEqAbs(got, 9_900e6, 1);</text>
+          <text x="925" y="771" xml:space="preserve">}</text>
+        </g>
+        <g id="te-c2" class="mono h" font-size="28" fill="#e8e6df">
+          <text x="925" y="320" xml:space="preserve">function testFuzz_roundTrip(uint256 amount) public {</text>
+          <text x="925" y="361" xml:space="preserve">    amount = bound(amount, 1, 100_000e6);</text>
+          <text x="925" y="402" xml:space="preserve">    uint256 shares = _deposit(alice, amount);</text>
+          <text x="925" y="443" xml:space="preserve">    vm.prank(alice);</text>
+          <text x="925" y="484" xml:space="preserve">    uint256 back =</text>
+          <text x="925" y="525" xml:space="preserve">        vault.redeem(shares, alice, alice);</text>
+          <text x="925" y="566" xml:space="preserve">    assertLe(back, amount);</text>
+          <text x="925" y="607" xml:space="preserve">    assertGe(back + 1, amount);</text>
+          <text x="925" y="648" xml:space="preserve">}</text>
+        </g>
+
+        <!-- L2：T-11 示意 -->
+        <text id="te-t16" class="h" x="100" y="660" font-size="32" font-weight="700" fill="#B48EF0">T-16：非时间锁不能换策略</text>
+        <text id="te-t16b" class="h" x="100" y="730" font-size="30" fill="#e8e6df">→ 断言调用 <tspan class="mono" fill="#FC6255">revert</tspan></text>
+        <text id="te-a0" class="h" x="100" y="660" font-size="30" fill="#e8e6df"><tspan class="mono">Alice</tspan> 存 <tspan class="mono" fill="#F0B90B">1,000</tspan> → 结算</text>
+        <text id="te-a1" class="h" x="100" y="740" font-size="30" fill="#e8e6df"><tspan class="mono">Bob</tspan> 存 <tspan class="mono" fill="#F0B90B">5,000</tspan> → 结算</text>
+        <text id="te-a2" class="h" x="100" y="820" font-size="30" font-weight="700" fill="#83C167">国库份额 = 0 ✓</text>
+
+        <!-- L3：T-14 小算式 -->
+        <text id="te-b0" class="h" x="100" y="640" font-size="30" fill="#e8e6df">再平衡：闲置 <tspan class="mono" fill="#F0B90B">1,000</tspan> · 策略 <tspan class="mono" fill="#F0B90B">9,000</tspan></text>
+        <text id="te-b1" class="h" x="100" y="720" font-size="30" fill="#e8e6df">亏 <tspan class="mono" fill="#FC6255">100 ÷ 10,000 = 1% &gt; 0.5%</tspan></text>
+        <text id="te-b2" class="h" x="100" y="800" font-size="32" font-weight="700" fill="#FF9F43">→ 暂停</text>
+        <text id="te-b3" class="h" x="100" y="880" font-size="32" font-weight="700" fill="#83C167">取回 ≈ <tspan class="mono">9,900</tspan></text>
+        <text id="te-b4" class="h" x="100" y="980" font-size="28" fill="#b8bcc6">T-16：非时间锁不能换策略</text>
+
+        <!-- L4：模糊往返 -->
+        <g class="te-ball h"><rect x="140" y="610" width="50" height="50" rx="25" fill="#161a22" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="165" y="645" font-size="28" fill="#F0B90B" text-anchor="middle">1</text></g>
+        <g class="te-ball h"><rect x="250" y="610" width="90" height="50" rx="25" fill="#161a22" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="295" y="645" font-size="28" fill="#F0B90B" text-anchor="middle">7e6</text></g>
+        <g class="te-ball h"><rect x="400" y="610" width="124" height="50" rx="25" fill="#161a22" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="462" y="645" font-size="28" fill="#F0B90B" text-anchor="middle">250e6</text></g>
+        <g class="te-ball h"><rect x="590" y="610" width="190" height="50" rx="25" fill="#161a22" stroke="#F0B90B" stroke-width="2" /><text class="mono" x="685" y="645" font-size="28" fill="#F0B90B" text-anchor="middle">100,000e6</text></g>
+        <g id="te-fbox" class="h">
+          <rect x="140" y="860" width="640" height="80" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+          <text x="460" y="911" font-size="30" fill="#e8e6df" text-anchor="middle">存入 → 全部取出</text>
+        </g>
+        <text class="te-fok h" x="150" y="1000" font-size="32" font-weight="700" fill="#83C167">✓</text>
+        <text class="te-fok h" x="282" y="1000" font-size="32" font-weight="700" fill="#83C167">✓</text>
+        <text class="te-fok h" x="450" y="1000" font-size="32" font-weight="700" fill="#83C167">✓</text>
+        <text class="te-fok h" x="672" y="1000" font-size="32" font-weight="700" fill="#83C167">✓</text>
+
+        <!-- L5：分叉测试单独配置 -->
+        <g id="te-fk" class="h">
+          <rect x="1440" y="280" width="410" height="450" rx="16" fill="none" stroke="#FF9F43" stroke-width="3" stroke-dasharray="12 8" />
+        </g>
+        <text id="te-fk0" class="h" x="1645" y="560" font-size="30" fill="#e8e6df" text-anchor="middle">单独配置</text>
+        <text id="te-fk1" class="h" x="1645" y="622" font-size="30" fill="#e8e6df" text-anchor="middle">失败不卡合并</text>
+        <text id="te-fk2" class="h" x="1645" y="684" font-size="30" font-weight="700" fill="#FF9F43" text-anchor="middle">人工确认</text>
+      </g>
+      <!-- 术语卡 -->
+      <g id="te-term" class="h">
+        <rect x="70" y="56" width="560" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">分叉测试 <tspan font-size="28" font-weight="400" fill="#8a8f99">Fork test</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">复制真实链状态，在本地测试</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const HL = (i, t, n = 1, c = "#58C4DD") => {
+        tl.to("#te-hl", { opacity: 1, attr: { y: 291 + 41 * i, height: 40 + 41 * (n - 1), fill: c }, duration: 0.4, ease: "power2.out" }, t);
+        tl.to("#te-hlb", { opacity: 1, attr: { y: 291 + 41 * i, height: 40 + 41 * (n - 1), fill: c }, duration: 0.4, ease: "power2.out" }, t);
+      };
+      const LABS = ["#te-lb1", "#te-lb2", "#te-lb3", "#te-lb4"];
+
+      // L0：金字塔自下而上
+      IN(["#te-p1", "#te-lb1"], at(0, 0.08));
+      IN(["#te-p2", "#te-lb2"], at(0, 0.34));
+      IN(["#te-p3", "#te-lb3"], at(0, 0.54));
+      IN(["#te-p4", "#te-lb4"], at(0, 0.68));
+      ARROW("#te-up", at(0, 0.76), 0.8); IN("#te-upl0", at(0, 0.78)); IN("#te-upl1", at(0, 0.8));
+
+      // L1：威胁模型
+      OUT(["#te-up", "#te-upl0", "#te-upl1"], at(1, 0), 0.35);
+      IN("#te-th", at(1, 0.05));
+      IN("#te-d1", at(1, 0.15)); IN("#te-d3", at(1, 0.22));
+      IN("#te-thl", at(1, 0.3));
+      IN("#te-s0", at(1, 0.5)); ARROW("#te-sa0", at(1, 0.58), 0.4);
+      IN("#te-s1", at(1, 0.65)); ARROW("#te-sa1", at(1, 0.73), 0.4);
+      IN("#te-s2", at(1, 0.8));
+
+      // L2：金字塔缩到左上；T-11
+      OUT(["#te-th", "#te-d1", "#te-d3", "#te-thl", "#te-s0", "#te-sa0", "#te-s1", "#te-sa1", "#te-s2", ...LABS], at(2, 0), 0.3);
+      tl.to("#te-ps", { scale: 0.4, svgOrigin: "800 220", duration: 0.8, ease: "power2.inOut" }, at(2, 0.04));
+      tl.to("#te-pm", { x: -520, duration: 0.8, ease: "power2.inOut" }, at(2, 0.04));
+      IN("#te-t16", at(2, 0.04), 0.4); IN("#te-t16b", at(2, 0.12), 0.4); OUT("#te-t16, #te-t16b", at(2, 0.24), 0.3);
+      IN("#te-panel", at(2, 0.298), 0.5); IN("#te-c0", at(2, 0.329), 0.5);
+      HL(1, at(2, 0.423)); IN("#te-a0", at(2, 0.438));
+      HL(2, at(2, 0.548));
+      HL(3, at(2, 0.657)); IN("#te-a1", at(2, 0.672));
+      HL(4, at(2, 0.75));
+      HL(5, at(2, 0.844), 1, "#83C167"); IN("#te-c0ok", at(2, 0.891)); IN("#te-a2", at(2, 0.906));
+
+      // L3：T-14
+      OUT(["#te-c0", "#te-c0ok", "#te-a0", "#te-a1", "#te-a2"], at(3, 0), 0.3);
+      IN("#te-c1", at(3, 0.03), 0.5);
+      HL(2, at(3, 0.08));
+      HL(3, at(3, 0.2)); IN("#te-b0", at(3, 0.22));
+      HL(4, at(3, 0.32), 1, "#FC6255"); IN("#te-b1", at(3, 0.38));
+      HL(5, at(3, 0.48));
+      HL(6, at(3, 0.6), 2, "#FF9F43"); IN("#te-b2", at(3, 0.62));
+      HL(8, at(3, 0.8), 3, "#83C167"); IN("#te-b3", at(3, 0.84));
+      IN("#te-b4", at(3, 0.86));
+
+      // L4：模糊往返
+      OUT(["#te-c1", "#te-b0", "#te-b1", "#te-b2", "#te-b3"], at(4, 0), 0.3);
+      OUT("#te-b4", at(4, 0.12), 0.3);
+      IN("#te-c2", at(4, 0.03), 0.5);
+      IN("#te-fbox", at(4, 0.08));
+      tl.fromTo(".te-ball", { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.12 }, at(4, 0.1));
+      HL(1, at(4, 0.15));
+      HL(2, at(4, 0.3));
+      tl.to(".te-ball", { y: 190, opacity: 0, duration: 0.6, stagger: 0.15, ease: "power2.in" }, at(4, 0.36));
+      HL(4, at(4, 0.45), 2);
+      tl.fromTo(".te-fok", { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.1 }, at(4, 0.58));
+      HL(6, at(4, 0.66), 1, "#83C167");
+      HL(7, at(4, 0.82), 1, "#83C167");
+
+      // L5：金字塔复原，分叉层单独拿出
+      OUT(["#te-panel", "#te-hl", "#te-hlb", "#te-c2", "#te-fbox", ".te-fok"], at(5, 0), 0.3);
+      tl.to("#te-ps", { scale: 1, svgOrigin: "800 220", duration: 0.6, ease: "power2.inOut" }, at(5, 0.03));
+      tl.to("#te-pm", { x: 0, duration: 0.6, ease: "power2.inOut" }, at(5, 0.03));
+      IN(LABS, at(5, 0.14), 0.4);
+      IN("#te-term", at(5, 0.2), 0.5);
+      IN("#te-fk", at(5, 0.32));
+      tl.to("#te-top", { x: 845, y: 60, duration: 0.9, ease: "power2.inOut" }, at(5, 0.36));
+      IN("#te-fk0", at(5, 0.56)); IN("#te-fk1", at(5, 0.68)); IN("#te-fk2", at(5, 0.8));
+
+      tl.to("#te-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#te-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["tests"] = tl;
+    })();
+  </script>
+</template>

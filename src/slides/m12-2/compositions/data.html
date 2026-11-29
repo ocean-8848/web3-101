@@ -1,0 +1,213 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+    <!-- 场景 data，id 前缀 da- -->
+  <div id="root" data-composition-id="data" data-duration="70.21" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="da-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="da-all">
+        <text id="da-t0" class="h" x="100" y="150" font-size="44" font-weight="700" fill="#e8e6df">数据模型</text>
+        <!-- L0 合约存储卡 -->
+        <g id="da-st" class="h">
+          <rect x="100" y="220" width="720" height="480" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="130" y="275" font-size="32" font-weight="700" fill="#58C4DD">合约里存</text>
+        </g>
+        <rect id="da-hl" x="112" y="585" width="696" height="44" rx="8" fill="#FF9F43" opacity="0" />
+        <g id="da-s0" class="h"><text class="mono" x="130" y="340" font-size="28" fill="#e8e6df">strategy</text><text x="520" y="340" font-size="28" fill="#8a8f99">当前策略</text></g>
+        <g id="da-s1" class="h"><text class="mono" x="130" y="395" font-size="28" fill="#e8e6df">depositCap</text><text x="520" y="395" font-size="28" fill="#8a8f99">存款上限</text></g>
+        <g id="da-s2" class="h"><text class="mono" x="130" y="450" font-size="28" fill="#e8e6df">bufferBps / performanceFeeBps</text><text class="mono" x="130" y="495" font-size="28" fill="#e8e6df">/ maxLossBps</text><text x="400" y="495" font-size="28" fill="#8a8f99">uint16，单位 bp</text></g>
+        <g id="da-s3" class="h"><text class="mono" x="130" y="560" font-size="28" fill="#e8e6df">treasury</text><text x="520" y="560" font-size="28" fill="#8a8f99">国库地址</text></g>
+        <g id="da-s4" class="h"><text class="mono" x="130" y="615" font-size="28" fill="#F0B90B">lastTotalAssets</text><text x="520" y="615" font-size="28" fill="#8a8f99">上次结算后总资产</text></g>
+        <g id="da-s5" class="h"><text x="130" y="670" font-size="28" fill="#8a8f99">继承 ERC20 / AccessControl / Pausable</text></g>
+        <!-- L1 同步加减 -->
+        <path id="da-sa" class="dr h" pathLength="1" d="M870 607 L832 607" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#da-arr)" />
+        <g id="da-sy" class="h">
+          <text class="mono" x="890" y="580" font-size="30" fill="#83C167">deposit  +</text>
+          <text class="mono" x="890" y="635" font-size="30" fill="#FF9F43">withdraw -</text>
+        </g>
+        <text id="da-bad" class="h" x="890" y="720" font-size="32" fill="#FC6255">不同步 → 新存款被当成收益</text>
+        <!-- L2 SQL 面板 -->
+        <g id="da-sql" class="h">
+          <rect x="860" y="220" width="960" height="490" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+          <rect id="da-pk1" x="872" y="386" width="752" height="40" rx="6" fill="#83C167" opacity="0" />
+          <rect id="da-pk2" x="872" y="620" width="652" height="40" rx="6" fill="#83C167" opacity="0" />
+          <rect id="da-pps" x="872" y="581" width="398" height="40" rx="6" fill="#58C4DD" opacity="0" />
+          <rect id="da-tas" x="872" y="542" width="927" height="40" rx="6" fill="#58C4DD" opacity="0" />
+          <text class="mono" x="885" y="258" font-size="28" fill="#58C4DD">CREATE TABLE vault_event (</text>
+          <text class="mono" x="885" y="297" font-size="28" fill="#58C4DD">  chain_id INT, tx_hash TEXT, log_index INT,</text>
+          <text class="mono" x="885" y="336" font-size="28" fill="#58C4DD">  block_number BIGINT, kind TEXT, account TEXT,</text>
+          <text class="mono" x="885" y="375" font-size="28" fill="#58C4DD">  assets NUMERIC(78), shares NUMERIC(78),</text>
+          <text class="mono" x="885" y="414" font-size="28" fill="#58C4DD">  PRIMARY KEY (chain_id, tx_hash, log_index)</text>
+          <text class="mono" x="885" y="453" font-size="28" fill="#58C4DD">);</text>
+          <text class="mono" x="885" y="492" font-size="28" fill="#58C4DD">CREATE TABLE share_price (</text>
+          <text class="mono" x="885" y="531" font-size="28" fill="#58C4DD">  chain_id INT, block_number BIGINT,</text>
+          <text class="mono" x="885" y="570" font-size="28" fill="#58C4DD">  total_assets NUMERIC(78), total_supply NUMERIC(78),</text>
+          <text class="mono" x="885" y="609" font-size="28" fill="#58C4DD">  pps_1e18 NUMERIC(78),</text>
+          <text class="mono" x="885" y="648" font-size="28" fill="#58C4DD">  PRIMARY KEY (chain_id, block_number)</text>
+          <text class="mono" x="885" y="687" font-size="28" fill="#58C4DD">);</text>
+        </g>
+        <text id="da-pkl" class="h" x="940" y="453" font-size="28" fill="#83C167">← 主键：回放 / 重组不重复</text>
+        <text id="da-ppl" class="h" x="1290" y="609" font-size="28" fill="#58C4DD">× 1e18 的整数</text>
+        <!-- L3 持仓表 -->
+        <g id="da-pos" class="h">
+          <rect x="860" y="730" width="960" height="145" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+          <text class="mono" x="885" y="790" font-size="28" fill="#58C4DD">position (chain_id, account, shares, net_assets)</text>
+          <text x="885" y="847" font-size="28" fill="#8a8f99">由事件累加 · 可从 vault_event 重建</text>
+        </g>
+        <!-- L4 整数 vs 小数 -->
+        <g id="da-n1" class="h"><text class="mono" x="100" y="790" font-size="30" fill="#83C167">NUMERIC(78)</text><text x="320" y="790" font-size="30" fill="#83C167">最小单位整数 ✓ 78 位装得下 uint256</text></g>
+        <g id="da-n2" class="h"><text x="100" y="850" font-size="30" fill="#FC6255">小数 × 累积误差</text></g>
+        <text id="da-n3" class="h" x="100" y="920" font-size="30" fill="#e8e6df">保留分子分母 → 能重算，不用重新索引</text>
+        <!-- L5 接口 + 数据流 -->
+        <text id="da-t5" class="h" x="100" y="150" font-size="44" font-weight="700" fill="#e8e6df">接口</text>
+        <g id="da-i0" class="h">
+          <rect x="100" y="230" width="200" height="50" rx="25" fill="#161a22" stroke="#c9ccd3" stroke-width="2.5" />
+          <text x="200" y="265" font-size="28" fill="#c9ccd3" text-anchor="middle">用户</text>
+          <text class="mono" x="330" y="265" font-size="28" fill="#e8e6df">deposit / mint / withdraw / redeem</text>
+        </g>
+        <g id="da-i1" class="h">
+          <rect x="100" y="300" width="200" height="50" rx="25" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="200" y="335" font-size="28" fill="#58C4DD" text-anchor="middle">读</text>
+          <text class="mono" x="330" y="335" font-size="28" fill="#e8e6df">totalAssets / convertToAssets / maxWithdraw / previewDeposit</text>
+        </g>
+        <g id="da-i2" class="h">
+          <rect x="100" y="370" width="200" height="50" rx="25" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" />
+          <text x="200" y="405" font-size="28" fill="#FF9F43" text-anchor="middle">keeper</text>
+          <text class="mono" x="330" y="405" font-size="28" fill="#e8e6df">harvest / rebalance</text>
+        </g>
+        <g id="da-i3" class="h">
+          <rect x="100" y="440" width="200" height="50" rx="25" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
+          <text x="200" y="475" font-size="28" fill="#83C167" text-anchor="middle">守护者</text>
+          <text class="mono" x="330" y="475" font-size="28" fill="#e8e6df">pause / emergencyExit</text>
+        </g>
+        <g id="da-i4" class="h">
+          <rect x="100" y="510" width="200" height="50" rx="25" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
+          <text x="200" y="545" font-size="28" fill="#83C167" text-anchor="middle">时间锁</text>
+          <text class="mono" x="330" y="545" font-size="28" fill="#e8e6df">setStrategy / setParams / unpause</text>
+        </g>
+        <text id="da-ev" class="h mono" x="100" y="618" font-size="28" fill="#8a8f99">event Harvest(profit, loss, feeShares, totalAssets)</text>
+        <g id="da-f0" class="h">
+          <rect id="da-fb0" x="100" y="700" width="260" height="90" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="230" y="756" font-size="32" fill="#e8e6df" text-anchor="middle">合约事件</text>
+        </g>
+        <path id="da-fa0" class="dr h" pathLength="1" d="M368 745 L442 745" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#da-arr)" />
+        <g id="da-f1" class="h">
+          <rect id="da-fb1" x="450" y="700" width="260" height="90" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="580" y="756" font-size="32" fill="#e8e6df" text-anchor="middle">索引器</text>
+        </g>
+        <path id="da-fa1" class="dr h" pathLength="1" d="M718 745 L792 745" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#da-arr)" />
+        <g id="da-f2" class="h">
+          <rect id="da-fb2" x="800" y="700" width="260" height="90" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="930" y="756" font-size="32" fill="#e8e6df" text-anchor="middle">PostgreSQL</text>
+        </g>
+        <path id="da-fa2" class="dr h" pathLength="1" d="M1068 745 L1142 745" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#da-arr)" />
+        <g id="da-f3" class="h">
+          <rect id="da-fb3" x="1150" y="700" width="260" height="90" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="1280" y="756" font-size="32" fill="#e8e6df" text-anchor="middle">API</text>
+        </g>
+        <path id="da-fa3" class="dr h" pathLength="1" d="M1418 745 L1492 745" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#da-arr)" />
+        <g id="da-f4" class="h">
+          <rect id="da-fb4" x="1500" y="700" width="260" height="90" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <text x="1630" y="756" font-size="32" fill="#e8e6df" text-anchor="middle">前端</text>
+        </g>
+        <g id="da-lock" class="h">
+          <rect x="1236" y="660" width="26" height="22" rx="4" fill="#83C167" />
+          <path d="M1241 660 v-7 a8 8 0 0 1 16 0 v7" fill="none" stroke="#83C167" stroke-width="3" />
+          <text x="1274" y="682" font-size="28" fill="#83C167">只读</text>
+        </g>
+        <g id="da-rest" class="h">
+          <text class="mono" x="800" y="852" font-size="28" fill="#58C4DD">GET /v1/vaults/{addr}</text>
+          <text class="mono" x="800" y="897" font-size="28" fill="#58C4DD">GET /v1/vaults/{addr}/share-price</text>
+          <text class="mono" x="800" y="942" font-size="28" fill="#58C4DD">GET /v1/users/{addr}/positions</text>
+        </g>
+        <text id="da-nk" class="h" x="100" y="852" font-size="28" fill="#8a8f99">不碰私钥</text>
+        <text id="da-nk2" class="h" x="100" y="897" font-size="28" fill="#8a8f99">被攻破最多显示错数据</text>
+        <g id="da-sim" class="h">
+          <text class="mono" x="1500" y="852" font-size="28" fill="#e8e6df">simulateContract</text>
+          <text x="1500" y="897" font-size="28" fill="#8a8f99">提交前再模拟一次</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const PULSE = (s, t, n = 1, d = 0.5, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: Math.max(d, 1.2), yoyo: true, repeat: n * 2 - 1, ease: "sine.inOut" }, t);
+      const ROW = (s, t) => IN(s, t, 0.45, { x: -12 }, { x: 0 });
+
+      // L0 合约存储 6 行
+      IN("#da-t0", at(0, 0.0), 0.5, { y: 10 }, { y: 0 });
+      IN("#da-st", at(0, 0.04), 0.5);
+      ROW("#da-s0", at(0, 0.14)); ROW("#da-s1", at(0, 0.26)); ROW("#da-s2", at(0, 0.4));
+      ROW("#da-s3", at(0, 0.6)); ROW("#da-s4", at(0, 0.74)); ROW("#da-s5", at(0, 0.88));
+      // L1 lastTotalAssets 必须同步
+      tl.to("#da-hl", { opacity: 0.2, duration: 0.3 }, at(1, 0.02));
+      PULSE("#da-hl", at(1, 0.1), 1, 0.4, { opacity: 0.45 });
+      ARROW("#da-sa", at(1, 0.24), 0.4);
+      IN("#da-sy", at(1, 0.28), 0.5, { x: 12 }, { x: 0 });
+      IN("#da-bad", at(1, 0.6), 0.5, { y: 10 }, { y: 0 });
+      PULSE("#da-bad", at(1, 0.7), 1, 0.4, { opacity: 0.5 });
+      // L2 SQL：事件表主键
+      OUT("#da-sa, #da-sy, #da-bad", at(2, 0.0), 0.4);
+      tl.to("#da-hl", { opacity: 0, duration: 0.4 }, at(2, 0.0));
+      IN("#da-sql", at(2, 0.06), 0.6, { x: 20 }, { x: 0 });
+      PULSE("#da-sql", at(2, 0.3), 1, 0.4, { opacity: 0.7 });
+      tl.to("#da-pk1", { opacity: 0.18, duration: 0.4 }, at(2, 0.5));
+      IN("#da-pkl", at(2, 0.7), 0.5);
+      PULSE("#da-pkl", at(2, 0.88), 1, 0.4, { opacity: 0.5 });
+      // L3 份额价格表、持仓表
+      tl.to("#da-pk1", { opacity: 0, duration: 0.3 }, at(3, 0.0));
+      tl.to("#da-tas", { opacity: 0.15, duration: 0.4 }, at(3, 0.12));
+      tl.to("#da-pps", { opacity: 0.2, duration: 0.4 }, at(3, 0.3));
+      IN("#da-ppl", at(3, 0.34), 0.4);
+      tl.to("#da-pk2", { opacity: 0.18, duration: 0.4 }, at(3, 0.44));
+      IN("#da-pos", at(3, 0.6), 0.5, { y: 14 }, { y: 0 });
+      PULSE("#da-pos", at(3, 0.82), 1, 0.4, { opacity: 0.6 });
+      // L4 整数 vs 小数；保留分子分母
+      tl.to("#da-tas, #da-pps, #da-pk2", { opacity: 0, duration: 0.3 }, at(4, 0.0));
+      IN("#da-n1", at(4, 0.04), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#da-n1", at(4, 0.22), 1, 0.4, { opacity: 0.5 });
+      IN("#da-n2", at(4, 0.45), 0.5, { x: -12 }, { x: 0 });
+      tl.to("#da-tas", { opacity: 0.15, duration: 0.4 }, at(4, 0.58));
+      IN("#da-n3", at(4, 0.64), 0.5, { y: 10 }, { y: 0 });
+      PULSE("#da-n3", at(4, 0.84), 1, 0.4, { opacity: 0.5 });
+      // L5 接口分组 → 数据流 → REST → 只读 → 模拟
+      OUT("#da-t0, #da-st, #da-s0, #da-s1, #da-s2, #da-s3, #da-s4, #da-s5, #da-sql, #da-pkl, #da-ppl, #da-pos, #da-n1, #da-n2, #da-n3", at(5, 0.0), 0.4);
+      IN("#da-t5", at(5, 0.03), 0.5, { x: -16 }, { x: 0 });
+      ROW("#da-i0", at(5, 0.05));
+      ROW("#da-i1", at(5, 0.1));
+      ROW("#da-i2", at(5, 0.16)); ROW("#da-i3", at(5, 0.2)); ROW("#da-i4", at(5, 0.24));
+      IN("#da-ev", at(5, 0.29), 0.5);
+      for (let k = 0; k < 5; k++) {
+        IN(`#da-f${k}`, at(5, 0.33) + k * 0.25, 0.4);
+        if (k < 4) ARROW(`#da-fa${k}`, at(5, 0.33) + k * 0.25 + 0.15, 0.3);
+      }
+      IN("#da-rest", at(5, 0.45), 0.5, { y: 10 }, { y: 0 });
+      tl.to("#da-fb3", { stroke: "#83C167", strokeWidth: 4, duration: 0.4 }, at(5, 0.55));
+      IN("#da-lock", at(5, 0.55), 0.4);
+      IN("#da-nk", at(5, 0.6), 0.4);
+      IN("#da-nk2", at(5, 0.66), 0.4);
+      IN("#da-sim", at(5, 0.82), 0.5, { y: 10 }, { y: 0 });
+      PULSE("#da-fb4", at(5, 0.92), 1, 0.4, { stroke: "#e8e6df" });
+
+      tl.to("#da-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["data"] = tl;
+    })();
+  </script>
+</template>

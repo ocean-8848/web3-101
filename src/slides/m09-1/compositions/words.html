@@ -1,0 +1,196 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 words，id 前缀 wo- -->
+  <div id="root" data-composition-id="words" data-duration="35.06" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="wo-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="wo-all">
+        <!-- 术语卡 -->
+        <g id="wo-k0" class="h">
+          <rect x="70" y="56" width="600" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">解析 <tspan font-size="28" font-weight="400" fill="#8a8f99">Resolve</tspan></text>
+          <text x="100" y="160" font-size="28" fill="#e8e6df">名字 → 机器要的数据</text>
+        </g>
+        <g id="wo-k1" class="h">
+          <rect x="70" y="56" width="600" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">证明 <tspan font-size="28" font-weight="400" fill="#8a8f99">Attestation</tspan></text>
+          <text x="100" y="160" font-size="28" fill="#e8e6df">签名说“某事为真”</text>
+        </g>
+        <g id="wo-k3" class="h">
+          <rect x="70" y="56" width="600" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">女巫攻击 <tspan font-size="28" font-weight="400" fill="#8a8f99">Sybil Attack</tspan></text>
+          <text x="100" y="160" font-size="28" fill="#e8e6df">一个人控制很多账户</text>
+        </g>
+
+        <!-- L0 名字 → 地址 -->
+        <g id="wo-tag" class="h">
+          <rect x="360" y="500" width="420" height="130" rx="20" fill="#1a2430" stroke="#58C4DD" stroke-width="3" />
+          <circle cx="410" cy="565" r="14" fill="none" stroke="#58C4DD" stroke-width="3" />
+          <text class="mono" x="450" y="580" font-size="48" font-weight="700" fill="#58C4DD">alice.eth</text>
+        </g>
+        <path id="wo-a0" class="dr h" pathLength="1" d="M800 565 L1110 565" fill="none" stroke="#e8e6df" stroke-width="4" marker-end="url(#wo-arr)" />
+        <g id="wo-addr" class="h">
+          <rect x="1140" y="500" width="420" height="130" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="3" />
+          <text class="mono" x="1350" y="580" font-size="48" fill="#e8e6df" text-anchor="middle">0x1111…</text>
+          <text x="1350" y="690" font-size="30" fill="#8a8f99" text-anchor="middle">示例</text>
+        </g>
+
+        <!-- L1 文件 + 印章 -->
+        <g id="wo-doc" class="h">
+          <path d="M720 300 L1130 300 L1200 370 L1200 880 L720 880 Z" fill="#1a2430" stroke="#58C4DD" stroke-width="3" />
+          <path d="M1130 300 L1130 370 L1200 370" fill="none" stroke="#58C4DD" stroke-width="3" />
+          <text x="780" y="450" font-size="44" fill="#e8e6df">这个地址</text>
+          <text x="780" y="530" font-size="44" font-weight="700" fill="#e8e6df">完成了课程 A</text>
+          <line x1="780" y1="600" x2="1100" y2="600" stroke="#3a3f4a" stroke-width="4" />
+          <line x1="780" y1="650" x2="1040" y2="650" stroke="#3a3f4a" stroke-width="4" />
+        </g>
+        <g id="wo-stamp" class="h">
+          <circle cx="1090" cy="770" r="70" fill="#221a30" stroke="#B48EF0" stroke-width="5" />
+          <circle cx="1090" cy="770" r="52" fill="none" stroke="#B48EF0" stroke-width="2.5" />
+          <text x="1090" y="788" font-size="48" font-weight="700" fill="#B48EF0" text-anchor="middle">签</text>
+        </g>
+
+        <!-- L2 三个角色 -->
+        <g id="wo-p0" class="h">
+          <circle cx="400" cy="470" r="48" fill="#221a30" stroke="#B48EF0" stroke-width="4" />
+          <path d="M320 620 a80 70 0 0 1 160 0" fill="#221a30" stroke="#B48EF0" stroke-width="4" />
+          <path d="M500 520 L540 470 L552 480 L512 530 Z" fill="#B48EF0" />
+          <text x="400" y="700" font-size="40" font-weight="700" fill="#B48EF0" text-anchor="middle">签发者</text>
+        </g>
+        <g id="wo-p1" class="h">
+          <circle cx="960" cy="470" r="48" fill="#1c1f27" stroke="#8a8f99" stroke-width="4" />
+          <path d="M880 620 a80 70 0 0 1 160 0" fill="#1c1f27" stroke="#8a8f99" stroke-width="4" />
+          <rect x="1060" y="500" width="70" height="52" rx="8" fill="none" stroke="#8a8f99" stroke-width="4" />
+          <circle cx="1112" cy="526" r="6" fill="#8a8f99" />
+          <text x="960" y="700" font-size="40" font-weight="700" fill="#b8c0cc" text-anchor="middle">持有者</text>
+        </g>
+        <g id="wo-p2" class="h">
+          <circle cx="1520" cy="470" r="48" fill="#1d2b1a" stroke="#83C167" stroke-width="4" />
+          <path d="M1440 620 a80 70 0 0 1 160 0" fill="#1d2b1a" stroke="#83C167" stroke-width="4" />
+          <circle cx="1650" cy="510" r="24" fill="none" stroke="#83C167" stroke-width="5" />
+          <line x1="1667" y1="527" x2="1690" y2="550" stroke="#83C167" stroke-width="6" stroke-linecap="round" />
+          <text x="1520" y="700" font-size="40" font-weight="700" fill="#83C167" text-anchor="middle">验证者</text>
+        </g>
+        <path id="wo-a1" class="dr h" pathLength="1" d="M520 330 Q680 270 840 330" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#wo-arr)" />
+        <path id="wo-a2" class="dr h" pathLength="1" d="M1080 330 Q1240 270 1400 330" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#wo-arr)" />
+        <g id="wo-mini" class="h">
+          <path d="M370 300 L416 300 L430 314 L430 370 L370 370 Z" fill="#1a2430" stroke="#58C4DD" stroke-width="3" />
+          <line x1="382" y1="330" x2="418" y2="330" stroke="#58C4DD" stroke-width="3" />
+          <line x1="382" y1="348" x2="410" y2="348" stroke="#58C4DD" stroke-width="3" />
+          <circle cx="422" cy="364" r="10" fill="#B48EF0" />
+        </g>
+        <path id="wo-ok" class="dr" pathLength="1" d="M1600 340 L1622 364 L1660 316" fill="none" stroke="#83C167" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- L3 女巫 -->
+        <g id="wo-syb" class="h">
+          <circle cx="960" cy="520" r="56" fill="#2a1616" stroke="#FC6255" stroke-width="4" />
+          <path d="M870 700 a90 80 0 0 1 180 0" fill="#2a1616" stroke="#FC6255" stroke-width="4" />
+        </g>
+        <g id="wo-many"></g>
+        <g id="wo-coins"></g>
+
+        <!-- L4 -->
+        <g transform="translate(960 500) scale(1.3) translate(-960 -500)">
+        <g id="wo-box" class="h">
+          <rect x="560" y="440" width="640" height="150" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="3" />
+          <text class="mono" x="880" y="535" font-size="52" fill="#e8e6df" text-anchor="middle">0x1111…</text>
+        </g>
+        <text id="wo-qm" class="h" x="1300" y="560" font-size="140" font-weight="800" fill="#FF9F43" text-anchor="middle">?</text>
+        <text id="wo-qt" class="h" x="880" y="700" font-size="44" font-weight="700" fill="#FF9F43" text-anchor="middle">它是谁？有哪些证明？</text>
+        </g>
+        <g id="wo-recall" class="h">
+          <rect x="680" y="880" width="560" height="110" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" stroke-dasharray="10 7" />
+          <text x="960" y="948" font-size="32" fill="#b8c0cc" text-anchor="middle">钱包签名登录 · 前面讲过</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const NS = "http://www.w3.org/2000/svg";
+      const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+
+      // 生成 12 个女巫小头像与金币（固定坐标）
+      const many = document.getElementById("wo-many"), coins = document.getElementById("wo-coins");
+      for (let i = 0; i < 12; i++) {
+        const cx = 460 + (i % 6) * 200, cy = 560 + Math.floor(i / 6) * 230;
+        const g = mk("g", { id: "wo-s" + i, class: "h" }, many);
+        mk("circle", { cx, cy, r: 30, fill: "#2a1616", stroke: "#FC6255", "stroke-width": 3 }, g);
+        mk("path", { d: `M${cx - 48} ${cy + 92} a48 42 0 0 1 96 0`, fill: "#2a1616", stroke: "#FC6255", "stroke-width": 3 }, g);
+        const c = mk("g", { id: "wo-c" + i, class: "h" }, coins);
+        mk("circle", { cx, cy: cy - 72, r: 20, fill: "#2a2412", stroke: "#F0B90B", "stroke-width": 3 }, c);
+        mk("line", { x1: cx, y1: cy - 82, x2: cx, y2: cy - 62, stroke: "#F0B90B", "stroke-width": 3 }, c);
+      }
+
+      // L0 解析
+      IN("#wo-k0", at(0, 0.12), 0.5);
+      IN("#wo-tag", at(0, 0.3), 0.6, { y: 20 }, { y: 0 });
+      ARROW("#wo-a0", at(0, 0.55), 0.7);
+      IN("#wo-addr", at(0, 0.72), 0.5, { x: -20 }, { x: 0 });
+      tl.to("#wo-addr rect", { stroke: "#58C4DD", duration: 0.6, yoyo: true, repeat: 1 }, at(0, 0.9));
+      OUT("#wo-tag, #wo-a0, #wo-addr", at(1, 0) - 0.3, 0.3);
+      // L1 证明
+      OUT("#wo-k0", at(1, 0) - 0.3, 0.3);
+      IN("#wo-k1", at(1, 0.02), 0.5);
+      IN("#wo-doc", at(1, 0.12), 0.6, { y: 24 }, { y: 0 });
+      IN("#wo-stamp", at(1, 0.6), 0.35, { scale: 1.7, svgOrigin: "1090 770" }, { scale: 1, svgOrigin: "1090 770", ease: "back.out(2)" });
+      tl.to("#wo-stamp circle", { strokeWidth: 8, duration: 0.6, yoyo: true, repeat: 1 }, at(1, 0.85));
+      // L2 三个角色
+      OUT("#wo-k1", at(1, 1) + 0.6, 0.3);
+      OUT("#wo-doc, #wo-stamp", at(2, 0) - 0.3, 0.3);
+      IN("#wo-p0", at(2, 0.1), 0.5, { y: 20 }, { y: 0 });
+      IN("#wo-mini", at(2, 0.18), 0.4);
+      IN("#wo-p1", at(2, 0.33), 0.5, { y: 20 }, { y: 0 });
+      ARROW("#wo-a1", at(2, 0.36), 0.6);
+      tl.to("#wo-mini", { x: 560, duration: 0.8, ease: "power2.inOut" }, at(2, 0.42));
+      IN("#wo-p2", at(2, 0.6), 0.5, { y: 20 }, { y: 0 });
+      ARROW("#wo-a2", at(2, 0.63), 0.6);
+      tl.to("#wo-mini", { x: 1120, duration: 0.8, ease: "power2.inOut" }, at(2, 0.72));
+      DRAW("#wo-ok", at(2, 0.9), 0.4);
+      // L3 女巫攻击
+      OUT("#wo-p0, #wo-p1, #wo-p2, #wo-a1, #wo-a2, #wo-mini, #wo-ok", at(3, 0) - 0.3, 0.3);
+      IN("#wo-k3", at(3, 0.02), 0.5);
+      IN("#wo-syb", at(3, 0.1), 0.5);
+      OUT("#wo-syb", at(3, 0.35), 0.3);
+      for (let i = 0; i < 12; i++) {
+        const cx = 460 + (i % 6) * 200, cy = 560 + Math.floor(i / 6) * 230;
+        IN("#wo-s" + i, at(3, 0.33), 0.7, { x: 960 - cx, y: 520 - cy }, { x: 0, y: 0 });
+        IN("#wo-c" + i, at(3, 0.6) + i * 0.08, 0.4, { y: -120 }, { y: 0, ease: "bounce.out" });
+      }
+      // L4 回顾卡 + 地址
+      OUT("#wo-k3", at(3, 1) + 0.3, 0.3);
+      OUT("#wo-many, #wo-coins", at(4, 0) - 0.3, 0.3);
+      IN("#wo-recall", at(4, 0.04), 0.5, { y: 16 }, { y: 0 });
+      IN("#wo-box", at(4, 0.4), 0.5, { y: 20 }, { y: 0 });
+      IN("#wo-qm", at(4, 0.6), 0.4, { y: 30 }, { y: 0, ease: "back.out(2)" });
+      IN("#wo-qt", at(4, 0.72), 0.5);
+      tl.to("#wo-box rect", { stroke: "#FF9F43", duration: 0.6, yoyo: true, repeat: 1 }, at(4, 0.9));
+
+      tl.to("#wo-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["words"] = tl;
+    })();
+  </script>
+</template>

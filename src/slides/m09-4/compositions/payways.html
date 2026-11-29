@@ -1,0 +1,241 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 payways，id 前缀 pa- -->
+  <div id="root" data-composition-id="payways" data-duration="86.0" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="pa-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <defs>
+        <path id="pa-flame" d="M0 30 C -20 12, -10 -6, -2 -28 C 2 -14, 8 -10, 10 -18 C 20 0, 18 16, 0 30 z" fill="#F0B90B" />
+      </defs>
+      <g id="pa-all">
+        <g id="pa-rc" class="h">
+          <rect x="1220" y="56" width="630" height="132" rx="14" fill="#1b1e25" stroke="#8a8f99" stroke-width="2" />
+          <text x="1250" y="108" font-size="30" fill="#b8c0cc">稳定币机制：前面讲过</text>
+          <text x="1250" y="158" font-size="28" fill="#8a8f99">储备支撑 · <tspan class="mono">6</tspan> 位小数</text>
+        </g>
+        <!-- 列 1 -->
+        <g id="pa-col1">
+          <g id="pa-h1" class="h">
+            <rect x="120" y="260" width="520" height="700" rx="18" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+            <text class="mono" x="150" y="322" font-size="30" fill="#58C4DD">approve + transferFrom</text>
+            <text x="150" y="370" font-size="28" fill="#8a8f99">两笔交易</text>
+            <line x1="150" y1="400" x2="610" y2="400" stroke="#3a3f4a" stroke-width="2" />
+          </g>
+          <g id="pa-t1" class="h"><rect x="150" y="440" width="320" height="70" rx="35" fill="#13222a" stroke="#58C4DD" stroke-width="2" /><text x="180" y="486" font-size="28" fill="#e8e6df">交易 1 · <tspan class="mono">approve</tspan></text></g>
+          <g id="pa-t2" class="h"><rect x="150" y="540" width="320" height="70" rx="35" fill="#13222a" stroke="#58C4DD" stroke-width="2" /><text x="180" y="586" font-size="28" fill="#e8e6df">交易 2 · 扣款</text></g>
+          <g id="pa-f1" class="h">
+            <use href="#pa-flame" x="540" y="475" />
+            <use href="#pa-flame" x="540" y="575" />
+            <text x="540" y="660" font-size="28" fill="#F0B90B" text-anchor="middle">ETH Gas</text>
+          </g>
+          <g id="pa-inf" class="h"><rect x="150" y="710" width="200" height="64" rx="12" fill="#2a1416" stroke="#FC6255" stroke-width="2.5" /><text x="250" y="752" font-size="30" font-weight="700" fill="#FC6255" text-anchor="middle">∞ 授权</text></g>
+          <text id="pa-ft1" class="h" x="150" y="910" font-size="28" fill="#8a8f99">所有 ERC-20 都支持</text>
+        </g>
+        <!-- 列 2 -->
+        <g id="pa-col2">
+          <g id="pa-h2" class="h">
+            <rect x="700" y="260" width="520" height="700" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+            <text class="mono" x="730" y="322" font-size="30" fill="#e8e6df">EIP-2612 permit</text>
+            <text x="730" y="370" font-size="28" fill="#8a8f99">签名 + 一笔交易</text>
+            <line x1="730" y1="400" x2="1190" y2="400" stroke="#3a3f4a" stroke-width="2" />
+          </g>
+          <g id="pa-pen" class="h">
+            <path d="M740 500 l46 -46 l14 14 l-46 46 l-20 6 z" fill="#161a22" stroke="#e8e6df" stroke-width="3" />
+            <text x="820" y="488" font-size="28" fill="#e8e6df">离线签额度</text>
+          </g>
+          <g id="pa-t3" class="h"><rect x="730" y="540" width="340" height="70" rx="35" fill="#13222a" stroke="#58C4DD" stroke-width="2" /><text x="760" y="586" font-size="28" fill="#e8e6df">一笔交易 · 扣款</text></g>
+          <g id="pa-res" class="h">
+            <text x="730" y="690" font-size="28" fill="#FF9F43">额度可能残留</text>
+            <rect x="730" y="716" width="420" height="40" rx="8" fill="none" stroke="#6b6f7a" stroke-width="2" />
+            <rect id="pa-resb" x="730" y="716" width="420" height="40" rx="8" fill="#FF9F43" opacity="0.75" />
+          </g>
+          <text id="pa-ft2a" class="h" x="730" y="866" font-size="28" fill="#83C167">USDC 支持</text>
+          <text id="pa-ft2b" class="h" x="730" y="914" font-size="28" fill="#FC6255">以太坊上的 USDT 不支持</text>
+        </g>
+        <!-- 列 3 -->
+        <g id="pa-col3">
+          <g id="pa-h3" class="h">
+            <rect id="pa-h3r" x="1280" y="260" width="520" height="700" rx="18" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
+            <text class="mono" x="1310" y="316" font-size="30" font-weight="700" fill="#83C167">EIP-3009</text>
+            <text class="mono" x="1310" y="358" font-size="28" fill="#e8e6df">transferWithAuthorization</text>
+            <text x="1310" y="400" font-size="28" fill="#8a8f99">签名即转账</text>
+            <line x1="1310" y1="424" x2="1770" y2="424" stroke="#3a3f4a" stroke-width="2" />
+          </g>
+          <g id="pa-sig" class="h">
+            <rect x="1310" y="450" width="460" height="180" rx="14" fill="#1b1e25" stroke="#F0B90B" stroke-width="2.5" />
+            <text x="1334" y="500" font-size="30" fill="#e8e6df">签名：从我 → 收款方</text>
+            <g id="pa-k0"><rect x="1334" y="536" width="130" height="62" rx="10" fill="#22262e" stroke="#8a8f99" stroke-width="2" /><text x="1399" y="577" font-size="28" fill="#e8e6df" text-anchor="middle">收款方</text></g>
+            <g id="pa-k1"><rect x="1482" y="536" width="110" height="62" rx="10" fill="#22262e" stroke="#8a8f99" stroke-width="2" /><text x="1537" y="577" font-size="28" fill="#e8e6df" text-anchor="middle">金额</text></g>
+            <g id="pa-k2"><rect x="1610" y="536" width="136" height="62" rx="10" fill="#22262e" stroke="#8a8f99" stroke-width="2" /><text x="1678" y="577" font-size="28" fill="#e8e6df" text-anchor="middle">有效期</text></g>
+          </g>
+          <path id="pa-sa" class="dr h" pathLength="1" d="M1450 636 L 1450 680" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#pa-arr)" />
+          <g id="pa-rl" class="h">
+            <rect x="1310" y="690" width="320" height="86" rx="14" fill="#22262e" stroke="#8a8f99" stroke-width="2.5" />
+            <text x="1470" y="744" font-size="30" fill="#e8e6df" text-anchor="middle">代付中继</text>
+            <use href="#pa-flame" x="1690" y="732" />
+          </g>
+          <text id="pa-any" class="h" x="1310" y="818" font-size="28" fill="#b8c0cc">谁都能提交 · 提交者付 Gas</text>
+          <text id="pa-nc" class="h" x="1310" y="870" font-size="28" fill="#b8c0cc">随机 <tspan class="mono">nonce</tspan> · 可并行签</text>
+          <text id="pa-nol" class="h" x="1310" y="930" font-size="30" font-weight="700" fill="#83C167">不留授权 · USDC 支持</text>
+        </g>
+        <!-- L3 顾客钱包 -->
+        <g id="pa-wal">
+          <g id="pa-wc" class="h">
+            <rect x="160" y="420" width="500" height="340" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+            <text x="190" y="476" font-size="30" fill="#b8c0cc">顾客钱包</text>
+            <text class="mono" x="190" y="566" font-size="36" fill="#F0B90B">USDC</text>
+            <text class="mono" x="560" y="566" font-size="36" font-weight="700" fill="#F0B90B" text-anchor="end">100</text>
+            <text class="mono" x="190" y="646" font-size="36" fill="#8a8f99">ETH</text>
+            <text class="mono" x="560" y="646" font-size="36" font-weight="700" fill="#8a8f99" text-anchor="end">0</text>
+          </g>
+          <path id="pa-ck" class="dr h" pathLength="1" d="M590 632 l14 14 l28 -32" fill="none" stroke="#83C167" stroke-width="6" stroke-linecap="round" />
+          <text id="pa-noeth" class="h" x="190" y="726" font-size="30" font-weight="700" fill="#83C167">不需要 ETH</text>
+          <text id="pa-ok" class="h" x="720" y="606" font-size="40" font-weight="700" fill="#83C167">→ 这单能付</text>
+        </g>
+        <!-- L4 适用前提 -->
+        <g id="pa-lim" class="h">
+          <rect x="120" y="300" width="1100" height="460" rx="18" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" />
+          <text x="160" y="370" font-size="40" font-weight="700" fill="#FF9F43">前提：代币实现了 <tspan class="mono">EIP-3009</tspan></text>
+        </g>
+        <g id="pa-ly" class="h"><path d="M170 466 l14 14 l28 -32" fill="none" stroke="#83C167" stroke-width="6" stroke-linecap="round" /><text x="240" y="480" font-size="34" fill="#e8e6df">有这个函数：如 <tspan class="mono" fill="#F0B90B">USDC</tspan></text></g>
+        <g id="pa-ln" class="h"><path d="M172 554 L204 586 M204 554 L172 586" stroke="#FC6255" stroke-width="5" stroke-linecap="round" /><text x="240" y="582" font-size="34" fill="#e8e6df">其他代币：没有这个函数</text></g>
+        <g id="pa-lalt" class="h"><text x="240" y="680" font-size="32" fill="#b8c0cc">→ <tspan class="mono" fill="#58C4DD">Permit2</tspan> 或 智能账户 + <tspan class="mono" fill="#58C4DD">Paymaster</tspan></text></g>
+        <!-- L5 抢跑坑 -->
+        <g id="pa-pit">
+          <text id="pa-pt" class="h" x="120" y="310" font-size="44" font-weight="700" fill="#FF9F43">有个坑：收款方是合约</text>
+          <g id="pa-mp" class="h">
+            <rect x="120" y="400" width="400" height="220" rx="16" fill="none" stroke="#8a8f99" stroke-width="2.5" stroke-dasharray="10 8" />
+            <text x="150" y="450" font-size="28" fill="#8a8f99">内存池</text>
+            <rect x="200" y="480" width="240" height="100" rx="12" fill="#1b1e25" stroke="#F0B90B" stroke-width="2.5" />
+            <text x="320" y="540" font-size="30" fill="#F0B90B" text-anchor="middle">用户签名</text>
+          </g>
+          <g id="pa-atk" class="h">
+            <circle cx="810" cy="390" r="24" fill="#FC6255" />
+            <path d="M770 460 q40 -60 80 0 z" fill="#FC6255" />
+          </g>
+          <text id="pa-atkt" class="h" x="810" y="586" font-size="28" fill="#FC6255" text-anchor="middle">攻击者抢先提交</text>
+          <g id="pa-ct" class="h">
+            <rect x="1100" y="400" width="420" height="220" rx="16" fill="#13222a" stroke="#58C4DD" stroke-width="3" />
+            <text x="1140" y="450" font-size="30" fill="#58C4DD">商户合约</text>
+            <g id="pa-gear"><circle cx="1310" cy="540" r="36" fill="none" stroke="#58C4DD" stroke-width="14" stroke-dasharray="9 9" /><circle cx="1310" cy="540" r="18" fill="#13222a" stroke="#58C4DD" stroke-width="3" /></g>
+          </g>
+          <path id="pa-ra" class="dr h" pathLength="1" d="M524 510 L 1092 510" fill="none" stroke="#FC6255" stroke-width="4" marker-end="url(#pa-arr)" />
+          <circle id="pa-coin" class="h" cx="560" cy="510" r="14" fill="#F0B90B" />
+          <text id="pa-nr" class="h" x="1310" y="680" font-size="30" fill="#FF9F43" text-anchor="middle">钱到了 · 逻辑没执行</text>
+          <g id="pa-fix" class="h">
+            <rect x="120" y="760" width="1680" height="170" rx="18" fill="#16221a" stroke="#83C167" stroke-width="3" />
+            <text class="mono" x="160" y="832" font-size="40" font-weight="700" fill="#83C167">receiveWithAuthorization</text>
+            <text x="160" y="894" font-size="32" fill="#e8e6df">要求调用者 ＝ 收款方，别人抢不走这一步</text>
+          </g>
+        </g>
+      </g>
+      <g id="pa-term" class="h">
+        <rect x="70" y="56" width="620" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">EIP-3009 <tspan font-size="28" font-weight="400" fill="#8a8f99">签名授权转账</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">签一条“从我转多少给谁”，别人代交</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      const BLINK = (s, t, o = 0.5) => tl.to(s, { opacity: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      // L0 回顾卡 + 三列标题
+      IN("#pa-rc", at(0, 0.04), 0.5, { y: -10 }, { y: 0 });
+      IN("#pa-h1", at(0, 0.24), 0.5, { y: 16 }, { y: 0 });
+      IN("#pa-h2", at(0, 0.4), 0.5, { y: 16 }, { y: 0 });
+      IN("#pa-h3", at(0, 0.56), 0.5, { y: 16 }, { y: 0 });
+      tl.to("#pa-rc rect", { stroke: "#F0B90B", duration: 0.3, yoyo: true, repeat: 1 }, at(0, 0.72));
+      BLINK("#pa-h1 rect, #pa-h2 rect, #pa-h3 rect", at(0, 0.88), 0.4);
+      // L1 第一种 / 第二种
+      OUT("#pa-rc", at(1, 0), 0.4);
+      IN("#pa-t1", at(1, 0.03), 0.4, { x: -12 }, { x: 0 });
+      IN("#pa-t2", at(1, 0.1), 0.4, { x: -12 }, { x: 0 });
+      IN("#pa-f1", at(1, 0.17), 0.5, { y: 10 }, { y: 0 });
+      IN("#pa-inf", at(1, 0.26), 0.4, { scale: 1.3, svgOrigin: "250 742" }, { scale: 1, svgOrigin: "250 742" });
+      IN("#pa-ft1", at(1, 0.35), 0.5);
+      IN("#pa-pen", at(1, 0.45), 0.5);
+      tl.fromTo("#pa-pen path", { rotation: -12 }, { rotation: 0, svgOrigin: "760 500", duration: 0.5, immediateRender: false }, at(1, 0.47));
+      IN("#pa-t3", at(1, 0.55), 0.4, { x: -12 }, { x: 0 });
+      IN("#pa-res", at(1, 0.63), 0.4);
+      tl.fromTo("#pa-resb", { attr: { width: 420 } }, { attr: { width: 140 }, duration: 0.8, ease: "power2.out", immediateRender: false }, at(1, 0.66));
+      IN("#pa-ft2a", at(1, 0.76), 0.4);
+      IN("#pa-ft2b", at(1, 0.84), 0.4);
+      BLINK("#pa-ft2b", at(1, 0.94));
+      // L2 第三种 EIP-3009
+      tl.to("#pa-h3r", { strokeWidth: 5, duration: 0.4 }, at(2, 0.01));
+      IN("#pa-term", at(2, 0.03), 0.5);
+      IN("#pa-sig", at(2, 0.09), 0.5, { y: 14 }, { y: 0 });
+      ARROW("#pa-sa", at(2, 0.22), 0.4);
+      IN("#pa-rl", at(2, 0.26), 0.5);
+      IN("#pa-any", at(2, 0.35), 0.5);
+      tl.fromTo("#pa-rl use", { scale: 0.6 }, { scale: 1.25, svgOrigin: "1690 732", duration: 0.4, yoyo: true, repeat: 1, immediateRender: false }, at(2, 0.4));
+      IN("#pa-nol", at(2, 0.48), 0.5);
+      BLINK("#pa-nol", at(2, 0.57));
+      OUT("#pa-term", L[2][1] + 1, 0.5);
+      // L3 首选第三种
+      OUT("#pa-col1, #pa-col2", at(3, 0), 0.4);
+      tl.to("#pa-k0 rect", { stroke: "#F0B90B", fill: "#3a3014", duration: 0.3 }, at(3, 0.08));
+      tl.to("#pa-k1 rect", { stroke: "#F0B90B", fill: "#3a3014", duration: 0.3 }, at(3, 0.16));
+      tl.to("#pa-k2 rect", { stroke: "#F0B90B", fill: "#3a3014", duration: 0.3 }, at(3, 0.24));
+      IN("#pa-wc", at(3, 0.4), 0.5, { x: -16 }, { x: 0 });
+      BLINK("#pa-wc text:nth-of-type(5), #pa-wc text:nth-of-type(4)", at(3, 0.55), 0.4);
+      DRAW("#pa-ck", at(3, 0.64), 0.4); IN("#pa-ck", at(3, 0.64), 0.1);
+      IN("#pa-noeth", at(3, 0.7), 0.4);
+      IN("#pa-ok", at(3, 0.8), 0.5, { x: -12 }, { x: 0 });
+      // L2 补：随机 nonce
+      IN("#pa-nc", at(2, 0.72), 0.5);
+      BLINK("#pa-nc", at(2, 0.86), 0.5);
+      // L4 适用前提
+      OUT("#pa-wal", at(4, 0), 0.4);
+      IN("#pa-lim", at(4, 0.04), 0.5, { y: 14 }, { y: 0 });
+      tl.to("#pa-nol", { opacity: 0.5, duration: 0.3, yoyo: true, repeat: 1 }, at(4, 0.2));
+      IN("#pa-ly", at(4, 0.24), 0.4, { x: -12 }, { x: 0 });
+      IN("#pa-ln", at(4, 0.42), 0.4, { x: -12 }, { x: 0 });
+      IN("#pa-lalt", at(4, 0.62), 0.5, { y: 12 }, { y: 0 });
+      BLINK("#pa-lalt", at(4, 0.86), 0.5);
+      // L5 抢跑坑
+      OUT("#pa-lim, #pa-ly, #pa-ln, #pa-lalt, #pa-col3", at(5, 0), 0.4);
+      IN("#pa-pt", at(5, 0.03), 0.5);
+      IN("#pa-mp", at(5, 0.1), 0.5);
+      IN("#pa-atk", at(5, 0.2), 0.4, { y: -16 }, { y: 0 });
+      IN("#pa-ct", at(5, 0.26), 0.5);
+      ARROW("#pa-ra", at(5, 0.32), 0.6);
+      IN("#pa-atkt", at(5, 0.34), 0.4);
+      IN("#pa-coin", at(5, 0.36), 0.2);
+      tl.to("#pa-coin", { attr: { cx: 1200 }, duration: 0.8, ease: "power2.inOut" }, at(5, 0.38));
+      tl.to("#pa-gear circle", { stroke: "#6b6f7a", duration: 0.4 }, at(5, 0.46));
+      IN("#pa-nr", at(5, 0.5), 0.5);
+      IN("#pa-fix", at(5, 0.68), 0.5, { y: 16 }, { y: 0 });
+      tl.to("#pa-fix text", { opacity: 0.6, duration: 0.3, yoyo: true, repeat: 1 }, at(5, 0.8));
+      BLINK("#pa-fix rect", at(5, 0.92), 0.4);
+
+      tl.to("#pa-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#pa-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["payways"] = tl;
+    })();
+  </script>
+</template>

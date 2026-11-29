@@ -38,14 +38,14 @@ ${art('一图看懂：法币轨道与链上资产之间的四条核心通道', 6
 
 <h2>2. 四类出入金通道架构对比</h2>
 ${tbl(['通道类型', '典型场景', '费率与滑点量级（示例）', '核心合规与风控难点'], [
-  ['<strong>稳定币一级铸造/赎回</strong>（如 Circle Mint）', '交易所、做市商、大型企业的百万美元级资金进出', '接近 0 费率，1:1 锚定美元', '需企业级 KYB、合格司法管辖区与稳定银行电汇通道（Fedwire/SEPA）'],
+  ['<strong>稳定币一级铸造/赎回</strong>（如 Circle Mint）', '交易所、做市商、大型企业的百万美元级资金进出', '接近 0 费率，1:1 锚定美元（举个例子：据 2026-10 公开报道的 Circle Mint 费率，标准赎回不收赎回费、最多 2 个工作日，加急赎回 0.05%，链上转账费另计，以 Circle 官方为准）', '需企业级 KYB、合格司法管辖区与稳定银行电汇通道（Fedwire/SEPA）'],
   ['<strong>聚合 On/Off-Ramp</strong>（如 MoonPay / Transak）', 'DApp 与钱包内置的散户法币买币', '总成本约 1.5%–4.5%（含卡通道费与反欺诈溢价）', '极高的盗刷拒付率（Chargeback）、各州/国牌照分散'],
   ['<strong>加密借记卡 / 信用卡</strong>', '用户用链上 USDC 在咖啡店、酒店日常消费', '发卡换汇费约 0%–2%（视卡等级与返现）', '需 BIN 赞助商、实时授权延迟 < 2 秒、链上扣款与卡组织 T+1 清算垫资'],
   ['<strong>C2C / P2P 撮合</strong>', '缺乏合规银行通道地区的散户出入金', '价差 0.3%–2%', '最容易混入电信诈骗/洗钱资金导致双向银行卡司法冻结']
 ])}
 
 <h2>3. 加密卡（Crypto Card）实时刷卡与清算时序</h2>
-<p>用户拿着一张链上自托管或托管型加密卡在咖啡店刷 50 美元，卡组织（Visa/Mastercard）要求发卡处理商在 <strong>1–2 秒内</strong>返回“批准或拒绝”，但以太坊主网出块就要 12 秒，且卡组织本身是按 T+1 工作日用美元跟发卡行净额结算的。工程上必须把<strong>实时授权</strong>与<strong>事后清算</strong>拆成两条链：</p>
+<p>用户拿着一张链上自托管或托管型加密卡在咖啡店刷 50 美元，卡组织（Visa/Mastercard）要求发卡处理商在 <strong>1–2 秒内</strong>返回“批准或拒绝”，但以太坊主网出块就要 12 秒，且卡组织传统上按 T+1 工作日用美元跟发卡行净额结算（截至 2026-11-29，举个例子：Visa 于 2025-12-16 在美国上线 USDC 结算，首批 Cross River Bank、Lead Bank，走 Solana；Mastercard 于 2026-06-03 宣布把 USDC、PYUSD、RLUSD 等受监管稳定币加入可选结算方式，支持日内、节假日和周末结算。各家稳定币结算选项以官方公告为准）${cite('Visa 新闻稿：在美国上线稳定币结算（2025-12-16）', 'https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.21951.html')}${cite('Mastercard 新闻稿：结算方式加入稳定币（2026-06-03）', 'https://www.mastercard.com/us/en/news-and-trends/press/2026/june/mastercard-expands-settlement-capabilities-to-include-stablecoin.html')}。工程上必须把<strong>实时授权</strong>与<strong>事后清算</strong>拆成两条链：</p>
 ${mm('加密借记卡刷卡授权与清算时序', `
 sequenceDiagram
   participant M as 商户 POS 机

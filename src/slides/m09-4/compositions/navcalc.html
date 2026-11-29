@@ -1,0 +1,171 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 navcalc，id 前缀 na- -->
+  <div id="root" data-composition-id="navcalc" data-duration="52.15" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="na-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="na-all">
+        <rect id="na-bd" class="h" x="100" y="200" width="1000" height="810" rx="18" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5" />
+        <g id="na-ex" class="h">
+          <rect x="960" y="222" width="116" height="48" rx="24" fill="#22262e" stroke="#8a8f99" stroke-width="2" />
+          <text x="1018" y="256" font-size="28" fill="#b8c0cc" text-anchor="middle">示例</text>
+        </g>
+        <!-- 块 A -->
+        <text id="na-ha" class="h" x="130" y="262" font-size="30" fill="#8a8f99">① 每份净值 NAV</text>
+        <text id="na-a1" class="h" x="130" y="330" font-size="36" fill="#F0B90B"><tspan class="mono">100,200,000 ÷ 100,000,000</tspan></text>
+        <text id="na-a1b" class="h" x="130" y="388" font-size="36" fill="#F0B90B"><tspan class="mono" font-weight="700">= 1.002</tspan> 美元 / 份</text>
+        <text id="na-a2" class="h" x="130" y="456" font-size="36" fill="#F0B90B"><tspan class="mono">1,000,000 ÷ 1.002 ≈ 998,003.99</tspan></text>
+        <text id="na-a3" class="h" x="130" y="514" font-size="34" fill="#83C167">向下取整 → <tspan class="mono" font-weight="700">998,003</tspan> 份</text>
+        <!-- 块 B -->
+        <line id="na-sep1" class="h" x1="130" y1="560" x2="1070" y2="560" stroke="#3a3f4a" stroke-width="2" />
+        <text id="na-hb" class="h" x="130" y="616" font-size="30" fill="#8a8f99">② 每份固定 1 美元 · 按月发新代币</text>
+        <text id="na-b1" class="h" x="130" y="684" font-size="36" fill="#F0B90B"><tspan class="mono">10,000,000 × 5% ÷ 365</tspan></text>
+        <text id="na-b2" class="h" x="130" y="742" font-size="36" fill="#F0B90B"><tspan class="mono" font-weight="700">≈ 1,369.86</tspan> 份 / 天</text>
+        <!-- 块 C -->
+        <line id="na-sep2" class="h" x1="130" y1="788" x2="1070" y2="788" stroke="#3a3f4a" stroke-width="2" />
+        <text id="na-hc" class="h" x="130" y="842" font-size="30" fill="#8a8f99">③ 预言机停在 1.002，真实 1.0025</text>
+        <text id="na-c1" class="h" x="130" y="904" font-size="34" fill="#F0B90B"><tspan class="mono">1,000,000 ÷ 1.002 - 1,000,000 ÷ 1.0025</tspan></text>
+        <text id="na-c2" class="h" x="130" y="966" font-size="36" font-weight="700" fill="#FC6255"><tspan class="mono">≈ 498</tspan> 份 · 多发</text>
+
+        <!-- 右 L0/L1 基金池 -->
+        <g id="na-r1">
+          <g id="na-pool" class="h">
+            <rect x="1240" y="300" width="520" height="260" rx="18" fill="#1a1810" stroke="#F0B90B" stroke-width="3" />
+            <text x="1270" y="350" font-size="30" fill="#F0B90B">基金池</text>
+            <g fill="#58C4DD" opacity="0.8">
+              <rect x="1280" y="390" width="40" height="40" rx="6" /><rect x="1336" y="390" width="40" height="40" rx="6" /><rect x="1392" y="390" width="40" height="40" rx="6" /><rect x="1448" y="390" width="40" height="40" rx="6" /><rect x="1504" y="390" width="40" height="40" rx="6" /><rect x="1560" y="390" width="40" height="40" rx="6" /><rect x="1616" y="390" width="40" height="40" rx="6" /><rect x="1672" y="390" width="40" height="40" rx="6" />
+              <rect x="1280" y="450" width="40" height="40" rx="6" /><rect x="1336" y="450" width="40" height="40" rx="6" /><rect x="1392" y="450" width="40" height="40" rx="6" /><rect x="1448" y="450" width="40" height="40" rx="6" /><rect x="1504" y="450" width="40" height="40" rx="6" /><rect x="1560" y="450" width="40" height="40" rx="6" /><rect x="1616" y="450" width="40" height="40" rx="6" /><rect x="1672" y="450" width="40" height="40" rx="6" />
+            </g>
+          </g>
+          <g id="na-usdc" class="h">
+            <circle cx="1500" cy="700" r="66" fill="#2a2412" stroke="#F0B90B" stroke-width="4" />
+            <text x="1500" y="692" font-size="30" font-weight="700" fill="#F0B90B" text-anchor="middle">100 万</text>
+            <text x="1500" y="730" font-size="28" fill="#F0B90B" text-anchor="middle" class="mono">USDC</text>
+          </g>
+          <g id="na-share" class="h">
+            <rect x="1290" y="660" width="420" height="80" rx="14" fill="#16221a" stroke="#83C167" stroke-width="3" />
+            <text x="1500" y="712" font-size="32" fill="#83C167" text-anchor="middle"><tspan class="mono" font-weight="700">998,003</tspan> 份 → 你</text>
+          </g>
+          <g id="na-frag" class="h"><rect x="1740" y="680" width="44" height="40" rx="6" fill="#F0B90B" /><text x="1762" y="774" font-size="28" fill="#F0B90B" text-anchor="middle" class="mono">0.99</text></g>
+          <text id="na-fragt" class="h" x="1500" y="850" font-size="30" fill="#b8c0cc" text-anchor="middle">零头留给其他持有人</text>
+        </g>
+        <!-- 右 L2 月历 -->
+        <g id="na-r2">
+          <g id="na-cal" class="h">
+            <text x="1240" y="270" font-size="30" fill="#8a8f99">本月 30 天 · 每天计提</text>
+          </g>
+          <g id="na-cells"><rect id="na-k0" class="h" x="1240" y="300" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k1" class="h" x="1328" y="300" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k2" class="h" x="1416" y="300" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k3" class="h" x="1504" y="300" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k4" class="h" x="1592" y="300" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k5" class="h" x="1680" y="300" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k6" class="h" x="1240" y="364" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k7" class="h" x="1328" y="364" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k8" class="h" x="1416" y="364" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k9" class="h" x="1504" y="364" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k10" class="h" x="1592" y="364" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k11" class="h" x="1680" y="364" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k12" class="h" x="1240" y="428" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k13" class="h" x="1328" y="428" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k14" class="h" x="1416" y="428" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k15" class="h" x="1504" y="428" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k16" class="h" x="1592" y="428" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k17" class="h" x="1680" y="428" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k18" class="h" x="1240" y="492" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k19" class="h" x="1328" y="492" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k20" class="h" x="1416" y="492" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k21" class="h" x="1504" y="492" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k22" class="h" x="1592" y="492" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k23" class="h" x="1680" y="492" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k24" class="h" x="1240" y="556" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k25" class="h" x="1328" y="556" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k26" class="h" x="1416" y="556" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k27" class="h" x="1504" y="556" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k28" class="h" x="1592" y="556" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /><rect id="na-k29" class="h" x="1680" y="556" width="80" height="56" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2" /></g>
+          <g id="na-stack" class="h">
+            <ellipse cx="1340" cy="742" rx="70" ry="18" fill="#2a2412" stroke="#F0B90B" stroke-width="3" />
+            <ellipse cx="1340" cy="718" rx="70" ry="18" fill="#2a2412" stroke="#F0B90B" stroke-width="3" />
+            <ellipse cx="1340" cy="694" rx="70" ry="18" fill="#2a2412" stroke="#F0B90B" stroke-width="3" />
+            <text x="1440" y="730" font-size="30" fill="#F0B90B">月底一次性铸给你</text>
+          </g>
+          <g id="na-mid" class="h">
+            <rect x="1200" y="810" width="620" height="150" rx="14" fill="#2a1f12" stroke="#FF9F43" stroke-width="2.5" />
+            <text x="1230" y="868" font-size="30" fill="#FF9F43">月中卖出：按每日持仓计提</text>
+            <text x="1230" y="922" font-size="28" fill="#e8e6df">以发行方规则为准</text>
+          </g>
+        </g>
+        <!-- 右 L3 过期预言机 -->
+        <g id="na-r3">
+          <g id="na-or" class="h">
+            <rect x="1240" y="300" width="400" height="170" rx="18" fill="#13222a" stroke="#58C4DD" stroke-width="3" />
+            <text x="1270" y="352" font-size="30" fill="#58C4DD">预言机 NAV</text>
+            <text class="mono" x="1270" y="430" font-size="48" font-weight="700" fill="#e8e6df">1.002</text>
+          </g>
+          <g id="na-hg" class="h">
+            <path d="M1714 330 h52 l-26 46 l26 46 h-52 l26 -46 z" fill="#2a1f12" stroke="#FF9F43" stroke-width="3" />
+            <text x="1740" y="470" font-size="28" fill="#FF9F43" text-anchor="middle">3 天未更新</text>
+          </g>
+          <g id="na-real" class="h">
+            <rect x="1240" y="540" width="400" height="120" rx="18" fill="#2a2412" stroke="#F0B90B" stroke-width="3" />
+            <text x="1270" y="614" font-size="32" fill="#F0B90B">真实 <tspan class="mono" font-weight="700">1.0025</tspan></text>
+          </g>
+          <text id="na-gap" class="h" x="1680" y="614" font-size="30" fill="#FC6255">价差</text>
+          <g id="na-chk" class="h">
+            <rect x="1200" y="860" width="620" height="90" rx="14" fill="#16221a" stroke="#83C167" stroke-width="3" />
+            <text x="1510" y="918" font-size="32" font-weight="700" fill="#83C167" text-anchor="middle">认购前检查更新时间</text>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      const BLINK = (s, t, o = 0.5) => tl.to(s, { opacity: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      // L0 NAV
+      IN("#na-bd", at(0, 0.02), 0.5);
+      IN("#na-ex", at(0, 0.06), 0.4);
+      IN("#na-ha", at(0, 0.1), 0.5);
+      IN("#na-pool", at(0, 0.2), 0.6, { y: 16 }, { y: 0 });
+      IN("#na-a1", at(0, 0.34), 0.5, { x: -12 }, { x: 0 });
+      IN("#na-a1b", at(0, 0.6), 0.5, { x: -12 }, { x: 0 });
+      BLINK("#na-a1b", at(0, 0.84));
+      // L1 认购 100 万
+      IN("#na-usdc", at(1, 0.04), 0.5, { scale: 0.6, svgOrigin: "1500 700" }, { scale: 1, svgOrigin: "1500 700" });
+      IN("#na-a2", at(1, 0.14), 0.5, { x: -12 }, { x: 0 });
+      tl.to("#na-usdc", { y: -250, opacity: 0, duration: 0.8, ease: "power2.in" }, at(1, 0.3));
+      tl.to("#na-pool rect", { stroke: "#ffd75e", duration: 0.25, yoyo: true, repeat: 1 }, at(1, 0.38));
+      IN("#na-a3", at(1, 0.48), 0.5, { x: -12 }, { x: 0 });
+      IN("#na-share", at(1, 0.5), 0.5, { y: -20 }, { y: 0 });
+      IN("#na-frag", at(1, 0.62), 0.4);
+      tl.to("#na-frag text", { opacity: 0, duration: 0.3 }, at(1, 0.72));
+      tl.to("#na-frag", { x: -24, y: -180, duration: 0.7, ease: "power2.inOut" }, at(1, 0.74));
+      IN("#na-fragt", at(1, 0.78), 0.5);
+      BLINK("#na-a3", at(1, 0.92));
+      // L2 按月发新代币
+      OUT("#na-r1", at(2, 0), 0.4);
+      IN("#na-sep1", at(2, 0.03), 0.4);
+      IN("#na-hb", at(2, 0.05), 0.5);
+      IN("#na-b1", at(2, 0.14), 0.5, { x: -12 }, { x: 0 });
+      IN("#na-b2", at(2, 0.24), 0.5, { x: -12 }, { x: 0 });
+      IN("#na-cal", at(2, 0.3), 0.4);
+      IN("#na-cells rect", at(2, 0.3), 0.4);
+      for (let i = 0; i < 30; i++) tl.to("#na-k" + i, { attr: { fill: "#2a4a22" }, stroke: "#83C167", duration: 0.15 }, at(2, 0.33) + i * 0.16);
+      IN("#na-stack", at(2, 0.64), 0.5, { y: -20 }, { y: 0 });
+      IN("#na-mid", at(2, 0.78), 0.5, { y: 14 }, { y: 0 });
+      BLINK("#na-mid rect", at(2, 0.92), 0.4);
+      // L3 预言机过期
+      OUT("#na-r2", at(3, 0), 0.4);
+      IN("#na-sep2", at(3, 0.03), 0.4);
+      IN("#na-hc", at(3, 0.05), 0.5);
+      IN("#na-or", at(3, 0.08), 0.5);
+      IN("#na-hg", at(3, 0.2), 0.5);
+      tl.to("#na-hg path", { rotation: 180, svgOrigin: "1740 376", duration: 0.6, ease: "power2.inOut" }, at(3, 0.26));
+      IN("#na-real", at(3, 0.36), 0.5, { y: 14 }, { y: 0 });
+      IN("#na-gap", at(3, 0.42), 0.4);
+      IN("#na-c1", at(3, 0.5), 0.5, { x: -12 }, { x: 0 });
+      IN("#na-c2", at(3, 0.64), 0.5, { scale: 1.15, svgOrigin: "250 954" }, { scale: 1, svgOrigin: "250 954" });
+      IN("#na-chk", at(3, 0.82), 0.5, { y: 14 }, { y: 0 });
+      BLINK("#na-chk rect", at(3, 0.94), 0.4);
+
+      tl.to("#na-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["navcalc"] = tl;
+    })();
+  </script>
+</template>

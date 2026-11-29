@@ -1,0 +1,149 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 overview，id 前缀 ov- -->
+  <div id="root" data-composition-id="overview" data-duration="47.49" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ov-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="ov-arrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#FC6255" />
+        </marker>
+      </defs>
+      <g id="ov-all">
+        <!-- 两区 -->
+        <g id="ov-zl" class="h">
+          <rect x="100" y="200" width="760" height="700" rx="20" fill="#14120f" stroke="#FF9F43" stroke-width="2.5" />
+          <text x="140" y="256" font-size="34" font-weight="700" fill="#FF9F43">链下：资产和法律名册</text>
+        </g>
+        <g id="ov-zr" class="h">
+          <rect x="1060" y="200" width="760" height="700" rx="20" fill="#0f161a" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="1100" y="256" font-size="34" font-weight="700" fill="#58C4DD">链上：代币和规则</text>
+        </g>
+        <!-- 左区 -->
+        <g id="ov-a" class="h">
+          <rect id="ov-ar" x="150" y="300" width="660" height="100" rx="12" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <text x="180" y="362" font-size="30" fill="#e8e6df">真正的资产 · <tspan fill="#F0B90B">托管行里的美国国债</tspan></text>
+        </g>
+        <path id="ov-ab" class="dr h" pathLength="1" d="M480 402 L480 458" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#ov-arr)" />
+        <g id="ov-b" class="h">
+          <rect id="ov-br" x="150" y="470" width="660" height="100" rx="12" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
+          <text x="180" y="532" font-size="30" fill="#e8e6df"><tspan fill="#83C167">过户代理的份额名册</tspan> · 法律上以它为准</text>
+        </g>
+        <line id="ov-bc" class="h" x1="480" y1="572" x2="480" y2="618" stroke="#8a8f99" stroke-width="3" stroke-dasharray="8 8" />
+        <g id="ov-c" class="h">
+          <rect x="150" y="620" width="660" height="90" rx="12" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" stroke-dasharray="10 8" />
+          <text x="180" y="677" font-size="30" fill="#e8e6df">投资者 <tspan class="mono">KYC / AML</tspan> 审核</text>
+        </g>
+        <!-- 右区 -->
+        <g id="ov-d" class="h">
+          <rect x="1110" y="300" width="660" height="100" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="1140" y="362" font-size="30" fill="#58C4DD">预言机报 <tspan class="mono">NAV</tspan></text>
+        </g>
+        <line id="ov-de" class="h" x1="1440" y1="402" x2="1440" y2="468" stroke="#8a8f99" stroke-width="3" stroke-dasharray="8 8" />
+        <g id="ov-e" class="h">
+          <rect id="ov-er" x="1110" y="470" width="660" height="100" rx="12" fill="#2a2412" stroke="#F0B90B" stroke-width="2.5" />
+          <text id="ov-et" x="1140" y="532" font-size="30" fill="#F0B90B">链上代币（提货单）</text>
+        </g>
+        <g id="ov-f" class="h">
+          <rect id="ov-fr" x="1110" y="620" width="660" height="90" rx="12" fill="#161a22" stroke="#83C167" stroke-width="2.5" />
+          <text x="1140" y="677" font-size="30" fill="#83C167">白名单：未审核地址转不了</text>
+        </g>
+        <!-- L1 资金流入、余额=名册 -->
+        <circle id="ov-m0" class="h" cx="128" cy="860" r="12" fill="#F0B90B" />
+        <circle id="ov-m1" class="h" cx="128" cy="860" r="12" fill="#F0B90B" />
+        <circle id="ov-m2" class="h" cx="128" cy="860" r="12" fill="#F0B90B" />
+        <path id="ov-eq" class="dr h" pathLength="1" d="M822 520 L1098 520" fill="none" stroke="#e8e6df" stroke-width="3" marker-start="url(#ov-arr)" marker-end="url(#ov-arr)" />
+        <text id="ov-eql" class="h" x="960" y="496" font-size="28" fill="#e8e6df" text-anchor="middle">余额＝名册</text>
+        <!-- L2 中心机构 -->
+        <g id="ov-i0" class="h"><circle id="ov-ic0" cx="300" cy="785" r="32" fill="#1f1a2b" stroke="#B48EF0" stroke-width="3" /><text x="300" y="860" font-size="28" fill="#B48EF0" text-anchor="middle">托管行</text></g>
+        <g id="ov-i1" class="h"><circle id="ov-ic1" cx="480" cy="785" r="32" fill="#1f1a2b" stroke="#B48EF0" stroke-width="3" /><text x="480" y="860" font-size="28" fill="#B48EF0" text-anchor="middle">过户代理</text></g>
+        <g id="ov-i2" class="h"><circle id="ov-ic2" cx="660" cy="785" r="32" fill="#1f1a2b" stroke="#B48EF0" stroke-width="3" /><text x="660" y="860" font-size="28" fill="#B48EF0" text-anchor="middle">发行方</text></g>
+        <text id="ov-right" class="h" x="960" y="980" font-size="38" font-weight="700" fill="#e8e6df" text-anchor="middle"><tspan fill="#F0B90B">代币</tspan> ＝ 对基金份额的权利</text>
+        <!-- L3 发送 → 朋友 -->
+        <g id="ov-send" class="h">
+          <rect x="1110" y="780" width="260" height="64" rx="32" fill="#13242b" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="1240" y="823" font-size="28" fill="#e8e6df" text-anchor="middle">发送 → 朋友</text>
+        </g>
+        <path id="ov-sa" class="dr h" pathLength="1" d="M1240 776 L1240 722" fill="none" stroke="#FC6255" stroke-width="3" marker-end="url(#ov-arrr)" />
+        <path id="ov-sx" class="h" d="M1290 728 L1330 768 M1330 728 L1290 768" stroke="#FC6255" stroke-width="7" stroke-linecap="round" />
+        <g id="ov-door" class="h">
+          <rect id="ov-doorr" x="1420" y="760" width="350" height="100" rx="12" fill="#1c1f26" stroke="#8a8f99" stroke-width="2.5" />
+          <rect x="1440" y="778" width="40" height="64" rx="4" fill="none" stroke="#8a8f99" stroke-width="3" />
+          <text x="1500" y="822" font-size="28" fill="#b8c0cc">赎回：仅白名单机构</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      // L0 一图看懂
+      IN("#ov-zl", at(0, 0.02), 0.6);
+      IN("#ov-a", at(0, 0.12), 0.5, { y: 14 }, { y: 0 });
+      ARROW("#ov-ab", at(0, 0.2), 0.4);
+      IN("#ov-b", at(0, 0.24), 0.5, { y: 14 }, { y: 0 });
+      IN("#ov-bc", at(0, 0.33), 0.3);
+      IN("#ov-c", at(0, 0.36), 0.5, { y: 14 }, { y: 0 });
+      IN("#ov-zr", at(0, 0.5), 0.6);
+      IN("#ov-e", at(0, 0.6), 0.5, { y: 14 }, { y: 0 });
+      IN("#ov-f", at(0, 0.7), 0.5, { y: 14 }, { y: 0 });
+      IN("#ov-d", at(0, 0.82), 0.5, { y: 14 }, { y: 0 });
+      IN("#ov-de", at(0, 0.88), 0.3);
+      // L1 资金 → 国债，名册 ↔ 代币
+      for (let i = 0; i < 3; i++) {
+        const t = at(1, 0.03 + i * 0.08);
+        IN("#ov-m" + i, t, 0.2);
+        tl.to("#ov-m" + i, { attr: { cy: 350 }, duration: 1.0, ease: "power1.inOut" }, t);
+        tl.to("#ov-m" + i, { attr: { cx: 150 }, opacity: 0, duration: 0.3 }, t + 1.0);
+      }
+      tl.to("#ov-ar", { stroke: "#F0B90B", duration: 0.3 }, at(1, 0.36));
+      tl.to("#ov-br", { strokeWidth: 5, duration: 0.3 }, at(1, 0.46));
+      tl.to("#ov-er", { strokeWidth: 5, duration: 0.3 }, at(1, 0.58));
+      ARROW("#ov-eq", at(1, 0.7), 0.6);
+      IN("#ov-eql", at(1, 0.78), 0.4);
+      // L2 法律效力在链下
+      IN("#ov-right", at(2, 0.04), 0.5, { y: 10 }, { y: 0 });
+      IN("#ov-i0", at(2, 0.26), 0.4);
+      IN("#ov-i1", at(2, 0.31), 0.4);
+      IN("#ov-i2", at(2, 0.36), 0.4);
+      tl.to("#ov-ic1", { stroke: "#FC6255", fill: "#2b1614", duration: 0.3, yoyo: true, repeat: 3 }, at(2, 0.5));
+      tl.to("#ov-er", { stroke: "#6b6f7a", fill: "#1c1f26", duration: 0.4 }, at(2, 0.56));
+      tl.to("#ov-et", { fill: "#8a8f99", duration: 0.4 }, at(2, 0.56));
+      tl.to("#ov-e", { x: 6, duration: 0.07, yoyo: true, repeat: 7 }, at(2, 0.58));
+      tl.to("#ov-c rect", { stroke: "#FF9F43", duration: 0.4 }, at(2, 0.74));
+      tl.to("#ov-er", { stroke: "#F0B90B", fill: "#2a2412", duration: 0.4 }, at(2, 0.9));
+      tl.to("#ov-et", { fill: "#F0B90B", duration: 0.4 }, at(2, 0.9));
+      // L3 回到开头那笔转账
+      IN("#ov-send", at(3, 0.04), 0.5, { y: 10 }, { y: 0 });
+      ARROW("#ov-sa", at(3, 0.18), 0.4);
+      IN("#ov-sx", at(3, 0.28), 0.3);
+      tl.to("#ov-fr", { stroke: "#FC6255", duration: 0.25, yoyo: true, repeat: 3 }, at(3, 0.28));
+      IN("#ov-door", at(3, 0.6), 0.5, { x: 16 }, { x: 0 });
+      tl.to("#ov-doorr", { stroke: "#83C167", duration: 0.4 }, at(3, 0.8));
+
+      tl.to("#ov-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["overview"] = tl;
+    })();
+  </script>
+</template>

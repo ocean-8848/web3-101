@@ -1,0 +1,201 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 fee，id 前缀 fe- -->
+  <div id="root" data-composition-id="fee" data-duration="75.52" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="fe-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="fe-all">
+        <!-- L0–L1 上部：标题 + 代码面板 + 天平 -->
+        <g id="fe-top">
+          <text id="fe-title" class="h" x="100" y="150" font-size="48" font-weight="700" fill="#e8e6df">份额数学</text>
+          <g id="fe-panel" class="h">
+            <rect x="100" y="200" width="1020" height="260" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+            <rect id="fe-hl" x="112" y="234" width="996" height="54" rx="8" fill="#58C4DD" opacity="0" />
+            <g id="fe-row0" class="h"><text x="130" y="270" font-size="28" fill="#8a8f99">价格</text><text class="mono" x="210" y="270" font-size="28" fill="#58C4DD">pps    = totalAssets / totalSupply</text></g>
+            <g id="fe-row1" class="h"><text x="130" y="345" font-size="28" fill="#8a8f99">存入</text><text class="mono" x="210" y="345" font-size="28" fill="#58C4DD">shares = assets × totalSupply / totalAssets</text></g>
+            <g id="fe-row2" class="h"><text x="130" y="420" font-size="28" fill="#8a8f99">取出</text><text class="mono" x="210" y="420" font-size="28" fill="#58C4DD">assets = shares × totalAssets / totalSupply</text></g>
+            <text id="fe-fl1" class="h" x="975" y="345" font-size="28" fill="#FF9F43">向下取整</text>
+            <text id="fe-fl2" class="h" x="975" y="420" font-size="28" fill="#FF9F43">向下取整</text>
+          </g>
+          <g id="fe-bal" class="h">
+            <line x1="1500" y1="290" x2="1500" y2="410" stroke="#8a8f99" stroke-width="4" />
+            <line x1="1430" y1="410" x2="1570" y2="410" stroke="#8a8f99" stroke-width="4" />
+            <path d="M1486 300 L1500 280 L1514 300 Z" fill="#8a8f99" />
+            <g id="fe-beam">
+              <line x1="1300" y1="280" x2="1700" y2="280" stroke="#e8e6df" stroke-width="4" />
+              <line x1="1320" y1="280" x2="1320" y2="318" stroke="#B48EF0" stroke-width="2.5" />
+              <line x1="1680" y1="280" x2="1680" y2="318" stroke="#8a8f99" stroke-width="2.5" />
+              <rect x="1260" y="318" width="120" height="16" rx="6" fill="#B48EF0" />
+              <rect x="1620" y="318" width="120" height="16" rx="6" fill="#8a8f99" />
+              <circle id="fe-coin" cx="1320" cy="304" r="12" fill="#F0B90B" opacity="0" />
+            </g>
+            <text x="1320" y="425" font-size="30" fill="#B48EF0" text-anchor="middle">金库</text>
+            <text x="1680" y="425" font-size="30" fill="#8a8f99" text-anchor="middle">用户</text>
+          </g>
+          <text id="fe-balc" class="h" x="1500" y="470" font-size="30" fill="#FF9F43" text-anchor="middle">对金库有利 · 用户少拿</text>
+        </g>
+
+        <!-- L2 起：算一算（示例） -->
+        <g id="fe-tag" class="h">
+          <rect x="100" y="210" width="280" height="56" rx="28" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" />
+          <text x="240" y="249" font-size="30" fill="#FF9F43" text-anchor="middle">算一算 · 示例</text>
+        </g>
+        <g id="fe-vault" class="h">
+          <rect id="fe-vbox" x="100" y="310" width="460" height="300" rx="16" fill="#161a22" stroke="#B48EF0" stroke-width="3" />
+          <text x="130" y="365" font-size="32" font-weight="700" fill="#B48EF0">金库</text>
+          <text id="fe-vA" class="h" x="130" y="435" font-size="36" fill="#F0B90B"><tspan id="fe-vAn">1,000,000</tspan> USDC</text>
+          <text id="fe-vS" class="h" x="130" y="500" font-size="36" fill="#58C4DD"><tspan id="fe-vSn">1,000,000</tspan> 份额</text>
+          <text id="fe-vP" class="h" x="130" y="565" font-size="36" fill="#58C4DD">pps <tspan id="fe-vPn">1.000000</tspan></text>
+        </g>
+        <text id="fe-wk" class="h" x="695" y="430" font-size="30" fill="#8a8f99" text-anchor="middle">一周后</text>
+        <path id="fe-wka" class="dr h" pathLength="1" d="M590 460 L800 460" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#fe-arr)" />
+        <text id="fe-ta" class="h mono" x="830" y="472" font-size="34" fill="#F0B90B">totalAssets = 1,001,000</text>
+        <!-- L3 -->
+        <g id="fe-r1" class="h">
+          <text x="830" y="575" font-size="34" fill="#e8e6df">收益</text>
+          <text class="mono" x="910" y="575" font-size="34" fill="#e8e6df">= 1,001,000 - 1,000,000 = 1,000</text>
+        </g>
+        <g id="fe-r2" class="h">
+          <text x="830" y="645" font-size="34" fill="#F0B90B">业绩费</text>
+          <text class="mono" x="950" y="645" font-size="34" fill="#F0B90B">= 1,000 × 10% = 100 USDC</text>
+        </g>
+        <!-- L4 -->
+        <text id="fe-cond" class="h" x="100" y="705" font-size="30" fill="#8a8f99">不转 USDC：给国库铸新份额，铸完后正好值 100 USDC</text>
+        <text id="fe-fs" class="h mono" x="100" y="790" font-size="34" fill="#58C4DD">feeShares = 100 × 1,000,000 ÷ (1,001,000 - 100) ≈ <tspan fill="#F0B90B">99.91</tspan></text>
+        <rect id="fe-ring" class="h" x="932" y="752" width="104" height="52" rx="12" fill="none" stroke="#FF9F43" stroke-width="3" />
+        <text id="fe-note" class="h" x="986" y="858" font-size="30" fill="#FF9F43" text-anchor="middle">新份额会稀释所有人</text>
+        <g id="fe-tre" class="h">
+          <rect x="1460" y="740" width="320" height="90" rx="14" fill="#161a22" stroke="#B48EF0" stroke-width="3" />
+          <text x="1550" y="797" font-size="32" font-weight="700" fill="#B48EF0">国库</text>
+          <text id="fe-tren" class="h" x="1630" y="797" font-size="30" fill="#F0B90B">+99.91 份</text>
+        </g>
+        <g id="fe-sqo"><g id="fe-sq" class="h">
+          <rect x="1244" y="764" width="40" height="40" rx="6" fill="#F0B90B" stroke="#B48EF0" stroke-width="5" />
+        </g></g>
+        <!-- L5 -->
+        <text id="fe-ts" class="h mono" x="830" y="400" font-size="34" fill="#58C4DD">totalSupply ≈ 1,000,099.91</text>
+        <text id="fe-pp" class="h mono" x="830" y="465" font-size="34" fill="#58C4DD">pps = 1,001,000 ÷ 1,000,099.91 ≈ 1.000900</text>
+        <g id="fe-c1" class="h">
+          <rect id="fe-c1b" x="830" y="525" width="460" height="180" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" />
+          <text x="860" y="575" font-size="32" font-weight="700" fill="#F0B90B">有业绩费</text>
+          <text x="860" y="626" font-size="30" fill="#e8e6df">周 0.09% × 52</text>
+          <text x="860" y="680" font-size="30" fill="#e8e6df">≈ 年化 4.68%（单利）</text>
+        </g>
+        <g id="fe-c2" class="h">
+          <rect x="1330" y="525" width="460" height="180" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <text x="1360" y="575" font-size="32" font-weight="700" fill="#8a8f99">没有业绩费</text>
+          <text x="1360" y="626" font-size="30" fill="#e8e6df">周 0.10% × 52</text>
+          <text x="1360" y="680" font-size="30" fill="#e8e6df">= 年化 5.2%（单利）</text>
+        </g>
+        <g id="fe-bar" class="h">
+          <rect id="fe-barb" x="100" y="890" width="1140" height="62" rx="10" fill="#22262f" stroke="#8a8f99" stroke-width="2" />
+          <text x="670" y="932" font-size="30" fill="#c9ccd3" text-anchor="middle">示例 · 不是收益承诺</text>
+        </g>
+        <g id="fe-ex" class="h">
+          <rect id="fe-exb" x="1290" y="858" width="570" height="176" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+          <text x="1314" y="904" font-size="32" fill="#e8e6df"><tspan font-weight="700" fill="#58C4DD">练习</tspan>　500,000 USDC · 480,000 份</text>
+          <text x="1314" y="956" font-size="32" fill="#e8e6df">存入 12,000 USDC → 得多少份？</text>
+          <text id="fe-exa" class="h" x="1314" y="1008" font-size="32" font-weight="700" fill="#83C167">答案：11,520 份</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const PULSE = (s, t, n = 1, d = 0.5, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: Math.max(d, 1.2), yoyo: true, repeat: n * 2 - 1, ease: "sine.inOut" }, t);
+      const fmtN = (dp) => (v) => v.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+
+      // L0 三条公式，高亮条跟着旁白移动
+      IN("#fe-title", at(0, 0.0), 0.5, { y: 12 }, { y: 0 });
+      IN("#fe-panel", at(0, 0.03), 0.6);
+      IN("#fe-row0", at(0, 0.06), 0.5, { x: -12 }, { x: 0 });
+      tl.fromTo("#fe-hl", { opacity: 0 }, { opacity: 0.15, duration: 0.3, immediateRender: false }, at(0, 0.08));
+      tl.to("#fe-hl", { attr: { y: 309 }, duration: 0.5, ease: "power2.inOut" }, at(0, 0.18));
+      IN("#fe-row1", at(0, 0.18), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#fe-row1", at(0, 0.36), 1, 0.5, { opacity: 0.4 });
+      tl.to("#fe-hl", { attr: { y: 384 }, duration: 0.5, ease: "power2.inOut" }, at(0, 0.6));
+      IN("#fe-row2", at(0, 0.6), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#fe-row2", at(0, 0.78), 1, 0.5, { opacity: 0.4 });
+      // L1 向下取整闪橙，天平向金库一侧倾斜
+      tl.to("#fe-hl", { opacity: 0, duration: 0.3 }, at(1, 0.0));
+      IN("#fe-fl1", at(1, 0.04), 0.4);
+      IN("#fe-fl2", at(1, 0.1), 0.4);
+      PULSE("#fe-fl1, #fe-fl2", at(1, 0.2), 1, 0.4, { opacity: 0.3 });
+      IN("#fe-bal", at(1, 0.38), 0.5);
+      tl.to("#fe-coin", { opacity: 1, duration: 0.3 }, at(1, 0.5));
+      tl.to("#fe-beam", { rotation: -7, svgOrigin: "1500 280", duration: 0.8, ease: "back.out(1.6)" }, at(1, 0.52));
+      IN("#fe-balc", at(1, 0.7), 0.5, { y: 10 }, { y: 0 });
+
+      // L2 算一算：金库初始状态 → 一周后
+      OUT("#fe-top", at(2, 0.0), 0.4);
+      IN("#fe-tag", at(2, 0.04), 0.5, { x: -20 }, { x: 0 });
+      IN("#fe-vault", at(2, 0.1), 0.6);
+      IN("#fe-vA", at(2, 0.2), 0.5, { x: -12 }, { x: 0 });
+      IN("#fe-vS", at(2, 0.28), 0.5, { x: -12 }, { x: 0 });
+      IN("#fe-vP", at(2, 0.4), 0.5, { x: -12 }, { x: 0 });
+      PULSE("#fe-vP", at(2, 0.48), 1, 0.4, { opacity: 0.5 });
+      IN("#fe-wk", at(2, 0.62), 0.4);
+      ARROW("#fe-wka", at(2, 0.64), 0.6);
+      IN("#fe-ta", at(2, 0.76), 0.5, { x: -16 }, { x: 0 });
+      PULSE("#fe-ta", at(2, 0.9), 1, 0.4, { opacity: 0.5 });
+      // L3 收益与业绩费
+      IN("#fe-r1", at(3, 0.05), 0.5, { y: 10 }, { y: 0 });
+      IN("#fe-r2", at(3, 0.5), 0.5, { y: 10 }, { y: 0 });
+      // L4 feeShares：分母先减 100；方块飞向国库
+      IN("#fe-cond", at(4, 0.03), 0.5);
+      IN("#fe-tre", at(4, 0.16), 0.5);
+      IN("#fe-fs", at(4, 0.3), 0.6, { x: -16 }, { x: 0 });
+      IN("#fe-sq", at(4, 0.42), 0.4, { scale: 0.4, svgOrigin: "1264 784" }, { scale: 1, svgOrigin: "1264 784" });
+      tl.to("#fe-sqo", { x: 236, duration: 0.9, ease: "power2.inOut" }, at(4, 0.5));
+      IN("#fe-tren", at(4, 0.56), 0.4);
+      IN("#fe-ring", at(4, 0.66), 0.4, { scale: 1.3, svgOrigin: "986 778" }, { scale: 1, svgOrigin: "986 778" });
+      IN("#fe-note", at(4, 0.72), 0.5, { y: 10 }, { y: 0 });
+      PULSE("#fe-ring", at(4, 0.8), 1, 0.4, { opacity: 0.3 });
+
+      // L5 铸完后：总份额、份额价格、两列对比、示例声明
+      OUT("#fe-wk, #fe-wka, #fe-ta, #fe-r1, #fe-r2, #fe-cond, #fe-ring, #fe-note", at(5, 0.0), 0.4);
+      IN("#fe-ts", at(5, 0.05), 0.5, { x: -16 }, { x: 0 });
+      COUNT("#fe-vSn", 1000000, 1000099.91, at(5, 0.05), 1.2, fmtN(2));
+      COUNT("#fe-vAn", 1000000, 1001000, at(5, 0.05), 1.2, fmtN(0));
+      IN("#fe-pp", at(5, 0.16), 0.5, { x: -16 }, { x: 0 });
+      COUNT("#fe-vPn", 1, 1.0009, at(5, 0.18), 1.2, fmtN(6));
+      PULSE("#fe-vbox", at(5, 0.26), 1, 0.4, { opacity: 0.4 });
+      IN("#fe-c1", at(5, 0.36), 0.5, { y: 14 }, { y: 0 });
+      PULSE("#fe-c1b", at(5, 0.48), 1, 0.4, { opacity: 0.4 });
+      IN("#fe-c2", at(5, 0.6), 0.5, { y: 14 }, { y: 0 });
+      PULSE("#fe-tre", at(5, 0.7), 1, 0.4, { opacity: 0.6 });
+      IN("#fe-bar", at(5, 0.8), 0.5);
+      PULSE("#fe-barb", at(5, 0.9), 1, 0.4, { stroke: "#e8e6df" });
+      // L6 课后练习
+      IN("#fe-ex", at(6, 0.02), 0.5, { y: 12 }, { y: 0 });
+      PULSE("#fe-exb", at(6, 0.36), 1, 0.4, { stroke: "#e8e6df" });
+      IN("#fe-exa", at(6, 0.66), 0.5, { x: -12 }, { x: 0 });
+
+      tl.to("#fe-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["fee"] = tl;
+    })();
+  </script>
+</template>
