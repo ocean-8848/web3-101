@@ -1,0 +1,140 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 arb，id 前缀 ar- -->
+  <div id="root" data-composition-id="arb" data-duration="66.0" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ar-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ar-all">
+        <g id="ar-g1">
+          <g id="ar-l" class="h"><rect x="360" y="330" width="400" height="120" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/><text x="560" y="403" font-size="38" font-weight="700" fill="#83C167" text-anchor="middle">现货多</text></g>
+          <g id="ar-r" class="h"><rect x="1160" y="330" width="400" height="120" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="3"/><text x="1360" y="403" font-size="38" font-weight="700" fill="#FF9F43" text-anchor="middle">永续空</text></g>
+          <text id="ar-eq" class="h" x="960" y="402" font-size="30" fill="#8a8f99" text-anchor="middle">同时 · 等量</text>
+          <line id="ar-base" class="h" x1="440" y1="640" x2="1480" y2="640" stroke="#3a3f4a" stroke-width="2"/>
+          <rect id="ar-lb" x="520" y="640" width="80" height="0" fill="#83C167"/>
+          <rect id="ar-rb" x="1320" y="640" width="80" height="0" fill="#FC6255"/>
+          <text id="ar-up" class="h" x="960" y="560" font-size="34" fill="#e8e6df" text-anchor="middle">币价涨</text>
+          <text id="ar-dn" class="h" x="960" y="560" font-size="34" fill="#e8e6df" text-anchor="middle">币价跌</text>
+          <text id="ar-net" class="h" x="960" y="720" font-size="38" font-weight="700" fill="#83C167" text-anchor="middle">净敞口 ≈ 0</text>
+          <text id="ar-left" class="h" x="960" y="830" font-size="32" fill="#F0B90B" text-anchor="middle">剩下的：每期资金费</text>
+        </g>
+        <g id="ar-g2">
+          <g id="ar-f0" class="h"><rect x="160" y="470" width="360" height="120" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/>
+            <text x="340.0" y="520" font-size="30" fill="#e8e6df" text-anchor="middle">本金</text>
+            <text class="mono" x="340.0" y="568" font-size="34" fill="#F0B90B" text-anchor="middle">100,000</text></g>
+          <g id="ar-f1" class="h"><rect x="760" y="260" width="400" height="120" rx="14" fill="#161a22" stroke="#83C167" stroke-width="2.5"/>
+            <text x="960.0" y="310" font-size="30" fill="#e8e6df" text-anchor="middle">现货 BTC</text>
+            <text class="mono" x="960.0" y="358" font-size="34" fill="#F0B90B" text-anchor="middle">80,000</text></g>
+          <g id="ar-f2" class="h"><rect x="760" y="600" width="400" height="120" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/>
+            <text x="960.0" y="650" font-size="30" fill="#e8e6df" text-anchor="middle">合约保证金</text>
+            <text class="mono" x="960.0" y="698" font-size="34" fill="#F0B90B" text-anchor="middle">20,000</text></g>
+          <g id="ar-f3" class="h"><rect x="1320" y="600" width="440" height="120" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/>
+            <text x="1540.0" y="650" font-size="30" fill="#e8e6df" text-anchor="middle">永续空 · 名义</text>
+            <text class="mono" x="1540.0" y="698" font-size="34" fill="#F0B90B" text-anchor="middle">80,000</text></g>
+
+          <path id="ar-a1" class="dr h" pathLength="1" d="M524 500 C 640 500, 640 320, 752 320" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ar-arr)"/>
+          <path id="ar-a2" class="dr h" pathLength="1" d="M524 560 C 640 560, 640 660, 752 660" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ar-arr)"/>
+          <path id="ar-a3" class="dr h" pathLength="1" d="M1166 660 H 1312" stroke="#FF9F43" stroke-width="3" fill="none" marker-end="url(#ar-arr)"/>
+          <text id="ar-4x" class="h" x="1240" y="636" font-size="30" fill="#FF9F43" text-anchor="middle">约 4x</text>
+          <path id="ar-hg" class="dr" pathLength="1" d="M1166 320 H 1540 V 594" stroke="#83C167" stroke-width="2.5" stroke-dasharray="0" fill="none"/>
+          <text id="ar-hgl" class="h" x="1360" y="300" font-size="30" fill="#83C167" text-anchor="middle">价格风险对冲</text>
+          <circle id="ar-coin0" class="h" cx="1540" cy="740" r="14" fill="#F0B90B"/>
+          <circle id="ar-coin1" class="h" cx="1540" cy="740" r="14" fill="#F0B90B"/>
+          <circle id="ar-coin2" class="h" cx="1540" cy="740" r="14" fill="#F0B90B"/>
+          <text id="ar-i1" class="h" x="160" y="840" font-size="34" fill="#F0B90B">示例：平均 0.01% / 8h → 每期 8 · 每天 24 · 一年约 8,760</text>
+          <text id="ar-i2" class="h" x="160" y="904" font-size="32" fill="#e8e6df">相对本金约 8.76%</text>
+          <text id="ar-i3" class="h" x="160" y="966" font-size="30" fill="#8a8f99">两条腿各有开仓 + 平仓手续费，扣掉后更低</text>
+          <g id="ar-crowd" class="h"><circle cx="1520" cy="900" r="16" fill="#FC6255" opacity="0.9"/><circle cx="1560" cy="880" r="16" fill="#FC6255" opacity="0.9"/><circle cx="1600" cy="908" r="16" fill="#FC6255" opacity="0.9"/><circle cx="1640" cy="886" r="16" fill="#FC6255" opacity="0.9"/><circle cx="1550" cy="930" r="16" fill="#FC6255" opacity="0.9"/><circle cx="1590" cy="940" r="16" fill="#FC6255" opacity="0.9"/><circle cx="1630" cy="926" r="16" fill="#FC6255" opacity="0.9"/><circle cx="1670" cy="910" r="16" fill="#FC6255" opacity="0.9"/><circle cx="1680" cy="870" r="16" fill="#FC6255" opacity="0.9"/></g>
+          <text id="ar-crl" class="h" x="1480" y="912" font-size="32" fill="#FC6255" text-anchor="end">拥挤多头付资金费</text>
+          <path id="ar-cra" class="dr h" pathLength="1" d="M1600 856 V 732" stroke="#F0B90B" stroke-width="3.5" fill="none" marker-end="url(#ar-arr)"/>
+          <line id="ar-ix" class="dr" pathLength="1" x1="160" y1="966" x2="980" y2="966" stroke="#58C4DD" stroke-width="4"/>
+          <text id="ar-ixl" class="h" x="996" y="976" font-size="28" fill="#58C4DD">指数</text>
+          <g id="ar-pt" class="h"><rect x="760" y="800" width="160" height="56" rx="28" fill="#FF9F43"/><text x="840" y="838" font-size="28" font-weight="700" fill="#0f1117" text-anchor="middle">永续价</text></g>
+          <text id="ar-pp" class="h" x="160" y="840" font-size="30" fill="#e8e6df">卖永续、买现货：把永续价压向指数</text>
+          <text id="ar-anc" class="h" x="160" y="908" font-size="32" font-weight="700" fill="#83C167">锚定机制的一部分</text>
+          <path id="ar-ul" class="dr h" pathLength="1" d="M604 280 H 754" stroke="#B48EF0" stroke-width="3" fill="none"/>
+          <g id="ar-usde" class="h"><rect x="160" y="250" width="440" height="150" rx="16" fill="#161a22" stroke="#B48EF0" stroke-width="2.5"/>
+            <text x="190" y="314" font-size="34" font-weight="700" fill="#e8e6df">USDe = 现货 + 永续空</text>
+            <text x="190" y="370" font-size="28" fill="#8a8f99">合成美元 · 前面讲过</text></g>
+        </g>
+
+      </g>
+      <g id="ar-term" class="h">
+        <rect x="70" y="56" width="630" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">资金费套利 <tspan font-size="28" font-weight="400" fill="#8a8f99">Funding Rate Arbitrage</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">现货多 + 永续空，按期收取资金费</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      // L0 术语 + 两条腿
+      IN("#ar-term", at(0, 0.3), 0.5); OUT("#ar-term", at(1, 0.15), 0.4);
+      IN("#ar-l", at(0, 0.55), 0.5, { x: -20 }, { x: 0 }); IN("#ar-r", at(0, 0.7), 0.5, { x: 20 }, { x: 0 }); IN("#ar-eq", at(0, 0.85), 0.4);
+      // L1 价格摆动，两腿抵消
+      const BAR = (s, y, h, c, t) => tl.to(s, { attr: { y: y, height: h }, fill: c, duration: 0.6, ease: "power2.inOut" }, t);
+      IN("#ar-base", at(1, 0.02), 0.3);
+      IN("#ar-up", at(1, 0.05), 0.3); BAR("#ar-lb", 540, 100, "#83C167", at(1, 0.06)); BAR("#ar-rb", 640, 100, "#FC6255", at(1, 0.06));
+      IN("#ar-net", at(1, 0.25), 0.4);
+      OUT("#ar-up", at(1, 0.36), 0.25); BAR("#ar-lb", 640, 0, "#83C167", at(1, 0.36)); BAR("#ar-rb", 640, 0, "#FC6255", at(1, 0.36));
+      IN("#ar-dn", at(1, 0.44), 0.3); BAR("#ar-lb", 640, 100, "#FC6255", at(1, 0.45)); BAR("#ar-rb", 540, 100, "#83C167", at(1, 0.45));
+      OUT("#ar-dn", at(1, 0.74), 0.25); BAR("#ar-lb", 640, 0, "#FC6255", at(1, 0.74)); BAR("#ar-rb", 640, 0, "#83C167", at(1, 0.74));
+      IN("#ar-left", at(1, 0.8), 0.4);
+      // L2 资金流图
+      OUT("#ar-g1", at(2, 0), 0.4);
+      IN("#ar-f0", at(2, 0.05), 0.4);
+      ARROW("#ar-a1", at(2, 0.25), 0.5); IN("#ar-f1", at(2, 0.3), 0.4);
+      ARROW("#ar-a2", at(2, 0.45), 0.5); IN("#ar-f2", at(2, 0.5), 0.4);
+      ARROW("#ar-a3", at(2, 0.66), 0.4); IN("#ar-f3", at(2, 0.7), 0.4); IN("#ar-4x", at(2, 0.85), 0.4);
+      tl.set("#ar-hg", { opacity: 1 }, at(2, 0.9)); DRAW("#ar-hg", at(2, 0.9), 0.6); IN("#ar-hgl", at(2, 0.93), 0.4);
+      // L3 资金费示例
+      IN("#ar-i1", at(3, 0.04), 0.5);
+      [0, 1, 2].forEach(k => { const t = at(3, 0.1) + 0.5 * k;
+        tl.fromTo(`#ar-coin${k}`, { opacity: 0, attr: { cx: 1540, cy: 740 } }, { opacity: 1, duration: 0.1, immediateRender: false }, t);
+        tl.to(`#ar-coin${k}`, { attr: { cx: 1540, cy: 780 }, duration: 0.4 }, t + 0.1);
+        tl.to(`#ar-coin${k}`, { opacity: 0, duration: 0.15 }, t + 0.45); });
+      IN("#ar-i2", at(3, 0.38), 0.4); IN("#ar-i3", at(3, 0.64), 0.4);
+      // L4 来源 + 锚定
+      OUT("#ar-i1, #ar-i2, #ar-i3", at(4, 0), 0.35);
+      IN("#ar-crowd", at(4, 0.05), 0.4, { y: 20 }, { y: 0 }); IN("#ar-crl", at(4, 0.08), 0.4);
+      ARROW("#ar-cra", at(4, 0.14), 0.5);
+      DRAW("#ar-ix", at(4, 0.4), 0.5); IN("#ar-ixl", at(4, 0.42), 0.3);
+      IN("#ar-pt", at(4, 0.45), 0.3); IN("#ar-pp", at(4, 0.48), 0.4);
+      tl.to("#ar-pt", { y: 86, duration: 1.4, ease: "power2.inOut" }, at(4, 0.55));
+      IN("#ar-anc", at(4, 0.78), 0.4);
+      // L5 USDe
+      IN("#ar-usde", at(5, 0.1), 0.5, { y: -10 }, { y: 0 });
+      const PULSE = (s, t, o, k = 1.06) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      tl.set("#ar-ul", { opacity: 1 }, at(5, 0.35)); DRAW("#ar-ul", at(5, 0.35), 2.0);
+      tl.fromTo("#ar-f3", { scale: 1, svgOrigin: "1540 660" }, { scale: 1.06, svgOrigin: "1540 660", duration: 1.0, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(5, 0.6));
+
+
+      tl.to("#ar-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#ar-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["arb"] = tl;
+    })();
+  </script>
+</template>

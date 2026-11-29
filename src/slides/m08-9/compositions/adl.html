@@ -1,0 +1,144 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 adl，id 前缀 ad- -->
+  <div id="root" data-composition-id="adl" data-duration="72.23" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ad-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ad-all">
+        <g id="ad-s0">
+          <g id="ad-bk" class="h"><rect x="160" y="330" width="340" height="110" rx="14" fill="#161a22" stroke="#B48EF0" stroke-width="3"/><text x="330" y="397" font-size="32" fill="#e8e6df" text-anchor="middle">后备接管</text></g>
+          <path id="ad-bkx" class="dr" pathLength="1" d="M520 360 L570 410 M570 360 L520 410" stroke="#FC6255" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <g id="ad-pool" class="h"><rect x="160" y="500" width="340" height="230" rx="16" fill="none" stroke="#B48EF0" stroke-width="3"/><text x="330" y="790" font-size="32" fill="#F0B90B" text-anchor="middle">保险基金</text></g>
+          <rect id="ad-wat" class="h" x="172" y="560" width="316" height="158" rx="8" fill="#F0B90B" fill-opacity="0.55"/>
+          <text id="ad-empty" class="h" x="330" y="680" font-size="32" font-weight="700" fill="#FC6255" text-anchor="middle">见底</text>
+          <path id="ad-ar0" class="dr h" pathLength="1" d="M620 560 H 1060" stroke="#FF9F43" stroke-width="6" fill="none" marker-end="url(#ad-arr)"/>
+          <g id="ad-p0" class="h"><rect x="1120" y="330" width="420" height="110" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/><text x="1160" y="397" font-size="32" fill="#e8e6df">甲 <tspan fill="#83C167">· 盈利</tspan></text></g>
+          <g id="ad-p1" class="h"><rect x="1120" y="505" width="420" height="110" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/><text x="1160" y="572" font-size="32" fill="#e8e6df">乙 <tspan fill="#83C167">· 盈利</tspan></text></g>
+          <g id="ad-p2" class="h"><rect x="1120" y="680" width="420" height="110" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/><text x="1160" y="747" font-size="32" fill="#e8e6df">丙 <tspan fill="#83C167">· 盈利</tspan></text></g>
+          <text id="ad-q" class="h" x="1700" y="600" font-size="120" font-weight="700" fill="#FF9F43" text-anchor="middle">?</text>
+        </g>
+        <g id="ad-fm" class="h"><rect x="590" y="200" width="740" height="100" rx="18" fill="#161a22" stroke="#FF9F43" stroke-width="3"/><text x="960" y="266" font-size="48" font-weight="700" fill="#FF9F43" text-anchor="middle">分数 = 盈利率 × 有效杠杆</text></g>
+        <line id="ad-ul" class="dr" pathLength="1" x1="640" y1="316" x2="1280" y2="316" stroke="#FF9F43" stroke-width="3"/>
+        <text id="ad-d0" class="h" x="400" y="380" font-size="32" fill="#e8e6df">盈利率 = 未实现盈亏 ÷ 保证金（或成本）</text>
+        <text id="ad-d1" class="h" x="400" y="436" font-size="32" fill="#e8e6df">有效杠杆 = 名义价值 ÷ 账户权益</text>
+        <g id="ad-loss"><rect id="ad-lossr" class="h" x="1360" y="345" width="420" height="100" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text id="ad-losst" class="h" x="1570" y="407" font-size="32" fill="#FC6255" text-anchor="middle">亏损仓位</text><text id="ad-lossn" class="h" x="1570" y="490" font-size="30" fill="#8a8f99" text-anchor="middle">不参与排序</text></g>
+        <text id="ad-hint" class="h" x="960" y="510" font-size="32" fill="#8a8f99" text-anchor="middle">赚得多 × 杠杆高 → 先减</text>
+        <g id="ad-th" class="h"><text x="540" y="598" font-size="28" fill="#8a8f99" text-anchor="middle">仓位</text><text x="770" y="598" font-size="28" fill="#8a8f99" text-anchor="middle">盈利率</text><text x="1010" y="598" font-size="28" fill="#8a8f99" text-anchor="middle">有效杠杆</text><text x="1260" y="598" font-size="28" fill="#8a8f99" text-anchor="middle">分数</text></g>
+        <g id="ad-r0" class="h"><rect id="ad-r0b" x="460" y="618" width="1000" height="70" rx="12" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/><text x="540" y="664" font-size="32" fill="#e8e6df" text-anchor="middle">甲</text><text x="770" y="664" font-size="32" fill="#83C167" text-anchor="middle">+50%</text><text x="1010" y="664" font-size="32" fill="#e8e6df" text-anchor="middle">20x</text></g>
+        <text id="ad-s0v" class="h" x="1260" y="664" font-size="34" font-weight="700" fill="#FF9F43" text-anchor="middle">10.0</text>
+        <g id="ad-r1" class="h"><rect id="ad-r1b" x="460" y="703" width="1000" height="70" rx="12" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5"/><text x="540" y="749" font-size="32" fill="#e8e6df" text-anchor="middle">乙</text><text id="ad-r1p" x="770" y="749" font-size="32" fill="#83C167" text-anchor="middle">+200%</text><text id="ad-r1l" x="1010" y="749" font-size="32" fill="#e8e6df" text-anchor="middle">3x</text></g>
+        <text id="ad-s1v" class="h" x="1260" y="749" font-size="34" font-weight="700" fill="#FF9F43" text-anchor="middle">6.0</text>
+        <g id="ad-r2" class="h"><rect x="460" y="788" width="1000" height="70" rx="12" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5"/><text x="540" y="834" font-size="32" fill="#e8e6df" text-anchor="middle">丙</text><text x="770" y="834" font-size="32" fill="#83C167" text-anchor="middle">+10%</text><text x="1010" y="834" font-size="32" fill="#e8e6df" text-anchor="middle">50x</text></g>
+        <text id="ad-s2v" class="h" x="1260" y="834" font-size="34" font-weight="700" fill="#FF9F43" text-anchor="middle">5.0</text>
+        <g id="ad-k0" class="h"><circle cx="400" cy="653" r="26" fill="#FF9F43"/><text x="400" y="663" font-size="28" font-weight="700" fill="#0f1117" text-anchor="middle">1</text></g>
+        <g id="ad-k1" class="h"><circle cx="400" cy="738" r="26" fill="#FF9F43"/><text x="400" y="748" font-size="28" font-weight="700" fill="#0f1117" text-anchor="middle">2</text></g>
+        <g id="ad-k2" class="h"><circle cx="400" cy="823" r="26" fill="#FF9F43"/><text x="400" y="833" font-size="28" font-weight="700" fill="#0f1117" text-anchor="middle">3</text></g>
+        <text id="ad-b2" class="h" x="1500" y="749" font-size="30" fill="#83C167">盈利率最高 → 第 2</text>
+        <g id="ad-sc" class="h"><circle cx="1418" cy="626" r="11" fill="none" stroke="#FF9F43" stroke-width="4"/><circle cx="1418" cy="680" r="11" fill="none" stroke="#FF9F43" stroke-width="4"/><path d="M1426 633 L1450 668 M1426 673 L1450 638" stroke="#FF9F43" stroke-width="4" stroke-linecap="round"/></g>
+        <rect id="ad-cut" class="h" x="1380" y="614" width="86" height="78" fill="#0f1117"/>
+        <text id="ad-fill" class="h" x="460" y="940" font-size="30" fill="#FF9F43">按被强平方的破产价成交 <tspan fill="#8a8f99">· 0 手续费</tspan></text>
+        <text id="ad-lt" class="h" x="1500" y="880" font-size="28" fill="#8a8f99">ADL 排名指示灯</text>
+        <g id="ad-lights" class="h">
+          <rect id="ad-l0" x="1500" y="900" width="56" height="36" rx="6" fill="#2a2f3a" stroke="#FF9F43" stroke-width="2"/>
+          <rect id="ad-l1" x="1568" y="900" width="56" height="36" rx="6" fill="#2a2f3a" stroke="#FF9F43" stroke-width="2"/>
+          <rect id="ad-l2" x="1636" y="900" width="56" height="36" rx="6" fill="#2a2f3a" stroke="#FF9F43" stroke-width="2"/>
+          <rect id="ad-l3" x="1704" y="900" width="56" height="36" rx="6" fill="#2a2f3a" stroke="#FF9F43" stroke-width="2"/>
+          <rect id="ad-l4" x="1772" y="900" width="56" height="36" rx="6" fill="#2a2f3a" stroke="#FF9F43" stroke-width="2"/>
+        </g>
+        <text id="ad-down" class="h" x="1500" y="996" font-size="30" fill="#83C167">提前降杠杆 → 灯变少</text>
+
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      // L0
+      IN("#ad-bk", at(0, 0.03), 0.5);
+      DRAW("#ad-bkx", at(0, 0.12), 0.5);
+      IN("#ad-pool", at(0, 0.2), 0.5); IN("#ad-wat", at(0, 0.2), 0.5);
+      tl.to("#ad-wat", { attr: { y: 714, height: 4 }, duration: 1.4, ease: "power2.in" }, at(0, 0.3));
+      IN("#ad-empty", at(0, 0.45), 0.4);
+      ARROW("#ad-ar0", at(0, 0.36), 0.6);
+      [0, 1, 2].forEach(i => IN(`#ad-p${i}`, at(0, 0.42) + 0.25 * i, 0.4, { x: 30 }, { x: 0 }));
+      IN("#ad-q", at(0, 0.8), 0.5, { scale: 0.5, svgOrigin: "1700 560" }, { scale: 1, svgOrigin: "1700 560" });
+      OUT("#ad-s0", at(1, 0) - 0.3, 0.4);
+      // L1
+      IN("#ad-fm", at(1, 0.12), 0.6, { scale: 0.9, svgOrigin: "960 250" }, { scale: 1, svgOrigin: "960 250" });
+      DRAW("#ad-ul", at(1, 0.4), 0.6);
+      tl.to("#ad-fm rect", { fill: "#3a2a14", duration: 0.5 }, at(1, 0.45));
+      tl.to("#ad-fm rect", { fill: "#161a22", duration: 0.5 }, at(1, 0.9));
+      PULSE("#ad-fm", at(1, 0.75), "960 250", 1.04);
+      // L2
+      IN("#ad-d0", at(2, 0.02), 0.5, { x: -14 }, { x: 0 });
+      IN("#ad-d1", at(2, 0.4), 0.5, { x: -14 }, { x: 0 });
+      IN("#ad-lossr, #ad-losst", at(2, 0.75), 0.5);
+      tl.to("#ad-lossr", { stroke: "#4a4f5a", duration: 0.5 }, at(2, 0.86));
+      tl.to("#ad-losst", { fill: "#6b6f7a", duration: 0.5 }, at(2, 0.86));
+      IN("#ad-lossn", at(2, 0.88), 0.4);
+      // L3
+      IN("#ad-hint", at(3, 0.05), 0.5);
+      tl.to("#ad-hint", { fill: "#FF9F43", duration: 0.4 }, at(3, 0.6));
+      // L4
+      OUT("#ad-loss", at(4, 0), 0.4);
+      IN("#ad-th", at(4, 0.02), 0.4);
+      IN("#ad-r0", at(4, 0.05), 0.4, { y: 12 }, { y: 0 });
+      IN("#ad-s0v", at(4, 0.2), 0.4, { scale: 0.5, svgOrigin: "1260 652" }, { scale: 1, svgOrigin: "1260 652" });
+      IN("#ad-r1", at(4, 0.33), 0.4, { y: 12 }, { y: 0 });
+      IN("#ad-s1v", at(4, 0.5), 0.4, { scale: 0.5, svgOrigin: "1260 737" }, { scale: 1, svgOrigin: "1260 737" });
+      IN("#ad-r2", at(4, 0.6), 0.4, { y: 12 }, { y: 0 });
+      IN("#ad-s2v", at(4, 0.75), 0.4, { scale: 0.5, svgOrigin: "1260 822" }, { scale: 1, svgOrigin: "1260 822" });
+      [0, 1, 2].forEach(i => IN(`#ad-k${i}`, at(4, 0.86) + 0.2 * i, 0.3));
+      // L5
+      tl.to("#ad-r1b", { stroke: "#83C167", duration: 0.4 }, at(5, 0.02));
+      PULSE("#ad-r1p", at(5, 0.1), "770 738", 1.15);
+      IN("#ad-b2", at(5, 0.25), 0.4, { x: -10 }, { x: 0 });
+      tl.to("#ad-r1l", { fill: "#FF9F43", duration: 0.3, yoyo: true, repeat: 1 }, at(5, 0.6));
+      // L6
+      OUT("#ad-b2", at(6, 0), 0.3);
+      tl.to("#ad-r1b", { stroke: "#3a3f4a", duration: 0.4 }, at(6, 0));
+      IN("#ad-sc", at(6, 0.05), 0.3);
+      tl.fromTo("#ad-sc", { y: -40 }, { y: 0, duration: 0.6, ease: "power2.out", immediateRender: false }, at(6, 0.05));
+      IN("#ad-cut", at(6, 0.14), 0.3);
+      OUT("#ad-sc", at(6, 0.24), 0.3);
+      IN("#ad-fill", at(6, 0.2), 0.5);
+      IN("#ad-lt", at(6, 0.55), 0.4); IN("#ad-lights", at(6, 0.55), 0.4);
+      [0, 1, 2, 3, 4].forEach(i => tl.to(`#ad-l${i}`, { fill: "#FF9F43", duration: 0.2 }, at(6, 0.65) + 0.18 * i));
+      tl.to("#ad-lt", { fill: "#FF9F43", duration: 0.4 }, at(6, 0.9));
+      // L7
+      tl.to("#ad-r0b", { stroke: "#e8e6df", duration: 0.3, yoyo: true, repeat: 1 }, at(7, 0.05));
+      tl.to("#ad-r0b, #ad-r1b, #ad-r2b", { stroke: "#83C167", duration: 0.4 }, at(7, 0.22));
+      tl.to("#ad-lights rect", { stroke: "#FC6255", duration: 0.25, yoyo: true, repeat: 1 }, at(7, 0.5));
+      IN("#ad-down", at(7, 0.78), 0.4, { x: -10 }, { x: 0 });
+      [4, 3, 2].forEach((i, k) => tl.to(`#ad-l${i}`, { fill: "#2a2f3a", duration: 0.25 }, at(7, 0.82) + 0.3 * k));
+
+
+      tl.to("#ad-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["adl"] = tl;
+    })();
+  </script>
+</template>

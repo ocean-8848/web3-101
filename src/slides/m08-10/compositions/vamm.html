@@ -1,0 +1,269 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 vamm，id 前缀 va- -->
+  <div id="root" data-composition-id="vamm" data-duration="84.47" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="va-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="va-arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" />
+        </marker>
+        <marker id="va-arrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#FC6255" />
+        </marker>
+      </defs>
+      <g id="va-all">
+        <text id="va-title" class="h" x="760" y="138" font-size="48" font-weight="700" fill="#e8e6df">vAMM · Perpetual Protocol v1 · 2020</text>
+
+        <!-- 左：恒定乘积曲线 -->
+        <g id="va-graph">
+          <g id="va-axes" class="h">
+            <path d="M180 320 V860 H800" fill="none" stroke="#6b6f7a" stroke-width="3" />
+            <text x="812" y="870" font-size="30" fill="#8a8f99">x</text>
+            <text x="168" y="306" font-size="30" fill="#8a8f99" text-anchor="middle">y</text>
+          </g>
+          <path id="va-curve" class="dr" pathLength="1" d="M275.2 370.6 L298.4 466.6 L321.7 531.1 L344.9 577.5 L368.2 612.4 L391.4 639.6 L414.6 661.4 L437.9 679.3 L461.1 694.3 L484.4 706.9 L507.6 717.8 L530.8 727.2 L554.1 735.4 L577.3 742.7 L600.6 749.2 L623.8 755.0 L647.0 760.2 L670.3 765.0 L693.5 769.3 L716.8 773.2 L740.0 776.8" fill="none" stroke="#8a8f99" stroke-width="4" />
+          <text id="va-kl" class="h" x="520" y="450" font-size="36" fill="#e8e6df">x · y = k</text>
+          <text id="va-old" class="h" x="520" y="500" font-size="28" fill="#6b6f7a">前面讲过</text>
+          <circle id="va-pt" class="h" cx="404" cy="652" r="13" fill="#58C4DD" />
+        </g>
+
+        <!-- 右：虚拟池 + 金库（L1） -->
+        <g id="va-pool" class="h">
+          <rect x="900" y="300" width="420" height="300" rx="16" fill="none" stroke="#58C4DD" stroke-width="3" stroke-dasharray="14 10" />
+          <text x="1110" y="356" font-size="30" fill="#8a8f99" text-anchor="middle">虚拟储备</text>
+          <text id="va-px" class="h" x="1020" y="480" font-size="72" font-weight="700" fill="#58C4DD" text-anchor="middle">x</text>
+          <text id="va-py" class="h" x="1200" y="480" font-size="72" font-weight="700" fill="#58C4DD" text-anchor="middle">y</text>
+          <text id="va-none" class="h" x="1110" y="566" font-size="28" fill="#6b6f7a" text-anchor="middle">没有真实资产</text>
+        </g>
+        <g id="va-vault" class="h">
+          <rect x="1420" y="300" width="380" height="300" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="3" />
+          <text x="1610" y="390" font-size="40" font-weight="700" fill="#F0B90B" text-anchor="middle">金库</text>
+          <text x="1610" y="450" font-size="30" fill="#e8e6df" text-anchor="middle">保证金在这里</text>
+          <circle cx="1550" cy="530" r="18" fill="#F0B90B" /><circle cx="1610" cy="530" r="18" fill="#F0B90B" /><circle cx="1670" cy="530" r="18" fill="#F0B90B" />
+        </g>
+        <text id="va-open" class="h" x="1110" y="660" font-size="30" fill="#58C4DD" text-anchor="middle">开仓 → x、y 改变</text>
+
+        <!-- L2 示例面板 -->
+        <g id="va-ex" class="h">
+          <rect x="900" y="260" width="920" height="260" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2" />
+          <text id="va-e1" class="h mono" x="940" y="330" font-size="32" fill="#58C4DD">x = 1,000 ETH   y = 2,000,000 USDC</text>
+          <text id="va-e2" class="h" x="940" y="400" font-size="32" fill="#e8e6df">价格 2,000 · k = 20 亿</text>
+          <text id="va-e3" class="h" x="940" y="475" font-size="32" fill="#F0B90B">100 USDC × 10 倍 = 买入 1,000</text>
+        </g>
+
+        <!-- L3 结果 -->
+        <g id="va-res">
+          <text id="va-r1" class="h" x="940" y="600" font-size="32" fill="#e8e6df">得到 ≈ 0.49975 ETH</text>
+          <text id="va-r2" class="h" x="940" y="655" font-size="32" fill="#e8e6df">均价 ≈ 2,001 · 新价 ≈ 2,002</text>
+          <text id="va-r3" class="h" x="940" y="720" font-size="32" fill="#FF9F43">k 小十倍（100 / 200,000）→ 均价 ≈ 2,010</text>
+          <text id="va-bl1" class="h" x="940" y="808" font-size="30" fill="#8a8f99">原 k 滑点</text>
+          <rect id="va-b1" class="h" x="1130" y="782" width="40" height="36" rx="4" fill="#58C4DD" />
+          <text id="va-bv1" class="h mono" x="1186" y="810" font-size="30" fill="#58C4DD">0.05%</text>
+          <text id="va-bl2" class="h" x="940" y="888" font-size="30" fill="#8a8f99">k 小十倍</text>
+          <rect id="va-b2" class="h" x="1130" y="862" width="400" height="36" rx="4" fill="#FF9F43" />
+          <text id="va-bv2" class="h mono" x="1546" y="890" font-size="30" fill="#FF9F43">0.5%</text>
+          <text id="va-kk" class="h" x="940" y="985" font-size="30" fill="#e8e6df"><tspan fill="#FF9F43">k 太小 → 滑点大</tspan> · <tspan fill="#FC6255">k 太大 → 易被操纵</tspan></text>
+        </g>
+
+        <!-- L4 平仓 -->
+        <g id="va-cl">
+          <text id="va-c1" class="h" x="940" y="610" font-size="32" fill="#e8e6df">别人买入 20,000 → 价格 ≈ 2,042.2</text>
+          <text id="va-c2" class="h" x="940" y="680" font-size="32" fill="#e8e6df">平仓卖回 0.49975 ETH → 收回 ≈ 1,020.08</text>
+          <text id="va-c3" class="h" x="940" y="775" font-size="42" font-weight="700" fill="#F0B90B">盈利 ≈ 20.08 USDC</text>
+          <g id="va-v2" class="h">
+            <rect x="1480" y="850" width="320" height="140" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="3" />
+            <text x="1640" y="934" font-size="36" font-weight="700" fill="#F0B90B" text-anchor="middle">金库</text>
+          </g>
+          <path id="va-va" class="dr h" pathLength="1" d="M1475 880 L1390 812" stroke="#F0B90B" stroke-width="6" fill="none" marker-end="url(#va-arrg)" />
+        </g>
+
+        <!-- 新 L5 资金费锚定指数 -->
+        <g id="va-fund">
+          <text id="va-ft" class="h" x="960" y="200" font-size="46" font-weight="700" fill="#e8e6df" text-anchor="middle">资金费：把 vAMM 价格拉向指数</text>
+          <g id="va-fax" class="h">
+            <path d="M180 320 V820 H1060" fill="none" stroke="#6b6f7a" stroke-width="3" />
+            <text x="1060" y="866" font-size="28" fill="#8a8f99" text-anchor="end">时间</text>
+          </g>
+          <path id="va-fidx" class="dr" pathLength="1" d="M180 640 H1040" fill="none" stroke="#8a8f99" stroke-width="4" />
+          <text id="va-fidxl" class="h" x="1040" y="690" font-size="30" fill="#8a8f99" text-anchor="end">指数</text>
+          <path id="va-fvp" class="dr" pathLength="1" d="M180 420 C420 410 520 430 640 500 S900 630 1040 636" fill="none" stroke="#58C4DD" stroke-width="5" />
+          <text id="va-fvpl" class="h" x="220" y="390" font-size="30" fill="#58C4DD">vAMM 价格偏高</text>
+          <path id="va-fdn" class="dr h" pathLength="1" d="M560 450 V600" stroke="#F0B90B" stroke-width="6" fill="none" marker-end="url(#va-arrg)" />
+          <text id="va-fdnl" class="h" x="590" y="540" font-size="30" fill="#F0B90B">往回拉</text>
+          <g id="va-flong" class="h">
+            <rect x="1260" y="330" width="460" height="130" rx="16" fill="#161a22" stroke="#5CD08D" stroke-width="3" />
+            <text x="1490" y="410" font-size="40" font-weight="700" fill="#5CD08D" text-anchor="middle">多头</text>
+          </g>
+          <g id="va-fshort" class="h">
+            <rect x="1260" y="640" width="460" height="130" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="3" />
+            <text x="1490" y="720" font-size="40" font-weight="700" fill="#FC6255" text-anchor="middle">空头</text>
+          </g>
+          <path id="va-fpay" class="dr h" pathLength="1" d="M1490 470 V630" stroke="#F0B90B" stroke-width="6" fill="none" marker-end="url(#va-arrg)" />
+          <text id="va-fpayl" class="h" x="1520" y="562" font-size="32" fill="#F0B90B">付资金费</text>
+          <circle id="va-fcoin" class="h" cx="1490" cy="490" r="16" fill="#F0B90B" />
+          <text id="va-fnote" class="h" x="960" y="960" font-size="34" fill="#e8e6df" text-anchor="middle">vAMM 价格 &gt; 指数 → 多头付给空头</text>
+        </g>
+        <!-- L5 金库水位 + 偏离指数 -->
+        <g id="va-risk">
+          <g id="va-bv" class="h">
+            <text x="430" y="286" font-size="40" font-weight="700" fill="#F0B90B" text-anchor="middle">金库</text>
+            <rect x="160" y="310" width="540" height="480" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="3" />
+            <text x="430" y="362" font-size="30" fill="#F0B90B" text-anchor="middle">保证金 + 保险基金</text>
+          </g>
+          <rect id="va-lvl" class="h" x="176" y="390" width="508" height="384" rx="8" fill="#F0B90B" fill-opacity="0.35" />
+          <text id="va-lack" class="h" x="430" y="870" font-size="36" fill="#FC6255" text-anchor="middle">多空失衡 → 金库不够</text>
+          <g id="va-ch" class="h">
+            <path d="M920 320 V780 H1800" fill="none" stroke="#6b6f7a" stroke-width="3" />
+            <text x="1800" y="826" font-size="28" fill="#8a8f99" text-anchor="end">时间</text>
+          </g>
+          <path id="va-idx" class="dr" pathLength="1" d="M920 600 L1100 585 L1280 605 L1460 580 L1640 595 L1780 585" fill="none" stroke="#8a8f99" stroke-width="4" />
+          <path id="va-vp" class="dr" pathLength="1" d="M920 600 L1100 575 L1280 540 L1460 480 L1640 430 L1780 400" fill="none" stroke="#58C4DD" stroke-width="4" />
+          <text id="va-idxl" class="h" x="1780" y="640" font-size="30" fill="#8a8f99" text-anchor="end">指数</text>
+          <text id="va-vpl" class="h" x="1780" y="364" font-size="30" fill="#58C4DD" text-anchor="end">vAMM 价格</text>
+          <path id="va-gap" class="dr h" pathLength="1" d="M1640 450 V575" stroke="#FC6255" stroke-width="5" fill="none" marker-start="url(#va-arrr)" marker-end="url(#va-arrr)" />
+          <text id="va-gapl" class="h" x="1616" y="530" font-size="34" font-weight="700" fill="#FC6255" text-anchor="end">偏离指数</text>
+        </g>
+
+        <!-- L6 v2 -->
+        <g id="va-v1b" class="h">
+          <rect x="200" y="420" width="360" height="140" rx="14" fill="#161a22" stroke="#6b6f7a" stroke-width="2.5" />
+          <text x="380" y="504" font-size="36" fill="#8a8f99" text-anchor="middle">v1 · vAMM</text>
+        </g>
+        <path id="va-v12" class="dr h" pathLength="1" d="M580 490 H690" stroke="#e8e6df" stroke-width="4" fill="none" marker-end="url(#va-arr)" />
+        <g id="va-v2b" class="h">
+          <rect x="720" y="400" width="700" height="180" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+          <text x="1070" y="478" font-size="40" font-weight="700" fill="#58C4DD" text-anchor="middle">v2：Uniswap v3 集中流动性</text>
+          <text x="1070" y="538" font-size="30" fill="#e8e6df" text-anchor="middle">真实流动性 · 交易虚拟代币</text>
+        </g>
+        <g id="va-tag" class="h">
+          <rect x="590" y="650" width="560" height="64" rx="32" fill="none" stroke="#6b6f7a" stroke-width="2" />
+          <text x="870" y="693" font-size="30" fill="#8a8f99" text-anchor="middle">公开资料：已很不活跃 · 以官方为准</text>
+        </g>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+      <g id="va-term" class="h">
+        <rect x="70" y="56" width="600" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">虚拟 AMM <tspan font-size="28" font-weight="400" fill="#8a8f99">vAMM</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">只有虚拟储备、用恒定乘积定价</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      // 曲线上的点：沿 x·y=k 移动（X 为归一化储备）
+      const pt = document.querySelector("#va-pt");
+      const MOVE = (x0, x1, t, d = 1.0) => {
+        const o = { v: x0 };
+        tl.fromTo(o, { v: x0 }, { v: x1, duration: d, ease: "power2.inOut", immediateRender: false, onUpdate: () => {
+          pt.setAttribute("cx", (180 + o.v * 560).toFixed(1)); pt.setAttribute("cy", (860 - 0.16 / o.v * 520).toFixed(1));
+        } }, t);
+      };
+
+      // L0 标题 + 术语卡
+      IN("#va-title", at(0, 0.03), 0.6, { x: 20 }, { x: 0 });
+      IN("#va-term", at(0, 0.35), 0.5);
+      OUT("#va-term", at(1, 0.35), 0.4);
+      // L1 曲线、虚拟池、金库
+      IN("#va-axes", at(1, 0.0), 0.5);
+      DRAW("#va-curve", at(1, 0.03), 1.0);
+      IN("#va-kl", at(1, 0.12), 0.4);
+      IN("#va-old", at(1, 0.18), 0.4);
+      IN("#va-pool", at(1, 0.3), 0.5, { scale: 0.96, svgOrigin: "1110 450" }, { scale: 1, svgOrigin: "1110 450" });
+      IN("#va-px", at(1, 0.38), 0.4); IN("#va-py", at(1, 0.42), 0.4);
+      IN("#va-none", at(1, 0.5), 0.4);
+      IN("#va-vault", at(1, 0.62), 0.5, { x: 30 }, { x: 0 });
+      IN("#va-pt", at(1, 0.8), 0.3);
+      IN("#va-open", at(1, 0.84), 0.4);
+      PULSE("#va-px", at(1, 0.88), "1020 455", 1.2); PULSE("#va-py", at(1, 0.88), "1200 455", 1.2);
+      OUT("#va-old", at(2, 0) - 0.4, 0.3);
+      OUT("#va-pool, #va-vault, #va-open", at(2, 0) - 0.4, 0.35);
+      // L2 示例
+      IN("#va-ex", at(2, 0.04), 0.5);
+      IN("#va-e1", at(2, 0.1), 0.5, { x: -14 }, { x: 0 });
+      IN("#va-e2", at(2, 0.4), 0.5, { x: -14 }, { x: 0 });
+      IN("#va-e3", at(2, 0.72), 0.5, { x: -14 }, { x: 0 });
+      PULSE("#va-e3", at(2, 0.9), "1180 465", 1.05);
+      // L3 买入：点沿曲线移动
+      MOVE(0.4, 0.34, at(3, 0.02), 1.0);
+      IN("#va-r1", at(3, 0.06), 0.4);
+      IN("#va-r2", at(3, 0.2), 0.4);
+      IN("#va-r3", at(3, 0.42), 0.4);
+      IN("#va-bl1", at(3, 0.56), 0.3);
+      tl.fromTo("#va-b1", { opacity: 0, attr: { width: 0 } }, { opacity: 1, attr: { width: 40 }, duration: 0.5 }, at(3, 0.56));
+      IN("#va-bv1", at(3, 0.6), 0.3);
+      IN("#va-bl2", at(3, 0.64), 0.3);
+      tl.fromTo("#va-b2", { opacity: 0, attr: { width: 0 } }, { opacity: 1, attr: { width: 400 }, duration: 0.8 }, at(3, 0.64));
+      IN("#va-bv2", at(3, 0.7), 0.3);
+      IN("#va-kk", at(3, 0.7), 0.5);
+      OUT("#va-res", at(4, 0) - 0.4, 0.35);
+      // L4 别人买入、平仓
+      MOVE(0.34, 0.28, at(4, 0.03), 1.0);
+      IN("#va-c1", at(4, 0.05), 0.4);
+      MOVE(0.28, 0.30, at(4, 0.42), 0.8);
+      IN("#va-c2", at(4, 0.4), 0.4);
+      IN("#va-c3", at(4, 0.66), 0.5, { scale: 0.9, svgOrigin: "1140 760" }, { scale: 1, svgOrigin: "1140 760" });
+      IN("#va-v2", at(4, 0.78), 0.4);
+      ARROW("#va-va", at(4, 0.84), 0.5);
+      OUT("#va-graph, #va-ex, #va-cl, #va-title", at(5, 0) - 0.4, 0.35);
+      // L5 金库不够 + 偏离指数
+      // 新 L5：资金费锚定指数
+      IN("#va-ft", at(5, 0.02), 0.5);
+      IN("#va-fax", at(5, 0.04), 0.4);
+      DRAW("#va-fidx", at(5, 0.06), 0.8); IN("#va-fidxl", at(5, 0.1), 0.3);
+      IN("#va-fvpl", at(5, 0.12), 0.3);
+      DRAW("#va-fvp", at(5, 0.12), 0.6);
+      IN("#va-flong", at(5, 0.4), 0.4, { x: 20 }, { x: 0 });
+      IN("#va-fshort", at(5, 0.45), 0.4, { x: 20 }, { x: 0 });
+      ARROW("#va-fpay", at(5, 0.52), 0.5); IN("#va-fpayl", at(5, 0.55), 0.3);
+      IN("#va-fcoin", at(5, 0.58), 0.2);
+      tl.to("#va-fcoin", { attr: { cy: 610 }, duration: 1.0, ease: "power1.inOut", repeat: 1 }, at(5, 0.6));
+      ARROW("#va-fdn", at(5, 0.62), 0.5); IN("#va-fdnl", at(5, 0.66), 0.3);
+      IN("#va-fnote", at(5, 0.72), 0.5);
+      OUT("#va-fund", at(6, 0) - 0.4, 0.35);
+      IN("#va-bv", at(6, 0.02), 0.5);
+      IN("#va-lvl", at(6, 0.05), 0.4);
+      tl.to("#va-lvl", { attr: { y: 690, height: 84 }, duration: 1.8, ease: "power2.inOut" }, at(6, 0.12));
+      tl.to("#va-lvl", { fill: "#FC6255", duration: 0.6 }, at(6, 0.25));
+      IN("#va-lack", at(6, 0.32), 0.5);
+      IN("#va-ch", at(6, 0.5), 0.4);
+      DRAW("#va-idx", at(6, 0.55), 1.2); DRAW("#va-vp", at(6, 0.55), 1.2);
+      IN("#va-idxl", at(6, 0.68), 0.3); IN("#va-vpl", at(6, 0.68), 0.3);
+      ARROW("#va-gap", at(6, 0.8), 0.4);
+      IN("#va-gapl", at(6, 0.84), 0.4);
+      OUT("#va-risk", at(7, 0) - 0.4, 0.35);
+      // L6 v2 与现状
+      IN("#va-v1b", at(7, 0.03), 0.4);
+      ARROW("#va-v12", at(7, 0.08), 0.4);
+      IN("#va-v2b", at(7, 0.12), 0.5, { x: -20 }, { x: 0 });
+      tl.to("#va-v1b rect", { stroke: "#3a3f4a", duration: 0.5 }, at(7, 0.5));
+      IN("#va-tag", at(7, 0.58), 0.5);
+
+      tl.to("#va-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#va-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["vamm"] = tl;
+    })();
+  </script>
+</template>

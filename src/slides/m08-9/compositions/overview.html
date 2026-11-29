@@ -1,0 +1,189 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 overview，id 前缀 ov- -->
+  <div id="root" data-composition-id="overview" data-duration="51.08" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ov-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ov-all">
+        <defs>
+          <marker id="ov-mG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+          <marker id="ov-mR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+          <marker id="ov-mY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a8f99" /></marker>
+        </defs>
+        <g id="ov-sum">
+          <text id="ov-top" class="h" x="960" y="240" font-size="30" fill="#8a8f99" text-anchor="middle">示例：开仓 60,000 · 10x 多头 · 维持保证金率 0.5%</text>
+          <rect id="ov-f1" class="h" x="160" y="300" width="480" height="220" rx="16" fill="none" stroke="#3a3f4a" stroke-width="3" stroke-dasharray="12 10" />
+          <rect id="ov-f2" class="h" x="720" y="300" width="480" height="220" rx="16" fill="none" stroke="#3a3f4a" stroke-width="3" stroke-dasharray="12 10" />
+          <rect id="ov-f3" class="h" x="1280" y="300" width="480" height="220" rx="16" fill="none" stroke="#3a3f4a" stroke-width="3" stroke-dasharray="12 10" />
+          <g id="ov-d1" class="h">
+            <rect x="160" y="640" width="480" height="220" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+            <text x="190" y="705" font-size="32" fill="#e8e6df">成交 54,150</text>
+            <text x="190" y="760" font-size="30" fill="#8a8f99">高于破产价</text>
+            <text x="190" y="815" font-size="30" fill="#F0B90B">剩 25 进基金</text>
+          </g>
+          <g id="ov-d2" class="h">
+            <rect x="720" y="640" width="480" height="220" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+            <text x="750" y="705" font-size="32" fill="#e8e6df">成交 53,800</text>
+            <text x="750" y="760" font-size="30" fill="#8a8f99">低于破产价</text>
+            <text x="750" y="815" font-size="30" fill="#FC6255">穿仓 33.3，基金来补</text>
+          </g>
+          <g id="ov-d3" class="h">
+            <rect x="1280" y="640" width="480" height="220" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+            <text x="1310" y="725" font-size="30" fill="#e8e6df">分数 = 盈利率 × 杠杆</text>
+            <text x="1310" y="795" font-size="30" fill="#FF9F43">甲 10 ＞ 乙 6 ＞ 丙 5</text>
+          </g>
+          <path id="ov-ag" class="dr h" pathLength="1" d="M644 652 L756 530" stroke="#F0B90B" stroke-width="4" fill="none" marker-end="url(#ov-mG)" />
+          <path id="ov-ar" class="dr h" pathLength="1" d="M960 524 V632" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#ov-mR)" />
+          <path id="ov-a12" class="dr h" pathLength="1" d="M644 410 H714" stroke="#8a8f99" stroke-width="4" fill="none" marker-end="url(#ov-mY)" />
+          <path id="ov-a23" class="dr h" pathLength="1" d="M1204 410 H1274" stroke="#8a8f99" stroke-width="4" fill="none" marker-end="url(#ov-mY)" />
+          <text id="ov-bot" class="h" x="960" y="960" font-size="36" fill="#e8e6df" text-anchor="middle">先用保证金，再用保险基金，最后才让盈利者分担</text>
+        </g>
+        <g id="ov-b1o" class="h">
+          <rect x="160" y="300" width="480" height="220" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+          <text x="190" y="370" font-size="40" font-weight="700" fill="#58C4DD">① 强平引擎</text>
+          <polygon id="ov-bolt" points="592,322 562,366 584,366 572,402 614,352 592,352 604,322" fill="#58C4DD" />
+          <text x="190" y="432" font-size="30" fill="#e8e6df">触及强平价 54,271</text>
+          <text x="190" y="482" font-size="30" fill="#e8e6df">接管并卖出</text>
+        </g>
+        <g id="ov-b2o" class="h">
+          <rect x="720" y="300" width="480" height="220" rx="16" fill="#161a22" stroke="#B48EF0" stroke-width="3" />
+          <text x="750" y="370" font-size="40" font-weight="700" fill="#F0B90B">② 保险基金</text>
+          <g fill="#F0B90B">
+            <polygon points="1098,346 1135,322 1172,346" />
+            <rect x="1105" y="352" width="9" height="30" /><rect x="1130.5" y="352" width="9" height="30" /><rect x="1156" y="352" width="9" height="30" />
+            <rect x="1098" y="384" width="74" height="8" />
+          </g>
+          <rect x="750" y="430" width="420" height="40" rx="10" fill="none" stroke="#8a8f99" stroke-width="2.5" />
+          <rect id="ov-lvl" x="754" y="434" width="300" height="32" rx="7" fill="#F0B90B" />
+        </g>
+        <g id="ov-b3o" class="h">
+          <rect x="1280" y="300" width="480" height="220" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="3" />
+          <text x="1310" y="370" font-size="40" font-weight="700" fill="#FF9F43">③ ADL 自动减仓</text>
+          <text x="1310" y="432" font-size="30" fill="#e8e6df">基金也不够时</text>
+          <text x="1310" y="482" font-size="30" fill="#e8e6df">减盈利方仓位</text>
+        </g>
+        <g id="ov-dam">
+          <line id="ov-gnd" class="dr" pathLength="1" x1="960" y1="800" x2="1860" y2="800" stroke="#8a8f99" stroke-width="3" />
+          <rect id="ov-wat" class="h" x="980" y="770" width="196" height="30" fill="#2c5d75" />
+          <polygon id="ov-wall" class="h" points="1176,420 1236,420 1290,800 1176,800" fill="#3d4a57" stroke="#8a9bb0" stroke-width="3" />
+          <path id="ov-pipe" class="dr" pathLength="1" d="M1292 770 H1408" stroke="#3a8fb0" stroke-width="26" fill="none" />
+          <rect id="ov-gate" class="h" x="1290" y="744" width="14" height="54" fill="#58C4DD" />
+          <path id="ov-basin" class="dr" pathLength="1" d="M1410 660 V800 H1610 V660" stroke="#8a8f99" stroke-width="4" fill="none" />
+          <rect id="ov-res" class="h" x="1414" y="796" width="192" height="2" fill="#F0B90B" />
+          <path id="ov-ovf" class="dr" pathLength="1" d="M1610 676 Q1636 676 1640 704 V792" stroke="#FF9F43" stroke-width="6" fill="none" />
+          <g id="ov-field" class="h">
+            <rect id="ov-p1" x="1650" y="772" width="60" height="26" fill="#3c5a32" />
+            <rect id="ov-p2" x="1720" y="772" width="60" height="26" fill="#3c5a32" />
+            <rect id="ov-p3" x="1790" y="772" width="60" height="26" fill="#3c5a32" />
+          </g>
+          <rect id="ov-fl" class="h" x="1650" y="764" width="60" height="34" fill="#FF9F43" />
+          <text id="ov-l1" class="h" x="1240" y="862" font-size="30" fill="#58C4DD" text-anchor="middle">① 闸门</text>
+          <text id="ov-l2" class="h" x="1510" y="862" font-size="30" fill="#F0B90B" text-anchor="middle">② 蓄水池</text>
+          <text id="ov-l3" class="h" x="1750" y="862" font-size="30" fill="#FF9F43" text-anchor="middle">③ 田地</text>
+          <text id="ov-liq" class="h" x="1349" y="728" font-size="28" fill="#8a8f99" text-anchor="middle">流动性</text>
+          <text id="ov-note" class="h" x="1410" y="990" font-size="30" fill="#8a8f99" text-anchor="middle">流动性越差，越容易打到第三道</text>
+        </g>
+
+      </g>
+      <g id="ov-term" class="h">
+        <rect x="70" y="56" width="620" height="132" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">保险基金 <tspan font-size="28" font-weight="400" fill="#8a8f99">Insurance Fund</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">交易所设立的、承担穿仓亏损的资金池</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const PULSE = (s, t, o = 0.4) => tl.to(s, { opacity: o, duration: 0.22, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const TXT = (sel, a, b, t) => { const el = document.querySelector(sel), o = { v: 0 }; tl.fromTo(o, { v: 0 }, { v: 1, duration: 0.02, immediateRender: false, onUpdate: () => { el.textContent = o.v >= 0.5 ? b : a; } }, t); };
+      const COL = (s, props, t, d = 0.3) => tl.to(s, { ...props, duration: d }, t);
+      const MV = (s, props, t, d = 0.8, ease = "power2.inOut") => tl.to(s, { ...props, duration: d, ease }, t);
+      const ATTR = (s, a, t, d = 0.8, ease = "power2.inOut") => tl.to(s, { attr: a, duration: d, ease }, t);
+      const TERM = (s, t, hold = 4) => { IN(s, t, 0.5, { x: -16 }, { x: 0 }); OUT(s, t + hold, 0.4); };
+      const fmtK = v => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      // L0 示例参数 + 三个空框
+      IN("#ov-top", at(0, 0.05), 0.6);
+      IN("#ov-f1", at(0, 0.35), 0.4); IN("#ov-f2", at(0, 0.5), 0.4); IN("#ov-f3", at(0, 0.65), 0.4);
+      // L1 第一道：强平引擎
+      OUT("#ov-f1", at(1, 0.02), 0.3);
+      IN("#ov-b1o", at(1, 0.04), 0.6, { y: 16 }, { y: 0 });
+      PULSE("#ov-bolt", at(1, 0.45), 0.2);
+      PULSE("#ov-bolt", at(1, 0.7), 0.2);
+      // L2 两种成交
+      IN("#ov-d1", at(2, 0.02), 0.6, { y: 16 }, { y: 0 });
+      ARROW("#ov-ag", at(2, 0.3), 0.6);
+      IN("#ov-d2", at(2, 0.55), 0.6, { y: 16 }, { y: 0 });
+      // L3 第二道：保险基金
+      OUT("#ov-f2", at(3, 0.0), 0.3);
+      IN("#ov-b2o", at(3, 0.02), 0.6, { y: 16 }, { y: 0 });
+      TERM("#ov-term", at(3, 0.1), 4);
+      ARROW("#ov-ar", at(3, 0.45), 0.5);
+      ATTR("#ov-lvl", { width: 220 }, at(3, 0.6), 0.8);
+      // L4 第三道：ADL
+      OUT("#ov-f3", at(4, 0.0), 0.3);
+      IN("#ov-b3o", at(4, 0.02), 0.6, { y: 16 }, { y: 0 });
+      IN("#ov-d3", at(4, 0.22), 0.6, { y: 16 }, { y: 0 });
+      ARROW("#ov-a12", at(4, 0.36), 0.4); ARROW("#ov-a23", at(4, 0.4), 0.4);
+      IN("#ov-bot", at(4, 0.46), 0.6);
+      // L5 总图收到左侧，右侧堤坝比喻
+      OUT("#ov-sum", at(5, 0.0), 0.4);
+      const t5 = at(5, 0.0) + 0.45;
+      MV("#ov-b1o", { y: -40 }, t5, 0.6);
+      MV("#ov-b2o", { y: 200 }, t5, 0.6); MV("#ov-b2o", { x: -560 }, t5 + 0.65, 0.7);
+      MV("#ov-b3o", { y: 440 }, t5 + 0.3, 0.7); MV("#ov-b3o", { x: -1120 }, t5 + 1.4, 0.8);
+      DRAW("#ov-gnd", at(5, 0.26), 0.6);
+      IN("#ov-wall", at(5, 0.28), 0.5);
+      IN("#ov-wat", at(5, 0.3), 0.3);
+      ATTR("#ov-wat", { y: 450, height: 350 }, at(5, 0.3), 1.6, "power1.in");
+      IN("#ov-gate", at(5, 0.3), 0.3);
+      tl.to("#ov-gate", { y: -30, opacity: 0, duration: 0.5, ease: "power2.in" }, at(5, 0.47));
+      IN("#ov-l1", at(5, 0.47), 0.4);
+      DRAW("#ov-pipe", at(5, 0.5), 0.6);
+      ATTR("#ov-wat", { y: 560, height: 240 }, at(5, 0.52), 1.4);
+      DRAW("#ov-basin", at(5, 0.52), 0.5);
+      IN("#ov-res", at(5, 0.56), 0.2);
+      ATTR("#ov-res", { y: 676, height: 122 }, at(5, 0.56), 1.4);
+      IN("#ov-l2", at(5, 0.6), 0.4);
+      IN("#ov-field", at(5, 0.7), 0.4);
+      DRAW("#ov-ovf", at(5, 0.76), 0.5);
+      IN("#ov-fl", at(5, 0.82), 0.6, { opacity: 0 }, { opacity: 0.85 });
+      IN("#ov-l3", at(5, 0.82), 0.4);
+      // L6 流动性 = 泄洪速度
+      IN("#ov-liq", at(6, 0.12), 0.5);
+      tl.to("#ov-pipe", { strokeWidth: 8, duration: 1.0, ease: "power2.inOut" }, at(6, 0.3));
+      ATTR("#ov-wat", { y: 428, height: 372 }, at(6, 0.42), 1.6);
+      COL("#ov-p1, #ov-p2, #ov-p3", { fill: "#FF9F43" }, at(6, 0.6), 0.4);
+      PULSE("#ov-field", at(6, 0.66), 0.35);
+      IN("#ov-note", at(6, 0.72), 0.6);
+
+
+      tl.to("#ov-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["overview"] = tl;
+    })();
+  </script>
+</template>

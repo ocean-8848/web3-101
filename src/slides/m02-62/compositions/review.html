@@ -69,18 +69,22 @@
       IN("#re-f0", at(2, 0.3), 0.3);
       tl.fromTo("#re-cl00", { scale: 1 }, { scale: 1.06, svgOrigin: "760 370", duration: 0.35, yoyo: true, repeat: 3, ease: "sine.inOut", immediateRender: false }, at(2, 0.32));
       IN("#re-f2", at(2, 0.55), 0.3);
+      tl.fromTo("#re-cl02", { scale: 1 }, { scale: 1.06, svgOrigin: "1560 370", duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(2, 0.86));
       tl.fromTo("#re-cl02", { scale: 1 }, { scale: 1.06, svgOrigin: "1560 370", duration: 0.35, yoyo: true, repeat: 3, ease: "sine.inOut", immediateRender: false }, at(2, 0.57));
 
       // L3 the pattern: each step down on either axis drops one level
       OUT("#re-f2", at(3, 0.0), 0.3);
       IN("#re-rule", at(3, 0.02), 0.5, { y: 10 }, { y: 0 });
       ARROW("#re-va", at(3, 0.16), 0.5); ARROW("#re-ha", at(3, 0.16), 0.5);
+      tl.fromTo("#re-cl00", { scale: 1 }, { scale: 1.06, svgOrigin: "760 370", duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(3, 0.08));
+      tl.fromTo("#re-cl01", { scale: 1 }, { scale: 1.06, svgOrigin: "1160 370", duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(3, 0.22));
+      tl.fromTo("#re-cl10", { scale: 1 }, { scale: 1.06, svgOrigin: "760 530", duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(3, 0.22));
       IN("#re-f10", at(3, 0.36), 0.3);
-      tl.fromTo("#re-cl10", { scale: 1 }, { scale: 1.06, svgOrigin: "760 530", duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(3, 0.37));
+      tl.fromTo("#re-cl10", { scale: 1 }, { scale: 1.06, svgOrigin: "760 530", duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(3, 0.37));
       IN("#re-f11", at(3, 0.56), 0.3);
-      tl.fromTo("#re-cl11", { scale: 1 }, { scale: 1.06, svgOrigin: "1160 530", duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(3, 0.57));
+      tl.fromTo("#re-cl11", { scale: 1 }, { scale: 1.06, svgOrigin: "1160 530", duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(3, 0.57));
       IN("#re-f22", at(3, 0.7), 0.3);
-      tl.fromTo("#re-cl22", { scale: 1 }, { scale: 1.06, svgOrigin: "1560 690", duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(3, 0.71));
+      tl.fromTo("#re-cl22", { scale: 1 }, { scale: 1.06, svgOrigin: "1560 690", duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(3, 0.71));
       IN("#re-mxn", at(3, 0.86), 0.4);
       // L3 matrix shrinks; Immunefi tiers
       OUT("#re-mxt, #re-hd, #re-f0, #re-f2, #re-mxn, #re-rule, #re-va, #re-ha, #re-f10, #re-f11, #re-f22", at(4, 0.0), 0.3);
@@ -91,6 +95,7 @@
       IN("#re-cc", at(4, 0.1), 0.4);
       for (let i = 0; i < 4; i++) IN(`#re-ci${i}`, at(4, 0.18) + i * 0.1, 0.35, { x: -10 }, { x: 0 });
       IN("#re-cu", at(4, 0.22), 0.3);
+      tl.to(["#re-ci0", "#re-ci1", "#re-ci2", "#re-ci3"], { opacity: 0.45, duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", stagger: 0.15 }, at(4, 0.3));
       IN("#re-hc", at(4, 0.58), 0.4);
       IN("#re-hi0", at(4, 0.68), 0.35, { x: -10 }, { x: 0 });
       IN("#re-hi1", at(4, 0.82), 0.35, { x: -10 }, { x: 0 });
@@ -103,6 +108,7 @@
       IN("#re-lb2", at(5, 0.3), 0.3);
       IN("#re-lb3, #re-ph3", at(5, 0.4), 0.3);
       IN("#re-poc", at(5, 0.55), 0.5, { y: 10 }, { y: 0 });
+tl.to("#re-poc", { opacity: 0.5, duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(5, 0.78));
       // L5 example finding + fixes
       OUT("#re-term", at(6, 0.0), 0.3);
       OUT("#re-h0", at(6, 0.02), 0.25);

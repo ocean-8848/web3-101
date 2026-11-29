@@ -1,0 +1,352 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 mapd，id 前缀 md- -->
+  <div id="root" data-composition-id="mapd" data-duration="66.36" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="md-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="md-mR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="md-mN" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="md-mW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+      </defs>
+      <g id="md-all">
+        <!-- 上轨：预测市场线（开场时还是完整轨道，随后缩小变暗） -->
+        <g id="md-tt">
+          <rect id="md-ttr" x="100" y="300" width="1720" height="260" rx="20" fill="#58C4DD" fill-opacity="0.07" stroke="#58C4DD" stroke-width="2.5" />
+          <text id="md-ttl" x="140" y="352" font-size="32" font-weight="700" fill="#58C4DD">预测市场线</text>
+          <g id="md-ttc">
+            <rect x="140" y="400" width="300" height="110" rx="16" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD" stroke-width="2" />
+            <text x="290" y="465" font-size="28" fill="#e8e6df" text-anchor="middle">预测市场入门</text>
+            <rect x="476" y="400" width="300" height="110" rx="16" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD" stroke-width="2" />
+            <text x="626" y="465" font-size="28" fill="#e8e6df" text-anchor="middle">交易与套利</text>
+            <rect x="812" y="400" width="300" height="110" rx="16" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD" stroke-width="2" />
+            <text x="962" y="465" font-size="28" fill="#e8e6df" text-anchor="middle">做市机制</text>
+            <rect x="1148" y="400" width="300" height="110" rx="16" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD" stroke-width="2" />
+            <text x="1298" y="465" font-size="28" fill="#e8e6df" text-anchor="middle">结算与预言机</text>
+            <rect x="1484" y="400" width="300" height="110" rx="16" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD" stroke-width="2" />
+            <text x="1634" y="465" font-size="28" fill="#e8e6df" text-anchor="middle">Polymarket 架构</text>
+          </g>
+        </g>
+        <!-- 下轨：衍生品线 -->
+        <g id="md-bt">
+          <rect id="md-btr" x="100" y="640" width="1720" height="260" rx="20" fill="#F0B90B" fill-opacity="0.03" stroke="#6b6f7a" stroke-width="2.5" />
+          <text id="md-btl" x="140" y="725" font-size="32" font-weight="700" fill="#6b6f7a">衍生品线</text>
+          <rect id="md-c0r" x="330" y="670" width="280" height="90" rx="14" fill="#F0B90B" fill-opacity="0" stroke="#6b6f7a" stroke-width="2" />
+          <text id="md-c0t" x="470" y="725" font-size="28" fill="#8a8f99" text-anchor="middle">衍生品基础</text>
+          <rect id="md-c1r" x="626" y="670" width="280" height="90" rx="14" fill="#F0B90B" fill-opacity="0" stroke="#6b6f7a" stroke-width="2" />
+          <text id="md-c1t" x="766" y="725" font-size="28" fill="#8a8f99" text-anchor="middle">永续入门</text>
+          <rect id="md-c2r" x="922" y="670" width="280" height="90" rx="14" fill="#F0B90B" fill-opacity="0" stroke="#6b6f7a" stroke-width="2" />
+          <text id="md-c2t" x="1062" y="725" font-size="28" fill="#8a8f99" text-anchor="middle">资金费率</text>
+          <rect id="md-c3r" x="1218" y="670" width="280" height="90" rx="14" fill="#F0B90B" fill-opacity="0" stroke="#6b6f7a" stroke-width="2" />
+          <text id="md-c3t" x="1358" y="725" font-size="28" fill="#8a8f99" text-anchor="middle">强平与 ADL</text>
+          <rect id="md-c4r" x="1514" y="670" width="280" height="90" rx="14" fill="#F0B90B" fill-opacity="0" stroke="#6b6f7a" stroke-width="2" />
+          <text id="md-c4t" x="1654" y="725" font-size="28" fill="#8a8f99" text-anchor="middle">Perp DEX</text>
+        </g>
+
+        <!-- 每句的小标题 -->
+        <text id="md-h0" class="h" x="960" y="410" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">衍生品基础</text>
+        <text id="md-h1" class="h" x="960" y="410" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">永续合约入门</text>
+        <text id="md-h2" class="h" x="960" y="410" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">资金费率与标记价格</text>
+        <text id="md-h3" class="h" x="960" y="410" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">强平引擎、保险基金与自动减仓</text>
+        <text id="md-h4" class="h" x="960" y="410" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">Perp DEX 架构对比</text>
+
+        <!-- L0：四种衍生品 -->
+        <g id="md-l0">
+          <g id="md-i0" class="h">
+            <rect x="290" y="545" width="140" height="130" rx="12" fill="#161a22" stroke="#8a8f99" stroke-width="3" />
+            <rect x="290" y="545" width="140" height="34" rx="12" fill="#8a8f99" fill-opacity="0.45" />
+            <line x1="325" y1="532" x2="325" y2="558" stroke="#8a8f99" stroke-width="5" stroke-linecap="round" />
+            <line x1="395" y1="532" x2="395" y2="558" stroke="#8a8f99" stroke-width="5" stroke-linecap="round" />
+            <circle cx="360" cy="628" r="20" fill="none" stroke="#F0B90B" stroke-width="4" />
+            <text x="360" y="780" font-size="36" font-weight="700" fill="#e8e6df" text-anchor="middle">远期</text>
+          </g>
+          <g id="md-i1" class="h">
+            <path d="M680 590 L760 545 L840 590 Z" fill="#161a22" stroke="#58C4DD" stroke-width="3" stroke-linejoin="round" />
+            <rect x="690" y="590" width="140" height="12" fill="#58C4DD" fill-opacity="0.5" />
+            <line x1="712" y1="608" x2="712" y2="670" stroke="#58C4DD" stroke-width="5" />
+            <line x1="760" y1="608" x2="760" y2="670" stroke="#58C4DD" stroke-width="5" />
+            <line x1="808" y1="608" x2="808" y2="670" stroke="#58C4DD" stroke-width="5" />
+            <rect x="680" y="672" width="160" height="12" fill="#58C4DD" fill-opacity="0.5" />
+            <text x="760" y="780" font-size="36" font-weight="700" fill="#e8e6df" text-anchor="middle">期货</text>
+          </g>
+          <g id="md-i2" class="h">
+            <path d="M1070 610 C1070 550 1145 550 1160 610 C1175 670 1250 670 1250 610 C1250 550 1175 550 1160 610 C1145 670 1070 670 1070 610 Z" fill="none" stroke="#F0B90B" stroke-width="9" stroke-linejoin="round" />
+            <text x="1160" y="780" font-size="36" font-weight="700" fill="#e8e6df" text-anchor="middle">永续</text>
+          </g>
+          <g id="md-i3" class="h">
+            <path d="M1480 615 H1545 L1620 555 M1545 615 L1620 675" fill="none" stroke="#8a8f99" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="1636" cy="548" r="14" fill="#83C167" />
+            <circle cx="1636" cy="682" r="14" fill="none" stroke="#6b6f7a" stroke-width="4" />
+            <text x="1560" y="780" font-size="36" font-weight="700" fill="#e8e6df" text-anchor="middle">期权</text>
+          </g>
+          <rect id="md-hl2" class="h" x="1040" y="520" width="240" height="300" rx="18" fill="none" stroke="#F0B90B" stroke-width="3" />
+        </g>
+
+        <!-- L1：算一算强平价 -->
+        <g id="md-l1">
+          <g id="md-p" class="h">
+            <rect x="260" y="450" width="1400" height="570" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="2" />
+            <text x="300" y="508" font-size="30" font-weight="700" fill="#F0B90B">算一算 · 示例</text>
+          </g>
+          <text id="md-in0" class="h" x="320" y="610" font-size="36" fill="#8a8f99">开多 <tspan fill="#F0B90B">60000</tspan></text>
+          <text id="md-in1" class="h" x="320" y="690" font-size="36" fill="#e8e6df">10 倍</text>
+          <text id="md-in2" class="h" x="320" y="770" font-size="36" fill="#8a8f99">维持保证金率 <tspan fill="#e8e6df">0.5%</tspan></text>
+          <text id="md-f" class="h mono" x="320" y="950" font-size="34" fill="#e8e6df">60000 × (1 − 1/10) ÷ (1 − 0.005) ≈ <tspan fill="#FC6255">54271</tspan></text>
+          <path id="md-ax" class="dr" pathLength="1" d="M1300 515 V950" stroke="#8a8f99" stroke-width="3" fill="none" />
+          <line id="md-tk" class="h" x1="1286" y1="540" x2="1314" y2="540" stroke="#8a8f99" stroke-width="3" />
+          <text id="md-open" class="h" x="1340" y="550" font-size="28" fill="#8a8f99">开仓</text>
+          <path id="md-trail" class="h" d="M1300 540 V901" stroke="#F0B90B" stroke-width="6" stroke-dasharray="361" stroke-dashoffset="361" fill="none" />
+          <circle id="md-dot" class="h" cx="1300" cy="540" r="13" fill="#F0B90B" />
+          <text id="md-pl" class="h mono" x="1274" y="550" font-size="30" fill="#F0B90B" text-anchor="end">60000</text>
+          <line id="md-liq" class="h" x1="1316" y1="901" x2="1600" y2="901" stroke="#FC6255" stroke-width="4" />
+          <text id="md-liqt" class="h" x="1340" y="876" font-size="34" font-weight="700" fill="#FC6255">强平</text>
+        </g>
+
+        <!-- L2：标记价格与资金费 -->
+        <g id="md-l2">
+          <text id="md-sp" class="h" x="160" y="482" font-size="28" fill="#8a8f99">三个现货价</text>
+          <path id="md-g1" class="dr" pathLength="1" d="M160 520 L220 510 L280 528 L340 515 L400 522 L460 512 L520 520 L600 520 C650 520 670 600 700 600" stroke="#8a8f99" stroke-width="3" fill="none" />
+          <path id="md-g2" class="dr" pathLength="1" d="M160 580 L220 590 L280 572 L340 585 L400 576 L460 588 L520 580 L600 580 C650 580 670 600 700 600" stroke="#8a8f99" stroke-width="3" fill="none" />
+          <path id="md-g3" class="dr" pathLength="1" d="M160 640 L220 632 L280 648 L340 636 L400 645 L460 630 L520 640 L600 640 C650 640 670 600 700 600" stroke="#8a8f99" stroke-width="3" fill="none" />
+          <path id="md-mk" class="dr" pathLength="1" d="M700 600 H1080" stroke="#FF9F43" stroke-width="7" fill="none" stroke-linecap="round" />
+          <text id="md-mkt" class="h" x="720" y="566" font-size="30" fill="#FF9F43">指数价 → 标记价格</text>
+          <text id="md-sx" class="h" x="160" y="750" font-size="28" fill="#8a8f99">单所价格</text>
+          <path id="md-s1" class="dr" pathLength="1" d="M160 790 L240 784 L320 794 L400 786 L480 792 L560 786 L700 790" stroke="#8a8f99" stroke-width="3" fill="none" />
+          <path id="md-s2" class="dr" pathLength="1" d="M700 790 L740 985 L780 790" stroke="#FC6255" stroke-width="4" fill="none" stroke-linejoin="round" />
+          <path id="md-s3" class="dr" pathLength="1" d="M780 790 L860 786 L940 792 L1080 788" stroke="#8a8f99" stroke-width="3" fill="none" />
+          <text id="md-pin" class="h" x="800" y="945" font-size="30" fill="#FF9F43">插针不触发</text>
+          <g id="md-pp" class="h">
+            <circle cx="1300" cy="570" r="26" fill="none" stroke="#e8e6df" stroke-width="3" />
+            <path d="M1255 660 Q1300 595 1345 660 Z" fill="none" stroke="#e8e6df" stroke-width="3" stroke-linejoin="round" />
+            <text x="1300" y="712" font-size="30" fill="#e8e6df" text-anchor="middle">多</text>
+            <circle cx="1700" cy="570" r="26" fill="none" stroke="#e8e6df" stroke-width="3" />
+            <path d="M1655 660 Q1700 595 1745 660 Z" fill="none" stroke="#e8e6df" stroke-width="3" stroke-linejoin="round" />
+            <text x="1700" y="712" font-size="30" fill="#e8e6df" text-anchor="middle">空</text>
+          </g>
+          <circle id="md-coin" class="h" cx="1370" cy="560" r="22" fill="#F0B90B" />
+          <g id="md-plat" class="h">
+            <path d="M1400 832 L1500 792 L1600 832 Z" fill="#161a22" stroke="#B48EF0" stroke-width="3" stroke-linejoin="round" />
+            <rect x="1410" y="832" width="180" height="90" fill="#161a22" stroke="#B48EF0" stroke-width="3" />
+            <text x="1500" y="889" font-size="30" fill="#B48EF0" text-anchor="middle">平台</text>
+          </g>
+          <g id="md-no" class="h">
+            <rect x="1625" y="838" width="110" height="62" rx="8" fill="none" stroke="#FC6255" stroke-width="3" />
+            <text x="1680" y="881" font-size="32" font-weight="700" fill="#FC6255" text-anchor="middle">不收</text>
+          </g>
+        </g>
+
+        <!-- L3：强平处理链 -->
+        <g id="md-l3">
+          <g id="md-b1" class="h"><rect x="120" y="515" width="200" height="90" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="3" />
+            <text x="220" y="571" font-size="32" font-weight="700" fill="#FC6255" text-anchor="middle">强平</text></g>
+          <path id="md-a1" class="dr h" pathLength="1" d="M326 560 H422" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#md-mW)" />
+          <g id="md-d1" class="h"><path d="M430 560 L640 480 L850 560 L640 640 Z" fill="#161a22" stroke="#e8e6df" stroke-width="2.5" stroke-linejoin="round" />
+            <text x="640" y="570" font-size="28" fill="#e8e6df" text-anchor="middle">成交优于破产价？</text></g>
+          <path id="md-a2" class="dr h" pathLength="1" d="M856 560 H992" stroke="#83C167" stroke-width="3" fill="none" marker-end="url(#md-mN)" />
+          <text id="md-y1" class="h" x="924" y="540" font-size="28" fill="#83C167" text-anchor="middle">是</text>
+          <g id="md-b2" class="h"><rect x="1000" y="515" width="300" height="90" rx="14" fill="#161a22" stroke="#83C167" stroke-width="3" />
+            <text x="1150" y="571" font-size="30" fill="#83C167" text-anchor="middle">剩余进保险基金</text></g>
+          <text id="md-nt3" class="h" x="1320" y="571" font-size="28" fill="#8a8f99">常见设计 · 各平台不同</text>
+          <path id="md-a3" class="dr h" pathLength="1" d="M640 646 V712" stroke="#FC6255" stroke-width="3" fill="none" marker-end="url(#md-mR)" />
+          <text id="md-n1" class="h" x="662" y="690" font-size="28" fill="#FC6255">否</text>
+          <g id="md-b3" class="h"><rect x="540" y="720" width="200" height="90" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="3" />
+            <text x="640" y="777" font-size="32" font-weight="700" fill="#FC6255" text-anchor="middle">穿仓</text></g>
+          <path id="md-a4" class="dr h" pathLength="1" d="M746 765 H862" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#md-mW)" />
+          <g id="md-d2" class="h"><path d="M870 765 L1080 683 L1290 765 L1080 847 Z" fill="#161a22" stroke="#e8e6df" stroke-width="2.5" stroke-linejoin="round" />
+            <text x="1080" y="775" font-size="28" fill="#e8e6df" text-anchor="middle">保险基金 / 兜底金库够？</text></g>
+          <path id="md-a5" class="dr h" pathLength="1" d="M1296 765 H1412" stroke="#83C167" stroke-width="3" fill="none" marker-end="url(#md-mN)" />
+          <text id="md-y2" class="h" x="1354" y="745" font-size="28" fill="#83C167" text-anchor="middle">够</text>
+          <g id="md-b4" class="h"><rect x="1420" y="720" width="200" height="90" rx="14" fill="#161a22" stroke="#83C167" stroke-width="3" />
+            <text x="1520" y="776" font-size="30" fill="#83C167" text-anchor="middle">补足</text></g>
+          <path id="md-a6" class="dr h" pathLength="1" d="M1080 853 V912" stroke="#FC6255" stroke-width="3" fill="none" marker-end="url(#md-mR)" />
+          <text id="md-n2" class="h" x="1102" y="890" font-size="28" fill="#FC6255">不够</text>
+          <g id="md-b5" class="h"><rect x="820" y="920" width="520" height="90" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="3" />
+            <text x="1080" y="976" font-size="30" fill="#FC6255" text-anchor="middle">ADL：平掉盈利仓位</text></g>
+        </g>
+
+        <!-- L4：Perp DEX 四种架构 -->
+        <g id="md-l4">
+          <g id="md-k0" class="h">
+            <rect x="100" y="450" width="400" height="550" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+            <text x="300" y="508" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">链上订单簿 /</text>
+            <text x="300" y="550" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">专用链</text>
+            <rect x="200" y="600" width="170" height="20" rx="4" fill="#58C4DD" fill-opacity="0.8" />
+            <rect x="200" y="630" width="130" height="20" rx="4" fill="#58C4DD" fill-opacity="0.6" />
+            <rect x="200" y="660" width="90" height="20" rx="4" fill="#58C4DD" fill-opacity="0.4" />
+            <rect x="200" y="700" width="90" height="20" rx="4" fill="#8a8f99" fill-opacity="0.4" />
+            <rect x="200" y="730" width="130" height="20" rx="4" fill="#8a8f99" fill-opacity="0.6" />
+            <rect x="200" y="760" width="170" height="20" rx="4" fill="#8a8f99" fill-opacity="0.8" />
+            <text x="300" y="930" font-size="28" fill="#8a8f99" text-anchor="middle">Hyperliquid</text>
+            <text x="300" y="972" font-size="28" fill="#8a8f99" text-anchor="middle">dYdX v4</text>
+          </g>
+          <g id="md-k1" class="h">
+            <rect x="540" y="450" width="400" height="550" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" />
+            <text x="740" y="508" font-size="32" font-weight="700" fill="#FF9F43" text-anchor="middle">预言机定价</text>
+            <text x="740" y="550" font-size="32" font-weight="700" fill="#FF9F43" text-anchor="middle">+ 资金池</text>
+            <circle cx="660" cy="690" r="34" fill="none" stroke="#FF9F43" stroke-width="4" />
+            <circle cx="660" cy="690" r="11" fill="#FF9F43" />
+            <path d="M702 690 H768" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#md-mW)" />
+            <path d="M780 655 V720 Q780 750 820 750 H840 Q880 750 880 720 V655" fill="#F0B90B" fill-opacity="0.15" stroke="#F0B90B" stroke-width="4" />
+            <line x1="784" y1="690" x2="876" y2="690" stroke="#F0B90B" stroke-width="3" />
+            <text x="740" y="930" font-size="28" fill="#8a8f99" text-anchor="middle">GMX</text>
+            <text x="740" y="972" font-size="28" fill="#8a8f99" text-anchor="middle">Jupiter Perps</text>
+          </g>
+          <g id="md-k2" class="h">
+            <rect x="980" y="450" width="400" height="550" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+            <text x="1180" y="508" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">虚拟 AMM</text>
+            <path d="M1090 600 V780 H1280" stroke="#6b6f7a" stroke-width="2.5" fill="none" />
+            <path d="M1110 610 Q1130 740 1270 760" stroke="#58C4DD" stroke-width="5" fill="none" stroke-dasharray="12 8" />
+            <text x="1180" y="930" font-size="28" fill="#8a8f99" text-anchor="middle">Perpetual</text>
+            <text x="1180" y="972" font-size="28" fill="#8a8f99" text-anchor="middle">Protocol v1（历史例子）</text>
+          </g>
+          <g id="md-k3" class="h">
+            <rect x="1420" y="450" width="400" height="550" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+            <text x="1620" y="508" font-size="32" font-weight="700" fill="#8a8f99" text-anchor="middle">混合模式</text>
+            <circle cx="1585" cy="690" r="55" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="3" />
+            <circle cx="1655" cy="690" r="55" fill="#FF9F43" fill-opacity="0.12" stroke="#FF9F43" stroke-width="3" />
+          </g>
+          <text id="md-nt4" class="h" x="960" y="1048" font-size="28" fill="#8a8f99" text-anchor="middle">代表项目举例 · 以官方为准</text>
+          <g id="md-cp0" class="h"><text x="300" y="830" font-size="28" fill="#6b6f7a" text-anchor="middle">对手方</text>
+            <text x="300" y="872" font-size="30" fill="#e8e6df" text-anchor="middle">交易者 + 金库</text></g>
+          <g id="md-cp1" class="h"><text x="740" y="830" font-size="28" fill="#6b6f7a" text-anchor="middle">对手方</text>
+            <text x="740" y="872" font-size="30" fill="#F0B90B" text-anchor="middle">LP 池</text></g>
+          <g id="md-cp2" class="h"><text x="1180" y="830" font-size="28" fill="#6b6f7a" text-anchor="middle">对手方</text>
+            <text x="1180" y="872" font-size="30" fill="#e8e6df" text-anchor="middle">协议</text></g>
+          <g id="md-cp3" class="h"><text x="1620" y="830" font-size="28" fill="#6b6f7a" text-anchor="middle">对手方</text>
+            <text x="1620" y="872" font-size="30" fill="#e8e6df" text-anchor="middle">视设计</text></g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      // 下轨 chip：点亮 / 已讲过
+      const ON = (i, t) => {
+        tl.to("#md-c" + i + "r", { attr: { stroke: "#F0B90B", "fill-opacity": 0.2 }, duration: 0.4 }, t);
+        tl.to("#md-c" + i + "t", { attr: { fill: "#e8e6df" }, duration: 0.4 }, t);
+      };
+      const DONE = (i, t) => {
+        tl.to("#md-c" + i + "r", { attr: { stroke: "#a3862e", "fill-opacity": 0.06 }, duration: 0.4 }, t);
+        tl.to("#md-c" + i + "t", { attr: { fill: "#c9c7c0" }, duration: 0.4 }, t);
+      };
+
+      // L0 上轨缩小变暗，下轨上移点亮
+      IN("#md-tt, #md-bt", 0, 0.4);
+      OUT("#md-ttc", at(0, 0.14), 0.3);
+      tl.to("#md-tt", { y: -240, opacity: 0.45, duration: 0.9, ease: "power2.inOut" }, at(0, 0.18));
+      tl.to("#md-ttr", { attr: { height: 80 }, duration: 0.9, ease: "power2.inOut" }, at(0, 0.18));
+      tl.to("#md-bt", { y: -470, duration: 0.9, ease: "power2.inOut" }, at(0, 0.18));
+      tl.to("#md-btr", { attr: { height: 150, stroke: "#F0B90B", "fill-opacity": 0.06 }, duration: 0.9, ease: "power2.inOut" }, at(0, 0.18));
+      tl.to("#md-btl", { attr: { fill: "#F0B90B" }, duration: 0.6 }, at(0, 0.1));
+      ON(0, at(0, 0.22));
+      IN("#md-h0", at(0, 0.24), 0.5);
+      IN("#md-i0", at(0, 0.36), 0.5, { y: 16 }, { y: 0 });
+      IN("#md-i1", at(0, 0.44), 0.5, { y: 16 }, { y: 0 });
+      IN("#md-i2", at(0, 0.52), 0.5, { y: 16 }, { y: 0 });
+      IN("#md-i3", at(0, 0.60), 0.5, { y: 16 }, { y: 0 });
+      IN("#md-hl2", at(0, 0.82), 0.5);
+      tl.to("#md-i0, #md-i1, #md-i3", { opacity: 0.35, duration: 0.4 }, at(0, 0.82));
+
+      // L1 永续入门：算强平价
+      OUT("#md-l0, #md-h0", at(1, 0.0), 0.35);
+      DONE(0, at(1, 0.0)); ON(1, at(1, 0.02));
+      IN("#md-h1", at(1, 0.04), 0.5);
+      IN("#md-p", at(1, 0.3), 0.6, { y: 20 }, { y: 0 });
+      DRAW("#md-ax", at(1, 0.36), 0.6);
+      IN("#md-tk, #md-open, #md-dot, #md-pl", at(1, 0.4), 0.4);
+      IN("#md-in0", at(1, 0.44), 0.4, { x: -16 }, { x: 0 });
+      IN("#md-in1", at(1, 0.48), 0.4, { x: -16 }, { x: 0 });
+      IN("#md-in2", at(1, 0.52), 0.4, { x: -16 }, { x: 0 });
+      IN("#md-trail", at(1, 0.66), 0.1);
+      tl.to("#md-trail", { strokeDashoffset: 0, duration: 1.8, ease: "power1.in" }, at(1, 0.66));
+      tl.to("#md-dot", { attr: { cy: 901 }, duration: 1.8, ease: "power1.in" }, at(1, 0.66));
+      tl.to("#md-pl", { attr: { y: 911 }, duration: 1.8, ease: "power1.in" }, at(1, 0.66));
+      COUNT("#md-pl", 60000, 54271, at(1, 0.66), 1.8, v => String(Math.round(v)));
+      IN("#md-f", at(1, 0.72), 0.6);
+      tl.to("#md-dot", { attr: { fill: "#FC6255" }, duration: 0.2 }, at(1, 0.66) + 1.8);
+      tl.to("#md-pl", { attr: { fill: "#FC6255" }, duration: 0.2 }, at(1, 0.66) + 1.8);
+      IN("#md-liq, #md-liqt", at(1, 0.66) + 1.8, 0.3);
+      tl.to("#md-liq, #md-liqt", { opacity: 0.3, duration: 0.18, yoyo: true, repeat: 3 }, at(1, 0.66) + 2.15);
+
+      // L2 资金费率与标记价格
+      OUT("#md-l1, #md-h1", at(2, 0.0), 0.35);
+      DONE(1, at(2, 0.0)); ON(2, at(2, 0.02));
+      IN("#md-h2", at(2, 0.04), 0.5);
+      IN("#md-sp", at(2, 0.14), 0.4);
+      DRAW("#md-g1", at(2, 0.14), 0.9); DRAW("#md-g2", at(2, 0.17), 0.9); DRAW("#md-g3", at(2, 0.2), 0.9);
+      DRAW("#md-mk", at(2, 0.32), 0.7);
+      IN("#md-mkt", at(2, 0.38), 0.5);
+      IN("#md-sx", at(2, 0.52), 0.4);
+      DRAW("#md-s1", at(2, 0.52), 0.5);
+      DRAW("#md-s2", at(2, 0.57), 0.35);
+      DRAW("#md-s3", at(2, 0.6), 0.4);
+      tl.to("#md-mk", { attr: { "stroke-width": 11 }, duration: 0.25, yoyo: true, repeat: 1 }, at(2, 0.62));
+      IN("#md-pin", at(2, 0.64), 0.5);
+      IN("#md-pp", at(2, 0.72), 0.5);
+      IN("#md-coin", at(2, 0.76), 0.2);
+      tl.to("#md-coin", { attr: { cx: 1630 }, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 3 }, at(2, 0.77));
+      IN("#md-plat", at(2, 0.87), 0.4);
+      IN("#md-no", at(2, 0.92), 0.3, { scale: 1.4, svgOrigin: "1680 869" }, { scale: 1 });
+
+      // L3 强平处理链
+      OUT("#md-l2, #md-h2", at(3, 0.0), 0.35);
+      DONE(2, at(3, 0.0)); ON(3, at(3, 0.02));
+      IN("#md-h3", at(3, 0.04), 0.5);
+      IN("#md-b1", at(3, 0.2), 0.4);
+      ARROW("#md-a1", at(3, 0.23), 0.3);
+      IN("#md-d1", at(3, 0.25), 0.4);
+      ARROW("#md-a2", at(3, 0.28), 0.3); IN("#md-y1", at(3, 0.28), 0.3);
+      IN("#md-b2", at(3, 0.3), 0.4);
+      IN("#md-nt3", at(3, 0.34), 0.4, { x: -12 }, { x: 0 });
+      ARROW("#md-a3", at(3, 0.4), 0.3); IN("#md-n1", at(3, 0.4), 0.3);
+      IN("#md-b3", at(3, 0.42), 0.4);
+      ARROW("#md-a4", at(3, 0.45), 0.3);
+      IN("#md-d2", at(3, 0.47), 0.4);
+      ARROW("#md-a5", at(3, 0.53), 0.3); IN("#md-y2", at(3, 0.53), 0.3);
+      IN("#md-b4", at(3, 0.55), 0.4);
+      ARROW("#md-a6", at(3, 0.6), 0.3); IN("#md-n2", at(3, 0.6), 0.3);
+      IN("#md-b5", at(3, 0.63), 0.5);
+      tl.to("#md-b5", { opacity: 0.45, duration: 0.2, yoyo: true, repeat: 3 }, at(3, 0.78));
+      tl.to("#md-nt3", { attr: { fill: "#F0B90B" }, duration: 0.3 }, at(3, 0.85));
+      tl.to("#md-nt3", { opacity: 0.4, duration: 0.25, yoyo: true, repeat: 3 }, at(3, 0.87));
+
+      // L4 Perp DEX 架构
+      OUT("#md-l3, #md-h3", at(4, 0.0), 0.35);
+      DONE(3, at(4, 0.0)); ON(4, at(4, 0.02));
+      IN("#md-h4", at(4, 0.04), 0.5);
+      IN("#md-k0", at(4, 0.14), 0.5, { y: 18 }, { y: 0 });
+      IN("#md-k1", at(4, 0.27), 0.5, { y: 18 }, { y: 0 });
+      IN("#md-k2", at(4, 0.42), 0.5, { y: 18 }, { y: 0 });
+      IN("#md-k3", at(4, 0.54), 0.5, { y: 18 }, { y: 0 });
+      IN("#md-cp0", at(4, 0.68), 0.4);
+      IN("#md-cp1", at(4, 0.72), 0.4);
+      IN("#md-cp2", at(4, 0.76), 0.4);
+      IN("#md-cp3", at(4, 0.8), 0.4);
+      IN("#md-nt4", at(4, 0.86), 0.5);
+
+      tl.to("#md-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["mapd"] = tl;
+    })();
+  </script>
+</template>

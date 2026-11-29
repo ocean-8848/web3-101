@@ -44,7 +44,8 @@ ${steps([
   '<strong>HyperBFT</strong>：Hyperliquid 自研的共识算法，受 HotStuff 系列 BFT 共识启发，出块和最终确认在 1 秒以内。',
   '<strong>HyperCore</strong>：链上原生的执行层，包含永续和现货的订单簿、撮合、保证金、强平。每一笔下单、撤单、成交都是链上状态变化。',
   '<strong>HyperEVM</strong>：与 HyperCore 同一共识下的 EVM 执行环境，智能合约可以读取 HyperCore 状态。',
-  '<strong>HLP（Hyperliquidity Provider）金库</strong>：社区可以存入 USDC 的协议金库，执行做市和后备强平策略，赚取做市收益、强平收益和部分手续费。HLP 会成为交易者的对手方，所以它可能亏损。'
+  '<strong>HLP（Hyperliquidity Provider）金库</strong>：社区可以存入 USDC 的协议金库，执行做市和后备强平策略，赚取做市收益、强平收益和部分手续费。HLP 会成为交易者的对手方，所以它可能亏损。',
+  '<strong>HIP-3 第三方市场</strong>：2025 年 10 月起，第三方质押 HYPE 后可以自行部署永续市场（自选预言机、杠杆等参数）；原生市场仍由验证者投票上架 / 下架。截至 2026 年 11 月，质押要求等细节以官方为准。' + cite('Hyperliquid 文档：HIP-3 Builder-deployed perpetuals', 'https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-3-builder-deployed-perpetuals')
 ])}
 <h3>2.2 dYdX v4</h3>
 ${steps([
@@ -73,14 +74,14 @@ sequenceDiagram
   ['flow', '订单先在验证者内存中传播，只有成交写进区块。这让挂单和撤单不用付 Gas，也不用等出块。'],
   ['key', 'Hyperliquid 则把订单本身也作为链上交易处理，由 HyperCore 在共识中直接撮合；两者都把撮合放进了链的规则里。'],
   ['risk', '出块者看得到订单，有能力调整撮合顺序（类似 MEV）。验证者数量有限，去中心化程度低于以太坊这类通用链。'],
-  ['limit', '跨链入金需要桥：资产从以太坊或 Arbitrum 桥入，桥本身是风险点，见 <a href="#m05-8">M06.12 跨链桥</a>。']
+  ['limit', '跨链入金需要桥：资产从以太坊或 Arbitrum 桥入，桥本身是风险点，见 <a href="#m05-8">M06.12 跨链桥</a>。入金还依赖外部通道：例如 2026 年 11 月 dYdX 链上投票通过 v9.9 升级，因 Circle 停止 Noble 上的 USDC，把链上 USDC 的来源逐步迁到 Injective，余额不变，但入金 / 提现路径改变（以官方公告为准）。']
 ])}
 
 <h2>3. 预言机定价资金池：GMX 与 Jupiter Perps</h2>
 <p>这一类没有订单簿。交易者直接以预言机价格开仓，对手方是一个 LP 资金池：交易者赚的钱就是 LP 亏的钱，反之亦然。</p>
-${tbl(['项目', 'GMX v1', 'GMX v2', 'Jupiter Perps'], [
+${tbl(['项目', 'GMX v1（已停用）', 'GMX v2', 'Jupiter Perps'], [
   ['链', 'Arbitrum、Avalanche', 'Arbitrum、Avalanche 等', 'Solana'],
-  ['资金池', 'GLP：一个多资产池（ETH、BTC、稳定币等）', 'GM 池：每个市场独立，由多头代币 + 空头代币组成（例如 ETH-USDC）；另有 GLV 金库组合多个 GM 池', 'JLP：多资产池（SOL、ETH、WBTC、USDC、USDT）'],
+  ['资金池', 'GLP：一个多资产池（ETH、BTC、稳定币等）', 'GM 池：每个市场独立，由多头代币 + 空头代币组成（例如 ETH-USDC）；另有 GLV 金库组合多个 GM 池', 'JLP：多资产池（SOL、ETH、WBTC 与稳定币等，成分以官方为准）'],
   ['定价', 'Chainlink 等预言机，零价格影响', '预言机（Chainlink Data Streams）+ 价格影响', '预言机价格'],
   ['交易者付的费用', '开平仓费、借贷费', '开平仓费、借贷费、资金费、价格影响', '开平仓费、借贷费（按池子利用率）'],
   ['执行', 'keeper 执行请求', '两步执行：用户提交请求，keeper 带最新价格执行', 'keeper 执行请求']
@@ -102,7 +103,7 @@ flowchart LR
   ['fail', '预言机价格比真实市场慢几秒，交易者就能“看见未来”套利。两步执行（请求后再由 keeper 用之后的价格成交）缓解这个问题。'],
   ['limit', '没有订单簿，就没有限价挂单的价格发现；流动性上限等于池子规模。']
 ])}
-${call('warn', `<p>2025 年 7 月，GMX v1 在 Arbitrum 上的合约被攻击，损失约 4,200 万美元，起因是重入相关的漏洞被用于操纵 GLP 价格计算。攻击者后来归还了大部分资金（GMX 支付了约 10% 赏金）。${cite('CertiK：GMX 事件分析', 'https://www.certik.com/blog/gmx-incident-analysis')}资金池类 Perp DEX 的合约逻辑复杂，审计和监控必须覆盖“池子净值计算”这类关键函数。重入漏洞见 <a href="#m02-7">M02.8 合约安全 I</a>。</p>`)}
+${call('warn', `<p>2025 年 7 月，GMX v1 在 Arbitrum 上的合约被攻击，损失约 4,200 万美元，起因是重入相关的漏洞被用于操纵 GLP 价格计算。攻击者后来归还了大部分资金（GMX 支付了约 10% 赏金）。${cite('CertiK：GMX 事件分析', 'https://www.certik.com/blog/gmx-incident-analysis')}之后 v1 暂停并停用，交易都在 v2 进行（v2 未受影响）；GMX 用追回资金加金库补贴，以 GLV 代币补偿 GLP 持有人。GMX 已部署到 Solana 等多条链，现状以官方为准。${cite('The Block：GMX 补偿 GLP 持有人方案', 'https://www.theblock.co/post/366890/gmx-44-million-compensation-plan')}资金池类 Perp DEX 的合约逻辑复杂，审计和监控必须覆盖“池子净值计算”这类关键函数。重入漏洞见 <a href="#m02-7">M02.8 合约安全 I</a>。</p>`)}
 
 <h2>4. vAMM 与混合模式</h2>
 <h3>4.1 vAMM：Perpetual Protocol v1</h3>
@@ -113,9 +114,10 @@ ${steps([
   '平仓时按当前 vAMM 价格结算，盈亏从金库中支付。',
   '资金费率把 vAMM 价格拉向预言机指数价。'
 ])}
-<p>vAMM 的问题：① k 是人为设定的，太小滑点大、太大容易被操纵；② 交易者的盈利由其他交易者的保证金和保险基金支付，当多空严重失衡且价格单边运动时，金库可能不够；③ vAMM 价格可能长时间偏离指数。后续的 Perpetual Protocol v2（Curie）改为在 Uniswap v3 上用真实集中流动性做虚拟代币交易。</p>
+<p>vAMM 的问题：① k 是人为设定的，太小滑点大、太大容易被操纵；② 交易者的盈利由其他交易者的保证金和保险基金支付，当多空严重失衡且价格单边运动时，金库可能不够；③ vAMM 价格可能长时间偏离指数。后续的 Perpetual Protocol v2（Curie）改为在 Uniswap v3 上用真实集中流动性做虚拟代币交易。公开资料显示 v2 现已停用、协议很不活跃（以官方为准），这里只作为 vAMM 机制的例子。</p>
 <h3>4.2 混合模式</h3>
 <p>混合模式把多种流动性来源组合在一起。以 Solana 上的 Drift 为例：订单进入由 keeper 维护的去中心化限价订单簿（DLOB），新订单先经过短时的即时（JIT）拍卖让做市商报价，没有成交的部分由协议的 AMM 兜底。好处是兼顾深度和“永远有报价”；代价是机制复杂，攻击面更大。</p>
+${call('warn', `<p><strong>现状（截至 2026 年 11 月，以官方为准）</strong>：上面是 Drift 的原设计。2026-04-01 Drift 遭攻击，公开报道损失约 2.85 亿美元；多家分析认为攻击者取得了特权管理 / 治理权限，而不是撮合代码漏洞。之后项目于 2026-07 更名 Velocity，2026 下半年重新开放。这也说明：管理员权限本身就是中心化环节，要和撮合机制一样纳入威胁模型。${cite('TRM Labs：Drift Protocol 2.85 亿美元被盗分析', 'https://www.trmlabs.com/resources/blog/north-korean-hackers-attack-drift-protocol-in-285-million-heist')}</p>`)}
 
 <h2>5. 对比与案例</h2>
 ${tbl(['维度', '订单簿专用链', '预言机资金池', 'vAMM', '混合'], [
@@ -131,7 +133,7 @@ ${mm('JELLY 事件因果链（2025 年 3 月）', `
 flowchart TB
   A["交易者在 Hyperliquid 开大额 JELLY 空单<br/>JELLY 是市值很小的 Solana 代币"] --> B["同时在链上现货市场拉升 JELLY 价格<br/>外部现货盘子小，容易推动"]
   B --> C["Hyperliquid 标记价格跟随外部价格上涨<br/>空单亏损达到强平线"]
-  C --> D["订单簿深度不足以平掉大额空单<br/>仓位由 HLP 的强平金库接管"]
+  C --> D["订单簿深度不足以平掉大额空单<br/>仓位由 HLP 的强平金库接管<br/>HLP 是社区存款的协议金库，亏损由存款人承担"]
   D --> E["HLP 被动持有巨额 JELLY 空头<br/>价格继续上涨，浮亏扩大"]
   E --> F["验证者投票下架 JELLY 永续<br/>以对 HLP 有利的价格结算"]
   F --> G["HLP 避免了巨额亏损<br/>但引发“链能否被少数验证者干预”的争议"]

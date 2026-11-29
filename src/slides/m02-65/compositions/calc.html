@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 calc，id 前缀 ca- -->
-  <div id="root" data-composition-id="calc" data-duration="50.43" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="calc" data-duration="62.54" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="ca-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -61,7 +61,10 @@
           <text x="800" y="648" font-size="30" fill="#e8e6df">收入</text>
           <rect id="ca-br" x="900" y="615" width="300" height="44" rx="6" fill="#F0B90B"/>
           <text x="1540" y="600" font-size="28" fill="#6b6f7a">（示意）</text></g>
-        <text id="ca-dyi" class="h" x="1820" y="1000" font-size="28" fill="#6b6f7a" text-anchor="end">自己算：2000 万 × 15% − 500 万 = ?</text>
+        <text id="ca-dyi" class="h" x="1820" y="1000" font-size="28" fill="#6b6f7a" text-anchor="end">自己算：<tspan id="ca-q1">2000 万</tspan> × <tspan id="ca-q2">15%</tspan> − <tspan id="ca-q3">500 万</tspan> = <tspan id="ca-qm">?</tspan></text>
+        <text id="ca-da1" class="h" x="1820" y="860" font-size="32" fill="#e8e6df" text-anchor="end">= 300 万 − 500 万</text>
+        <text id="ca-da2" class="h" x="1820" y="925" font-size="32" font-weight="700" fill="#FC6255" text-anchor="end">= −200 万</text>
+        <text id="ca-da3" class="h" x="1820" y="990" font-size="30" fill="#F0B90B" text-anchor="end">每 1 美元收入 ≈ 1.67 美元激励</text>
       </g>
       
     </svg>
@@ -133,6 +136,15 @@ COUNT("#ca-sv", 400, 0, ts, 1.6);
 tl.to("#ca-bu", { attr: { width: 220 }, duration: 1.4, ease: "power2.inOut" }, ts + 0.6);
 tl.to("#ca-br", { attr: { width: 190 }, duration: 1.4, ease: "power2.inOut" }, ts + 0.8);
 IN("#ca-dyi", at(6, 0.82), 0.6);
+// L7 do-it-yourself answer
+tl.to("#ca-dyi", { attr: { y: 790 }, fill: "#e8e6df", duration: 0.6, ease: "power2.inOut" }, at(7, 0.03));
+tl.to("#ca-q1", { fill: "#F0B90B", duration: 0.3 }, at(7, 0.15));
+tl.to("#ca-q2", { fill: "#F0B90B", duration: 0.3 }, at(7, 0.3));
+tl.to("#ca-q3", { fill: "#F0B90B", duration: 0.3 }, at(7, 0.43));
+tl.to("#ca-qm", { fillOpacity: 0, duration: 0.3 }, at(7, 0.5));
+IN("#ca-da1", at(7, 0.52), 0.5, { x: 16 }, { x: 0 });
+IN("#ca-da2", at(7, 0.64), 0.5, { x: 16 }, { x: 0 });
+IN("#ca-da3", at(7, 0.74), 0.5);
 
 /*ENDANIM*/
 

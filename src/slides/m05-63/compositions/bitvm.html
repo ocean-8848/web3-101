@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 bitvm，id 前缀 bi- -->
-  <div id="root" data-composition-id="bitvm" data-duration="66.15" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="bitvm" data-duration="70.98" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="bi-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -149,9 +149,10 @@
           <g id="bi-clk" class="h">
             <circle cx="1320" cy="530" r="44" fill="none" stroke="#e8e6df" stroke-width="3"/>
             <path id="bi-hand" d="M1320 530 L1320 500" stroke="#e8e6df" stroke-width="3" stroke-linecap="round"/>
-            <text x="1320" y="620" font-size="30" fill="#e8e6df" text-anchor="middle">到期 / 解绑</text>
+            <text x="1320" y="620" font-size="30" fill="#e8e6df" text-anchor="middle">时间锁到期</text>
           </g>
-          <text id="bi-back" class="h" x="300" y="760" font-size="36" fill="#83C167">用自己的密钥取回，没人能拿走</text>
+          <text id="bi-back" class="h" x="300" y="760" font-size="36" fill="#83C167">到期后只用自己的密钥取回</text>
+          <text id="bi-cov" class="h" x="900" y="760" font-size="36" fill="#FF9F43">提前解绑：还需委员会联合签名</text>
           <text id="bi-f1" class="h" x="300" y="870" font-size="28" fill="#8a8f99">第一阶段最长约 64,000 区块 · 解绑等待 1,008 区块</text>
           <text id="bi-f2" class="h" x="300" y="920" font-size="28" fill="#8a8f99">2024-08-22 上线 · 初始上限 1,000 BTC</text>
           <line id="bi-tl" class="dr" pathLength="1" x1="300" y1="860" x2="1620" y2="860" stroke="#6b6f7a" stroke-width="3"/>
@@ -233,16 +234,17 @@ IN("#bi-c2x", at(4, 0.5), 0.2);
 IN("#bi-liq", at(4, 0.66), 0.5);
 // L5 Babylon
 OUT("#bi-pd", at(5, 0), 0.4);
-IN("#bi-bt", at(5, 0.04), 0.5);
+IN("#bi-bt", at(5, 0.02), 0.5);
 IN("#bi-lk", at(5, 0.14), 0.5);
 IN("#bi-bc, #bi-bct", at(5, 0.2), 0.5, { y: -120 }, { y: 0 });
-IN("#bi-key", at(5, 0.36), 0.5);
-IN("#bi-clk", at(5, 0.5), 0.5);
-tl.fromTo("#bi-hand", { rotation: 0, svgOrigin: "1320 530" }, { rotation: 360, svgOrigin: "1320 530", duration: 1.4, ease: "none", immediateRender: false }, at(5, 0.52));
-tl.to("#bi-bc, #bi-bct", { x: 920, duration: 0.8, ease: "power2.inOut" }, at(5, 0.68));
-IN("#bi-back", at(5, 0.7), 0.5);
-IN("#bi-f1", at(5, 0.72), 0.4);
-IN("#bi-f2", at(5, 0.76), 0.4);
+IN("#bi-clk", at(5, 0.34), 0.5);
+tl.fromTo("#bi-hand", { rotation: 0, svgOrigin: "1320 530" }, { rotation: 360, svgOrigin: "1320 530", duration: 1.4, ease: "none", immediateRender: false }, at(5, 0.36));
+IN("#bi-key", at(5, 0.44), 0.5);
+tl.to("#bi-bc, #bi-bct", { x: 920, duration: 0.8, ease: "power2.inOut" }, at(5, 0.5));
+IN("#bi-back", at(5, 0.53), 0.5);
+IN("#bi-cov", at(5, 0.62), 0.5, { x: 20 }, { x: 0 });
+IN("#bi-f1", at(5, 0.76), 0.4);
+IN("#bi-f2", at(5, 0.84), 0.4);
 // L6 timeline
 OUT("#bi-f1, #bi-f2", at(6, 0.12), 0.4);
 DRAW("#bi-tl", at(6, 0.2), 0.8);

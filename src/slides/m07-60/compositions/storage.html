@@ -62,6 +62,9 @@
           <rect x="920" y="300" width="120" height="120" rx="12" fill="#1d2a1a" stroke="#83C167" stroke-width="3.5"/>
           <rect id="st-core" x="952" y="332" width="56" height="56" rx="6" fill="#83C167"/>
         </g></g>
+        <g id="st-lk2" class="h" stroke="#83C167" stroke-width="3" fill="none"><path d="M1098 352 v-10 a14 14 0 0 1 28 0 v10"/><rect x="1090" y="352" width="44" height="32" rx="5" fill="#83C167" fill-opacity="0.25"/></g>
+        <g id="st-bio4" class="h" stroke="#83C167" stroke-width="3" fill="none" stroke-linecap="round"><path d="M1200 362 a30 30 0 0 1 60 0"/><path d="M1210 368 a20 20 0 0 1 40 0"/><path d="M1220 374 a10 10 0 0 1 20 0"/><path d="M1200 362 v14 M1260 362 v14"/></g>
+        <text id="st-bio4t" class="h" x="1284" y="378" font-size="28" fill="#83C167">面容 / 指纹</text>
         <g id="st-atk">
           <text id="st-atl0" class="h" x="420" y="345" font-size="28" fill="#FC6255">内核</text>
           <text id="st-atl1" class="h" x="420" y="405" font-size="28" fill="#FC6255">越狱脚本</text>
@@ -137,8 +140,11 @@ tl.set("#st-shield", { opacity: 1 }, at(4, 0.7)); DRAW("#st-shield", at(4, 0.7),
 tl.to("#st-atk", { x: -40, duration: 0.4, ease: "back.out(2)" }, at(4, 0.72));
 tl.to("#st-atk", { opacity: 0.35, duration: 0.4 }, at(4, 0.76));
 OUT("#st-term", at(4, 0.5), 0.4);
+IN("#st-lk2", at(4, 0.33), 0.4, { y: 12 }, { y: 0 });
+IN("#st-bio4", at(4, 0.83), 0.4, { y: 12 }, { y: 0 });
+IN("#st-bio4t", at(4, 0.9), 0.4);
 // L5 芯片内生成 P-256、包装密钥、指纹触发签名
-OUT("#st-atk, #st-shield", at(5, 0.0), 0.4);
+OUT("#st-atk, #st-shield, #st-lk2, #st-bio4, #st-bio4t", at(5, 0.0), 0.4);
 OUT("#st-core", at(5, 0.06), 0.3);
 IN("#st-pkey", at(5, 0.1), 0.5, { scale: 0.5, svgOrigin: "980 365" }, { scale: 1, svgOrigin: "980 365" });
 IN("#st-wk", at(5, 0.28), 0.5, { x: -20 }, { x: 0 });

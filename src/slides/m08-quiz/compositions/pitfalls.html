@@ -1,0 +1,303 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 pitfalls，id 前缀 pi- -->
+  <div id="root" data-composition-id="pitfalls" data-duration="77.4" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="pi-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="pi-arrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="pi-arry" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+        <marker id="pi-arrn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a8f99" /></marker>
+      </defs>
+      <g id="pi-all">
+        <g id="pi-cards">
+          <text id="pi-head" class="h" x="70" y="172" font-size="48" font-weight="700" fill="#e8e6df">三个常见误区</text>
+          <!-- 卡 1：偏离 1 就能套利 -->
+          <g id="pi-c1" class="h">
+            <rect id="pi-c1b" x="70" y="240" width="560" height="660" rx="18" fill="#161a22" stroke="#FC6255" stroke-width="3" />
+            <text x="100" y="305" font-size="36" font-weight="700" fill="#e8e6df">偏离 1 就能套利</text>
+            <line x1="100" y1="335" x2="600" y2="335" stroke="#2a2f3a" stroke-width="2" />
+          </g>
+          <text id="pi-sum" class="h" x="110" y="400" font-size="30" fill="#F0B90B">价格之和 <tspan class="mono">0.99</tspan>，价差 <tspan class="mono">0.01</tspan></text>
+          <rect id="pi-gap" class="h" x="110" y="425" width="90" height="36" rx="4" fill="#F0B90B" />
+          <rect id="pi-fee" class="h" x="110" y="425" width="0" height="36" rx="4" fill="#FF9F43" fill-opacity="0.85" />
+          <text id="pi-feel" class="h" x="110" y="505" font-size="30" fill="#FF9F43">手续费 · Gas · 滑点</text>
+          <g id="pi-plat" class="h">
+            <rect x="110" y="560" width="160" height="60" rx="10" fill="none" stroke="#58C4DD" stroke-width="3" />
+            <text x="190" y="600" font-size="28" fill="#58C4DD" text-anchor="middle">平台 A</text>
+            <rect x="430" y="560" width="160" height="60" rx="10" fill="none" stroke="#58C4DD" stroke-width="3" />
+            <text x="510" y="600" font-size="28" fill="#58C4DD" text-anchor="middle">平台 B</text>
+          </g>
+          <line id="pi-br1" class="dr" pathLength="1" x1="272" y1="590" x2="335" y2="590" stroke="#FC6255" stroke-width="5" stroke-linecap="round" />
+          <line id="pi-br2" class="dr" pathLength="1" x1="428" y1="590" x2="365" y2="590" stroke="#FC6255" stroke-width="5" stroke-linecap="round" />
+          <text id="pi-brl" class="h" x="350" y="672" font-size="28" fill="#FC6255" text-anchor="middle">没有合并通道</text>
+          <g id="pi-tag" class="h">
+            <rect x="110" y="765" width="140" height="60" rx="10" fill="#F0B90B" fill-opacity="0.15" stroke="#F0B90B" stroke-width="3" />
+            <text class="mono" x="180" y="806" font-size="32" fill="#F0B90B" text-anchor="middle">0.90</text>
+          </g>
+          <text id="pi-tagl" class="h" x="270" y="806" font-size="32" fill="#e8e6df"><tspan fill="#FC6255">≠</tspan> 一定发生</text>
+
+          <!-- 卡 2：上链 = 完全去信任 -->
+          <g id="pi-c2" class="h">
+            <rect id="pi-c2b" x="680" y="240" width="560" height="660" rx="18" fill="#161a22" stroke="#FC6255" stroke-width="3" />
+            <text x="710" y="305" font-size="36" font-weight="700" fill="#e8e6df">上链 = 完全去信任</text>
+            <line x1="710" y1="335" x2="1210" y2="335" stroke="#2a2f3a" stroke-width="2" />
+          </g>
+          <g id="pi-ct" class="h">
+            <rect x="720" y="390" width="220" height="110" rx="12" fill="none" stroke="#58C4DD" stroke-width="3" />
+            <text x="830" y="438" font-size="32" fill="#58C4DD" text-anchor="middle">合约</text>
+            <text x="830" y="482" font-size="28" fill="#F0B90B" text-anchor="middle">锁着资金</text>
+          </g>
+          <g id="pi-d0" class="h"><line x1="942" y1="400" x2="972" y2="400" stroke="#FF9F43" stroke-width="3" /><circle cx="980" cy="400" r="8" fill="#FF9F43" /><text x="998" y="410" font-size="28" fill="#FF9F43">预言机</text></g>
+          <g id="pi-d1" class="h"><line x1="942" y1="445" x2="972" y2="445" stroke="#FF9F43" stroke-width="3" /><circle cx="980" cy="445" r="8" fill="#FF9F43" /><text x="998" y="455" font-size="28" fill="#FF9F43">链下撮合</text></g>
+          <g id="pi-d2" class="h"><line x1="942" y1="490" x2="972" y2="490" stroke="#FF9F43" stroke-width="3" /><circle cx="980" cy="490" r="8" fill="#FF9F43" /><text x="998" y="500" font-size="28" fill="#FF9F43">验证者/管理员</text></g>
+          <g id="pi-m" class="h">
+            <rect x="720" y="600" width="180" height="70" rx="12" fill="none" stroke="#8a8f99" stroke-width="3" />
+            <text x="810" y="646" font-size="30" fill="#e8e6df" text-anchor="middle">已撮合</text>
+          </g>
+          <path id="pi-fw" class="dr h" pathLength="1" d="M904 635 L1014 635" fill="none" stroke="#8a8f99" stroke-width="4" marker-end="url(#pi-arrn)" />
+          <g id="pi-cf" class="h">
+            <rect x="1020" y="600" width="180" height="70" rx="12" fill="none" stroke="#83C167" stroke-width="3" />
+            <text x="1110" y="646" font-size="30" fill="#83C167" text-anchor="middle">已确认</text>
+          </g>
+          <path id="pi-rb" class="dr h" pathLength="1" d="M1110 676 Q960 760 816 680" fill="none" stroke="#FC6255" stroke-width="4" marker-end="url(#pi-arrr)" />
+          <text id="pi-rbl" class="h" x="960" y="800" font-size="28" fill="#FC6255" text-anchor="middle">链上可能回滚</text>
+          <text id="pi-neq" class="h" x="960" y="862" font-size="30" fill="#e8e6df" text-anchor="middle">已撮合 <tspan fill="#FC6255">≠</tspan> 已确认</text>
+
+          <!-- 卡 3：平台是庄家、杠杆越高越赚 -->
+          <g id="pi-c3" class="h">
+            <rect id="pi-c3b" x="1290" y="240" width="560" height="660" rx="18" fill="#161a22" stroke="#FC6255" stroke-width="3" />
+            <text x="1320" y="305" font-size="36" font-weight="700" fill="#e8e6df">平台是庄家、杠杆越高越赚</text>
+            <line x1="1320" y1="335" x2="1820" y2="335" stroke="#2a2f3a" stroke-width="2" />
+          </g>
+          <g id="pi-r1" class="h">
+            <text x="1330" y="395" font-size="28" fill="#8a8f99">交易所模式</text>
+            <rect x="1330" y="415" width="120" height="55" rx="10" fill="none" stroke="#8a8f99" stroke-width="3" />
+            <text x="1390" y="452" font-size="28" fill="#8a8f99" text-anchor="middle">输家</text>
+            <rect x="1690" y="415" width="120" height="55" rx="10" fill="none" stroke="#F0B90B" stroke-width="3" />
+            <text x="1750" y="452" font-size="28" fill="#F0B90B" text-anchor="middle">赢家</text>
+          </g>
+          <path id="pi-r1a" class="dr h" pathLength="1" d="M1454 442 L1684 442" fill="none" stroke="#F0B90B" stroke-width="4" marker-end="url(#pi-arry)" />
+          <circle id="pi-coin1" class="h" cx="1475" cy="442" r="11" fill="#F0B90B" />
+          <g id="pi-r2" class="h">
+            <text x="1330" y="525" font-size="28" fill="#8a8f99">资金池模式</text>
+            <text x="1585" y="525" font-size="28" fill="#B48EF0" text-anchor="middle">对手方 = LP</text>
+            <rect x="1330" y="545" width="120" height="55" rx="10" fill="none" stroke="#B48EF0" stroke-width="3" />
+            <text x="1390" y="582" font-size="28" fill="#B48EF0" text-anchor="middle">LP 池</text>
+            <rect x="1690" y="545" width="120" height="55" rx="10" fill="none" stroke="#F0B90B" stroke-width="3" />
+            <text x="1750" y="582" font-size="28" fill="#F0B90B" text-anchor="middle">赢家</text>
+          </g>
+          <path id="pi-r2a" class="dr h" pathLength="1" d="M1454 572 L1684 572" fill="none" stroke="#F0B90B" stroke-width="4" marker-end="url(#pi-arry)" />
+          <circle id="pi-coin2" class="h" cx="1475" cy="572" r="11" fill="#F0B90B" />
+          <g id="pi-lev" class="h">
+            <line x1="1440" y1="680" x2="1800" y2="680" stroke="#8a8f99" stroke-width="4" />
+            <text x="1330" y="690" font-size="28" fill="#8a8f99">开仓价</text>
+          </g>
+          <text id="pi-levl" class="h" x="1810" y="652" font-size="28" fill="#FF9F43" text-anchor="end">杠杆拉高</text>
+          <g id="pi-liq" class="h">
+            <line x1="1440" y1="790" x2="1800" y2="790" stroke="#FC6255" stroke-width="4" />
+            <text x="1330" y="800" font-size="28" fill="#FC6255">强平线</text>
+          </g>
+          <g id="pi-sc" class="h" stroke="#FC6255" stroke-width="3" fill="none">
+            <circle cx="1348" cy="848" r="9" /><circle cx="1348" cy="874" r="9" />
+            <line x1="1356" y1="852" x2="1396" y2="870" /><line x1="1356" y1="870" x2="1396" y2="852" />
+          </g>
+          <text id="pi-adl" class="h" x="1410" y="872" font-size="28" fill="#FC6255">ADL 减的是盈利仓位</text>
+          <rect id="pi-pf1" class="h" x="1680" y="849" width="60" height="24" rx="4" fill="#58C4DD" fill-opacity="0.6" />
+          <rect id="pi-pf2" class="h" x="1746" y="849" width="60" height="24" rx="4" fill="#58C4DD" fill-opacity="0.6" />
+        </g>
+
+        <!-- L4 回到开头 -->
+        <g id="pi-back">
+          <g id="pi-tk" class="h">
+            <rect x="200" y="300" width="560" height="260" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+            <text x="240" y="390" font-size="32" fill="#e8e6df">发生 → <tspan class="mono" fill="#F0B90B">1 USDC</tspan></text>
+            <text x="240" y="450" font-size="32" fill="#e8e6df">不发生 → <tspan class="mono" fill="#F0B90B">0</tspan></text>
+            <rect x="560" y="480" width="160" height="60" rx="10" fill="#F0B90B" fill-opacity="0.15" stroke="#F0B90B" stroke-width="3" />
+            <text class="mono" x="640" y="522" font-size="36" fill="#F0B90B" text-anchor="middle">0.62</text>
+          </g>
+          <g id="pi-lk" class="h">
+            <rect x="200" y="620" width="320" height="80" rx="12" fill="#83C167" fill-opacity="0.1" stroke="#83C167" stroke-width="3" />
+            <rect x="222" y="652" width="30" height="26" rx="4" fill="none" stroke="#83C167" stroke-width="3" />
+            <path d="M228 652 v-8 a9 9 0 0 1 18 0 v8" fill="none" stroke="#83C167" stroke-width="3" />
+            <text x="272" y="672" font-size="32" fill="#83C167">锁着 <tspan class="mono">1 USDC</tspan></text>
+          </g>
+          <g id="pi-or" class="h">
+            <rect x="560" y="620" width="200" height="80" rx="12" fill="#161a22" stroke="#FF9F43" stroke-width="3" />
+            <text x="660" y="672" font-size="32" fill="#FF9F43" text-anchor="middle">预言机</text>
+          </g>
+          <g id="pi-ey" class="h">
+            <ellipse cx="606" cy="762" rx="26" ry="14" fill="none" stroke="#FF9F43" stroke-width="3" />
+            <circle cx="606" cy="762" r="7" fill="#FF9F43" />
+            <text x="646" y="772" font-size="28" fill="#FF9F43">有人监督</text>
+          </g>
+          <g id="pi-bar" class="h">
+            <rect x="1000" y="300" width="720" height="80" rx="12" fill="#F0B90B" fill-opacity="0.15" stroke="#F0B90B" stroke-width="3" />
+            <text x="1030" y="352" font-size="32" fill="#F0B90B">永续多单 · 名义价值 <tspan class="mono">10,000</tspan></text>
+          </g>
+          <g id="pi-g1" class="h">
+            <rect x="1000" y="430" width="340" height="60" rx="10" fill="none" stroke="#83C167" stroke-width="3" />
+            <text x="1070" y="472" font-size="32" fill="#e8e6df">标记价格</text>
+          </g>
+          <path id="pi-k1" class="dr" pathLength="1" d="M1022 460 l10 10 l20 -22" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          <g id="pi-g2" class="h">
+            <rect x="1000" y="510" width="340" height="60" rx="10" fill="none" stroke="#83C167" stroke-width="3" />
+            <text x="1070" y="552" font-size="32" fill="#e8e6df">资金费</text>
+          </g>
+          <path id="pi-k2" class="dr" pathLength="1" d="M1022 540 l10 10 l20 -22" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          <g id="pi-g3" class="h">
+            <rect x="1000" y="590" width="340" height="60" rx="10" fill="none" stroke="#83C167" stroke-width="3" />
+            <text x="1070" y="632" font-size="32" fill="#e8e6df">强平机制</text>
+          </g>
+          <path id="pi-k3" class="dr" pathLength="1" d="M1022 620 l10 10 l20 -22" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          <text id="pi-floor" class="h" x="1000" y="740" font-size="32" fill="#83C167">亏损以保证金为限（主流平台）</text>
+        </g>
+
+        <!-- L5 项目方底线 -->
+        <g id="pi-l5">
+          <text id="pi-l5t" class="h" x="960" y="320" font-size="40" font-weight="700" fill="#e8e6df" text-anchor="middle">项目方还要记住</text>
+          <g id="pi-cdf" class="h">
+            <rect x="300" y="380" width="560" height="320" rx="18" fill="#161a22" stroke="#B48EF0" stroke-width="3" />
+            <text x="580" y="455" font-size="30" fill="#B48EF0" text-anchor="middle">做市协议</text>
+            <text x="580" y="535" font-size="40" fill="#e8e6df" text-anchor="middle">借币 + 看涨期权</text>
+          </g>
+          <g id="pi-cdb" class="h">
+            <rect x="300" y="380" width="560" height="320" rx="18" fill="#161a22" stroke="#FC6255" stroke-width="3" />
+            <text x="580" y="490" font-size="44" font-weight="700" fill="#FC6255" text-anchor="middle">隐性成本</text>
+            <text x="580" y="560" font-size="28" fill="#8a8f99" text-anchor="middle">免费借币 = 送出一张看涨期权</text>
+            <text x="580" y="625" font-size="28" fill="#F0B90B" text-anchor="middle">涨过行权价时，代价 ≈</text>
+            <text class="mono" x="580" y="668" font-size="28" fill="#F0B90B" text-anchor="middle">借币量 × (到期价 − 行权价)</text>
+          </g>
+          <g id="pi-sf" class="h">
+            <rect x="1060" y="380" width="560" height="320" rx="18" fill="#161a22" stroke="#83C167" stroke-width="3" />
+            <rect x="1100" y="440" width="120" height="120" rx="10" fill="none" stroke="#83C167" stroke-width="4" />
+            <circle cx="1160" cy="500" r="24" fill="none" stroke="#83C167" stroke-width="4" />
+            <line x1="1160" y1="500" x2="1160" y2="482" stroke="#83C167" stroke-width="4" stroke-linecap="round" />
+            <text x="1250" y="515" font-size="36" fill="#83C167">项目方名下子账户</text>
+            <text x="1340" y="640" font-size="28" fill="#8a8f99" text-anchor="middle">资产放在自己名下</text>
+          </g>
+        </g>
+
+        <!-- L6 下一集 -->
+        <g id="pi-law" class="h">
+          <rect x="460" y="300" width="1000" height="70" rx="35" fill="none" stroke="#FF9F43" stroke-width="2.5" />
+          <text x="960" y="346" font-size="30" fill="#FF9F43" text-anchor="middle">预测市场与杠杆衍生品：很多地区受法律限制</text>
+        </g>
+        <g id="pi-next" class="h">
+          <text x="960" y="470" font-size="32" fill="#8a8f99" text-anchor="middle">下一集</text>
+          <text x="960" y="565" font-size="64" font-weight="700" fill="#e8e6df" text-anchor="middle">合规、风控与链上数据</text>
+          <line x1="760" y1="610" x2="1160" y2="610" stroke="#58C4DD" stroke-width="3" />
+        </g>
+      </g>
+      <rect id="pi-blk" x="0" y="0" width="1920" height="1080" fill="#000000" opacity="0" data-layout-ignore />
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const PULSE = (s, origin, t, k = 1.08) => tl.to(s, { scale: k, svgOrigin: origin, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.inOut" }, t);
+      const FOCUS = (k, t, t2) => {
+        tl.to(`#pi-c${k}b`, { strokeWidth: 6, duration: 0.3 }, t);
+        tl.to(`#pi-c${k}b`, { strokeWidth: 3, duration: 0.4 }, t2);
+      };
+
+      // L0 三张误区卡依次飞入
+      IN("#pi-head", at(0, 0.0), 0.5, { y: -15 }, { y: 0 });
+      IN("#pi-c1", at(0, 0.1), 0.5, { y: 40 }, { y: 0 });
+      IN("#pi-c2", at(0, 0.3), 0.5, { y: 40 }, { y: 0 });
+      IN("#pi-c3", at(0, 0.5), 0.5, { y: 40 }, { y: 0 });
+
+      // L1 卡 1：价差被费用吃掉；跨平台不能合并；0.90 不等于一定
+      FOCUS(1, at(1, 0.0), at(1, 1.0));
+      IN("#pi-sum", at(1, 0.03), 0.5);
+      IN("#pi-gap", at(1, 0.08), 0.4, { attr: { width: 0 } }, { attr: { width: 90 } });
+      IN("#pi-fee", at(1, 0.14), 0.2);
+      tl.fromTo("#pi-fee", { attr: { width: 0 } }, { attr: { width: 420 }, duration: 1.4, ease: "power2.out", immediateRender: false }, at(1, 0.14));
+      IN("#pi-feel", at(1, 0.22), 0.5);
+      IN("#pi-plat", at(1, 0.46), 0.5);
+      DRAW("#pi-br1", at(1, 0.52), 0.4);
+      DRAW("#pi-br2", at(1, 0.52), 0.4);
+      IN("#pi-brl", at(1, 0.6), 0.5);
+      IN("#pi-tag", at(1, 0.8), 0.4, { scale: 0.8, svgOrigin: "180 795" }, { scale: 1, svgOrigin: "180 795" });
+      IN("#pi-tagl", at(1, 0.86), 0.5);
+
+      // L2 卡 2：合约外接三个信任点；已撮合 → 已确认之间可能回滚
+      FOCUS(2, at(2, 0.0), at(2, 1.0));
+      IN("#pi-ct", at(2, 0.02), 0.5);
+      IN("#pi-d0", at(2, 0.12), 0.4, { x: -10 }, { x: 0 });
+      IN("#pi-d1", at(2, 0.2), 0.4, { x: -10 }, { x: 0 });
+      IN("#pi-d2", at(2, 0.3), 0.4, { x: -10 }, { x: 0 });
+      IN("#pi-m", at(2, 0.5), 0.4);
+      ARROW("#pi-fw", at(2, 0.55), 0.4);
+      IN("#pi-cf", at(2, 0.6), 0.4);
+      ARROW("#pi-rb", at(2, 0.7), 0.7);
+      IN("#pi-rbl", at(2, 0.74), 0.4);
+      tl.to("#pi-cf rect", { stroke: "#8a8f99", duration: 0.3 }, at(2, 0.76));
+      IN("#pi-neq", at(2, 0.86), 0.5);
+
+      // L3 卡 3：赢家的钱从哪来；杠杆拉高强平线逼近；ADL 剪掉盈利仓位
+      FOCUS(3, at(3, 0.0), at(3, 1.0));
+      IN("#pi-r1", at(3, 0.08), 0.5);
+      ARROW("#pi-r1a", at(3, 0.12), 0.5);
+      IN("#pi-coin1", at(3, 0.14), 0.2);
+      tl.to("#pi-coin1", { attr: { cx: 1665 }, duration: 1.2, ease: "power1.inOut" }, at(3, 0.15));
+      OUT("#pi-coin1", at(3, 0.15) + 1.2, 0.2);
+      IN("#pi-r2", at(3, 0.28), 0.5);
+      ARROW("#pi-r2a", at(3, 0.32), 0.5);
+      IN("#pi-coin2", at(3, 0.34), 0.2);
+      tl.to("#pi-coin2", { attr: { cx: 1665 }, duration: 1.2, ease: "power1.inOut" }, at(3, 0.35));
+      OUT("#pi-coin2", at(3, 0.35) + 1.2, 0.2);
+      IN("#pi-lev", at(3, 0.48), 0.4);
+      IN("#pi-liq", at(3, 0.5), 0.4);
+      IN("#pi-levl", at(3, 0.54), 0.4);
+      tl.to("#pi-liq", { y: -58, duration: 1.4, ease: "power2.inOut" }, at(3, 0.56));
+      IN("#pi-sc", at(3, 0.8), 0.4, { x: -15 }, { x: 0 });
+      IN("#pi-adl", at(3, 0.8), 0.4);
+      IN("#pi-pf1", at(3, 0.8), 0.3);
+      IN("#pi-pf2", at(3, 0.8), 0.3);
+      tl.to("#pi-pf2", { opacity: 0.15, x: 20, duration: 0.5, ease: "power2.in" }, at(3, 0.9));
+
+      // L4 卡片退去，回到开头：票卡 + 永续长条
+      OUT("#pi-cards", at(4, 0.0), 0.5);
+      IN("#pi-tk", at(4, 0.06), 0.6, { y: 20 }, { y: 0 });
+      IN("#pi-lk", at(4, 0.16), 0.5, { y: 15 }, { y: 0 });
+      IN("#pi-or", at(4, 0.3), 0.5);
+      IN("#pi-ey", at(4, 0.4), 0.5);
+      IN("#pi-bar", at(4, 0.5), 0.6, { x: 20 }, { x: 0 });
+      IN("#pi-g1", at(4, 0.6), 0.4); DRAW("#pi-k1", at(4, 0.62), 0.4);
+      IN("#pi-g2", at(4, 0.67), 0.4); DRAW("#pi-k2", at(4, 0.69), 0.4);
+      IN("#pi-g3", at(4, 0.74), 0.4); DRAW("#pi-k3", at(4, 0.76), 0.4);
+      IN("#pi-floor", at(4, 0.86), 0.5);
+
+      // L5 项目方底线：协议卡翻面露出隐性成本；子账户保险箱
+      OUT("#pi-back", at(5, 0.0), 0.4);
+      IN("#pi-l5t", at(5, 0.0), 0.5, { y: -10 }, { y: 0 });
+      IN("#pi-cdf", at(5, 0.06), 0.5, { y: 12 }, { y: 0 });
+      OUT("#pi-cdf", at(5, 0.32), 0.3);
+      IN("#pi-cdb", at(5, 0.34), 0.5, { y: 12 }, { y: 0 });
+      IN("#pi-sf", at(5, 0.6), 0.5, { x: 20 }, { x: 0 });
+
+      // L6 下一集
+      OUT("#pi-l5", at(6, 0.0), 0.4);
+      IN("#pi-law", at(6, 0.04), 0.6, { y: -10 }, { y: 0 });
+      IN("#pi-next", at(6, 0.5), 0.6, { y: 15 }, { y: 0 });
+
+      // 结尾淡到黑
+      tl.to("#pi-blk", { opacity: 1, duration: 0.8, ease: "power2.in" }, C.d - 0.9);
+      window.__timelines["pitfalls"] = tl;
+    })();
+  </script>
+</template>

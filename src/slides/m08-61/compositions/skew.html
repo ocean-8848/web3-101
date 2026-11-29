@@ -1,0 +1,156 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 skew，id 前缀 sk- -->
+  <div id="root" data-composition-id="skew" data-duration="57.15" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="sk-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="sk-mG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+        <marker id="sk-mB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+        <marker id="sk-mO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+        <marker id="sk-mP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker>
+        <marker id="sk-mR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="sk-mN" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="sk-mW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="sk-mY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a8f99" /></marker>
+      </defs>
+      <g id="sk-all">
+        <!-- 公式 -->
+        <text id="sk-fx" class="mono" x="490" y="296" font-size="56" font-weight="700" fill="#e8e6df"><tspan id="sk-f0" class="h" fill="#58C4DD">r</tspan><tspan id="sk-f1" class="h"> = </tspan><tspan id="sk-f2" class="h">s</tspan><tspan id="sk-f3" class="h"> - </tspan><tspan id="sk-f4" class="h" fill="#FF9F43">q</tspan><tspan id="sk-f5" class="h"> × </tspan><tspan id="sk-f6" class="h" fill="#8a8f99">γ</tspan><tspan id="sk-f7" class="h"> × </tspan><tspan id="sk-f8" class="h" fill="#58C4DD">σ²</tspan><tspan id="sk-f9" class="h"> × </tspan><tspan id="sk-f10" class="h" fill="#8a8f99">(T - t)</tspan></text>
+        <text id="sk-l0" class="h" x="507" y="350" font-size="28" fill="#58C4DD" text-anchor="middle">保留价</text>
+        <text id="sk-l2" class="h" x="641" y="392" font-size="28" fill="#e8e6df" text-anchor="middle">中间价</text>
+        <text id="sk-l4" class="h" x="776" y="350" font-size="28" fill="#FF9F43" text-anchor="middle">净库存</text>
+        <text id="sk-l6" class="h" x="910" y="392" font-size="28" fill="#8a8f99" text-anchor="middle">风险厌恶</text>
+        <text id="sk-l8" class="h" x="1028" y="350" font-size="28" fill="#58C4DD" text-anchor="middle">波动率平方</text>
+        <text id="sk-l10" class="h" x="1238" y="392" font-size="28" fill="#8a8f99" text-anchor="middle">剩余时间</text>
+        <!-- 价格轴 -->
+        <path id="sk-ax" class="dr" pathLength="1" d="M700 450 V990" stroke="#8a8f99" stroke-width="3" fill="none"/>
+        <path id="sk-mid" class="dr" pathLength="1" d="M380 700 H700" stroke="#e8e6df" stroke-width="3" fill="none"/>
+        <text id="sk-midl" class="h" x="360" y="710" font-size="30" fill="#e8e6df" text-anchor="end">中间价 <tspan class="mono">1.000</tspan></text>
+        <g id="sk-rg">
+          <line id="sk-res" class="h" x1="380" y1="700" x2="700" y2="700" stroke="#58C4DD" stroke-width="4" stroke-dasharray="16 10"/>
+          <text id="sk-resl" class="h" x="360" y="710" font-size="30" font-weight="700" fill="#58C4DD" text-anchor="end">保留价 r</text>
+        </g>
+        <!-- q 滑块 -->
+        <g id="sk-sl" class="h">
+          <text x="300" y="500" font-size="30" fill="#FF9F43" text-anchor="middle">净库存 <tspan class="mono">q</tspan></text>
+          <line x1="160" y1="550" x2="440" y2="550" stroke="#8a8f99" stroke-width="4" stroke-linecap="round"/>
+          <text class="mono" x="160" y="604" font-size="28" fill="#8a8f99" text-anchor="middle">0</text>
+          <text class="mono" x="440" y="604" font-size="28" fill="#FF9F43" text-anchor="middle">+</text>
+        </g>
+        <circle id="sk-knob" class="h" cx="160" cy="550" r="16" fill="#FF9F43"/>
+        <!-- 报价标签 -->
+        <g id="sk-ask" class="h">
+          <rect x="740" y="565" width="200" height="50" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
+          <text x="760" y="601" font-size="30" fill="#e8e6df">卖 <tspan id="sk-askv" class="mono" fill="#58C4DD">1.002</tspan></text>
+        </g>
+        <g id="sk-bid" class="h">
+          <rect x="740" y="785" width="200" height="50" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
+          <text x="760" y="821" font-size="30" fill="#e8e6df">买 <tspan id="sk-bidv" class="mono" fill="#58C4DD">0.998</tspan></text>
+        </g>
+        <path id="sk-br" class="dr" pathLength="1" d="M960 592 H980 V808 H960" stroke="#F0B90B" stroke-width="3" fill="none"/>
+        <text id="sk-brl" class="h" x="1000" y="711" font-size="30" fill="#F0B90B">价差 <tspan class="mono">0.004</tspan></text>
+        <path id="sk-dA" class="dr h" pathLength="1" d="M965 575 V632" stroke="#FF9F43" stroke-width="4" fill="none" marker-end="url(#sk-mO)"/>
+        <path id="sk-dB" class="dr h" pathLength="1" d="M965 795 V852" stroke="#FF9F43" stroke-width="4" fill="none" marker-end="url(#sk-mO)"/>
+        <!-- 算一算 -->
+        <text id="sk-ct" class="h" x="1250" y="470" font-size="34" font-weight="700" fill="#F0B90B">算一算<tspan font-size="30" font-weight="400" fill="#8a8f99">（示例）</tspan></text>
+        <text id="sk-c1" class="h mono" x="1250" y="540" font-size="34" fill="#8a8f99"><tspan fill="#FF9F43">q</tspan> × γ × σ²(T - t)</text>
+        <text id="sk-c2" class="h mono" x="1250" y="600" font-size="34" fill="#e8e6df">10 × 0.1 × 0.001 = <tspan id="sk-c2v" fill="#FF9F43" font-weight="700">0.001</tspan></text>
+        <!-- 库存罐 -->
+        <g id="sk-tk" class="h">
+          <text x="1520" y="680" font-size="30" fill="#e8e6df" text-anchor="middle">库存</text>
+          <rect x="1420" y="700" width="200" height="270" rx="12" fill="none" stroke="#8a8f99" stroke-width="3"/>
+          <line x1="1420" y1="835" x2="1620" y2="835" stroke="#e8e6df" stroke-width="2" stroke-dasharray="8 8"/>
+          <text x="1640" y="845" font-size="28" fill="#8a8f99">中性</text>
+        </g>
+        <rect id="sk-wt" class="h" x="1426" y="726" width="188" height="238" rx="8" fill="#FF9F43" fill-opacity="0.55"/>
+
+      </g>
+      <!-- 术语卡 -->
+      <g id="sk-term" class="h">
+        <rect x="70" y="56" width="630" height="132" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">保留价偏斜 <tspan font-size="28" font-weight="400" fill="#8a8f99">Reservation Price Skew</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">货偏多时，报价整体往下偏</text>
+      </g>
+
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const PULSE = (s, t, o = 0.4) => tl.to(s, { opacity: o, duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const TXT = (sel, a, b, t) => { const el = document.querySelector(sel), o = { v: 0 }; tl.fromTo(o, { v: 0 }, { v: 1, duration: 0.02, immediateRender: false, onUpdate: () => { el.textContent = o.v >= 0.5 ? b : a; } }, t); };
+      const MV = (s, props, t, d = 0.8, ease = "power2.inOut") => tl.to(s, { ...props, duration: d, ease }, t);
+      // L0 价格轴 + 中间价
+      DRAW("#sk-ax", at(0, 0.05), 0.8);
+      DRAW("#sk-mid", at(0, 0.45), 0.6); IN("#sk-midl", at(0, 0.6), 0.4);
+      // L1 术语卡 + 保留价虚线（与中间价重合）
+      IN("#sk-term", at(1, 0.05), 0.5);
+      IN("#sk-res", at(1, 0.5), 0.6); PULSE("#sk-res", at(1, 0.8), 0.3);
+      // L2 公式逐个点亮
+      const FS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      FS.forEach((k, i) => IN(`#sk-f${k}`, at(2, 0.02 + i * 0.065), 0.3));
+      [0, 2, 4, 6, 8, 10].forEach(k => IN(`#sk-l${k}`, at(2, 0.02 + k * 0.065) + 0.2, 0.4));
+      // L3 q 往正推 → 虚线下移；四个因素依次放大
+      IN("#sk-sl, #sk-knob", at(3, 0.0), 0.4);
+      MV("#sk-knob", { attr: { cx: 360 } }, at(3, 0.06), 1.0);
+      MV("#sk-rg", { y: 60 }, at(3, 0.06), 1.0);
+      IN("#sk-resl", at(3, 0.18), 0.4);
+      [4, 6, 8, 10].forEach((k, i) => {
+        const t = at(3, 0.36 + i * 0.15);
+        PULSE(`#sk-f${k}`, t, 0.3);
+        MV("#sk-rg", { y: 60 + (i + 1) * 30 }, t, 0.6);
+      });
+      // L4 复位，示例报价
+      OUT("#sk-resl", at(4, 0.0), 0.3);
+      MV("#sk-rg", { y: 0 }, at(4, 0.04), 0.7);
+      OUT("#sk-sl, #sk-knob", at(4, 0.04), 0.4);
+      OUT("#sk-term", at(4, 0.0), 0.3);
+      IN("#sk-ct", at(4, 0.1), 0.5);
+      IN("#sk-ask", at(4, 0.35), 0.5, { x: -16 }, { x: 0 });
+      IN("#sk-bid", at(4, 0.5), 0.5, { x: -16 }, { x: 0 });
+      DRAW("#sk-br", at(4, 0.68), 0.6); IN("#sk-brl", at(4, 0.76), 0.4);
+      // L5 偏移计算
+      IN("#sk-c1", at(5, 0.05), 0.5);
+      PULSE("#sk-f4, #sk-f6, #sk-f8, #sk-f10", at(5, 0.2), 0.4);
+      IN("#sk-c2", at(5, 0.5), 0.5);
+      PULSE("#sk-c2v", at(5, 0.85), 0.3);
+      // L6 整体下移 + 库存回中
+      OUT("#sk-br, #sk-brl", at(6, 0.0), 0.3);
+      MV("#sk-rg", { y: 55 }, at(6, 0.05), 0.8);
+      ARROW("#sk-dA", at(6, 0.06), 0.5); ARROW("#sk-dB", at(6, 0.06), 0.5);
+      MV("#sk-ask, #sk-bid", { y: 55 }, at(6, 0.1), 0.8);
+      TXT("#sk-askv", "1.002", "1.001", at(6, 0.2)); TXT("#sk-bidv", "0.998", "0.997", at(6, 0.2));
+      IN("#sk-resl", at(6, 0.22), 0.4);
+      IN("#sk-tk", at(6, 0.4), 0.5);
+      IN("#sk-wt", at(6, 0.4), 0.5);
+      tl.to("#sk-wt", { attr: { y: 835, height: 129 }, fill: "#83C167", duration: 2.0, ease: "power2.inOut" }, at(6, 0.55));
+
+      tl.to("#sk-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#sk-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["skew"] = tl;
+    })();
+  </script>
+</template>

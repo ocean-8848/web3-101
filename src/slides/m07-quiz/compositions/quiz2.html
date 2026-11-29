@@ -73,9 +73,13 @@
         <g id="q2-panel">
           <g id="q2-inp" class="h">
             <rect x="1180" y="380" width="660" height="90" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="3" />
-            <text class="mono" x="1210" y="438" font-size="36" fill="#F0B90B">0.015</text>
+            <text id="q2-ch0" class="mono" x="1210.0" y="438" font-size="36" fill="#F0B90B">0</text>
+            <text id="q2-ch1" class="mono" x="1231.6" y="438" font-size="36" fill="#F0B90B">.</text>
+            <text id="q2-ch2" class="mono" x="1253.2" y="438" font-size="36" fill="#F0B90B">0</text>
+            <text id="q2-ch3" class="mono" x="1274.8" y="438" font-size="36" fill="#F0B90B">1</text>
+            <text id="q2-ch4" class="mono" x="1296.4" y="438" font-size="36" fill="#F0B90B">5</text>
             <text x="1810" y="436" font-size="30" fill="#e8e6df" text-anchor="end">WBTC</text>
-            <text x="1180" y="522" font-size="28" fill="#F0B90B">WBTC · 8 位小数</text>
+            <text id="q2-dl" x="1180" y="522" font-size="28" fill="#F0B90B">WBTC · 8 位小数</text>
           </g>
           <g id="q2-tok" class="h">
             <g id="q2-t1"><rect x="1180" y="380" width="210" height="90" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="3" />
@@ -143,7 +147,8 @@
       };
 
       IN("#q2-inp", at(0, 0.4), 0.6, { y: 20 }, { y: 0 });
-      tl.to("#q2-inp", { y: -8, duration: 0.3, yoyo: true, repeat: 1 }, at(0, 0.75));
+      for (let k = 0; k < 5; k++) tl.fromTo("#q2-ch" + k, { opacity: 0 }, { opacity: 1, duration: 0.08 }, at(0, 0.5) + k * 0.3);
+      tl.fromTo("#q2-dl", { opacity: 0 }, { opacity: 1, duration: 0.4 }, at(0, 0.8));
       SHOW("A", at(1, 0.0)); SHOW("B", at(1, 0.5)); SHOW("C", at(1, 0.65)); SHOW("D", at(1, 0.82));
       IN("#q2-board", at(1, 0.3), 0.6);
       // L3 揭晓：小数点右跳 8 格

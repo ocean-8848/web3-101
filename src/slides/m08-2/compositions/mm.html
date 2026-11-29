@@ -1,0 +1,227 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 mm，id 前缀 mm- -->
+  <div id="root" data-composition-id="mm" data-duration="93.47" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mm-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="mm-all">
+        <g id="mm-top">
+        <g id="mm-icon" class="h">
+          <circle cx="960" cy="300" r="56" fill="#161a22" stroke="#B48EF0" stroke-width="3.5"/>
+          <text x="960" y="311" font-size="28" font-weight="700" fill="#B48EF0" text-anchor="middle">做市商</text>
+        </g>
+        <path id="mm-armL" class="dr" pathLength="1" d="M902 300 H 624" stroke="#B48EF0" stroke-width="3" fill="none"/>
+        <path id="mm-armR" class="dr" pathLength="1" d="M1018 300 H 1296" stroke="#B48EF0" stroke-width="3" fill="none"/>
+        <g id="mm-bido"><g id="mm-bid" class="h">
+          <rect x="360" y="260" width="260" height="80" rx="12" fill="#161a22" stroke="#83C167" stroke-width="3"/>
+          <text id="mm-bidt" x="490" y="312" font-size="32" fill="#83C167" text-anchor="middle">买单</text>
+          <text id="mm-bidv" x="490" y="312" font-size="32" fill="#83C167" text-anchor="middle" opacity="0">买 0.57</text>
+        </g></g>
+        <g id="mm-asko"><g id="mm-ask" class="h">
+          <rect x="1300" y="260" width="260" height="80" rx="12" fill="#161a22" stroke="#FC6255" stroke-width="3"/>
+          <text id="mm-askt" x="1430" y="312" font-size="32" fill="#FC6255" text-anchor="middle">卖单</text>
+          <text id="mm-askv" x="1430" y="312" font-size="32" fill="#FC6255" text-anchor="middle" opacity="0">卖 0.61</text>
+        </g></g>
+        <text id="mm-spr" class="h" x="960" y="214" font-size="32" font-weight="700" fill="#F0B90B" text-anchor="middle">← 价差 →</text>
+        <path id="mm-dnL" class="dr h" pathLength="1" d="M320 250 V 350" stroke="#FF9F43" stroke-width="5" fill="none" marker-end="url(#mm-arr)"/>
+        <path id="mm-dnR" class="dr h" pathLength="1" d="M1600 250 V 350" stroke="#FF9F43" stroke-width="5" fill="none" marker-end="url(#mm-arr)"/>
+        <path id="mm-upL" class="dr h" pathLength="1" d="M320 350 V 250" stroke="#FF9F43" stroke-width="5" fill="none" marker-end="url(#mm-arr)"/>
+        <path id="mm-upR" class="dr h" pathLength="1" d="M1600 350 V 250" stroke="#FF9F43" stroke-width="5" fill="none" marker-end="url(#mm-arr)"/>
+        <rect id="mm-card" class="h" x="300" y="420" width="1320" height="140" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
+        <text id="mm-f1" class="h mono" x="340" y="477" font-size="36" fill="#e8e6df">bid = <tspan class="mm-ps">p*</tspan> − <tspan class="mm-ss">s</tspan></text>
+        <text id="mm-f2" class="h mono" x="340" y="537" font-size="36" fill="#e8e6df">ask = <tspan class="mm-ps">p*</tspan> + <tspan class="mm-ss">s</tspan></text>
+        <text id="mm-k1" class="h" x="611" y="477" font-size="36" fill="#FF9F43">− 偏移</text>
+        <text id="mm-k2" class="h" x="611" y="537" font-size="36" fill="#FF9F43">− 偏移</text>
+        <text id="mm-e1" class="h" x="860" y="475" font-size="28" fill="#58C4DD">p*：公允概率（模型 / 其他平台 / 中间价）</text>
+        <text id="mm-e2" class="h" x="860" y="535" font-size="28" fill="#58C4DD">s：半价差，风险越大、流动性越差越大</text>
+        <text id="mm-g1" class="h" x="300" y="652" font-size="34" fill="#e8e6df"><tspan fill="#FF9F43">偏移</tspan> = 5 × 0.002 = 0.01</text>
+        <text id="mm-g2" class="h mono" x="300" y="722" font-size="34" fill="#e8e6df">YES bid = 0.60 − 0.02 − 0.01 = <tspan fill="#83C167">0.57</tspan></text>
+        <text id="mm-g3" class="h mono" x="300" y="792" font-size="34" fill="#e8e6df">YES ask = 0.60 + 0.02 − 0.01 = <tspan fill="#FC6255">0.61</tspan></text>
+        <text id="mm-g4" class="h mono" x="300" y="862" font-size="34" fill="#9CDCFE">NO  ask = 1 − 0.57 = 0.43</text>
+        <text id="mm-g5" class="h mono" x="300" y="932" font-size="34" fill="#9CDCFE">NO  bid = 1 − 0.61 = 0.39</text>
+        <text id="mm-rule" class="h" x="300" y="1006" font-size="30" font-weight="700" fill="#FF9F43">只维护一边：NO 卖 = 1 − YES 买</text>
+        <text id="mm-it" class="h" x="1600" y="622" font-size="28" fill="#8a8f99" text-anchor="middle">YES 库存</text>
+        <rect id="mm-ib" class="h" x="1560" y="640" width="80" height="300" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="2"/>
+        <line id="mm-iz" class="h" x1="1548" y1="790" x2="1652" y2="790" stroke="#e8e6df" stroke-width="2"/>
+        <rect id="mm-il" x="1566" y="660" width="68" height="130" fill="#83C167" opacity="0"/>
+        <rect id="mm-is" x="1566" y="790" width="68" height="104" fill="#FF9F43" opacity="0"/>
+        <text id="mm-ilt" class="h" x="1600" y="990" font-size="28" fill="#83C167" text-anchor="middle">净多头 5000</text>
+        <text id="mm-ist" class="h" x="1600" y="990" font-size="28" fill="#FF9F43" text-anchor="middle">净空头 4000</text>
+        </g>
+        <g id="mm-ring">
+        <g id="mm-sig" class="h"><rect x="885" y="218" width="150" height="64" rx="32" fill="#161a22" stroke="#8a8f99" stroke-width="3"/><text x="960" y="261" font-size="30" fill="#e8e6df" text-anchor="middle">信号</text></g>
+        <path id="mm-sa" class="dr h" pathLength="1" d="M960 286 V 350" stroke="#8a8f99" stroke-width="4" fill="none" marker-end="url(#mm-arr)"/>
+        <g id="mm-n0" class="h"><rect id="mm-nr0" x="885" y="358" width="150" height="64" rx="32" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="960" y="401" font-size="30" fill="#e8e6df" text-anchor="middle">报价</text></g>
+        <g id="mm-n1" class="h"><rect id="mm-nr1" x="1115" y="588" width="150" height="64" rx="32" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="1190" y="631" font-size="30" fill="#e8e6df" text-anchor="middle">风控</text></g>
+        <g id="mm-n2" class="h"><rect id="mm-nr2" x="885" y="818" width="150" height="64" rx="32" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="960" y="861" font-size="30" fill="#e8e6df" text-anchor="middle">成交</text></g>
+        <g id="mm-n3" class="h"><rect id="mm-nr3" x="655" y="588" width="150" height="64" rx="32" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="730" y="631" font-size="30" fill="#e8e6df" text-anchor="middle">库存</text></g>
+        <path id="mm-c0" class="dr h" pathLength="1" d="M1053.5 409.9 A 230 230 0 0 1 1170.1 526.5" stroke="#58C4DD" stroke-width="4" fill="none" marker-end="url(#mm-arr)"/>
+        <path id="mm-c1" class="dr h" pathLength="1" d="M1170.1 713.5 A 230 230 0 0 1 1053.5 830.1" stroke="#58C4DD" stroke-width="4" fill="none" marker-end="url(#mm-arr)"/>
+        <path id="mm-c2" class="dr h" pathLength="1" d="M866.5 830.1 A 230 230 0 0 1 749.9 713.5" stroke="#58C4DD" stroke-width="4" fill="none" marker-end="url(#mm-arr)"/>
+        <path id="mm-c3" class="dr h" pathLength="1" d="M749.9 526.5 A 230 230 0 0 1 866.5 409.9" stroke="#58C4DD" stroke-width="4" fill="none" marker-end="url(#mm-arr)"/>
+        <text id="mm-xh" class="h" x="1570" y="468" font-size="32" font-weight="700" fill="#FC6255" text-anchor="middle">撤单</text>
+        <g id="mm-x0" class="h"><rect x="1420" y="500" width="300" height="56" rx="28" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text x="1570" y="538" font-size="28" fill="#FC6255" text-anchor="middle">重大新闻</text></g>
+        <g id="mm-x1" class="h"><rect x="1420" y="580" width="300" height="56" rx="28" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text x="1570" y="618" font-size="28" fill="#FC6255" text-anchor="middle">接近结算</text></g>
+        <g id="mm-x2" class="h"><rect x="1420" y="660" width="300" height="56" rx="28" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text x="1570" y="698" font-size="28" fill="#FC6255" text-anchor="middle">库存超限</text></g>
+        <text id="mm-xe0" class="h" x="1570" y="790" font-size="28" fill="#FF9F43" text-anchor="middle">结算前最后几分钟</text>
+        <text id="mm-xe1" class="h" x="1570" y="836" font-size="28" font-weight="700" fill="#FF9F43" text-anchor="middle">设自动撤单时间</text>
+        <path id="mm-xa" class="dr h" pathLength="1" d="M1410 608 H 1280" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#mm-arr)"/>
+        </g>
+        <g id="mm-adv">
+        <g id="mm-man" class="h">
+          <circle cx="520" cy="500" r="36" fill="none" stroke="#FC6255" stroke-width="4"/>
+          <path d="M460 620 Q 520 548 580 620" fill="none" stroke="#FC6255" stroke-width="4"/>
+          <path d="M600 420 L 576 470 L 598 470 L 574 524 L 630 458 L 606 458 L 628 420 Z" fill="#FF9F43"/>
+        </g>
+        <text id="mm-mant" class="h" x="520" y="680" font-size="28" fill="#FC6255" text-anchor="middle">掌握消息的人</text>
+        <g id="mm-old" class="h">
+          <rect id="mm-oldr" x="940" y="470" width="400" height="100" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="3"/>
+          <text x="1140" y="532" font-size="34" fill="#e8e6df" text-anchor="middle">旧报价 卖 0.61</text>
+        </g>
+        <path id="mm-eat" class="dr h" pathLength="1" d="M640 530 H 928" stroke="#FC6255" stroke-width="5" fill="none" marker-end="url(#mm-arr)"/>
+        <text id="mm-eatt" class="h" x="1140" y="630" font-size="30" fill="#FC6255" text-anchor="middle">被先吃掉</text>
+        <text id="mm-comp" class="h" x="960" y="800" font-size="40" font-weight="700" fill="#F0B90B" text-anchor="middle">价差 = 对这种风险的补偿</text>
+        <text id="mm-notfree" class="h" x="960" y="866" font-size="30" fill="#8a8f99" text-anchor="middle">不是白拿的收入</text>
+        </g>
+        <g id="mm-lm">
+        <text id="mm-obt" class="h" x="300" y="372" font-size="28" fill="#8a8f99">订单簿</text>
+        <rect id="mm-ob0" class="h" x="300" y="400" width="200" height="40" rx="6" fill="#8a8f99" opacity="0"/>
+        <rect id="mm-ob1" class="h" x="300" y="460" width="300" height="40" rx="6" fill="#8a8f99" opacity="0"/>
+        <rect id="mm-ob2" class="h" x="300" y="520" width="140" height="40" rx="6" fill="#8a8f99" opacity="0"/>
+        <rect id="mm-ob3" class="h" x="300" y="580" width="260" height="40" rx="6" fill="#8a8f99" opacity="0"/>
+        <rect id="mm-ob4" class="h" x="300" y="640" width="180" height="40" rx="6" fill="#8a8f99" opacity="0"/>
+        <path id="mm-lax" class="h" d="M800 740 V 380 M800 740 H 1600" stroke="#6b6f7a" stroke-width="2" fill="none"/>
+        <path id="mm-lc" class="dr" pathLength="1" d="M820 720 C 1100 715, 1100 405, 1580 400" stroke="#58C4DD" stroke-width="5" fill="none"/>
+        <g id="mm-fq" class="h"><rect x="1000" y="400" width="140" height="64" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="1070" y="443" font-size="30" fill="#58C4DD" text-anchor="middle">f(q)</text></g>
+        <text id="mm-lt" class="h" x="1200" y="830" font-size="38" font-weight="700" fill="#58C4DD" text-anchor="middle">LMSR：合约按公式报价</text>
+        <text id="mm-ln" class="h" x="1200" y="892" font-size="28" fill="#6b6f7a" text-anchor="middle">下一集专门讲</text>
+        </g>
+      </g>
+      <g id="mm-term" class="h">
+        <rect x="70" y="56" width="580" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">库存偏移 <tspan font-size="28" font-weight="400" fill="#8a8f99">Inventory Skew</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">按持仓方向整体移动报价</text>
+      </g>
+      <g id="mm-term2" class="h">
+        <rect x="70" y="56" width="600" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">逆向选择 <tspan font-size="28" font-weight="400" fill="#8a8f99">Adverse Selection</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">信息更多的人先与你成交</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      // L0
+      IN("#mm-icon", at(0, 0.05), 0.5, { scale: 0.6, svgOrigin: "960 300" }, { scale: 1, svgOrigin: "960 300" });
+      DRAW("#mm-armL", at(0, 0.25), 0.5); DRAW("#mm-armR", at(0, 0.25), 0.5);
+      IN("#mm-bid", at(0, 0.32), 0.4, { x: 20 }, { x: 0 }); IN("#mm-ask", at(0, 0.38), 0.4, { x: -20 }, { x: 0 });
+      IN("#mm-spr", at(0, 0.55), 0.4);
+      PULSE("#mm-icon", at(0, 0.85), "960 300", 1.08);
+      // L1
+      IN("#mm-card", at(1, 0.02), 0.4);
+      IN("#mm-f1", at(1, 0.06), 0.4); IN("#mm-f2", at(1, 0.1), 0.4);
+      tl.to(".mm-ps", { fill: "#58C4DD", duration: 0.3 }, at(1, 0.15));
+      IN("#mm-e1", at(1, 0.2), 0.4, { x: 12 }, { x: 0 });
+      tl.to(".mm-ps", { fill: "#e8e6df", duration: 0.3 }, at(1, 0.58));
+      tl.to(".mm-ss", { fill: "#58C4DD", duration: 0.3 }, at(1, 0.6));
+      IN("#mm-e2", at(1, 0.64), 0.4, { x: 12 }, { x: 0 });
+      // L2
+      IN("#mm-term", at(2, 0.0), 0.5);
+      IN("#mm-it", at(2, 0.08), 0.3); IN("#mm-ib", at(2, 0.08), 0.3); IN("#mm-iz", at(2, 0.08), 0.3);
+      tl.fromTo("#mm-il", { opacity: 1, attr: { y: 790, height: 0 } }, { opacity: 1, attr: { y: 660, height: 130 }, duration: 0.8, ease: "power2.out", immediateRender: false }, at(2, 0.14));
+      IN("#mm-ilt", at(2, 0.2), 0.3);
+      ARROW("#mm-dnL", at(2, 0.34), 0.5); ARROW("#mm-dnR", at(2, 0.34), 0.5);
+      tl.to("#mm-bido, #mm-asko", { y: 24, duration: 0.6, ease: "power2.inOut" }, at(2, 0.36));
+      tl.to(".mm-ps, .mm-ss", { fill: "#e8e6df", duration: 0.3 }, at(2, 0.55));
+      IN("#mm-k1", at(2, 0.62), 0.4, { x: 12 }, { x: 0 });
+      IN("#mm-k2", at(2, 0.8), 0.4, { x: 12 }, { x: 0 });
+      OUT("#mm-term", at(2, 0.92) + 0.2, 0.4);
+      // L3
+      IN("#mm-g1", at(3, 0.02), 0.4);
+      tl.to("#mm-ilt", { fill: "#F0B90B", duration: 0.3 }, at(3, 0.14));
+      tl.to("#mm-g1", { fill: "#F0B90B", duration: 0.3 }, at(3, 0.22));
+      IN("#mm-g2", at(3, 0.29), 0.4); IN("#mm-g3", at(3, 0.39), 0.4);
+      tl.to("#mm-bidt, #mm-askt", { opacity: 0, duration: 0.3 }, at(3, 0.42));
+      tl.to("#mm-bidv, #mm-askv", { opacity: 1, duration: 0.3 }, at(3, 0.44));
+      IN("#mm-g4", at(3, 0.52), 0.4); IN("#mm-g5", at(3, 0.6), 0.4);
+      IN("#mm-rule", at(3, 0.72), 0.4, { y: 10 }, { y: 0 });
+      tl.to("#mm-g4", { fill: "#FF9F43", duration: 0.3 }, at(3, 0.76));
+      tl.to("#mm-g2 tspan", { fill: "#FF9F43", duration: 0.3 }, at(3, 0.76));
+      tl.to("#mm-rule", { fill: "#F0B90B", duration: 0.3 }, at(3, 0.9));
+      // L4
+      tl.to("#mm-il", { attr: { y: 790, height: 0 }, duration: 0.5, ease: "power2.in" }, at(4, 0.1));
+      tl.fromTo("#mm-is", { opacity: 1, attr: { height: 0 } }, { opacity: 1, attr: { height: 104 }, duration: 0.6, ease: "power2.out", immediateRender: false }, at(4, 0.25));
+      OUT("#mm-ilt", at(4, 0.2), 0.3); IN("#mm-ist", at(4, 0.3), 0.3);
+      OUT("#mm-dnL, #mm-dnR", at(4, 0.4), 0.3);
+      ARROW("#mm-upL", at(4, 0.5), 0.5); ARROW("#mm-upR", at(4, 0.5), 0.5);
+      tl.to("#mm-bido, #mm-asko", { y: -24, duration: 0.7, ease: "power2.inOut" }, at(4, 0.52));
+      OUT("#mm-g2, #mm-g3, #mm-g4, #mm-g5, #mm-rule, #mm-bidv, #mm-askv", at(4, 0.55), 0.3);
+      tl.to("#mm-bidt, #mm-askt", { opacity: 1, duration: 0.3 }, at(4, 0.62));
+      // L5
+      OUT("#mm-top", at(5, 0) - 0.35, 0.3);
+      IN("#mm-sig", at(5, 0.02), 0.4); ARROW("#mm-sa", at(5, 0.04), 0.3);
+      for (let i = 0; i < 4; i++) { IN(`#mm-n${i}`, at(5, 0.07 + 0.07 * i), 0.35, { scale: 0.7, svgOrigin: ["960 390", "1190 620", "960 850", "730 620"][i] }, { scale: 1, svgOrigin: ["960 390", "1190 620", "960 850", "730 620"][i] }); ARROW(`#mm-c${i}`, at(5, 0.1 + 0.07 * i), 0.35); }
+      for (let i = 0; i < 4; i++) {
+        const t = at(5, 0.36) + 0.5 * i;
+        tl.to(`#mm-nr${i}`, { stroke: "#F0B90B", strokeWidth: 5, duration: 0.25 }, t);
+        tl.to(`#mm-nr${i}`, { stroke: "#58C4DD", strokeWidth: 3, duration: 0.25 }, t + 0.45);
+      }
+      IN("#mm-xh", at(5, 0.42), 0.3);
+      [0, 1, 2].forEach(k => IN(`#mm-x${k}`, at(5, 0.45 + 0.055 * k), 0.35, { x: 16 }, { x: 0 }));
+      ARROW("#mm-xa", at(5, 0.6), 0.4);
+      tl.to("#mm-nr0", { stroke: "#FC6255", duration: 0.3 }, at(5, 0.63));
+      PULSE("#mm-x1", at(5, 0.7), "1570 608", 1.08);
+      IN("#mm-xe0", at(5, 0.72), 0.4, { y: -8 }, { y: 0 });
+      IN("#mm-xe1", at(5, 0.85), 0.4, { y: -8 }, { y: 0 });
+      // L6
+      OUT("#mm-ring", at(6, 0) - 0.35, 0.3);
+      IN("#mm-term2", at(6, 0.0), 0.5);
+      IN("#mm-old", at(6, 0.1), 0.4);
+      IN("#mm-man", at(6, 0.2), 0.4, { x: -20 }, { x: 0 }); IN("#mm-mant", at(6, 0.24), 0.3);
+      ARROW("#mm-eat", at(6, 0.36), 0.4);
+      tl.to("#mm-oldr", { stroke: "#FC6255", duration: 0.3 }, at(6, 0.44));
+      IN("#mm-eatt", at(6, 0.46), 0.3);
+      IN("#mm-comp", at(6, 0.6), 0.5, { y: 12 }, { y: 0 });
+      IN("#mm-notfree", at(6, 0.8), 0.4);
+      OUT("#mm-term2", at(6, 0.9), 0.4);
+      // L7
+      OUT("#mm-adv", at(7, 0) - 0.35, 0.3);
+      IN("#mm-obt", at(7, 0.02), 0.3);
+      [0, 1, 2, 3, 4].forEach(k => IN(`#mm-ob${k}`, at(7, 0.04 + 0.03 * k), 0.3, { x: -14 }, { x: 0 }));
+      IN("#mm-lax", at(7, 0.25), 0.4);
+      DRAW("#mm-lc", at(7, 0.3), 1.0);
+      IN("#mm-fq", at(7, 0.42), 0.4);
+      IN("#mm-lt", at(7, 0.55), 0.4);
+      IN("#mm-ln", at(7, 0.8), 0.4);
+
+      tl.to("#mm-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#mm-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["mm"] = tl;
+    })();
+  </script>
+</template>

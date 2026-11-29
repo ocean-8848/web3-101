@@ -79,7 +79,8 @@ flowchart LR
     MS["多签仲裁 Safe"]
   end
   UI -->|"签名订单"| API
-  UI -->|"split / merge / redeem / 撤单"| CT
+  UI -->|"split / merge / redeem"| CT
+  UI -->|"链上撤单 / setMinNonce"| EX
   API --> ME
   ME --> DB
   ME --> ST
@@ -155,9 +156,9 @@ ${tbl(['组件', '选型', '备选', '理由'], [
   ['抵押品', 'USDC（6 位小数）', 'DAI、USDT', '流动性最好；注意 Circle 可冻结地址'],
   ['份额', 'ERC-1155 条件代币（自写简化版）', 'Gnosis Conditional Tokens Framework', '学习目的自写；生产可直接用经审计的 CTF'],
   ['订单', 'EIP-712 签名限价单', '链上挂单', '挂撤单免 Gas，签名可在链上验证'],
-  ['撮合服务', 'TypeScript（Node.js 20）+ viem', 'Go', '与前端共享类型和 ABI；单市场单线程足够；对延迟要求极高时换 Go'],
+  ['撮合服务', 'TypeScript（Node.js 当前 Active LTS，截至 2026-11 为 Node.js 26；以 nodejs.org 为准）+ viem', 'Go', '与前端共享类型和 ABI；单市场单线程足够；对延迟要求极高时换 Go'],
   ['数据库', 'PostgreSQL 16', 'MySQL', 'NUMERIC 精度、事务、JSONB'],
-  ['前端', 'Next.js（App Router）+ wagmi v2 + viem', 'Vite + ethers', '生态最成熟，与 M03 技术栈一致'],
+  ['前端', 'Next.js（App Router）+ wagmi（v2 / v3 均可，新项目按官方最新版与迁移指南）+ viem', 'Vite + ethers', '生态最成熟，与 M03 技术栈一致'],
   ['仲裁', 'Safe 多签 2/3', 'UMA 乐观预言机', '简化实现；接口保持可替换']
 ])}
 
@@ -220,7 +221,7 @@ CREATE INDEX idx_fills_status ON fills (status, fill_id);
 ${tbl(['合约', '函数', '事件'], [
   ['ConditionalTokens', '<code>split(marketId, amount)</code> · <code>merge(marketId, amount)</code> · <code>redeem(marketId)</code> · <code>positionId(marketId, outcome)</code>', 'Split · Merge · PayoutReported · Redeemed'],
   ['MarketFactory', '<code>createMarket(question, rules, closeTime)</code>（仅 CREATOR 角色）', 'MarketCreated'],
-  ['Exchange', '<code>matchOrders(taker, takerSig, maker, makerSig, shares)</code>（仅运营方）· <code>cancel(order)</code> · <code>setMinNonce(n)</code>', 'OrderFilled · OrderCancelled'],
+  ['Exchange', '<code>matchOrders(marketId, taker, takerSig, maker, makerSig, shares)</code>（仅运营方；市场截止后拒绝成交）· <code>cancel(order)</code> · <code>setMinNonce(n)</code>', 'OrderFilled · OrderCancelled'],
   ['OptimisticResolver', '<code>propose(marketId, outcome)</code> · <code>dispute(marketId)</code> · <code>settle(marketId)</code> · <code>arbitrate(marketId, outcome)</code>（仅多签）', 'Proposed · Disputed · Settled']
 ])}
 <h3>7.2 REST 与 WebSocket</h3>
@@ -258,7 +259,7 @@ ${call('info', '<p>本篇是项目的下篇。架构图、数据模型和接口�
 ${art('一图看懂：四个合约、一个撮合服务、一个前端怎样分工', 660, 362, [
   S.zone(10, 24, 220, 300, { t: '链下与本地' }),
   S.zone(280, 24, 370, 300, { t: '链上合约（Solidity · L2）' }),
-  S.box(22, 52, 196, 66, { k: 'idle', t: 'script/Deploy.s.sol', s: '部署顺序：\nCT → Resolver → Factory', mono: 1, ts: 12 }),
+  S.box(22, 52, 196, 66, { k: 'idle', t: 'script/Deploy.s.sol', s: '部署顺序：CT → Exchange\n→ Resolver → Factory', mono: 1, ts: 12 }),
   S.box(22, 146, 196, 66, { k: 'info', t: 'web/ 前端（Next.js）', s: 'useBuy()：签名下单\n共享 eip712.ts' }),
   S.box(22, 240, 196, 66, { k: 'info', t: 'matcher/ 撮合服务', s: 'OrderBook.submit()\nsettle(fill)' }),
   S.arrow(120, 214, 120, 238, { k: 'plain' }),
@@ -275,7 +276,7 @@ ${art('一图看懂：四个合约、一个撮合服务、一个前端怎样分�
   ['flow', '前端签名订单发给撮合服务；撮合服务的结算器调用 Exchange.matchOrders；Exchange 再通过 ConditionalTokens 转移份额。'],
   ['key', 'ConditionalTokens 是唯一托管 USDC 的合约；Factory 和 Resolver 只能通过它登记市场、写入结算结果。'],
   ['risk', 'Exchange 的 matchOrders 只允许运营方调用，但每笔成交都必须带双方签名。'],
-  ['limit', '部署有先后依赖：先 ConditionalTokens，再 Resolver，最后 Factory 并调用 ct.setFactory。']
+  ['limit', '部署有先后依赖：先 ConditionalTokens，再 Exchange（构造需要 usdc、ct、operator、treasury 和平台费率），然后预算工厂地址、部署 Resolver，最后部署 Factory 并调用 ct.setFactory。']
 ], '代码结构：前端 web 签名订单交给撮合服务 matcher，撮合服务调用 Exchange 的 matchOrders；前端也可以直接调用 ConditionalTokens。MarketFactory 和 OptimisticResolver 通过 ConditionalTokens 登记市场和写入结算结果；部署脚本按顺序部署。', 'm08-50')}
 
 <h2>8. 核心代码</h2>
@@ -435,11 +436,17 @@ contract OptimisticResolver {
     }
 }
 `)}
-<p>说明：工厂和结算器互相引用。部署时先部署 ConditionalTokens，再用 <code>vm.computeCreateAddress</code> 预算工厂地址传给结算器构造函数，最后部署工厂并调用 <code>ct.setFactory</code>。生产版本应为每个状态变化发出事件，并给 require 加上错误信息。</p>
+<p>说明：工厂和结算器互相引用。部署顺序：先部署 ConditionalTokens，再部署 Exchange（构造需要 usdc、ct、operator、treasury 和平台费率，只依赖 CT），然后用 <code>vm.computeCreateAddress</code> 预算工厂地址传给结算器构造函数并部署 Resolver，最后部署工厂并调用 <code>ct.setFactory</code>。生产版本应为每个状态变化发出事件，并给 require 加上错误信息。</p>
 
 <h3>8.3 交易所：EIP-712 签名订单结算</h3>
 ${code('SOLIDITY', `
 // 导入：EIP712、SignatureChecker、SafeERC20、IERC1155、Math、ReentrancyGuard（均来自 OpenZeppelin v5）
+interface ICT is IERC1155 {
+    // 公共 getter 不返回结构体里的数组字段（payout）
+    function markets(bytes32 id) external view returns (address resolver, uint64 closeTime, bool resolved);
+    function positionId(bytes32 marketId, uint8 outcome) external pure returns (uint256);
+}
+
 contract Exchange is EIP712, ReentrancyGuard {
     using SafeERC20 for IERC20;
     struct Order {
@@ -448,21 +455,23 @@ contract Exchange is EIP712, ReentrancyGuard {
         uint256 price;   // 每份价格，1e6 = 1 USDC
         uint256 amount;  // 份额，1e6 = 1 份
         uint64 expiry; uint64 nonce;
-        uint16 feeBps;   // 作为 taker 时愿意支付的最高费率
+        uint16 feeBps;   // 作为 taker 时愿意支付的最高费率（上限）；实收按平台费率
     }
     bytes32 public constant ORDER_TYPEHASH = keccak256("Order(uint256 salt,address maker,uint256 tokenId,uint8 side,uint256 price,uint256 amount,uint64 expiry,uint64 nonce,uint16 feeBps)");
     uint256 public constant ONE = 1e6;
     IERC20 public immutable usdc;
-    IERC1155 public immutable ct;
+    ICT public immutable ct;
     address public immutable operator;   // 撮合服务的结算账户
     address public immutable treasury;
+    uint16 public immutable feeBps;      // 平台 taker 费率（实收），不超过订单签名的上限
     mapping(bytes32 => uint256) public filled;
     mapping(bytes32 => bool) public cancelled;
     mapping(address => uint64) public minNonce;
     event OrderFilled(bytes32 indexed takerHash, bytes32 indexed makerHash, uint256 price, uint256 shares);
 
-    constructor(IERC20 u, IERC1155 c, address op, address t) EIP712("BinaryExchange", "1") {
-        (usdc, ct, operator, treasury) = (u, c, op, t);
+    constructor(IERC20 u, ICT c, address op, address t, uint16 f) EIP712("BinaryExchange", "1") {
+        require(f <= 1000, "fee");
+        (usdc, ct, operator, treasury, feeBps) = (u, c, op, t, f);
     }
 
     function hashOrder(Order calldata o) public view returns (bytes32) {
@@ -477,9 +486,14 @@ contract Exchange is EIP712, ReentrancyGuard {
         require(o.price > 0 && o.price < ONE && o.side <= 1 && o.feeBps <= 1000, "bad order");
     }
 
-    function matchOrders(Order calldata taker, bytes calldata takerSig,
+    function matchOrders(bytes32 marketId, Order calldata taker, bytes calldata takerSig,
                          Order calldata maker, bytes calldata makerSig, uint256 shares) external nonReentrant {
         require(msg.sender == operator, "only operator");
+        require(shares > 0, "zero fill");                            // 防止空成交事件干扰对账
+        (, uint64 closeTime, ) = ct.markets(marketId);
+        require(block.timestamp < closeTime, "market closed");       // 截止后停止成交，防陈旧订单
+        require(taker.tokenId == ct.positionId(marketId, 0) || taker.tokenId == ct.positionId(marketId, 1), "wrong market");
+        require(feeBps <= taker.feeBps, "fee above taker cap");
         bytes32 ht = _check(taker, takerSig);
         bytes32 hm = _check(maker, makerSig);
         require(taker.tokenId == maker.tokenId && taker.side != maker.side, "mismatch");
@@ -491,7 +505,7 @@ contract Exchange is EIP712, ReentrancyGuard {
         filled[ht] += shares;                                        // 先记账（CEI）
         filled[hm] += shares;
         uint256 cost = Math.mulDiv(shares, maker.price, ONE, Math.Rounding.Ceil); // 按挂单价成交，买方向上取整
-        uint256 fee = cost * taker.feeBps / 10_000;                  // 只收 taker 手续费
+        uint256 fee = cost * feeBps / 10_000;                        // 只收 taker 手续费，按平台费率
         usdc.safeTransferFrom(buyer, seller, tb ? cost : cost - fee);
         if (fee > 0) usdc.safeTransferFrom(buyer, treasury, fee);
         ct.safeTransferFrom(seller, buyer, taker.tokenId, shares, ""); // 卖方需 setApprovalForAll
@@ -550,10 +564,10 @@ const pub = createPublicClient({ chain: baseSepolia, transport: http(process.env
 const op = privateKeyToAccount(process.env.OPERATOR_KEY as Hex);
 const wallet = createWalletClient({ account: op, chain: baseSepolia, transport: http(process.env.RPC_URL) });
 
-export async function settle(f: Fill): Promise<Hex> {
+export async function settle(marketId: Hex, f: Fill): Promise<Hex> {
   const { request } = await pub.simulateContract({ // 先模拟：余额或授权不足在这里报错，不浪费 Gas
     account: op, address: domain.verifyingContract, abi: exchangeAbi, functionName: 'matchOrders',
-    args: [f.taker.order, f.taker.sig, f.maker.order, f.maker.sig, f.shares],
+    args: [marketId, f.taker.order, f.taker.sig, f.maker.order, f.maker.sig, f.shares],
   });
   const hash = await wallet.writeContract(request);
   const rcpt = await pub.waitForTransactionReceipt({ hash });
@@ -564,6 +578,7 @@ export async function settle(f: Fill): Promise<Hex> {
 <p>撮合服务的关键流程：</p>
 ${steps([
   '<strong>入口校验</strong>：验签；检查 expiry、nonce ≥ minNonce；买单检查 USDC 余额与授权，卖单检查份额余额与 isApprovedForAll；扣减“链下冻结额度”，防止同一笔余额挂出多张超额订单。',
+  '<strong>截止即停</strong>：到市场 closeTime 立即停止撮合、下架该市场订单簿并拒收新单。截止后结果可能已明朗但仍在挑战期，残留的输方买单若被按旧价格成交就是“陈旧订单”风险；合约里 matchOrders 也检查 closeTime 兜底。',
   '<strong>先落库再确认</strong>：订单写入 orders 表（带 seq）成功后才进入内存订单簿；成交写入 fills 表（status = matched）成功后才推送给用户。进程重启时按 seq 从数据库重建订单簿。',
   '<strong>结算</strong>：结算器按 fill_id 顺序取 matched 记录，simulate → 发送 → 等回执，更新为 confirmed 或 failed。',
   '<strong>失败处理</strong>：simulate 失败时找出责任方（余额/授权不足的一方），把该订单标记为 invalid 并从订单簿移除；对手方订单恢复剩余数量重新挂单。',
@@ -573,20 +588,27 @@ ${steps([
 <h3>8.5 前端：签名下单（Next.js + wagmi）</h3>
 ${code('TYPESCRIPT', `
 'use client';
-import { useAccount, useSignTypedData } from 'wagmi';
+import { useAccount, useSignTypedData, usePublicClient } from 'wagmi';
 import { parseUnits } from 'viem';
 import { domain, types } from '@/lib/eip712';            // 与撮合服务共享同一份定义
+import { exchangeAbi } from '@/lib/abis';
 
-export function useBuy(tokenId: bigint) {
+export function useBuy(tokenId: bigint, closeTime: bigint) { // closeTime：市场截止时间（Unix 秒）
   const { address } = useAccount();
+  const client = usePublicClient();
   const { signTypedDataAsync } = useSignTypedData();
   return async (priceStr: string, sharesStr: string) => {
-    if (!address) throw new Error('请先连接钱包');
+    if (!address || !client) throw new Error('请先连接钱包');
+    const nonce = await client.readContract({           // 用当前 minNonce：用户 setMinNonce 后新单仍有效
+      address: domain.verifyingContract, abi: exchangeAbi, functionName: 'minNonce', args: [address],
+    });
+    const dayLater = BigInt(Math.floor(Date.now() / 1000) + 86400);
+    const expiry = dayLater < closeTime ? dayLater : closeTime; // 过期不晚于市场截止
     const order = {
       salt: BigInt(Date.now()), maker: address, tokenId, side: 0,
       price: parseUnits(priceStr, 6),                     // 0.62 → 620000
       amount: parseUnits(sharesStr, 6),                   // 50 → 50000000
-      expiry: BigInt(Math.floor(Date.now() / 1000) + 86400), nonce: 0n, feeBps: 20,
+      expiry, nonce, feeBps: 20,                           // feeBps：愿付上限，不低于平台费率
     } as const;
     const signature = await signTypedDataAsync({ domain, types, primaryType: 'Order', message: order });
     const res = await fetch('/api/v1/orders', {
@@ -610,9 +632,9 @@ ${call('warn', `<p>前端必须把 EIP-712 签名的每个字段翻译成人话�
 <h2>9. 测试策略</h2>
 ${tbl(['层级', '工具', '用例（示例）'], [
   ['合约单元', 'Foundry', 'split 余额正确；merge 余额不足回滚；未结算 redeem 回滚；三种赔付；非 resolver 上报回滚'],
-  ['交易所单元', 'Foundry', '坏签名、过期、低 nonce、已撤单、超额、不交叉均回滚；部分成交；手续费与取整'],
+  ['交易所单元', 'Foundry', '坏签名、过期、低 nonce、已撤单、超额、不交叉、0 份成交、市场截止后成交、平台费率高于 taker 上限均回滚；部分成交；手续费与取整'],
   ['结算器单元', 'Foundry + vm.warp', '截止前提议、挑战期内 settle、挑战期后 dispute 均回滚；仲裁后保证金归属'],
-  ['不变量', 'Foundry invariant', '抵押品 = 未赎回完整集合；USDC 余额 = Σ collateralOf；订单 filled ≤ amount'],
+  ['不变量', 'Foundry invariant', '抵押品 = 未赎回完整集合；USDC 余额 ≥ Σ collateralOf（测试 Handler 没有直接转账动作，测试里可用相等断言）；订单 filled ≤ amount'],
   ['撮合服务', 'Vitest', '价格优先、时间优先、部分成交、撤单、重启后从数据库重建与原状态一致'],
   ['集成', 'Anvil + 撮合服务 + 前端 E2E（Playwright）', '下单 → 撮合 → 上链 → 索引器推送；结算回滚后订单被标记 invalid'],
   ['压测', 'k6', '单市场 300 单/秒持续 10 分钟，撮合 P99 < 10 ms，无订单丢失'],
@@ -724,7 +746,7 @@ ${tbl(['指标', '含义', '告警阈值（示例）'], [
   ['settlement_queue_depth', '等待上链的成交数', '> 200 或最老一笔等待 > 60 秒'],
   ['settlement_revert_total', '结算失败次数', '5 分钟内 > 5'],
   ['operator_gas_balance', '运营方账户 ETH 余额', '< 预计 24 小时消耗'],
-  ['collateral_diff', 'USDC 余额 − Σ collateralOf', '≠ 0 立即告警（P0）'],
+  ['collateral_diff', 'USDC 余额 − Σ collateralOf', '< 0 立即告警（P0，合约欠钱）；> 0 记录并排查（多半是有人直接转入 USDC）'],
   ['markets_unproposed', '截止超过 1 小时仍无人提议的市场数', '> 0'],
 ])}
 ${tryit(`<p>动手练习：在本地跑通最小闭环。</p>
@@ -739,6 +761,7 @@ ${tbl(['威胁', '攻击方式', '防护'], [
   ['运营方审查', '拒绝撮合某些用户', '公开撮合日志；提供链上直接 split/merge 退出路径；长期可引入多撮合者'],
   ['签名重放', '同一订单跨链或跨合约重放', 'EIP-712 domain 含 chainId 和 verifyingContract；filled 记录已成交量'],
   ['超额成交', '同一订单被多次成交', 'filled[hash] + shares ≤ amount 检查，先记账后转账'],
+  ['陈旧订单', '市场截止后结果已明朗但仍在挑战期，按旧价格吃掉残留的输方挂单', '撮合服务到 closeTime 即停止撮合并下架订单簿；matchOrders 检查 block.timestamp < closeTime；前端 expiry 不晚于 closeTime'],
   ['重入', 'ERC-1155 接收回调重入 split/merge/redeem', 'nonReentrant + 检查-生效-交互（CEI）顺序'],
   ['舍入', '利用取整差薅羊毛', '买方付款向上取整、赎回向下取整，合约永远不欠钱；不变量测试守护'],
   ['错误结算', '提议错误结果', '保证金 + 挑战期 + 多签仲裁；规则文本写清数据源和边界情况'],
@@ -748,7 +771,7 @@ ${tbl(['威胁', '攻击方式', '防护'], [
 <h3>11.1 合规清单</h3>
 ${steps([
   '<strong>地域限制</strong>：预测市场在很多国家和地区被视为博彩或衍生品。按 IP 和 KYC 结果屏蔽受限地区，并在服务条款中写明。',
-  '<strong>美国</strong>：事件合约受 CFTC 监管。Kalshi 是 CFTC 指定合约市场（DCM）；Polymarket 在 2022 年与 CFTC 和解（罚款 140 万美元）并屏蔽了美国用户' + cite('CFTC：Polymarket 和解新闻稿', 'https://www.cftc.gov/PressRoom/PressReleases/8478-22') + '；2025 年通过收购持牌交易所 QCEX 寻求重返美国。没有牌照不要向美国用户提供服务。',
+  '<strong>美国</strong>：事件合约受 CFTC 监管。Kalshi 是 CFTC 指定合约市场（DCM）；Polymarket 在 2022 年与 CFTC 和解（罚款 140 万美元）并屏蔽了美国用户' + cite('CFTC：Polymarket 和解新闻稿', 'https://www.cftc.gov/PressRoom/PressReleases/8478-22') + '；2025 年 7 月宣布收购持牌交易所 QCEX，2025 年 11 月（11 月 24 日签署）CFTC 向 QCX LLC（Polymarket US）发出修订后的指定令，允许经期货经纪商中介接入用户；国际主站截至 2026 年 11 月的公开资料仍限制美国用户（以官方与监管文件为准）。' + cite('CFTC：Polymarket US 修订后的指定令（2025-11-24 签署）', 'https://www.cftc.gov/media/12806') + '没有牌照不要向美国用户提供服务。',
   '<strong>制裁筛查</strong>：对钱包地址做制裁名单筛查（例如 OFAC SDN 名单），命中则拒绝服务。',
   '<strong>市场内容</strong>：不上线涉及暴力、可被参与者直接操纵结果的事件（例如个人行为）。',
   '<strong>风险披露</strong>：明确告知合约风险、结算争议风险、抵押品风险。本项目是学习项目，上线真实资金前必须咨询律师并完成审计。'
@@ -807,7 +830,7 @@ ${quiz([
   { q: '市场结算为“无效”，赔付 [1, 1]。某用户持有 30 YES、10 NO，redeem 能拿到多少 USDC？', o: ['30', '40', '20', '10'], a: 2, why: '赔付 = (30 × 1 + 10 × 1) ÷ 2 = 20 USDC。每份无论 YES 还是 NO 都兑 0.5。' },
   { q: 'Foundry 不变量测试中，下面哪个断言表达了“抵押品 = 未赎回完整集合”（结算前）？', o: ['YES 总量 > NO 总量', 'collateralOf = YES 总量 = NO 总量，且 USDC 余额 = collateralOf', 'USDC 余额 = YES 总量 + NO 总量', '每个用户 YES 余额 = NO 余额'], a: 1, why: '每个完整集合锁定 1 USDC。C 多算了一倍；D 不成立，用户可以只转 YES。' }
 ])}
-${exercises([["计算题（示例）：按 Exchange 合约的规则，maker 挂单价 <code>price = 620000</code>，成交 50 份（<code>shares = 50000000</code>），taker 的 <code>feeBps = 20</code>。分别算出 taker 是买方和 taker 是卖方时，买方付款、卖方到账和手续费。", "<p>cost = 50,000,000 × 620,000 ÷ 1,000,000 = 31,000,000，即 31 USDC。fee = 31,000,000 × 20 ÷ 10,000 = 62,000，即 0.062 USDC。taker 是买方时：买方付给卖方 31 USDC，另付 0.062 USDC 给 treasury，合计 31.062。taker 是卖方时：买方付给卖方 30.938 USDC，再付 0.062 给 treasury，合计 31，卖方承担手续费。</p>"], ["设计题：市场结算后，“抵押品 = 未赎回完整集合”不再成立。写出结算后的不变量，并说明 Handler 要加哪些动作。", "<p>设赔付为 [p0, p1]，必须始终满足 <code>collateralOf ≥ (YES 总量 × p0 + NO 总量 × p1) ÷ (p0 + p1)</code>。redeem 向下取整，所以用“大于等于”，合约永远不欠钱。Handler 要加入 resolve（随机选一种赔付并上报）和 redeem（随机选一个参与者赎回）两个动作。原有的 split、merge、transferYes 继续保留。</p>"], ["思考题：结算器为什么每次都先 simulate 再发送交易？simulate 失败后应该做什么？", "<p>simulate 能在发送前发现余额或授权不足，不浪费 Gas。失败时，先找出责任方，把它的订单标记为 invalid 并移出订单簿。对手方订单恢复剩余数量，重新挂单。成交记录更新为 failed 并写入原因。之后由索引器对账，确认每笔 confirmed 的成交都有对应的 OrderFilled 事件。</p>"]])}
+${exercises([["计算题（示例）：按 Exchange 合约的规则，maker 挂单价 <code>price = 620000</code>，成交 50 份（<code>shares = 50000000</code>），taker 签名的 <code>feeBps = 20</code>，平台费率 <code>feeBps = 20</code>。分别算出 taker 是买方和 taker 是卖方时，买方付款、卖方到账和手续费。", "<p>cost = 50,000,000 × 620,000 ÷ 1,000,000 = 31,000,000，即 31 USDC。fee = 31,000,000 × 20 ÷ 10,000 = 62,000，即 0.062 USDC。taker 是买方时：买方付给卖方 31 USDC，另付 0.062 USDC 给 treasury，合计 31.062。taker 是卖方时：买方付给卖方 30.938 USDC，再付 0.062 给 treasury，合计 31，卖方承担手续费。</p>"], ["设计题：市场结算后，“抵押品 = 未赎回完整集合”不再成立。写出结算后的不变量，并说明 Handler 要加哪些动作。", "<p>设赔付为 [p0, p1]，必须始终满足 <code>collateralOf ≥ (YES 总量 × p0 + NO 总量 × p1) ÷ (p0 + p1)</code>。redeem 向下取整，所以用“大于等于”，合约永远不欠钱。Handler 要加入 resolve（随机选一种赔付并上报）和 redeem（随机选一个参与者赎回）两个动作。原有的 split、merge、transferYes 继续保留。</p>"], ["思考题：结算器为什么每次都先 simulate 再发送交易？simulate 失败后应该做什么？", "<p>simulate 能在发送前发现余额或授权不足，不浪费 Gas。失败时，先找出责任方，把它的订单标记为 invalid 并移出订单簿。对手方订单恢复剩余数量，重新挂单。成交记录更新为 failed 并写入原因。之后由索引器对账，确认每笔 confirmed 的成交都有对应的 OrderFilled 事件。</p>"]])}
 ${checklist(["在本地用 Foundry 跑通不变量测试，并删掉 merge 中的一行记账代码，看到测试失败。", "能按 matchOrders 的取整和手续费规则，算出买方付款、卖方到账和手续费。", "能写出结算后的不变量，并在 Handler 中加入 resolve 和 redeem 动作。", "能说出撮合服务“先落库再确认”和“结算先 simulate”各自防止什么问题。", "能对照威胁模型表，为签名重放、超额成交、重入各说出一条防护措施。"])}
 ${terms([
   ['条件代币', 'Conditional Token', '只在特定结果发生时可兑付的代币'],

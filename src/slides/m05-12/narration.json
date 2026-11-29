@@ -83,9 +83,9 @@
     "函数体只有一句关键代码：用 checked_add 加一，溢出就返回自定义错误 Overflow，而不是悄悄回绕成 0。",
     "真正的防线在它的账户结构体里。counter 标了 mut，要写入；seeds 用的是 authority 的公钥，必须能重新派生出这个地址；",
     "再加上 has_one 等于 authority：账户里存的 authority，必须等于传进来的那个 authority。而 authority 的类型是 Signer，必须签名。",
-    "发一笔 increment，Anchor 先按指令前 8 字节的鉴别码找到函数，然后依次检查：authority 签名了吗？counter 的 owner 是本程序、类型对吗？按种子重新派生，地址一致吗？has_one 对得上吗？",
+    "发一笔 increment，Anchor 先按指令前 8 字节的鉴别码找到函数，然后按账户字段逐项检查：counter 的 owner 是本程序、类型对吗？authority 签名了吗？按种子重新派生，地址一致吗？has_one 对得上吗？",
     "任何一项不过，交易直接失败，返回 Anchor 错误码。全部通过，才执行函数体。",
-    "这就回答了开头的问题：别人用自己的签名，派生出的不是我的计数器地址；存的 authority 也对不上。两道检查都会拒绝。"
+    "这就回答了开头的问题：别人用自己的签名，派生出的不是我的计数器地址；存的 authority 也对不上。这两道检查，任何一道都会拒绝他，实际会停在第一道不通过的地方。"
    ]
   },
   {

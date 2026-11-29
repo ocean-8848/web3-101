@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 attacks，id 前缀 at- -->
-  <div id="root" data-composition-id="attacks" data-duration="87.21" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="attacks" data-duration="92.81" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="at-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -85,6 +85,8 @@
           <g id="at-new" class="h"><rect x="820" y="780" width="280" height="140" rx="12" fill="#FC6255" fill-opacity="0.15" stroke="#FC6255" stroke-width="3"/><text x="960" y="862" font-size="32" fill="#FC6255" text-anchor="middle">新代码</text></g>
           <text id="at-sd" class="h mono" x="1150" y="836" font-size="28" fill="#8a8f99">selfdestruct</text>
           <text id="at-c2" class="h mono" x="1150" y="896" font-size="28" fill="#FC6255">CREATE2</text>
+          <text id="at-dc" class="h" x="200" y="935" font-size="30" fill="#FF9F43">坎昆升级（<tspan class="mono">2024</tspan>）后</text>
+          <text id="at-dc2" class="h" x="560" y="935" font-size="30" fill="#83C167">基本失效</text>
         </g>
         <g id="at-d">
           <text id="at-big" class="h" x="960" y="320" font-size="88" font-weight="700" fill="#e8e6df" text-anchor="middle"><tspan fill="#58C4DD">说明</tspan> ≠ <tspan fill="#FC6255">代码</tspan></text>
@@ -162,12 +164,15 @@ IN("#at-badl", at(4, 0.82), 0.4); IN("#at-badt", at(4, 0.86), 0.4);
 // L5 +1.2M votes, selfdestruct + CREATE2
 IN("#at-cnt", at(5, 0.05), 0.4);
 COUNT("#at-cntn", 0, 120, at(5, 0.05), 1.2);
-IN("#at-addr", at(5, 0.5), 0.5);
-IN("#at-old", at(5, 0.55), 0.5);
-IN("#at-sd", at(5, 0.68), 0.4);
-tl.to("#at-old", { opacity: 0, scale: 0.3, svgOrigin: "960 850", duration: 0.5, ease: "power2.in" }, at(5, 0.72));
-IN("#at-new", at(5, 0.84), 0.5, { scale: 0.3, svgOrigin: "960 850" }, { scale: 1, svgOrigin: "960 850" });
-IN("#at-c2", at(5, 0.86), 0.4);
+tl.to("#at-cnt", { scale: 1.1, svgOrigin: "330 820", duration: 0.3, yoyo: true, repeat: 1 }, at(5, 0.19));
+IN("#at-addr", at(5, 0.32), 0.5);
+IN("#at-old", at(5, 0.36), 0.5);
+IN("#at-sd", at(5, 0.44), 0.4);
+tl.to("#at-old", { opacity: 0, scale: 0.3, svgOrigin: "960 850", duration: 0.5, ease: "power2.in" }, at(5, 0.47));
+IN("#at-new", at(5, 0.54), 0.5, { scale: 0.3, svgOrigin: "960 850" }, { scale: 1, svgOrigin: "960 850" });
+IN("#at-c2", at(5, 0.56), 0.4);
+IN("#at-dc", at(5, 0.66), 0.5);
+IN("#at-dc2", at(5, 0.84), 0.5, { x: -12 }, { x: 0 });
 // L6 description != code; three checks
 OUT("#at-c", at(6, 0), 0.4);
 IN("#at-big", at(6, 0.04), 0.7, { scale: 0.85, svgOrigin: "960 290" }, { scale: 1, svgOrigin: "960 290" });

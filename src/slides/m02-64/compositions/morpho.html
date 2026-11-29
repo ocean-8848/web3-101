@@ -85,14 +85,14 @@
         <g id="mo-q">
           <g id="mo-v1" class="h">
             <rect x="1018" y="252" width="140" height="48" rx="24" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-width="2"/>
-            <text x="1088" y="286" font-size="28" fill="#58C4DD" text-anchor="middle">V1 设计</text>
+            <text x="1088" y="287" font-size="30" fill="#58C4DD" text-anchor="middle">V1 设计</text>
           </g>
           <g id="mo-v2" class="h">
             <rect x="360" y="740" width="1200" height="200" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
             <text x="400" y="796" font-size="32" font-weight="700" fill="#58C4DD">新一代金库（V2）</text>
-            <text x="400" y="852" font-size="28" fill="#e8e6df">没有存取队列 → 适配器 + 额度上限</text>
-            <text x="400" y="904" font-size="28" fill="#e8e6df">撤销角色：Guardian → <tspan fill="#83C167">Sentinel</tspan></text>
-            <text x="1520" y="904" font-size="28" fill="#F0B90B" text-anchor="end">先看是哪一代</text>
+            <text id="mo-v2a" class="h" x="400" y="852" font-size="28" fill="#e8e6df">没有存取队列 → 适配器 + 额度上限</text>
+            <text id="mo-v2b" class="h" x="400" y="904" font-size="28" fill="#e8e6df">撤销角色：Guardian → <tspan id="mo-v2s" fill="#83C167">Sentinel</tspan></text>
+            <text id="mo-v2c" class="h" x="1520" y="904" font-size="28" fill="#F0B90B" text-anchor="end">先看是哪一代</text>
           </g>
           <text id="mo-qh1" class="h" x="480" y="290" font-size="36" font-weight="700" fill="#e8e6df" text-anchor="middle">存入队列</text>
           <text id="mo-qh2" class="h" x="1280" y="290" font-size="36" font-weight="700" fill="#e8e6df" text-anchor="middle">取款队列</text>
@@ -155,7 +155,7 @@
         <g id="mo-m0" class="h"><text x="1240" y="370" font-size="28" fill="#e8e6df">一个金库</text><text x="1240" y="412" font-size="28" fill="#e8e6df">+ 多个借贷市场</text></g>
         <g id="mo-m1" class="h"><text x="1240" y="520" font-size="28" fill="#e8e6df">Curator 定范围，</text><text x="1240" y="562" font-size="28" fill="#e8e6df">Allocator 在范围内调配</text></g>
         <g id="mo-m2" class="h"><text x="1240" y="670" font-size="28" fill="#e8e6df">每个市场独立，</text><text x="1240" y="712" font-size="28" fill="#e8e6df">策展人决定敞口上限</text></g>
-        <g id="mo-m3" class="h"><text x="1240" y="820" font-size="28" fill="#83C167">时间锁</text><text x="1240" y="862" font-size="28" fill="#83C167">+ Guardian 撤销</text></g>
+        <g id="mo-m3" class="h"><text x="1240" y="820" font-size="28" fill="#83C167">时间锁</text><text x="1240" y="862" font-size="28" fill="#83C167">+ Guardian / Sentinel 撤销</text></g>
       </g>
       <g id="mo-term" class="h">
         <rect x="70" y="56" width="560" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
@@ -184,7 +184,7 @@
       DRAW("#mo-links", at(0, 0.25), 0.7);
       IN("#mo-mk", at(0, 0.35), 0.6);
       IN("#mo-fa, #mo-fb", at(0, 0.5), 0.4);
-      IN("#mo-v1", at(0, 0.12), 0.4, { scale: 0.7, svgOrigin: "1088 276" }, { scale: 1, svgOrigin: "1088 276" });
+      IN("#mo-v1", at(0, 0.12), 0.4, { scale: 0.94, svgOrigin: "1088 276" }, { scale: 1, svgOrigin: "1088 276" });
       IN("#mo-sl0", at(0, 0.62), 0.3); IN("#mo-sl1", at(0, 0.68), 0.3); IN("#mo-sl2", at(0, 0.74), 0.3); IN("#mo-sl3", at(0, 0.8), 0.3);
       // L1 Owner, Curator, time lock
       IN("#mo-r0", at(1, 0.03), 0.5); OUT("#mo-sl0", at(1, 0.03), 0.3);
@@ -220,6 +220,10 @@
       tl.to("#mo-qh1, #mo-qh2, #mo-dq, #mo-wq, #mo-dqa, #mo-wqa, #mo-dl, #mo-wl, #mo-rec, #mo-alloc", { opacity: 0.3, duration: 0.4 }, at(5, 0.02));
       OUT("#mo-risk", at(5, 0), 0.3);
       IN("#mo-v2", at(5, 0.05), 0.5, { y: 20 }, { y: 0 });
+      IN("#mo-v2a", at(5, 0.14), 0.4, { x: -12 }, { x: 0 });
+      IN("#mo-v2b", at(5, 0.45), 0.4, { x: -12 }, { x: 0 });
+      tl.to("#mo-v2s", { fill: "#F0B90B", duration: 0.3, yoyo: true, repeat: 1, repeatDelay: 0.6 }, at(5, 0.6));
+      IN("#mo-v2c", at(5, 0.8), 0.4, { x: 12 }, { x: 0 });
       // L6 table, Yearn column
       OUT("#mo-q", at(6, 0), 0.45);
       IN("#mo-tbl", at(6, 0.08), 0.6);

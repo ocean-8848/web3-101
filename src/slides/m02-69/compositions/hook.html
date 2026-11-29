@@ -40,17 +40,17 @@
           </g>
           <rect id="ho-glow" class="h" x="296" y="511" width="176" height="40" rx="6" fill="#58C4DD" fill-opacity="0.28" />
           <clipPath id="ho-c0"><rect id="ho-cr0" x="290" y="506" width="0" height="48" /></clipPath>
-          <text class="mono" clip-path="url(#ho-c0)" x="300" y="540" font-size="28" fill="#58C4DD"><tspan id="ho-h0" font-weight="700" fill="#e8e6df">6080604052</tspan>348015600f57600080fd5b506004361060285760003560e01c8063a9059cbb1460</text>
+          <text id="ho-x0" class="mono" clip-path="url(#ho-c0)" x="300" y="540" font-size="28" fill="#58C4DD"><tspan id="ho-h0" font-weight="700" fill="#e8e6df">6080604052</tspan>348015600f57600080fd5b506004361060285760003560e01c8063a9059cbb1460</text>
           <clipPath id="ho-c1"><rect id="ho-cr1" x="290" y="570" width="0" height="48" /></clipPath>
-          <text class="mono" clip-path="url(#ho-c1)" x="300" y="604" font-size="28" fill="#58C4DD">2d575b600080fd5b2e1ac7ca10abdcc695328bf1dd8dd9d083f578d24fe2c40564460860d1df</text>
+          <text id="ho-x1" class="mono" clip-path="url(#ho-c1)" x="300" y="604" font-size="28" fill="#58C4DD">2d575b600080fd5b2e1ac7ca10abdcc695328bf1dd8dd9d083f578d24fe2c40564460860d1df</text>
           <clipPath id="ho-c2"><rect id="ho-cr2" x="290" y="634" width="0" height="48" /></clipPath>
-          <text class="mono" clip-path="url(#ho-c2)" x="300" y="668" font-size="28" fill="#58C4DD">18678318a68c0f3620db8a4dde3b23fa8742b6d9eb60b91f88a180be77fd2b86aee974e1cee5</text>
+          <text id="ho-x2" class="mono" clip-path="url(#ho-c2)" x="300" y="668" font-size="28" fill="#58C4DD">18678318a68c0f3620db8a4dde3b23fa8742b6d9eb60b91f88a180be77fd2b86aee974e1cee5</text>
           <clipPath id="ho-c3"><rect id="ho-cr3" x="290" y="698" width="0" height="48" /></clipPath>
-          <text class="mono" clip-path="url(#ho-c3)" x="300" y="732" font-size="28" fill="#58C4DD">e414440eed235a1c7fdbe5d35597a78428aefc5b29111f217980e489d2841ed5dd541940ccf3</text>
+          <text id="ho-x3" class="mono" clip-path="url(#ho-c3)" x="300" y="732" font-size="28" fill="#58C4DD">e414440eed235a1c7fdbe5d35597a78428aefc5b29111f217980e489d2841ed5dd541940ccf3</text>
           <clipPath id="ho-c4"><rect id="ho-cr4" x="290" y="762" width="0" height="48" /></clipPath>
-          <text class="mono" clip-path="url(#ho-c4)" x="300" y="796" font-size="28" fill="#58C4DD">2e93bf1e148372309b5f8b9031344f4ff0fbbbecec48bd12a77bbbf7bea1289e2bb1f4a4f441</text>
+          <text id="ho-x4" class="mono" clip-path="url(#ho-c4)" x="300" y="796" font-size="28" fill="#58C4DD">2e93bf1e148372309b5f8b9031344f4ff0fbbbecec48bd12a77bbbf7bea1289e2bb1f4a4f441</text>
           <clipPath id="ho-c5"><rect id="ho-cr5" x="290" y="826" width="0" height="48" /></clipPath>
-          <text class="mono" clip-path="url(#ho-c5)" x="300" y="860" font-size="28" fill="#58C4DD">0ba4c9b1e3e4271ce157195df3bca416047c79a89ded0510f10361663e9c942e21f23fb9408b</text>
+          <text id="ho-x5" class="mono" clip-path="url(#ho-c5)" x="300" y="860" font-size="28" fill="#58C4DD">0ba4c9b1e3e4271ce157195df3bca416047c79a89ded0510f10361663e9c942e21f23fb9408b</text>
         </g>
         <g id="ho-mag" class="h">
           <circle cx="1760" cy="560" r="48" fill="none" stroke="#FF9F43" stroke-width="7" />
@@ -103,6 +103,7 @@ tl.to("#ho-alert", { y: -90, duration: 0.7, ease: "power2.inOut" }, at(1, 0.0));
 IN("#ho-win", at(1, 0.25), 0.6, { y: 20 }, { y: 0 });
 tl.fromTo("#ho-tabs rect", { opacity: 1 }, { opacity: 0.5, duration: 0.3, yoyo: true, repeat: 1 }, at(1, 0.75));
 // L2 打出十六进制
+for (let i = 0; i < 6; i++) IN(`#ho-x${i}`, at(2, 0.03 + i * 0.12), 0.85, { x: -8 }, { x: 0 });
 for (let i = 0; i < 6; i++) tl.fromTo(`#ho-cr${i}`, { attr: { width: 0 } }, { attr: { width: 1300 }, duration: 0.85, ease: "none" }, at(2, 0.03 + i * 0.12));
 IN("#ho-glow", at(2, 0.85), 0.4);
 tl.fromTo("#ho-glow", { attr: { "fill-opacity": 0.28 } }, { attr: { "fill-opacity": 0.55 }, duration: 0.4, yoyo: true, repeat: 1, immediateRender: false }, at(2, 0.9));

@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 cost，id 前缀 co- -->
-  <div id="root" data-composition-id="cost" data-duration="34.9" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="cost" data-duration="40.36" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="co-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -48,8 +48,9 @@
 
         <!-- L2：算式 -->
         <text id="co-f0" class="h" x="1000" y="330" font-size="36" fill="#F0B90B">50 × 5 块/分钟 = 250 请求/分钟</text>
-        <text id="co-ex" class="h" x="1000" y="384" font-size="28" fill="#6b6f7a">示例：一分钟 5 个块</text>
-        <text id="co-f1" class="h" x="1000" y="460" font-size="36" fill="#F0B90B">× 在线用户数</text>
+        <text id="co-ex" class="h" x="1000" y="384" font-size="28" fill="#8a8f99">按以太坊约 12 秒一个块</text>
+        <text id="co-bs" class="h" x="1000" y="432" font-size="28" fill="#8a8f99">Base 出块更快：只会更多</text>
+        <text id="co-f1" class="h" x="1000" y="500" font-size="36" fill="#F0B90B">× 在线用户数</text>
         <text id="co-429" class="h" x="1650" y="716" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle">429 限流</text>
 
         <!-- L3：只给关键数据高频 -->
@@ -125,11 +126,12 @@
 
       // L2 算一算 → 限流
       OUT(".co-ar", at(2, 0), 0.3); OUT("#co-blk", at(2, 0), 0.3);
-      IN("#co-f0", at(2, 0.06), 0.6, { x: -20 }, { x: 0 });
-      IN("#co-ex", at(2, 0.2), 0.4);
-      IN("#co-f1", at(2, 0.5), 0.6, { x: -20 }, { x: 0 });
-      IN("#co-429", at(2, 0.75), 0.4, { scale: 1.5, svgOrigin: "1650 704" }, { scale: 1 });
-      tl.to("#co-rpcc", { fill: "#FC625533", duration: 0.3 }, at(2, 0.75));
+      IN("#co-ex", at(2, 0.04), 0.4);
+      IN("#co-f0", at(2, 0.2), 0.6, { x: -20 }, { x: 0 });
+      IN("#co-bs", at(2, 0.5), 0.4);
+      IN("#co-f1", at(2, 0.72), 0.6, { x: -20 }, { x: 0 });
+      IN("#co-429", at(2, 0.88), 0.4, { scale: 1.5, svgOrigin: "1650 704" }, { scale: 1 });
+      tl.to("#co-rpcc", { fill: "#FC625533", duration: 0.3 }, at(2, 0.88));
 
       // L3 只给价格高频，其余 staleTime / 确认后失效
       OUT("#co-429", at(3, 0), 0.3);

@@ -119,6 +119,8 @@ IN("#po-term", at(0, 0.03), 0.5);
 IN("#po-band", at(0, 0.1), 0.7, { y: 20 }, { y: 0 });
 tl.fromTo("#po-c40", { attr: { "fill-opacity": 0.22 } }, { attr: { "fill-opacity": 0.6 }, duration: 0.4, yoyo: true, repeat: 1, immediateRender: false }, at(0, 0.3));
 ARROW("#po-p", at(0, 0.45), 0.7);
+tl.to("#po-term", { opacity: 0.55, duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(0, 0.62));
+tl.to("#po-band", { opacity: 0.6, duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(0, 0.86));
 tl.to("#po-term", { opacity: 0, duration: 0.4 }, at(1, 0.0));
 // L1 初值 0x80
 IN("#po-v", at(1, 0.1), 0.5, { scale: 1.4, svgOrigin: "620 690" }, { scale: 1, svgOrigin: "620 690" });
@@ -128,6 +130,7 @@ IN("#po-bc", at(2, 0.05), 0.6);
 IN("#po-o0", at(2, 0.3), 0.4, { y: -12 }, { y: 0 });
 IN("#po-o1", at(2, 0.38), 0.4, { y: -12 }, { y: 0 });
 IN("#po-o2", at(2, 0.46), 0.4, { y: -12 }, { y: 0 });
+tl.to("#po-o0, #po-o1, #po-o2", { opacity: 0.4, duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", stagger: 0.15 }, at(2, 0.82));
 OUT("#po-v", at(2, 0.52), 0.3);
 tl.fromTo("#po-fly", { opacity: 0 }, { opacity: 1, duration: 0.2 }, at(2, 0.55));
 tl.fromTo("#po-fly", { attr: { x: 625, y: 456 } }, { attr: { x: 620, y: 702 }, duration: 0.9, ease: "power2.inOut", immediateRender: false }, at(2, 0.58));

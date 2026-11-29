@@ -93,7 +93,6 @@
             <line x1="179" y1="307" x2="161" y2="325" stroke="#FC6255" stroke-width="3.5" />
             <text x="214" y="328" font-size="34" fill="#FC6255">中继者必须被信任</text>
           </g>
-          <line id="re-m0s" class="dr" pathLength="1" x1="210" y1="316" x2="500" y2="316" stroke="#FC6255" stroke-width="3.5" />
           <path id="re-m0r" class="dr h" pathLength="1" d="M840 316 L960 316" stroke="#8a8f99" stroke-width="3.5" fill="none" marker-end="url(#re-arr)" />
           <text id="re-m0b" class="h" x="1000" y="328" font-size="34" font-weight="700" fill="#83C167">作恶最多造成延迟</text>
 
@@ -104,7 +103,6 @@
             <line x1="179" y1="435" x2="161" y2="453" stroke="#FC6255" stroke-width="3.5" />
             <text x="214" y="456" font-size="34" fill="#FC6255">IBC 不会出安全问题</text>
           </g>
-          <line id="re-m1s" class="dr" pathLength="1" x1="210" y1="444" x2="540" y2="444" stroke="#FC6255" stroke-width="3.5" />
           <path id="re-m1r" class="dr h" pathLength="1" d="M840 444 L960 444" stroke="#8a8f99" stroke-width="3.5" fill="none" marker-end="url(#re-arr)" />
           <text id="re-m1b" class="h" x="1000" y="456" font-size="34" font-weight="700" fill="#83C167">两起事件都出在证明校验层</text>
 
@@ -115,7 +113,6 @@
             <line x1="179" y1="563" x2="161" y2="581" stroke="#FC6255" stroke-width="3.5" />
             <text x="214" y="584" font-size="34" fill="#FC6255">两种 <tspan class="mono">ibc/</tspan> ATOM 是同一种币</text>
           </g>
-          <line id="re-m2s" class="dr" pathLength="1" x1="210" y1="572" x2="670" y2="572" stroke="#FC6255" stroke-width="3.5" />
           <path id="re-m2r" class="dr h" pathLength="1" d="M840 572 L960 572" stroke="#8a8f99" stroke-width="3.5" fill="none" marker-end="url(#re-arr)" />
           <text id="re-m2b" class="h" x="1000" y="584" font-size="34" font-weight="700" fill="#83C167"><tspan fill="#FC6255">≠ </tspan>路径不同就是不同资产</text>
 
@@ -126,7 +123,6 @@
             <line x1="179" y1="691" x2="161" y2="709" stroke="#FC6255" stroke-width="3.5" />
             <text x="214" y="712" font-size="34" fill="#FC6255">中继者停了钱就丢了</text>
           </g>
-          <line id="re-m3s" class="dr" pathLength="1" x1="210" y1="700" x2="520" y2="700" stroke="#FC6255" stroke-width="3.5" />
           <path id="re-m3r" class="dr h" pathLength="1" d="M840 700 L960 700" stroke="#8a8f99" stroke-width="3.5" fill="none" marker-end="url(#re-arr)" />
           <text id="re-m3b" class="h" x="1000" y="712" font-size="34" font-weight="700" fill="#83C167">超时会退款，资金不丢</text>
 
@@ -137,7 +133,6 @@
             <line x1="179" y1="819" x2="161" y2="837" stroke="#FC6255" stroke-width="3.5" />
             <text x="214" y="840" font-size="34" fill="#FC6255">应用链 = 自动高性能 + 安全</text>
           </g>
-          <line id="re-m4s" class="dr" pathLength="1" x1="210" y1="828" x2="660" y2="828" stroke="#FC6255" stroke-width="3.5" />
           <path id="re-m4r" class="dr h" pathLength="1" d="M840 828 L960 828" stroke="#8a8f99" stroke-width="3.5" fill="none" marker-end="url(#re-arr)" />
           <text id="re-m4b" class="h" x="1000" y="840" font-size="34" font-weight="700" fill="#83C167">定制能力；安全靠自己质押</text>
         </g>
@@ -183,7 +178,7 @@
       IN("#re-mt", at(2, 0.04), 0.45);
       const mis = (i, t, gap) => {
         IN(`#re-m${i}a`, t, 0.45, { x: -18 }, { x: 0 });
-        DRAW(`#re-m${i}s`, t + gap, 0.4);
+        tl.to(`#re-m${i}a text`, { opacity: 0.55, duration: 0.4 }, t + gap);
         ARROW(`#re-m${i}r`, t + gap + 0.15, 0.45);
         IN(`#re-m${i}b`, t + gap + 0.35, 0.45, { x: -16 }, { x: 0 });
       };

@@ -114,6 +114,7 @@
             <text id="je-sbal-n" class="mono" x="710" y="399" font-size="32" font-weight="700" fill="#F0B90B">500</text>
           </g>
 
+          <text id="je-sdelta" class="h" x="922" y="399" font-size="30" font-weight="700" fill="#FC6255">−100</text>
           <!-- 消息 2: internal_transfer -->
           <path id="je-m2" class="dr h" pathLength="1" d="M748 486 L1168 486" fill="none" stroke="#58C4DD" stroke-width="4" marker-end="url(#je-arr-b)" />
           <text id="je-m2-t" class="h mono" x="958" y="466" font-size="28" font-weight="700" fill="#58C4DD" text-anchor="middle">internal_transfer</text>
@@ -127,6 +128,7 @@
               <text id="je-rbal-n" class="mono" x="1150" y="601" font-size="32" font-weight="700" fill="#F0B90B">200</text>
             </g>
 
+            <text id="je-rdelta" class="h mono" x="1362" y="601" font-size="30" font-weight="700" fill="#83C167">+100</text>
             <!-- 消息 3: transfer_notification -->
             <path id="je-m3" class="dr h" pathLength="1" d="M1188 706 L1648 706" fill="none" stroke="#83C167" stroke-width="4" marker-end="url(#je-arr-g)" />
             <text id="je-m3-t" class="h mono" x="1418" y="684" font-size="28" font-weight="700" fill="#83C167" text-anchor="middle">transfer_notification</text>
@@ -242,10 +244,12 @@
       // L2: internal_transfer + 余额变化
       IN("#je-sbal", at(2, 0.06), 0.45);
       COUNT("#je-sbal-n", 500, 400, at(2, 0.14), 0.9);
+      IN("#je-sdelta", at(2, 0.14), 0.4, { y: -8 }, { y: 0 });
       ARROW("#je-m2", at(2, 0.38), 0.6);
       IN("#je-m2-t, #je-m2-op", at(2, 0.44), 0.45);
       IN("#je-rbal", at(2, 0.68), 0.45);
       COUNT("#je-rbal-n", 200, 300, at(2, 0.74), 0.9);
+      IN("#je-rdelta", at(2, 0.74), 0.4, { y: -8 }, { y: 0 });
 
       // L3: transfer_notification + excesses + 附言
       ARROW("#je-m3", at(3, 0.08), 0.65);
@@ -262,6 +266,7 @@
       IN("#je-frec", at(4, 0.66), 0.55, { y: 14 }, { y: 0 });
       tl.to("#je-sbal-r", { stroke: "#83C167", duration: 0.3 }, at(4, 0.70));
       COUNT("#je-sbal-n", 400, 500, at(4, 0.70), 0.8);
+      OUT("#je-sdelta", at(4, 0.66), 0.3);
 
       // L5: 伪造通知 vs 合法验证
       OUT("#je-seq", at(5, 0), 0.35);

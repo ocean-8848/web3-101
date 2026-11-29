@@ -1,0 +1,133 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 engine，id 前缀 en- -->
+  <div id="root" data-composition-id="engine" data-duration="79.17" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="en-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="en-all">
+        <g id="en-b0" class="h"><rect x="140" y="240" width="280" height="90" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="280" y="296" font-size="30" fill="#e8e6df" text-anchor="middle">行情接入</text></g>
+<path id="en-a0" class="dr h" pathLength="1" d="M424 285 H 474" stroke="#58C4DD" stroke-width="3" fill="none" marker-end="url(#en-arr)"/>
+<g id="en-bell0" class="h"><path d="M262 396 Q262 360 280 358 Q298 360 298 396 Z" fill="#FF9F43"/><circle cx="280" cy="402" r="5" fill="#FF9F43"/></g>
+<g id="en-b1" class="h"><rect x="480" y="240" width="280" height="90" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="620" y="296" font-size="30" fill="#e8e6df" text-anchor="middle">指数计算</text></g>
+<path id="en-a1" class="dr h" pathLength="1" d="M764 285 H 814" stroke="#58C4DD" stroke-width="3" fill="none" marker-end="url(#en-arr)"/>
+<g id="en-bell1" class="h"><path d="M602 396 Q602 360 620 358 Q638 360 638 396 Z" fill="#FF9F43"/><circle cx="620" cy="402" r="5" fill="#FF9F43"/></g>
+<g id="en-b2" class="h"><rect x="820" y="240" width="280" height="90" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="960" y="296" font-size="30" fill="#e8e6df" text-anchor="middle">标记价格</text></g>
+<path id="en-a2" class="dr h" pathLength="1" d="M1104 285 H 1154" stroke="#58C4DD" stroke-width="3" fill="none" marker-end="url(#en-arr)"/>
+<g id="en-bell2" class="h"><path d="M942 396 Q942 360 960 358 Q978 360 978 396 Z" fill="#FF9F43"/><circle cx="960" cy="402" r="5" fill="#FF9F43"/></g>
+<g id="en-b3" class="h"><rect x="1160" y="240" width="280" height="90" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="1300" y="296" font-size="30" fill="#e8e6df" text-anchor="middle">溢价采样</text></g>
+<path id="en-a3" class="dr h" pathLength="1" d="M1444 285 H 1494" stroke="#58C4DD" stroke-width="3" fill="none" marker-end="url(#en-arr)"/>
+<g id="en-bell3" class="h"><path d="M1282 396 Q1282 360 1300 358 Q1318 360 1318 396 Z" fill="#FF9F43"/><circle cx="1300" cy="402" r="5" fill="#FF9F43"/></g>
+<g id="en-b4" class="h"><rect x="1500" y="240" width="280" height="90" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="1640" y="296" font-size="30" fill="#e8e6df" text-anchor="middle">资金费结算</text></g>
+<g id="en-bell4" class="h"><path d="M1622 396 Q1622 360 1640 358 Q1658 360 1658 396 Z" fill="#FF9F43"/><circle cx="1640" cy="402" r="5" fill="#FF9F43"/></g>
+
+        <text id="en-cap1" class="h" x="450" y="460" font-size="28" fill="#FF9F43" text-anchor="middle">示例阈值</text>
+        <text id="en-cap2" class="h" x="960" y="460" font-size="28" fill="#FF9F43" text-anchor="middle">每一环都有自己的告警 · 阈值为示例</text>
+        <g id="en-code" class="h"><rect x="100" y="510" width="1120" height="400" rx="14" fill="#161a22" stroke="#4a4f5a" stroke-width="2"/>
+          <rect id="en-hl" x="104" y="567" width="1112" height="82" fill="#58C4DD" opacity="0.15"/>
+          <text class="mono" x="130" y="556" font-size="28" fill="#58C4DD" xml:space="preserve">func Rate(premium, interest decimal.Decimal) decimal.Decimal {</text><text class="mono" x="130" y="597" font-size="28" fill="#58C4DD" xml:space="preserve">    f := premium.Add(clamp(interest.Sub(premium),</text><text class="mono" x="130" y="638" font-size="28" fill="#58C4DD" xml:space="preserve">        clampBand.Neg(), clampBand))   // ±0.05%</text><text class="mono" x="130" y="679" font-size="28" fill="#58C4DD" xml:space="preserve">    return clamp(f, capRate.Neg(), capRate)</text><text class="mono" x="130" y="720" font-size="28" fill="#58C4DD" xml:space="preserve">}</text><text class="mono" x="130" y="802" font-size="28" fill="#58C4DD" xml:space="preserve">func Payment(qty, mark, rate decimal.Decimal) decimal.Decimal {</text><text class="mono" x="130" y="843" font-size="28" fill="#58C4DD" xml:space="preserve">    return qty.Mul(mark).Mul(rate).Neg().Round(8)</text><text class="mono" x="130" y="884" font-size="28" fill="#58C4DD" xml:space="preserve">}</text></g>
+        <text id="en-n1" class="h" x="1260" y="638" font-size="28" fill="#e8e6df">利率差截到 ±0.05%，加回溢价</text>
+        <text id="en-n2" class="h" x="1260" y="697" font-size="28" fill="#FF9F43">再按上限截断</text>
+        <text id="en-n3" class="h" x="1260" y="802" font-size="28" fill="#e8e6df">qty 带符号：多头正，空头负</text>
+        <text id="en-n4" class="h" x="1260" y="861" font-size="28" fill="#FC6255">取反：负数 = 支付</text>
+        <g id="en-c1" class="h"><rect x="160" y="420" width="780" height="260" rx="16" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/>
+          <text x="190" y="472" font-size="30" font-weight="700" fill="#58C4DD">一 · 按撮合序号切快照</text>
+          <line x1="200" y1="590" x2="900" y2="590" stroke="#6b6f7a" stroke-width="3"/>
+          <line x1="240" y1="578" x2="240" y2="602" stroke="#8a8f99" stroke-width="3"/><text class="mono" x="240" y="648" font-size="28" fill="#8a8f99" text-anchor="middle">#1041</text><line x1="380" y1="578" x2="380" y2="602" stroke="#8a8f99" stroke-width="3"/><text class="mono" x="380" y="648" font-size="28" fill="#8a8f99" text-anchor="middle">#1042</text><line x1="520" y1="578" x2="520" y2="602" stroke="#8a8f99" stroke-width="3"/><text class="mono" x="520" y="648" font-size="28" fill="#8a8f99" text-anchor="middle">#1043</text><line x1="660" y1="578" x2="660" y2="602" stroke="#8a8f99" stroke-width="3"/><text class="mono" x="660" y="648" font-size="28" fill="#8a8f99" text-anchor="middle">#1044</text><line x1="800" y1="578" x2="800" y2="602" stroke="#8a8f99" stroke-width="3"/><text class="mono" x="800" y="648" font-size="28" fill="#8a8f99" text-anchor="middle">#1045</text></g>
+        <line id="en-cut" class="dr" pathLength="1" x1="590" y1="546" x2="590" y2="616" stroke="#F0B90B" stroke-width="4"/>
+        <text id="en-cutl" class="h" x="590" y="530" font-size="28" fill="#F0B90B" text-anchor="middle">结算时刻</text>
+        <g id="en-c2" class="h"><rect x="980" y="420" width="800" height="260" rx="16" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/>
+          <text x="1010" y="472" font-size="30" font-weight="700" fill="#58C4DD">二 · 唯一键防重复</text>
+          <text class="mono" x="1010" y="534" font-size="28" fill="#e8e6df">(symbol, funding_time, account_id)</text></g>
+        <text id="en-k1" class="h" x="1010" y="600" font-size="28" fill="#e8e6df">第 1 次执行 → 写入</text>
+        <text id="en-k2" class="h" x="1010" y="652" font-size="28" fill="#e8e6df">第 2 次执行</text>
+        <path id="en-sh" class="h" d="M1200 622 L1226 632 L1226 648 Q1226 664 1200 672 Q1174 664 1174 648 L1174 632 Z" fill="#83C167"/>
+        <text id="en-k3" class="h" x="1246" y="652" font-size="28" fill="#83C167">已存在，挡住</text>
+        <g id="en-c3" class="h"><rect x="160" y="720" width="780" height="260" rx="16" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/>
+          <text x="190" y="772" font-size="30" font-weight="700" fill="#58C4DD">三 · 付款求和 = 0</text>
+          <path d="M450 870 L420 930 L480 930 Z" fill="#6b6f7a"/>
+          <line x1="300" y1="870" x2="600" y2="870" stroke="#8a8f99" stroke-width="4"/>
+          <text x="340" y="848" font-size="28" fill="#FC6255" text-anchor="middle">付出</text>
+          <text x="560" y="848" font-size="28" fill="#83C167" text-anchor="middle">收到</text></g>
+        <path id="en-ck" class="dr h" pathLength="1" d="M650 870 L668 888 L700 852" stroke="#83C167" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <text id="en-s1" class="h" x="720" y="882" font-size="30" fill="#83C167">对账为零</text>
+        <text id="en-s2" class="h" x="660" y="944" font-size="28" fill="#8a8f99">只差舍入误差</text>
+        <g id="en-c4" class="h"><rect x="980" y="720" width="800" height="260" rx="16" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/>
+          <text x="1010" y="772" font-size="30" font-weight="700" fill="#58C4DD">四 · 同一条账户事件流</text></g>
+        <g id="en-q0" class="h"><rect x="1010" y="806" width="130" height="58" rx="10" fill="#0f1117" stroke="#8a8f99" stroke-width="2.5"/><text x="1075" y="845" font-size="28" fill="#8a8f99" text-anchor="middle">成交</text></g><g id="en-q1" class="h"><rect x="1160" y="806" width="130" height="58" rx="10" fill="#0f1117" stroke="#F0B90B" stroke-width="2.5"/><text x="1225" y="845" font-size="28" fill="#F0B90B" text-anchor="middle">资金费</text></g><g id="en-q2" class="h"><rect x="1310" y="806" width="130" height="58" rx="10" fill="#0f1117" stroke="#8a8f99" stroke-width="2.5"/><text x="1375" y="845" font-size="28" fill="#8a8f99" text-anchor="middle">转账</text></g><g id="en-q3" class="h"><rect x="1460" y="806" width="130" height="58" rx="10" fill="#0f1117" stroke="#8a8f99" stroke-width="2.5"/><text x="1525" y="845" font-size="28" fill="#8a8f99" text-anchor="middle">成交</text></g>
+        <path id="en-qa" class="dr h" pathLength="1" d="M1608 835 H 1660" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#en-arr)"/>
+        <text id="en-qb" class="h" x="1670" y="845" font-size="28" fill="#e8e6df">余额</text>
+        <path id="en-x" class="dr h" pathLength="1" d="M1012 916 L1040 944 M1040 916 L1012 944" stroke="#FC6255" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <text id="en-xt" class="h" x="1060" y="942" font-size="28" fill="#8a8f99">为结算暂停强平检查</text>
+
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      const HL = (i, n, t) => tl.to("#en-hl", { attr: { y: 526 + 41 * i, height: 41 * n }, duration: 0.35, ease: "power2.inOut" }, t);
+      // L0 五个组件
+      for (let i = 0; i < 5; i++) { IN(`#en-b${i}`, at(0, 0.05) + 0.35 * i, 0.35, { y: 12 }, { y: 0 }); if (i < 4) ARROW(`#en-a${i}`, at(0, 0.05) + 0.35 * i + 0.2, 0.25); }
+      // L1 前两个告警
+      IN("#en-bell0", at(1, 0.08), 0.4, { y: -10 }, { y: 0 }); IN("#en-cap1", at(1, 0.12), 0.4);
+      IN("#en-bell1", at(1, 0.55), 0.4, { y: -10 }, { y: 0 });
+      tl.to("#en-b1 rect", { stroke: "#FF9F43", duration: 0.4 }, at(1, 0.8));
+      // L2 后三个告警
+      OUT("#en-cap1", at(2, 0), 0.3); tl.to("#en-b1 rect", { stroke: "#58C4DD", duration: 0.4 }, at(2, 0));
+      IN("#en-bell2", at(2, 0.05), 0.4, { y: -10 }, { y: 0 }); IN("#en-bell3", at(2, 0.3), 0.4, { y: -10 }, { y: 0 }); IN("#en-bell4", at(2, 0.55), 0.4, { y: -10 }, { y: 0 });
+      IN("#en-cap2", at(2, 0.8), 0.4);
+      // L3 代码
+      OUT("#en-cap2", at(3, 0), 0.3);
+      IN("#en-code", at(3, 0.02), 0.5);
+      IN("#en-n1", at(3, 0.1), 0.4);
+      HL(3, 1, at(3, 0.32)); IN("#en-n2", at(3, 0.33), 0.4);
+      HL(6, 1, at(3, 0.5)); IN("#en-n3", at(3, 0.52), 0.4);
+      HL(7, 1, at(3, 0.68)); IN("#en-n4", at(3, 0.72), 0.4);
+      // L4 一：序号切快照
+      OUT("#en-code, #en-n1, #en-n2, #en-n3, #en-n4", at(4, 0), 0.4);
+      IN("#en-c1", at(4, 0.06), 0.5);
+      tl.set("#en-cut", { opacity: 1 }, at(4, 0.45)); DRAW("#en-cut", at(4, 0.45), 0.4); IN("#en-cutl", at(4, 0.48), 0.4);
+      tl.to("#en-cut", { strokeWidth: 7, duration: 0.4 }, at(4, 0.7)); tl.to("#en-c1 rect", { stroke: "#58C4DD", duration: 0.5 }, at(4, 0.86));
+      // L5 二：唯一键
+      IN("#en-c2", at(5, 0.04), 0.5);
+      IN("#en-k1", at(5, 0.4), 0.4); IN("#en-k2", at(5, 0.6), 0.4);
+      IN("#en-sh", at(5, 0.72), 0.3, { scale: 0, svgOrigin: "1200 647" }, { scale: 1, svgOrigin: "1200 647" }); IN("#en-k3", at(5, 0.76), 0.4);
+      // L6 三：求和为零
+      IN("#en-c3", at(6, 0.04), 0.5);
+      tl.set("#en-ck", { opacity: 1 }, at(6, 0.45)); DRAW("#en-ck", at(6, 0.45), 0.4); IN("#en-s1", at(6, 0.5), 0.4);
+      IN("#en-s2", at(6, 0.7), 0.4);
+      // L7 四：同一条事件流
+      IN("#en-c4", at(7, 0.04), 0.5);
+      tl.set("#en-x", { opacity: 1 }, at(7, 0.25)); DRAW("#en-x", at(7, 0.25), 0.4); IN("#en-xt", at(7, 0.28), 0.4);
+      for (let k = 0; k < 4; k++) IN(`#en-q${k}`, at(7, 0.5) + 0.2 * k, 0.3, { x: -16 }, { x: 0 });
+      ARROW("#en-qa", at(7, 0.5) + 0.9, 0.3); IN("#en-qb", at(7, 0.5) + 1.1, 0.3);
+
+
+      tl.to("#en-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["engine"] = tl;
+    })();
+  </script>
+</template>

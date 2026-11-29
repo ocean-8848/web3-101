@@ -1,0 +1,161 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 practice，id 前缀 pr- -->
+  <div id="root" data-composition-id="practice" data-duration="67.17" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="pr-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="pr-all">
+        <g id="pr-sim" class="h">
+          <rect x="160" y="250" width="760" height="500" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/>
+          <line x1="160" y1="330" x2="920" y2="330" stroke="#3a3f4a" stroke-width="2"/>
+          <text x="200" y="304" font-size="30" fill="#e8e6df">模拟盘 · 逐仓 <tspan class="mono" fill="#FF9F43">5x</tspan> · 做多 <tspan class="mono">BTC</tspan></text>
+          <rect x="740" y="268" width="150" height="46" rx="23" fill="none" stroke="#83C167" stroke-width="2"/><text x="815" y="301" font-size="28" fill="#83C167" text-anchor="middle">测试网</text>
+        </g>
+        <g id="pr-f0" class="h"><text x="200" y="412" font-size="32" fill="#F0B90B">开仓价</text><rect x="420" y="374" width="300" height="54" rx="8" fill="#0f1117" stroke="#3a3f4a" stroke-width="2"/><path id="pr-k0" class="dr" pathLength="1" d="M760 400 L776 416 L806 384" stroke="#83C167" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="pr-f1" class="h"><text x="200" y="502" font-size="32" fill="#58C4DD">数量</text><rect x="420" y="464" width="300" height="54" rx="8" fill="#0f1117" stroke="#3a3f4a" stroke-width="2"/><path id="pr-k1" class="dr" pathLength="1" d="M760 490 L776 506 L806 474" stroke="#83C167" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="pr-f2" class="h"><text x="200" y="592" font-size="32" fill="#F0B90B">保证金</text><rect x="420" y="554" width="300" height="54" rx="8" fill="#0f1117" stroke="#3a3f4a" stroke-width="2"/><path id="pr-k2" class="dr" pathLength="1" d="M760 580 L776 596 L806 564" stroke="#83C167" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="pr-f3" class="h"><text x="200" y="682" font-size="32" fill="#FC6255">强平价</text><rect x="420" y="644" width="300" height="54" rx="8" fill="#0f1117" stroke="#3a3f4a" stroke-width="2"/><path id="pr-k3" class="dr" pathLength="1" d="M760 670 L776 686 L806 654" stroke="#83C167" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <path id="pr-ar" class="dr h" pathLength="1" d="M935 400 H1000" stroke="#8a8f99" stroke-width="3" fill="none" marker-end="url(#pr-arr)"/>
+        <g id="pr-calc" class="h">
+          <rect x="1010" y="250" width="760" height="300" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
+          <text x="1050" y="320" font-size="32" fill="#8a8f99">自己算</text>
+          <text class="mono" x="1050" y="410" font-size="44" font-weight="700" fill="#58C4DD">E(1 - 1/L) ÷ (1 - m)</text>
+          <text x="1050" y="490" font-size="30" fill="#FF9F43"><tspan class="mono">m</tspan> 取平台显示的维持保证金率</text>
+        </g>
+        <g id="pr-cmp">
+          <path id="pr-rl" class="dr" pathLength="1" d="M600 300 V980" stroke="#8a8f99" stroke-width="3" fill="none"/>
+          <g id="pr-e" class="h"><line x1="530" y1="340" x2="670" y2="340" stroke="#F0B90B" stroke-width="5"/><text x="510" y="351" font-size="30" fill="#F0B90B" text-anchor="end">开仓价</text></g>
+          <rect id="pr-gap" class="h" x="530" y="640" width="140" height="60" fill="#FF9F43" fill-opacity="0.3"/>
+          <text id="pr-gapt" class="h" x="510" y="681" font-size="30" fill="#FF9F43" text-anchor="end">手续费</text>
+          <g id="pr-self" class="h"><line x1="530" y1="700" x2="670" y2="700" stroke="#FC6255" stroke-opacity="0.55" stroke-width="4" stroke-dasharray="10 7"/><text x="690" y="730" font-size="30" fill="#FC6255" fill-opacity="0.7">自算</text></g>
+          <g id="pr-platw"><g id="pr-plat" class="h"><line x1="530" y1="640" x2="670" y2="640" stroke="#FC6255" stroke-width="5"/><text x="690" y="640" font-size="30" font-weight="700" fill="#FC6255">平台</text></g></g>
+          <g id="pr-tg" class="h"><rect x="1010" y="640" width="300" height="64" rx="32" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/><text x="1160" y="683" font-size="30" fill="#e8e6df" text-anchor="middle">逐仓 → <tspan id="pr-tgv" fill="#FF9F43">全仓</tspan></text></g>
+          <text id="pr-far" class="h" x="1010" y="790" font-size="30" fill="#8a8f99">余额变大 → 强平价远离开仓价</text>
+        </g>
+        <g id="pr-ex">
+          <text id="pr-q" class="h" x="960" y="250" font-size="40" font-weight="700" fill="#e8e6df" text-anchor="middle">U 本位逐仓：<tspan class="mono" fill="#F0B90B">3,000</tspan> 做空 <tspan class="mono" fill="#58C4DD">2 ETH</tspan> · <tspan class="mono" fill="#FF9F43">20x</tspan> · <tspan class="mono" fill="#FF9F43">m = 0.5%</tspan></text>
+          <text id="pr-rem" class="h" x="960" y="340" font-size="32" fill="#8a8f99" text-anchor="middle">空头：<tspan class="mono">P = E(1 + 1/L) ÷ (1 + m)</tspan></text>
+          <text id="pr-fm" class="h mono" x="1100" y="440" font-size="50" font-weight="700" fill="#58C4DD" text-anchor="end">3,000 × 1.05 ÷ 1.005</text>
+          <text id="pr-fr" class="h mono" x="1130" y="440" font-size="50" font-weight="700" fill="#FC6255">≈ 3,134.33</text>
+          <text id="pr-pc" class="h mono" x="1130" y="510" font-size="36" font-weight="700" fill="#FF9F43">+4.48%</text>
+          <g id="pr-sc" class="h">
+            <line x1="960" y1="600" x2="960" y2="860" stroke="#8a8f99" stroke-width="4"/>
+            <line x1="880" y1="860" x2="1040" y2="860" stroke="#8a8f99" stroke-width="4"/>
+            <g id="pr-beam">
+              <line x1="560" y1="600" x2="1360" y2="600" stroke="#e8e6df" stroke-width="4"/>
+              <circle cx="960" cy="600" r="9" fill="#e8e6df"/>
+              <line x1="560" y1="600" x2="560" y2="650" stroke="#8a8f99" stroke-width="2.5"/>
+              <path d="M470 650 Q560 695 650 650 Z" fill="#161a22" stroke="#F0B90B" stroke-width="3"/>
+              <line x1="1360" y1="600" x2="1360" y2="650" stroke="#8a8f99" stroke-width="2.5"/>
+              <path d="M1270 650 Q1360 695 1450 650 Z" fill="#161a22" stroke="#FF9F43" stroke-width="3"/>
+            </g>
+          </g>
+          <text id="pr-m" class="h" x="560" y="560" font-size="30" fill="#8a8f99" text-anchor="middle">保证金 <tspan class="mono">300</tspan></text>
+          <text id="pr-lv" class="h" x="560" y="790" font-size="36" font-weight="700" fill="#F0B90B" text-anchor="middle">权益 ≈ <tspan class="mono">31.34</tspan></text>
+          <text id="pr-rv" class="h" x="1360" y="790" font-size="36" font-weight="700" fill="#FF9F43" text-anchor="middle">维持保证金 ≈ <tspan class="mono">31.34</tspan></text>
+          <path id="pr-ck" class="dr" pathLength="1" d="M900 940 L920 960 L956 918" stroke="#83C167" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text id="pr-ok" class="h" x="975" y="955" font-size="38" font-weight="700" fill="#83C167">相等</text>
+        </g>
+        <g id="pr-th">
+          <text id="pr-tq" class="h" x="960" y="250" font-size="40" font-weight="700" fill="#e8e6df" text-anchor="middle">思考题：币本位 · <tspan class="mono" fill="#F0B90B">50,000</tspan> 做空 <tspan class="mono" fill="#58C4DD">5,000 USD</tspan></text>
+          <path id="pr-ax" class="dr" pathLength="1" d="M260 800 H1660" stroke="#8a8f99" stroke-width="3" fill="none"/>
+          <g id="pr-tk" class="h">
+            <line x1="400" y1="790" x2="400" y2="810" stroke="#8a8f99" stroke-width="3"/><text class="mono" x="400" y="852" font-size="30" fill="#e8e6df" text-anchor="middle">40,000</text>
+            <line x1="960" y1="790" x2="960" y2="810" stroke="#8a8f99" stroke-width="3"/><text class="mono" x="960" y="852" font-size="30" fill="#F0B90B" text-anchor="middle">50,000</text>
+            <line x1="1520" y1="790" x2="1520" y2="810" stroke="#8a8f99" stroke-width="3"/><text class="mono" x="1520" y="852" font-size="30" fill="#e8e6df" text-anchor="middle">60,000</text>
+            <text x="1660" y="900" font-size="28" fill="#8a8f99" text-anchor="end">价格</text>
+          </g>
+          <path id="pr-mvL" class="dr h" pathLength="1" d="M940 760 H420" stroke="#83C167" stroke-width="3" fill="none" marker-end="url(#pr-arr)"/>
+          <path id="pr-mvR" class="dr h" pathLength="1" d="M980 760 H1500" stroke="#FC6255" stroke-width="3" fill="none" marker-end="url(#pr-arr)"/>
+          <rect id="pr-bG" class="h" x="370" y="400" width="60" height="320" rx="6" fill="#F0B90B"/>
+          <text id="pr-bGt" class="h mono" x="460" y="440" font-size="34" font-weight="700" fill="#F0B90B">+0.025 BTC</text>
+          <rect id="pr-bR" class="h" x="1490" y="507" width="60" height="213" rx="6" fill="#FC6255"/>
+          <text id="pr-bRt" class="h mono" x="1460" y="547" font-size="34" font-weight="700" fill="#FC6255" text-anchor="end">-0.0167 BTC</text>
+          <text id="pr-asym" class="h" x="960" y="560" font-size="44" font-weight="700" fill="#FF9F43" text-anchor="middle">不对称</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const PULSE = (s, t, o = 0.4) => tl.to(s, { opacity: o, duration: 0.22, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const TXT = (sel, a, b, t) => { const el = document.querySelector(sel), o = { v: 0 }; tl.fromTo(o, { v: 0 }, { v: 1, duration: 0.02, immediateRender: false, onUpdate: () => { el.textContent = o.v >= 0.5 ? b : a; } }, t); };
+      const MV = (s, props, t, d = 0.8, ease = "power2.inOut") => tl.to(s, { ...props, duration: d, ease }, t);
+      const COL = (s, props, t, d = 0.3) => tl.to(s, { ...props, duration: d }, t);
+      // L0 模拟盘四栏
+      IN("#pr-sim", at(0, 0.03), 0.6, { y: 14 }, { y: 0 });
+      [0, 1, 2, 3].forEach(i => { IN(`#pr-f${i}`, at(0, 0.45 + i * 0.1), 0.4); DRAW(`#pr-k${i}`, at(0, 0.5 + i * 0.1), 0.4); });
+      PULSE("#pr-f3", at(0, 0.95), 0.5);
+      // L1 计算卡
+      ARROW("#pr-ar", at(1, 0.02), 0.4);
+      IN("#pr-calc", at(1, 0.1), 0.6, { x: 14 }, { x: 0 });
+      // L2 自算 vs 平台；切换全仓
+      OUT("#pr-sim, #pr-ar, #pr-f0, #pr-f1, #pr-f2, #pr-f3", at(2, 0.0), 0.4);
+      DRAW("#pr-rl", at(2, 0.06), 0.6);
+      IN("#pr-e", at(2, 0.08), 0.4);
+      IN("#pr-self", at(2, 0.14), 0.4);
+      IN("#pr-plat", at(2, 0.24), 0.4);
+      IN("#pr-gap, #pr-gapt", at(2, 0.36), 0.5);
+      IN("#pr-tg", at(2, 0.6), 0.4);
+      OUT("#pr-self, #pr-gap, #pr-gapt", at(2, 0.66), 0.3);
+      PULSE("#pr-tgv", at(2, 0.66), 0.4);
+      MV("#pr-platw", { y: 240 }, at(2, 0.72), 1.0);
+      IN("#pr-far", at(2, 0.8), 0.5);
+      // L3 练习题
+      OUT("#pr-cmp, #pr-calc", at(3, 0.0), 0.4);
+      IN("#pr-q", at(3, 0.08), 0.6, { y: 14 }, { y: 0 });
+      IN("#pr-rem", at(3, 0.45), 0.6, { y: 10 }, { y: 0 });
+      tl.to("#pr-rem", { fill: "#e8e6df", duration: 1.2, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(3, 0.7));
+      // L4 套公式
+      IN("#pr-fm", at(4, 0.03), 0.6, { x: -14 }, { x: 0 });
+      IN("#pr-fr", at(4, 0.3), 0.6, { x: -14 }, { x: 0 });
+      IN("#pr-pc", at(4, 0.62), 0.5, { y: 10 }, { y: 0 });
+      tl.to("#pr-fr", { fill: "#ff8a80", duration: 1.0, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(4, 0.76));
+      // L5 天平验证
+      IN("#pr-sc", at(5, 0.02), 0.5);
+      tl.fromTo("#pr-beam", { rotation: -4, svgOrigin: "960 600" }, { rotation: -4, svgOrigin: "960 600", duration: 0.01, immediateRender: false }, at(5, 0.02));
+      IN("#pr-m", at(5, 0.08), 0.4);
+      IN("#pr-lv", at(5, 0.2), 0.4);
+      IN("#pr-rv", at(5, 0.45), 0.4);
+      tl.to("#pr-beam", { rotation: 0, svgOrigin: "960 600", duration: 1.0, ease: "elastic.out(1, 0.5)" }, at(5, 0.6));
+      DRAW("#pr-ck", at(5, 0.75), 0.5); IN("#pr-ok", at(5, 0.78), 0.4);
+      // L6 思考题：两端不等长
+      OUT("#pr-ex", at(6, 0.0), 0.4);
+      IN("#pr-tq", at(6, 0.05), 0.6, { y: 14 }, { y: 0 });
+      DRAW("#pr-ax", at(6, 0.12), 0.6); IN("#pr-tk", at(6, 0.15), 0.4);
+      ARROW("#pr-mvL", at(6, 0.28), 0.6);
+      IN("#pr-bG", at(6, 0.32), 0.6, { scaleY: 0, svgOrigin: "400 720" }, { scaleY: 1, svgOrigin: "400 720" }); IN("#pr-bGt", at(6, 0.36), 0.4);
+      ARROW("#pr-mvR", at(6, 0.5), 0.6);
+      IN("#pr-bR", at(6, 0.54), 0.6, { scaleY: 0, svgOrigin: "1520 720" }, { scaleY: 1, svgOrigin: "1520 720" }); IN("#pr-bRt", at(6, 0.58), 0.4);
+      IN("#pr-asym", at(6, 0.74), 0.5);
+
+      tl.to("#pr-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["practice"] = tl;
+    })();
+  </script>
+</template>

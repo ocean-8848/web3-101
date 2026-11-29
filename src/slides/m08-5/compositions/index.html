@@ -1,0 +1,124 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 index，id 前缀 in- -->
+  <div id="root" data-composition-id="index" data-duration="44.79" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="in-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="in-arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+      </defs>
+      <g id="in-all">
+        <text id="in-title" class="h" x="140" y="200" font-size="44" font-weight="700" fill="#e8e6df">索引链上事件</text>
+        <line id="in-stream" class="dr" pathLength="1" x1="150" y1="250" x2="150" y2="840" stroke="#58C4DD" stroke-width="4"/>
+        <circle id="in-dot" class="h" cx="150" cy="250" r="9" fill="#58C4DD"/>
+        <text id="in-g0" class="h" x="190" y="290" font-size="30" font-weight="700" fill="#58C4DD">CTF</text>
+        <g id="in-e0" class="h"><rect x="190" y="310" width="620" height="56" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2"/><text class="mono" x="214" y="348" font-size="28" fill="#e8e6df">ConditionPreparation</text></g>
+        <g id="in-e1" class="h"><rect x="190" y="380" width="620" height="56" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2"/><text class="mono" x="214" y="418" font-size="28" fill="#e8e6df">PositionSplit / PositionsMerge</text></g>
+        <g id="in-e2" class="h"><rect x="190" y="450" width="620" height="56" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2"/><text class="mono" x="214" y="488" font-size="28" fill="#e8e6df">ConditionResolution</text></g>
+        <g id="in-e3" class="h"><rect x="190" y="520" width="620" height="56" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2"/><text class="mono" x="214" y="558" font-size="28" fill="#e8e6df">PayoutRedemption</text></g>
+        <text id="in-g1" class="h" x="190" y="640" font-size="30" font-weight="700" fill="#58C4DD">交易所合约</text>
+        <g id="in-e4" class="h"><rect id="in-e4r" x="190" y="660" width="620" height="56" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2"/><text class="mono" x="214" y="698" font-size="28" fill="#e8e6df">OrderFilled / OrdersMatched</text></g>
+        <g id="in-e5" class="h"><rect x="190" y="730" width="620" height="56" rx="10" fill="#161a22" stroke="#F0B90B" stroke-width="2"/><text class="mono" x="214" y="768" font-size="28" fill="#F0B90B">FeeCharged</text><text x="790" y="768" font-size="28" fill="#8a8f99" text-anchor="end">新版</text></g>
+        <!-- L2 幂等表 -->
+        <g id="in-tb">
+          <g id="in-tbf" class="h">
+            <rect x="1000" y="300" width="780" height="400" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
+            <text class="mono" x="1030" y="356" font-size="32" font-weight="700" fill="#58C4DD">fills</text>
+            <line x1="1000" y1="380" x2="1780" y2="380" stroke="#2a2e38" stroke-width="2"/>
+            <text class="mono" x="1030" y="436" font-size="28" fill="#e8e6df">PRIMARY KEY (chain_id, tx_hash, log_index)</text>
+          </g>
+          <g id="in-lg" class="h"><rect x="830" y="510" width="140" height="50" rx="10" fill="#58C4DD"/><text x="900" y="545" font-size="28" font-weight="700" fill="#0f1117" text-anchor="middle">日志 A</text></g>
+          <g id="in-lg2" class="h"><rect x="830" y="580" width="140" height="50" rx="10" fill="#58C4DD"/><text x="900" y="615" font-size="28" font-weight="700" fill="#0f1117" text-anchor="middle">日志 A</text></g>
+          <text id="in-w1" class="h" x="1030" y="540" font-size="30" fill="#e8e6df">第 1 次 → 写入</text>
+          <text id="in-w2" class="h" x="1030" y="610" font-size="30" fill="#83C167">第 2 次 → 已存在，跳过</text>
+          <text id="in-id" class="h" x="1750" y="672" font-size="40" font-weight="700" fill="#83C167" text-anchor="end">幂等</text>
+        </g>
+        <!-- L3 浏览器示意 -->
+        <g id="in-br" class="h">
+          <rect x="1000" y="260" width="800" height="640" rx="14" fill="#161a22" stroke="#4a4f5a" stroke-width="2"/>
+          <rect x="1000" y="260" width="800" height="48" rx="14" fill="#22252c"/>
+          <circle cx="1030" cy="284" r="7" fill="#FC6255"/><circle cx="1054" cy="284" r="7" fill="#F0B90B"/><circle cx="1078" cy="284" r="7" fill="#83C167"/>
+          <text x="1110" y="292" font-size="22" fill="#8a8f99" data-layout-ignore="">Polygonscan</text>
+        </g>
+        <text id="in-bc" class="h" x="1030" y="370" font-size="28" fill="#e8e6df">交易所合约 → <tspan class="mono" fill="#58C4DD">matchOrders</tspan> → Logs</text>
+        <g id="in-of" class="h"><rect x="1030" y="400" width="740" height="60" rx="10" fill="#13262c" stroke="#58C4DD" stroke-width="2"/><text class="mono" x="1056" y="440" font-size="30" font-weight="700" fill="#58C4DD">OrderFilled</text></g>
+        <text id="in-f0" class="h" x="1060" y="520" font-size="28" fill="#e8e6df">maker 资产 ID</text>
+        <text id="in-f1" class="h" x="1060" y="570" font-size="28" fill="#e8e6df">taker 资产 ID</text>
+        <text id="in-f2" class="h" x="1060" y="620" font-size="28" fill="#F0B90B">maker 成交量</text>
+        <text id="in-f3" class="h" x="1060" y="670" font-size="28" fill="#F0B90B">taker 成交量</text>
+        <text id="in-f4" class="h" x="1440" y="520" font-size="28" fill="#8a8f99">0 = 抵押品</text>
+        <g id="in-ps" class="h"><rect x="1030" y="740" width="320" height="56" rx="10" fill="#161a22" stroke="#58C4DD" stroke-width="2"/><text class="mono" x="1056" y="778" font-size="28" fill="#e8e6df">PositionSplit</text></g>
+        <path id="in-psa" class="dr h" pathLength="1" d="M1360 768 H 1440" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#in-arr)"/>
+        <text id="in-psl" class="h" x="1456" y="778" font-size="30" font-weight="700" fill="#F0B90B">铸造撮合</text>
+        <!-- L4 算式 -->
+        <text id="in-fm" class="h" x="960" y="948" font-size="28" fill="#8a8f99" text-anchor="middle">USDC 数量、份额数量各先 ÷ 1,000,000</text>
+        <text id="in-fr" class="h" x="960" y="1006" font-size="36" fill="#e8e6df" text-anchor="middle"><tspan fill="#F0B90B">62 ÷ 100</tspan> = <tspan fill="#83C167">0.62</tspan> <tspan font-size="30" fill="#8a8f99">（0 到 1 之间的价格）</tspan></text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+
+      // L0 事件流
+      IN("#in-title", at(0, 0), 0.5);
+      DRAW("#in-stream", at(0, 0.2), 1.2);
+      IN("#in-dot", at(0, 0.2), 0.2);
+      tl.fromTo("#in-dot", { attr: { cy: 250 } }, { attr: { cy: 840 }, duration: 2.0, ease: "none", immediateRender: false }, at(0, 0.3));
+      IN("#in-g0", at(0, 0.6), 0.4);
+      IN("#in-e0", at(0, 0.75), 0.4, { y: -30 }, { y: 0 });
+      // L1 事件卡
+      IN("#in-e1", at(1, 0.1), 0.4, { y: -30 }, { y: 0 });
+      IN("#in-e2", at(1, 0.25), 0.4, { y: -30 }, { y: 0 });
+      IN("#in-e3", at(1, 0.35), 0.4, { y: -30 }, { y: 0 });
+      IN("#in-g1", at(1, 0.5), 0.4);
+      IN("#in-e4", at(1, 0.55), 0.4, { y: -30 }, { y: 0 });
+      IN("#in-e5", at(1, 0.82), 0.4, { y: -30 }, { y: 0 });
+      // L2 幂等表
+      IN("#in-tbf", at(2, 0.02), 0.5);
+      tl.to("#in-e4r", { fill: "#13262c", duration: 0.3 }, at(2, 0.3));
+      // 日志 A 两次投递：各用一个元素，淡入与右移在同一个 keyframes tween 里，倒放/跳帧不留残影
+      tl.set("#in-lg, #in-lg2", { opacity: 0, x: -30 }, 0);
+      const SEND = (s, t) => tl.to(s, { keyframes: [{ opacity: 1, x: 0, duration: 0.25, ease: "power2.out" }, { opacity: 1, duration: 0.2 }, { x: 90, opacity: 0, duration: 0.45, ease: "power2.in" }] }, t);
+      SEND("#in-lg", at(2, 0.3));
+      IN("#in-w1", at(2, 0.42), 0.3);
+      SEND("#in-lg2", at(2, 0.52));
+      IN("#in-w2", at(2, 0.64), 0.3);
+      IN("#in-id", at(2, 0.78), 0.4);
+      PULSE("#in-id", at(2, 0.86), "1700 660", 1.1);
+      // L3 浏览器
+      OUT("#in-tb", at(3, 0), 0.4);
+      tl.to("#in-e4r", { fill: "#161a22", duration: 0.3 }, at(3, 0));
+      IN("#in-br", at(3, 0.06), 0.5);
+      IN("#in-bc", at(3, 0.2), 0.4);
+      IN("#in-of", at(3, 0.55), 0.4);
+      [0, 1, 2, 3].forEach(i => IN(`#in-f${i}`, at(3, 0.68 + 0.06 * i), 0.3));
+      IN("#in-f4", at(3, 0.75), 0.3);
+      // L4 算式 + 铸造撮合
+      IN("#in-fm", at(4, 0.03), 0.4);
+      IN("#in-fr", at(4, 0.2), 0.5);
+      tl.to("#in-f2, #in-f3", { opacity: 0.5, duration: 0.3, yoyo: true, repeat: 1 }, at(4, 0.15));
+      IN("#in-ps", at(4, 0.6), 0.4);
+      ARROW("#in-psa", at(4, 0.72), 0.3); IN("#in-psl", at(4, 0.76), 0.4);
+
+      tl.to("#in-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["index"] = tl;
+    })();
+  </script>
+</template>

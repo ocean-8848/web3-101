@@ -129,9 +129,10 @@
       });
       IN("#ma-br1", at(1, 0.02), 0.6);
       // L2 选修
-      [0.05, 0.3, 0.36, 0.46].forEach((f, j) => { const i = 8 + j; tl.to(`#ma-c${i}`, { attr: { stroke: "#FF9F43" }, duration: 0.3 }, at(2, f)); IN(`#ma-l${i}`, at(2, f), 0.4, { y: 10 }, { y: 0 }); });
+      [0.05, 0.3, 0.36, 0.55].forEach((f, j) => { const i = 8 + j; tl.to(`#ma-c${i}`, { attr: { stroke: "#FF9F43" }, duration: 0.3 }, at(2, f)); IN(`#ma-l${i}`, at(2, f), 0.4, { y: 10 }, { y: 0 }); });
       IN("#ma-br2", at(2, 0.02), 0.5);
-      IN("#ma-shi", at(2, 0.2), 0.5);
+      tl.to("#ma-c11", { attr: { r: 44, "stroke-width": 7 }, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(2, 0.66));
+      IN("#ma-shi", at(2, 0.82), 0.5);
       tl.fromTo("#ma-br2 rect", { attr: { "stroke-width": 6 } }, { attr: { "stroke-width": 2.5 }, duration: 0.6, immediateRender: false }, at(2, 0.82));
       // L3 顺序
       OUT(["#ma-br1", "#ma-br2"], at(3, 0), 0.35);

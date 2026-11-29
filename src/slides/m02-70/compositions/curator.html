@@ -39,7 +39,8 @@
   <g id="cu-coin" class="h"><ellipse cx="900" cy="330" rx="26" ry="9" fill="#F0B90B" stroke="#9a7406" stroke-width="2"/><ellipse cx="900" cy="319" rx="26" ry="9" fill="#F0B90B" stroke="#9a7406" stroke-width="2"/><ellipse cx="900" cy="308" rx="26" ry="9" fill="#F0B90B" stroke="#9a7406" stroke-width="2"/></g>
   <rect id="cu-vault" class="h" x="760" y="400" width="400" height="140" rx="18" fill="#161a22" stroke="#B48EF0" stroke-width="4"/>
   <text id="cu-vl" class="h" x="960" y="483" font-size="36" fill="#B48EF0" text-anchor="middle" font-weight="700">策展金库</text>
-  <g id="cu-vl2" class="h"><text x="960" y="468" font-size="36" fill="#B48EF0" text-anchor="middle" font-weight="700">MetaMorpho 金库</text><text x="960" y="516" font-size="28" fill="#8a8f99" text-anchor="middle">现称 Morpho Vaults</text></g>
+  <g id="cu-vl2" class="h"><text x="960" y="468" font-size="36" fill="#B48EF0" text-anchor="middle" font-weight="700">MetaMorpho 金库</text><text id="cu-vl2b" x="960" y="516" font-size="28" fill="#8a8f99" text-anchor="middle">现称 Morpho Vaults</text></g>
+  <text id="cu-gen" class="h" x="960" y="610" font-size="30" fill="#e8e6df" text-anchor="middle">下面按第一代讲 · <tspan fill="#8a8f99">新版分工以官方为准</tspan></text>
   <path id="cu-a1" class="dr h" pathLength="1" d="M754 470 L664 470" fill="none" stroke="#58C4DD" stroke-width="3" stroke-linecap="round" marker-end="url(#cu-mB)"/>
   <g id="cu-tk" class="h">
     <rect x="320" y="400" width="330" height="140" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3"/>
@@ -72,7 +73,7 @@
       <g id="cu-term" class="h">
         <rect x="70" y="56" width="640" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
         <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">风险策展人 <tspan font-size="28" font-weight="400" fill="#8a8f99">Risk Curator</tspan></text>
-        <text x="100" y="160" font-size="28" fill="#e8e6df">挑选市场、分配权重、设置上限的专业机构</text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df"><tspan id="cu-tm0">挑选市场</tspan>、<tspan id="cu-tm1">分配权重</tspan>、<tspan id="cu-tm2">设置上限</tspan>的专业机构</text>
       </g>
     </svg>
   </div>
@@ -98,6 +99,7 @@ IN("#cu-term", at(0, 0.02), 0.5);
 IN("#cu-cb", at(0, 0.08), 0.6, { x: 30 }, { x: 0 });
 for (let i = 0; i < 4; i++) IN(`#cu-p${i}`, at(0, 0.25) + i * 0.08, 0.4, { y: 20 }, { y: 0 });
 tl.to("#cu-cb rect", { strokeWidth: 7, duration: 0.3, yoyo: true, repeat: 1 }, at(0, 0.45));
+[0.36, 0.5, 0.6].forEach((f, j) => tl.to(`#cu-tm${j}`, { fill: "#F0B90B", duration: 0.25, yoyo: true, repeat: 1, repeatDelay: 0.5 }, at(0, f)));
 IN("#cu-g0", at(0, 0.7), 0.4); IN("#cu-g1", at(0, 0.76), 0.4);
 IN("#cu-gx", at(0, 0.9), 0.4);
 OUT("#cu-term", at(0, 0.02) + 7.5, 0.4);
@@ -109,12 +111,17 @@ ARROW("#cu-a0", at(1, 0.18), 0.5);
 IN("#cu-coin", at(1, 0.2), 0.3);
 tl.to("#cu-coin", { y: 90, duration: 0.7, ease: "power2.in" }, at(1, 0.22));
 tl.to("#cu-coin", { opacity: 0, duration: 0.2 }, at(1, 0.22) + 0.65);
+tl.to("#cu-vault", { fill: "#2a2140", duration: 0.35, yoyo: true, repeat: 1, repeatDelay: 0.6 }, at(1, 0.38));
 ARROW("#cu-a1", at(1, 0.55), 0.4);
 IN("#cu-tk", at(1, 0.58), 0.5, { x: 30 }, { x: 0 }); IN("#cu-tkv", at(1, 0.6), 0.4);
 COUNT("#cu-tkv", 1.0, 1.03, at(1, 0.8), 2.2, v => v.toFixed(2));
 // L2 MetaMorpho
 OUT("#cu-vl", at(2, 0.1), 0.3);
 IN("#cu-vl2", at(2, 0.2), 0.4, { y: 10 }, { y: 0 });
+tl.to("#cu-vl2b", { fill: "#B48EF0", duration: 0.3, yoyo: true, repeat: 1, repeatDelay: 1.0 }, at(2, 0.4));
+IN("#cu-gen", at(2, 0.6), 0.5, { y: 12 }, { y: 0 });
+tl.to("#cu-vault", { attr: { "stroke-width": 7 }, duration: 0.3, yoyo: true, repeat: 1, repeatDelay: 0.4 }, at(2, 0.86));
+OUT("#cu-gen", at(3, 0.0), 0.4);
 // L3 whitelist, weights, caps
 for (let i = 0; i < 3; i++) { IN(`#cu-wd${i}`, at(3, 0.02) + i * 0.08, 0.3); tl.to(`#cu-pr${i}`, { stroke: "#58C4DD", duration: 0.3 }, at(3, 0.02) + i * 0.08); }
 ARROW("#cu-w0", at(3, 0.25), 0.6); ARROW("#cu-w1", at(3, 0.32), 0.6); ARROW("#cu-w2", at(3, 0.39), 0.6);

@@ -1,0 +1,144 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 bounds，id 前缀 bs- -->
+  <div id="root" data-composition-id="bounds" data-duration="60.11" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="bs-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="bs-all">
+
+        <defs>
+          <marker id="bs-arb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+        </defs>
+        <g id="bs-main">
+          <text id="bs-title" class="h" x="960" y="230" font-size="48" font-weight="700" fill="#e8e6df" text-anchor="middle">两个不等式（先不计手续费）</text>
+          <text id="bs-i1" class="h" x="300" y="352" font-size="44" font-weight="700" fill="#58C4DD">YES 卖一 + NO 卖一 ≥ 1</text>
+          <g id="bs-ic1" class="h">
+            <rect x="1000" y="314" width="44" height="44" rx="8" fill="#83C167"/>
+            <rect x="1056" y="314" width="44" height="44" rx="8" fill="#9CDCFE"/>
+            <circle cx="1250" cy="336" r="26" fill="#2a2410" stroke="#F0B90B" stroke-width="3"/>
+            <text x="1250" y="347" font-size="30" font-weight="700" fill="#F0B90B" text-anchor="middle">1</text>
+            <text x="1300" y="347" font-size="28" fill="#8a8f99">买齐两边再合并</text>
+          </g>
+          <path id="bs-ic1a" class="dr h" pathLength="1" d="M1112 336 H 1212" stroke="#58C4DD" stroke-width="3" fill="none" marker-end="url(#bs-arb)"/>
+          <text id="bs-i2" class="h" x="300" y="452" font-size="44" font-weight="700" fill="#58C4DD">YES 买一 + NO 买一 ≤ 1</text>
+          <g id="bs-ic2" class="h">
+            <circle cx="1026" cy="436" r="26" fill="#2a2410" stroke="#F0B90B" stroke-width="3"/>
+            <text x="1026" y="447" font-size="30" font-weight="700" fill="#F0B90B" text-anchor="middle">1</text>
+            <rect x="1150" y="414" width="44" height="44" rx="8" fill="#83C167"/>
+            <rect x="1206" y="414" width="44" height="44" rx="8" fill="#9CDCFE"/>
+            <text x="1300" y="447" font-size="28" fill="#8a8f99">拆开分别卖</text>
+          </g>
+          <path id="bs-ic2a" class="dr h" pathLength="1" d="M1060 436 H 1136" stroke="#58C4DD" stroke-width="3" fill="none" marker-end="url(#bs-arb)"/>
+          <path id="bs-ic2b" class="dr h" pathLength="1" d="M1172 410 L 1160 386 M1228 410 L 1240 386" stroke="#F0B90B" stroke-width="3" fill="none"/>
+          <line id="bs-ax" class="dr" pathLength="1" x1="300" y1="640" x2="1620" y2="640" stroke="#8a8f99" stroke-width="3"/>
+          <g id="bs-tk" class="h">
+            <line x1="300" y1="625" x2="300" y2="655" stroke="#8a8f99" stroke-width="3"/>
+            <line x1="1620" y1="625" x2="1620" y2="655" stroke="#8a8f99" stroke-width="3"/>
+            <text x="300" y="700" font-size="30" fill="#8a8f99" text-anchor="middle">0</text>
+            <text x="1620" y="700" font-size="30" fill="#8a8f99" text-anchor="middle">1</text>
+          </g>
+          <rect id="bs-band" class="h" x="696" y="622" width="264" height="36" rx="6" fill="#83C167" fill-opacity="0.35" stroke="#83C167" stroke-width="2.5"/>
+          <text id="bs-fm" class="h" x="960" y="580" font-size="36" fill="#83C167" text-anchor="middle">NO ∈ [ 1 − YES 卖一 , 1 − YES 买一 ]</text>
+          <text id="bs-bl" class="h" x="808" y="590" font-size="40" font-weight="700" fill="#83C167" text-anchor="middle">[0.37, 0.40]</text>
+          <text id="bs-sub" class="h" x="1620" y="590" font-size="32" fill="#e8e6df" text-anchor="end">YES 买一 <tspan fill="#58C4DD" font-weight="700">0.60</tspan> · 卖一 <tspan fill="#58C4DD" font-weight="700">0.63</tspan></text>
+          <circle id="bs-dot" class="h" cx="762" cy="640" r="14" fill="#FC6255"/>
+          <text id="bs-dl" class="h" x="762" y="716" font-size="32" font-weight="700" fill="#FC6255" text-anchor="middle">NO 卖一 0.35</text>
+          <text id="bs-r1a" class="h" x="360" y="850" font-size="38" fill="#e8e6df">0.35 + 0.63</text>
+          <text id="bs-r1b" class="h" x="578" y="850" font-size="38" fill="#e8e6df">= <tspan fill="#F0B90B" font-weight="700">0.98</tspan></text>
+          <text id="bs-r1c" class="h" x="762" y="850" font-size="38" fill="#e8e6df">→ <tspan class="mono" fill="#58C4DD">merge</tspan> 得 1</text>
+          <text id="bs-r1d" class="h" x="1050" y="850" font-size="38" fill="#e8e6df">→ 每套 <tspan fill="#F0B90B" font-weight="700">0.02</tspan></text>
+          <text id="bs-r2a" class="h" x="360" y="940" font-size="34" fill="#F0B90B">含 1% 手续费：0.98 × 1.01 = 0.9898</text>
+          <text id="bs-r2b" class="h" x="940" y="940" font-size="34" fill="#F0B90B">→ 仍剩 <tspan font-weight="700">0.0102</tspan></text>
+          <g id="bs-ex" class="h"><rect x="1200" y="906" width="96" height="46" rx="23" fill="none" stroke="#8a8f99" stroke-width="2"/><text x="1248" y="940" font-size="28" fill="#8a8f99" text-anchor="middle">示例</text></g>
+        </g>
+        <text id="bs-eq" class="h" x="960" y="330" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">买 <tspan fill="#9CDCFE">NO</tspan> @ 0.38　⇔　卖 <tspan fill="#83C167">YES</tspan> @ 0.62</text>
+        <g id="bs-bkl"><g id="bs-bkla" class="h">
+          <rect x="520" y="440" width="340" height="440" rx="14" fill="#161a22" stroke="#9CDCFE" stroke-width="2.5"/>
+          <rect x="560" y="520" width="260" height="50" rx="4" fill="#3a2624"/><rect x="600" y="585" width="220" height="50" rx="4" fill="#3a2624"/>
+          <rect x="580" y="690" width="240" height="50" rx="4" fill="#24331f"/><rect x="620" y="755" width="200" height="50" rx="4" fill="#24331f"/>
+        </g></g>
+        <text id="bs-bklt" class="h" x="690" y="490" font-size="30" font-weight="700" fill="#9CDCFE" text-anchor="middle">NO 订单簿</text>
+        <g id="bs-bkr"><g id="bs-bkra" class="h">
+          <rect x="1060" y="440" width="340" height="440" rx="14" fill="#161a22" stroke="#83C167" stroke-width="2.5"/>
+          <rect x="1100" y="520" width="260" height="50" rx="4" fill="#3a2624"/><rect x="1140" y="585" width="220" height="50" rx="4" fill="#3a2624"/>
+          <rect x="1120" y="690" width="240" height="50" rx="4" fill="#24331f"/><rect x="1160" y="755" width="200" height="50" rx="4" fill="#24331f"/>
+        </g></g>
+        <text id="bs-bkrt" class="h" x="1230" y="490" font-size="30" font-weight="700" fill="#83C167" text-anchor="middle">YES 订单簿</text>
+        <text id="bs-one" class="h" x="960" y="490" font-size="30" font-weight="700" fill="#e8e6df" text-anchor="middle">合成一本显示</text>
+      </g>
+
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      // L0
+      IN("#bs-title", at(0, 0.05), 0.5);
+      // L1
+      IN("#bs-i1", at(1, 0.04), 0.5, { x: -20 }, { x: 0 });
+      IN("#bs-ic1", at(1, 0.55), 0.4); ARROW("#bs-ic1a", at(1, 0.6), 0.5);
+      tl.to("#bs-i1", { fill: "#83C167", duration: 0.4 }, at(1, 0.85));
+      // L2
+      IN("#bs-i2", at(2, 0.04), 0.5, { x: -20 }, { x: 0 });
+      IN("#bs-ic2", at(2, 0.5), 0.4); ARROW("#bs-ic2a", at(2, 0.55), 0.4); DRAW("#bs-ic2b", at(2, 0.7), 0.4); tl.fromTo("#bs-ic2b", { opacity: 0 }, { opacity: 1, duration: 0.01 }, at(2, 0.7));
+      tl.to("#bs-i2", { fill: "#83C167", duration: 0.4 }, at(2, 0.85));
+      // L3
+      DRAW("#bs-ax", at(3, 0.03), 0.7); IN("#bs-tk", at(3, 0.08), 0.4);
+      IN("#bs-fm", at(3, 0.2), 0.5);
+      IN("#bs-band", at(3, 0.45), 0.5, { scaleX: 0.3, svgOrigin: "828 640" }, { scaleX: 1, svgOrigin: "828 640" });
+      // L4
+      OUT("#bs-fm", at(4, 0), 0.35);
+      IN("#bs-sub", at(4, 0.12), 0.4);
+      tl.to("#bs-band", { attr: { x: 788, width: 40 }, fillOpacity: 0.7, duration: 0.8, ease: "power2.inOut" }, at(4, 0.45));
+      IN("#bs-bl", at(4, 0.62), 0.4, { y: 10 }, { y: 0 });
+      // L5
+      IN("#bs-dot", at(5, 0.04), 0.5, { attr: { cy: 560 } }, { attr: { cy: 640 }, ease: "bounce.out" });
+      IN("#bs-dl", at(5, 0.08), 0.4);
+      IN("#bs-r1a", at(5, 0.2), 0.4);
+      IN("#bs-r1b", at(5, 0.3), 0.4);
+      IN("#bs-r1c", at(5, 0.36), 0.4);
+      IN("#bs-r1d", at(5, 0.44), 0.4);
+      IN("#bs-r2a", at(5, 0.62), 0.5);
+      IN("#bs-ex", at(5, 0.7), 0.3);
+      IN("#bs-r2b", at(5, 0.86), 0.4, { x: -10 }, { x: 0 });
+      // L6
+      OUT("#bs-main", at(6, 0), 0.45);
+      IN("#bs-eq", at(6, 0.08), 0.5);
+      IN("#bs-bkla", at(6, 0.2), 0.4); IN("#bs-bklt", at(6, 0.2), 0.4);
+      IN("#bs-bkra", at(6, 0.25), 0.4); IN("#bs-bkrt", at(6, 0.25), 0.4);
+      OUT("#bs-bklt, #bs-bkrt", at(6, 0.55), 0.3);
+      tl.to("#bs-bkl", { x: 270, duration: 0.8, ease: "power2.inOut" }, at(6, 0.6));
+      tl.to("#bs-bkr", { x: -270, duration: 0.8, ease: "power2.inOut" }, at(6, 0.6));
+      tl.to("#bs-bkra", { opacity: 0, duration: 0.3 }, at(6, 0.6) + 0.8);
+      tl.to("#bs-bkla rect:first-child", { stroke: "#58C4DD", duration: 0.3 }, at(6, 0.6) + 0.8);
+      IN("#bs-one", at(6, 0.6) + 0.9, 0.4);
+
+      tl.to("#bs-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["bounds"] = tl;
+    })();
+  </script>
+</template>

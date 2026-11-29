@@ -1,0 +1,135 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 margin，id 前缀 ma- -->
+  <div id="root" data-composition-id="margin" data-duration="67.67" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ma-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ma-all">
+        <defs>
+          <marker id="ma-mG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+          <marker id="ma-mR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        </defs>
+        <g id="ma-s1">
+          <g id="ma-nb" class="h"><rect x="200" y="230" width="760" height="110" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="230" y="298" font-size="36" font-weight="700" fill="#58C4DD">名义价值</text></g>
+          <text id="ma-nf" class="h mono" x="430" y="298" font-size="36" fill="#e8e6df">0.5 × 60,000 = <tspan id="ma-nv" fill="#58C4DD" font-weight="700">30,000</tspan></text>
+          <path id="ma-a1" class="dr h" pathLength="1" d="M580 344 V430" stroke="#F0B90B" stroke-width="4" fill="none" marker-end="url(#ma-mG)"/>
+          <text id="ma-a1t" class="h mono" x="602" y="398" font-size="32" font-weight="700" fill="#FF9F43">÷ 10</text>
+          <g id="ma-ib" class="h"><rect x="200" y="440" width="760" height="110" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="3"/><text x="230" y="507" font-size="34" font-weight="700" fill="#F0B90B">初始保证金</text><text class="mono" x="450" y="507" font-size="36" font-weight="700" fill="#F0B90B">3,000 · <tspan id="ma-ir">10%</tspan></text></g>
+          <path id="ma-a2" class="dr h" pathLength="1" d="M200 285 H150 V695 H192" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#ma-mR)"/>
+          <g id="ma-mb" class="h"><rect x="200" y="640" width="760" height="110" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="230" y="707" font-size="34" font-weight="700" fill="#FC6255">维持保证金</text><text class="mono" x="450" y="707" font-size="34" fill="#e8e6df">30,000 × 0.5% = <tspan fill="#FC6255" font-weight="700">150</tspan></text></g>
+          <text id="ma-ex" class="h" x="862" y="707" font-size="28" fill="#8a8f99">示例</text>
+          <rect id="ma-col" class="h" x="1400" y="300" width="120" height="560" rx="8" fill="#161a22" stroke="#8a8f99" stroke-width="3"/>
+          <rect id="ma-fill" class="h" x="1404" y="304" width="112" height="552" fill="#F0B90B"/>
+          <rect id="ma-buf" class="h" x="1404" y="304" width="112" height="524" fill="#83C167" fill-opacity="0.9"/>
+          <rect id="ma-mm" class="h" x="1404" y="828" width="112" height="28" fill="#FF9F43"/>
+          <text id="ma-eqt" class="h" x="1460" y="270" font-size="34" font-weight="700" fill="#F0B90B" text-anchor="middle">权益 <tspan class="mono">3,000</tspan></text>
+          <text id="ma-l10" class="h mono" x="1540" y="318" font-size="28" fill="#8a8f99">10%</text>
+          <text id="ma-l05" class="h mono" x="1540" y="856" font-size="28" fill="#FF9F43">0.5%</text>
+          <text id="ma-buft" class="h" x="1540" y="590" font-size="32" font-weight="700" fill="#83C167">亏损缓冲区</text>
+          <text id="ma-fb" class="h" x="960" y="920" font-size="34" fill="#e8e6df" text-anchor="middle"><tspan fill="#F0B90B">权益</tspan> = 保证金 + 未实现盈亏 <tspan class="mono">-</tspan> 费用</text>
+          <g id="ma-ring" class="h"><circle cx="1190" cy="440" r="64" fill="none" stroke="#2a2f3a" stroke-width="12"/><circle id="ma-arc" cx="1190" cy="440" r="64" fill="none" stroke="#83C167" stroke-width="12" stroke-dasharray="0 402" transform="rotate(-90 1190 440)"/><text class="mono" x="1190" y="452" font-size="34" font-weight="700" fill="#83C167" text-anchor="middle">5%</text></g>
+          <text id="ma-rt" class="h" x="1190" y="566" font-size="30" font-weight="700" fill="#83C167" text-anchor="middle">保证金率</text>
+          <text id="ma-rf" class="h mono" x="1190" y="612" font-size="28" fill="#e8e6df" text-anchor="middle">150 ÷ 3,000 = 5%</text>
+          <text id="ma-rn" class="h" x="1190" y="660" font-size="28" fill="#8a8f99" text-anchor="middle">部分平台用倒数</text>
+        </g>
+        <g id="ma-s2">
+          <path id="ma-ax" class="dr" pathLength="1" d="M360 300 V860 H1560" stroke="#8a8f99" stroke-width="3" fill="none"/>
+          <text id="ma-axy" class="h" x="380" y="282" font-size="30" fill="#e8e6df">维持保证金率</text>
+          <text id="ma-axx" class="h" x="1560" y="910" font-size="30" fill="#e8e6df" text-anchor="end">仓位大小</text>
+          <path id="ma-t1" class="dr" pathLength="1" d="M362 820 H600" stroke="#8a8f99" stroke-width="6" fill="none"/>
+          <path id="ma-t2" class="dr" pathLength="1" d="M600 820 V740 H840" stroke="#a8937a" stroke-width="6" fill="none"/>
+          <path id="ma-t3" class="dr" pathLength="1" d="M840 740 V650 H1080" stroke="#c8975f" stroke-width="6" fill="none"/>
+          <path id="ma-t4" class="dr" pathLength="1" d="M1080 650 V540 H1320" stroke="#e49b4f" stroke-width="6" fill="none"/>
+          <path id="ma-t5" class="dr" pathLength="1" d="M1320 540 V410 H1520" stroke="#FF9F43" stroke-width="6" fill="none"/>
+          <text id="ma-note" class="h" x="1560" y="970" font-size="28" fill="#8a8f99" text-anchor="end">示例 · 以官方为准</text>
+        </g>
+
+      </g>
+      <g id="ma-term" class="h">
+        <rect x="70" y="56" width="600" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">初始保证金 <tspan font-size="28" font-weight="400" fill="#8a8f99">Initial Margin</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">开仓时必须锁定的保证金</text>
+      </g>
+      <g id="ma-term2" class="h">
+        <rect x="70" y="56" width="630" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">维持保证金 <tspan font-size="28" font-weight="400" fill="#8a8f99">Maintenance Margin</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">权益不能低于的最低值</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const PULSE = (s, t, o = 0.4) => tl.to(s, { opacity: o, duration: 0.22, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const TXT = (sel, a, b, t) => { const el = document.querySelector(sel), o = { v: 0 }; tl.fromTo(o, { v: 0 }, { v: 1, duration: 0.02, immediateRender: false, onUpdate: () => { el.textContent = o.v >= 0.5 ? b : a; } }, t); };
+      const COL = (s, props, t, d = 0.3) => tl.to(s, { ...props, duration: d }, t);
+      const MV = (s, props, t, d = 0.8, ease = "power2.inOut") => tl.to(s, { ...props, duration: d, ease }, t);
+      const TERM = (s, t, hold) => { IN(s, t, 0.5); OUT(s, t + hold, 0.4); };
+      // L0-L1 名义价值
+      IN("#ma-nb", at(0, 0.05), 0.5, { x: -20 }, { x: 0 });
+      IN("#ma-nf", at(1, 0.15), 0.6);
+      PULSE("#ma-nv", at(1, 0.8));
+      // L2 初始保证金
+      TERM("#ma-term", at(2, 0.02), 7.6);
+      ARROW("#ma-a1", at(2, 0.3), 0.5); IN("#ma-a1t", at(2, 0.33), 0.4);
+      IN("#ma-ib", at(2, 0.45), 0.5, { y: -16 }, { y: 0 });
+      PULSE("#ma-ir", at(2, 0.86));
+      // L3 维持保证金
+      TERM("#ma-term2", at(3, 0.02), 7.6);
+      ARROW("#ma-a2", at(3, 0.38), 0.8);
+      IN("#ma-mb", at(3, 0.5), 0.5, { y: -16 }, { y: 0 });
+      IN("#ma-ex", at(3, 0.76), 0.4);
+      // L4 权益液柱 + 公式条
+      IN("#ma-col", at(4, 0.04), 0.4);
+      IN("#ma-fill", at(4, 0.1), 0.2);
+      tl.fromTo("#ma-fill", { attr: { y: 856, height: 0 } }, { attr: { y: 304, height: 552 }, duration: 1.0, ease: "power2.out", immediateRender: false }, at(4, 0.1));
+      IN("#ma-eqt", at(4, 0.2), 0.4);
+      IN("#ma-fb", at(4, 0.42), 0.6, { y: 14 }, { y: 0 });
+      PULSE("#ma-eqt", at(4, 0.86));
+      // L5 保证金率圆环
+      IN("#ma-ring", at(5, 0.05), 0.5); IN("#ma-rt", at(5, 0.12), 0.4);
+      tl.fromTo("#ma-arc", { attr: { "stroke-dasharray": "0 402" } }, { attr: { "stroke-dasharray": "20 382" }, duration: 0.8, ease: "power2.out", immediateRender: false }, at(5, 0.48));
+      IN("#ma-rf", at(5, 0.5), 0.4);
+      IN("#ma-rn", at(5, 0.84), 0.4);
+      // L6 缓冲区
+      IN("#ma-mm", at(6, 0.02), 0.3); IN("#ma-l10, #ma-l05", at(6, 0.06), 0.4);
+      IN("#ma-buf", at(6, 0.3), 0.6); IN("#ma-buft", at(6, 0.4), 0.4);
+      PULSE("#ma-buf", at(6, 0.78), 0.3);
+      // L7 分档阶梯
+      OUT("#ma-s1", at(7, 0.0), 0.5);
+      DRAW("#ma-ax", at(7, 0.05), 0.7); IN("#ma-axy, #ma-axx", at(7, 0.1), 0.4);
+      ["#ma-t1", "#ma-t2", "#ma-t3", "#ma-t4", "#ma-t5"].forEach((s, i) => DRAW(s, at(7, 0.3) + i * 0.55, 0.5));
+      IN("#ma-note", at(7, 0.74), 0.4);
+      PULSE("#ma-note", at(7, 0.9), 0.4);
+
+
+      tl.to("#ma-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#ma-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["margin"] = tl;
+    })();
+  </script>
+</template>

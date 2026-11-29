@@ -50,7 +50,7 @@
         <text id="ga-b1" class="h mono" x="564" y="622" font-size="28" fill="#FF9F43">0 → 100</text>
         <!-- L4 总计 -->
         <text id="ga-tot" class="h" x="120" y="738" font-size="40" fill="#e8e6df"><tspan class="mono">gasUsed ≈ </tspan><tspan id="ga-totn" class="mono" font-size="64" font-weight="700" fill="#F0B90B">51,428</tspan></text>
-        <text id="ga-fee" class="h mono" x="120" y="806" font-size="28" fill="#e8e6df">× (20 + 1) gwei = 1,079,988 gwei ≈ <tspan fill="#F0B90B">0.00108 ETH</tspan></text>
+        <text id="ga-fee" class="h mono" x="120" y="806" font-size="28" fill="#e8e6df">× (20 + 1) gwei = <tspan id="ga-feen">1,079,988</tspan> gwei ≈ <tspan fill="#F0B90B"><tspan id="ga-feee">0.00108</tspan> ETH</tspan></text>
         <g id="ga-bar">
           <rect id="ga-s0" class="h" x="120" y="846" width="0" height="44" fill="#6b6f7a" />
           <rect id="ga-s1" class="h" x="479" y="846" width="0" height="44" fill="#58C4DD" />
@@ -195,7 +195,11 @@
       OUT("#ga-cur", at(4, 0), 0.3);
       IN("#ga-tot", at(4, 0.02), 0.5, { y: 10 }, { y: 0 });
       COUNT("#ga-totn", 0, 51428, at(4, 0.04), 1.4, v => Math.round(v).toLocaleString("en-US"));
-      IN("#ga-fee", at(4, 0.45), 0.6, { x: -12 }, { x: 0 });
+      tl.fromTo("#ga-totn", { attr: { fill: "#F0B90B" } }, { attr: { fill: "#FFE08A" }, duration: 0.3, yoyo: true, repeat: 1, immediateRender: false }, at(4, 0.2));
+      IN("#ga-fee", at(4, 0.3), 0.6, { x: -12 }, { x: 0 });
+      { const t0 = at(4, 0.3), d = at(4, 0.78) - t0;
+        COUNT("#ga-feen", 0, 1079988, t0, d, v => Math.round(v).toLocaleString("en-US"));
+        COUNT("#ga-feee", 0, 0.00108, t0, d, v => v.toFixed(5)); }
       const SEG = [[0, 359], [1, 10], [2, 463], [3, 48]];
       SEG.forEach(([k, w], i) => {
         const t = at(4, 0.62) + i * 0.35;

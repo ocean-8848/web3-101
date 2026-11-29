@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 flow，id 前缀 fl- -->
-  <div id="root" data-composition-id="flow" data-duration="64.15" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="flow" data-duration="66.99" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="fl-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -66,6 +66,8 @@
           <rect x="1100" y="790" width="680" height="220" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2"/>
           <text class="mono" x="1140" y="845" font-size="32" fill="#e8e6df">1000 − 999 = <tspan fill="#F0B90B" font-weight="700">1 USDC</tspan></text>
           <text id="fl-pct" class="h mono" x="1140" y="900" font-size="32" fill="#e8e6df">1 / 1000 = <tspan fill="#F0B90B" font-weight="700">0.1%</tspan></text>
+          <g id="fl-t3" class="h"><rect x="1460" y="866" width="170" height="48" rx="24" fill="none" stroke="#8a8f99" stroke-width="2"/><text x="1545" y="900" font-size="28" fill="#e8e6df" text-anchor="middle">目标链 <tspan class="mono">Gas</tspan></text></g>
+          <g id="fl-t4" class="h"><rect x="1644" y="866" width="116" height="48" rx="24" fill="none" stroke="#8a8f99" stroke-width="2"/><text x="1702" y="900" font-size="28" fill="#e8e6df" text-anchor="middle">消息费</text></g>
           <g id="fl-t0" class="h"><rect x="1140" y="938" width="140" height="48" rx="24" fill="none" stroke="#8a8f99" stroke-width="2"/><text x="1210" y="972" font-size="28" fill="#e8e6df" text-anchor="middle">垫资时间</text></g>
           <g id="fl-t1" class="h"><rect x="1300" y="938" width="140" height="48" rx="24" fill="none" stroke="#8a8f99" stroke-width="2"/><text x="1370" y="972" font-size="28" fill="#e8e6df" text-anchor="middle">库存成本</text></g>
           <g id="fl-t2" class="h"><rect x="1460" y="938" width="88" height="48" rx="24" fill="none" stroke="#8a8f99" stroke-width="2"/><text x="1504" y="972" font-size="28" fill="#e8e6df" text-anchor="middle">风险</text></g>
@@ -134,10 +136,12 @@ tl.to("#fl-c1000", { x: 1030, y: 0, duration: 1.2, ease: "power2.inOut" }, at(5,
 // L6 the math
 OUT("#fl-route, #fl-rl", at(6, 0), 0.4);
 IN("#fl-calc", at(6, 0.05), 0.5, { y: 14 }, { y: 0 });
-IN("#fl-pct", at(6, 0.4), 0.5);
-IN("#fl-t0", at(6, 0.6), 0.4);
-IN("#fl-t1", at(6, 0.72), 0.4);
-IN("#fl-t2", at(6, 0.84), 0.4);
+IN("#fl-pct", at(6, 0.3), 0.5);
+IN("#fl-t3", at(6, 0.5), 0.4);
+IN("#fl-t4", at(6, 0.6), 0.4);
+IN("#fl-t0", at(6, 0.7), 0.4);
+IN("#fl-t1", at(6, 0.79), 0.4);
+IN("#fl-t2", at(6, 0.88), 0.4);
 // L7 same as intent-based swap
 OUT("#fl-main, #fl-calc", at(7, 0), 0.6);
 IN("#fl-e1", at(7, 0.1), 0.6, { y: 14 }, { y: 0 });

@@ -1,0 +1,135 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 derive，id 前缀 de- -->
+  <div id="root" data-composition-id="derive" data-duration="60.71" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="de-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="de-all">
+        <text id="de-title" class="h" x="960" y="140" font-size="52" font-weight="700" fill="#e8e6df" text-anchor="middle">推导强平价格</text>
+        <text id="de-cond" class="h" x="960" y="222" font-size="30" fill="#8a8f99" text-anchor="middle">逐仓 · U 本位 · 忽略手续费和资金费</text>
+        <g id="de-vars">
+          <g id="de-v1" class="h"><rect x="250" y="300" width="220" height="150" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/><text class="mono" x="360" y="370" font-size="52" font-weight="700" fill="#F0B90B" text-anchor="middle">E</text><text x="360" y="420" font-size="28" fill="#e8e6df" text-anchor="middle">开仓价</text></g>
+          <g id="de-v2" class="h"><rect x="540" y="300" width="220" height="150" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="650" y="370" font-size="52" font-weight="700" fill="#58C4DD" text-anchor="middle">Q</text><text x="650" y="420" font-size="28" fill="#e8e6df" text-anchor="middle">数量</text></g>
+          <g id="de-v3" class="h"><rect x="830" y="300" width="220" height="150" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/><text class="mono" x="940" y="370" font-size="52" font-weight="700" fill="#F0B90B" text-anchor="middle">M</text><text x="940" y="420" font-size="28" fill="#e8e6df" text-anchor="middle">保证金</text></g>
+          <g id="de-v4" class="h"><rect x="1120" y="300" width="220" height="150" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/><text class="mono" x="1230" y="370" font-size="52" font-weight="700" fill="#FF9F43" text-anchor="middle">m</text><text x="1230" y="420" font-size="28" fill="#e8e6df" text-anchor="middle">维持保证金率</text></g>
+          <g id="de-v5" class="h"><rect x="1410" y="300" width="220" height="150" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text class="mono" x="1520" y="370" font-size="52" font-weight="700" fill="#FC6255" text-anchor="middle">P</text><text x="1520" y="420" font-size="28" fill="#e8e6df" text-anchor="middle">强平价</text></g>
+          <text id="de-eqw" class="h" x="960" y="640" font-size="60" font-weight="700" fill="#e8e6df" text-anchor="middle"><tspan fill="#F0B90B">权益</tspan> = <tspan fill="#FF9F43">维持保证金</tspan></text>
+        </g>
+        <g id="de-chain">
+          <text id="de-r1" class="h mono" x="360" y="350" font-size="46" font-weight="700" fill="#58C4DD"><tspan fill="#F0B90B">M + Q(P - E)</tspan> = <tspan fill="#FF9F43">Q·P·m</tspan></text>
+          <text id="de-r1a" class="h" x="360" y="410" font-size="28" fill="#F0B90B">权益</text>
+          <text id="de-r1b" class="h" x="755" y="410" font-size="28" fill="#FF9F43">维持保证金</text>
+          <path id="de-a1" class="dr h" pathLength="1" d="M320 330 V450" stroke="#8a8f99" stroke-width="3" fill="none" marker-end="url(#de-arr)"/>
+          <text id="de-r2" class="h mono" x="360" y="480" font-size="46" font-weight="700" fill="#58C4DD">Q·P(1 - m) = Q·E - M</text>
+          <text id="de-n2" class="h" x="1240" y="478" font-size="30" fill="#8a8f99">含 P 的项移到一边</text>
+          <path id="de-a2" class="dr h" pathLength="1" d="M320 460 V580" stroke="#8a8f99" stroke-width="3" fill="none" marker-end="url(#de-arr)"/>
+          <text id="de-r3" class="h mono" x="360" y="610" font-size="46" font-weight="700" fill="#58C4DD">P = (Q·E - M) ÷ (Q(1 - m))</text>
+          <path id="de-a3" class="dr h" pathLength="1" d="M320 590 V710" stroke="#8a8f99" stroke-width="3" fill="none" marker-end="url(#de-arr)"/>
+          <text id="de-r4" class="h mono" x="360" y="740" font-size="46" font-weight="700" fill="#58C4DD">P = <tspan id="de-q1">Q·</tspan>E(1 - 1/L) ÷ <tspan id="de-q2">(Q</tspan>(1 - m)<tspan id="de-q3">)</tspan></text>
+          <text id="de-n4" class="h" x="1240" y="738" font-size="30" fill="#8a8f99">代入 <tspan class="mono" fill="#F0B90B">M = Q·E/L</tspan></text>
+        </g>
+        <g id="de-lg"><g id="de-long" class="h">
+          <text id="de-ul" x="140" y="790" font-size="30" fill="#58C4DD">U 本位 · 线性合约</text>
+          <rect x="140" y="815" width="780" height="100" rx="14" fill="#161a22" stroke="#83C167" stroke-width="3"/>
+          <text x="170" y="881" font-size="42" font-weight="700" fill="#83C167">多：<tspan class="mono">P = E(1 - 1/L) ÷ (1 - m)</tspan></text>
+        </g></g>
+        <g id="de-short" class="h">
+          <rect x="1000" y="345" width="780" height="100" rx="14" fill="#161a22" stroke="#83C167" stroke-width="3"/>
+          <text x="1030" y="411" font-size="42" font-weight="700" fill="#83C167">空：<tspan class="mono">P = E(1 + 1/L) ÷ (1 + m)</tspan></text>
+        </g>
+        <text id="de-il" class="h" x="140" y="560" font-size="30" fill="#F0B90B">币本位 · 反向合约</text>
+        <g id="de-il1" class="h">
+          <rect x="140" y="585" width="780" height="100" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="3"/>
+          <text x="170" y="651" font-size="42" font-weight="700" fill="#F0B90B">多：<tspan class="mono">P = E(1 + m) ÷ (1 + 1/L)</tspan></text>
+        </g>
+        <g id="de-il2" class="h">
+          <rect x="1000" y="585" width="780" height="100" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="3"/>
+          <text x="1030" y="651" font-size="42" font-weight="700" fill="#F0B90B">空：<tspan class="mono">P = E(1 - m) ÷ (1 - 1/L)</tspan></text>
+        </g>
+        <text id="de-inote" class="h" x="960" y="790" font-size="32" fill="#8a8f99" text-anchor="middle">维持保证金 = <tspan class="mono" fill="#FF9F43">N·m/P</tspan>（以币计）</text>
+      </g>
+      <!-- 术语卡 -->
+      <g id="de-term" class="h">
+        <rect x="70" y="56" width="620" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">强平价格 <tspan font-size="28" font-weight="400" fill="#8a8f99">Liquidation Price</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">权益等于维持保证金时的标记价格</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const PULSE = (s, t, o = 0.4) => tl.to(s, { opacity: o, duration: 0.22, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const TXT = (sel, a, b, t) => { const el = document.querySelector(sel), o = { v: 0 }; tl.fromTo(o, { v: 0 }, { v: 1, duration: 0.02, immediateRender: false, onUpdate: () => { el.textContent = o.v >= 0.5 ? b : a; } }, t); };
+      const MV = (s, props, t, d = 0.8, ease = "power2.inOut") => tl.to(s, { ...props, duration: d, ease }, t);
+      const COL = (s, props, t, d = 0.3) => tl.to(s, { ...props, duration: d }, t);
+      // L0 标题与前提
+      IN("#de-title", at(0, 0.03), 0.6, { y: 14 }, { y: 0 });
+      IN("#de-cond", at(0, 0.35), 0.6);
+      PULSE("#de-cond", at(0, 0.8), 0.5);
+      // L1 五个变量 + 强平条件
+      ["#de-v1", "#de-v2", "#de-v3", "#de-v4", "#de-v5"].forEach((s, i) => IN(s, at(1, 0.04 + i * 0.1), 0.45, { y: 16 }, { y: 0 }));
+      IN("#de-eqw", at(1, 0.68), 0.6, { y: 16 }, { y: 0 });
+      PULSE("#de-eqw", at(1, 0.9), 0.5);
+      // L2 等式一行
+      OUT("#de-vars", at(2, 0.0), 0.4);
+      IN("#de-r1", at(2, 0.08), 0.6, { x: -16 }, { x: 0 });
+      IN("#de-r1a", at(2, 0.25), 0.4);
+      IN("#de-r1b", at(2, 0.6), 0.4);
+      PULSE("#de-r1", at(2, 0.88), 0.5);
+      // L3 移项
+      ARROW("#de-a1", at(3, 0.02), 0.5);
+      IN("#de-r2", at(3, 0.08), 0.6, { y: -10 }, { y: 0 });
+      IN("#de-n2", at(3, 0.15), 0.5);
+      ARROW("#de-a2", at(3, 0.5), 0.5);
+      IN("#de-r3", at(3, 0.58), 0.6, { y: -10 }, { y: 0 });
+      // L4 代入 M，Q 约掉
+      ARROW("#de-a3", at(4, 0.02), 0.5);
+      IN("#de-r4", at(4, 0.08), 0.6, { y: -10 }, { y: 0 });
+      IN("#de-n4", at(4, 0.12), 0.5);
+      COL("#de-q1, #de-q2, #de-q3", { fill: "#FC6255" }, at(4, 0.36), 0.3);
+      tl.to("#de-q1, #de-q2, #de-q3", { attr: { "fill-opacity": 0 }, duration: 0.6, ease: "power2.in" }, at(4, 0.46));
+      IN("#de-long", at(4, 0.66), 0.6, { y: 16 }, { y: 0 });
+      PULSE("#de-long", at(4, 0.92), 0.5);
+      // L5 空头；推导链淡出，多头框上移
+      OUT("#de-chain", at(5, 0.0), 0.4);
+      MV("#de-lg", { y: -470 }, at(5, 0.08), 0.8);
+      IN("#de-short", at(5, 0.4), 0.6, { x: 16 }, { x: 0 });
+      // L6 币本位两公式 + 术语卡
+      IN("#de-term", at(6, 0.02), 0.5);
+      IN("#de-il", at(6, 0.1), 0.4);
+      IN("#de-inote", at(6, 0.22), 0.5);
+      IN("#de-il1", at(6, 0.48), 0.6, { y: 16 }, { y: 0 });
+      IN("#de-il2", at(6, 0.74), 0.6, { y: 16 }, { y: 0 });
+      OUT("#de-term", at(6, 0.62), 0.5);
+
+      tl.to("#de-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#de-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["derive"] = tl;
+    })();
+  </script>
+</template>

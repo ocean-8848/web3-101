@@ -1,0 +1,122 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 redeem，id 前缀 re- -->
+  <div id="root" data-composition-id="redeem" data-duration="41.46" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="re-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="re-all">
+
+        <g id="re-cd" class="h"><rect x="80" y="220" width="1100" height="454" rx="12" fill="#161a22" stroke="#2a2f3a" stroke-width="2"/>
+<rect x="81" y="221" width="1098" height="46" rx="11" fill="#1c2130"/><line x1="80" y1="268" x2="1180" y2="268" stroke="#2a2f3a" stroke-width="2"/>
+<text class="mono" x="102" y="254" font-size="28" fill="#58C4DD">ConditionalTokens.sol · redeem</text>
+<rect id="re-cdhl" x="84" y="278" width="1092" height="38" fill="#58C4DD" fill-opacity="0.15" opacity="0"/>
+<rect id="re-cdhb" x="84" y="278" width="6" height="38" fill="#F0B90B" opacity="0"/>
+<text id="re-cdl1" class="mono" xml:space="preserve" x="102" y="306" font-size="28" fill="#e8e6df">function redeem(bytes32 id) external nonReentrant {</text>
+<text id="re-cdl2" class="mono" xml:space="preserve" x="102" y="344" font-size="28" fill="#e8e6df">  require(markets[id].resolved);</text>
+<text id="re-cdl3" class="mono" xml:space="preserve" x="102" y="382" font-size="28" fill="#e8e6df">  uint32[2] memory p = markets[id].payout;</text>
+<text id="re-cdl4" class="mono" xml:space="preserve" x="102" y="420" font-size="28" fill="#e8e6df">  uint256 b0 = balanceOf(msg.sender, positionId(id, 0));</text>
+<text id="re-cdl5" class="mono" xml:space="preserve" x="102" y="458" font-size="28" fill="#e8e6df">  uint256 b1 = balanceOf(msg.sender, positionId(id, 1));</text>
+<text id="re-cdl6" class="mono" xml:space="preserve" x="102" y="496" font-size="28" fill="#e8e6df">  uint256 pay = (b0 * p[0] + b1 * p[1]) / (p[0] + p[1]);</text>
+<text id="re-cdl7" class="mono" xml:space="preserve" x="102" y="534" font-size="28" fill="#e8e6df">  _burnBatch(msg.sender, _ids(id), _two(b0, b1));</text>
+<text id="re-cdl8" class="mono" xml:space="preserve" x="102" y="572" font-size="28" fill="#e8e6df">  collateralOf[id] -= pay;</text>
+<text id="re-cdl9" class="mono" xml:space="preserve" x="102" y="610" font-size="28" fill="#e8e6df">  collateral.safeTransfer(msg.sender, pay);</text>
+<text id="re-cdl10" class="mono" xml:space="preserve" x="102" y="648" font-size="28" fill="#e8e6df">}</text>
+</g>
+        <text id="re-lbl" class="h" x="1530" y="280" font-size="30" fill="#F0B90B" text-anchor="middle">合约锁箱</text>
+        <g id="re-box" class="h"><rect x="1300" y="300" width="460" height="320" rx="16" fill="#2a2410" stroke="#F0B90B" stroke-width="3"/><ellipse cx="1380" cy="590" rx="28" ry="10" fill="#F0B90B" stroke="#0f1117" stroke-width="2"/><ellipse cx="1444" cy="590" rx="28" ry="10" fill="#F0B90B" stroke="#0f1117" stroke-width="2"/><ellipse cx="1508" cy="590" rx="28" ry="10" fill="#F0B90B" stroke="#0f1117" stroke-width="2"/><ellipse cx="1380" cy="572" rx="28" ry="10" fill="#F0B90B" stroke="#0f1117" stroke-width="2"/><ellipse cx="1444" cy="572" rx="28" ry="10" fill="#F0B90B" stroke="#0f1117" stroke-width="2"/><ellipse cx="1508" cy="572" rx="28" ry="10" fill="#F0B90B" stroke="#0f1117" stroke-width="2"/><ellipse cx="1380" cy="554" rx="28" ry="10" fill="#F0B90B" stroke="#0f1117" stroke-width="2"/><ellipse cx="1444" cy="554" rx="28" ry="10" fill="#F0B90B" stroke="#0f1117" stroke-width="2"/><ellipse cx="1508" cy="554" rx="28" ry="10" fill="#F0B90B" stroke="#0f1117" stroke-width="2"/></g>
+        <g id="re-fm"><g id="re-f" class="h"><text x="630" y="740" font-size="44" font-weight="700" fill="#e8e6df" text-anchor="middle">赔付 = (YES × <tspan fill="#F0B90B">p0</tspan> + NO × <tspan fill="#F0B90B">p1</tspan>) ÷ (<tspan fill="#F0B90B">p0</tspan> + <tspan fill="#F0B90B">p1</tspan>)</text></g></g>
+        <line id="re-ful" class="dr" pathLength="1" x1="240" y1="756" x2="1020" y2="756" stroke="#F0B90B" stroke-width="3"/>
+        <text id="re-w" class="h" x="1300" y="700" font-size="30" fill="#F0B90B"><tspan class="mono">p0</tspan>、<tspan class="mono">p1</tspan>：两个结果的赔付权重</text>
+        <g id="re-km"><g id="re-k0" class="h"><rect id="re-kr0" x="120" y="770" width="300" height="112" rx="12" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text x="270" y="814" font-size="32" font-weight="700" fill="#83C167" text-anchor="middle">YES 赢</text><text class="mono" x="270" y="862" font-size="32" fill="#F0B90B" text-anchor="middle">[1, 0]</text></g><g id="re-k1" class="h"><rect id="re-kr1" x="450" y="770" width="300" height="112" rx="12" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text x="600" y="814" font-size="32" font-weight="700" fill="#83C167" text-anchor="middle">NO 赢</text><text class="mono" x="600" y="862" font-size="32" fill="#F0B90B" text-anchor="middle">[0, 1]</text></g><g id="re-k2" class="h"><rect id="re-kr2" x="780" y="770" width="300" height="112" rx="12" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/><text x="930" y="814" font-size="32" font-weight="700" fill="#FF9F43" text-anchor="middle">无效</text><text class="mono" x="930" y="862" font-size="32" fill="#F0B90B" text-anchor="middle">[1, 1]</text></g></g>
+        <rect id="re-bd" class="h" x="100" y="510" width="1100" height="380" rx="16" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/>
+        <text id="re-c0" class="h" x="140" y="572" font-size="34" fill="#e8e6df">持仓 <tspan fill="#F0B90B">30 YES</tspan> · <tspan fill="#F0B90B">10 NO</tspan></text>
+        <text id="re-c1" class="h" x="140" y="652" font-size="34" fill="#e8e6df"><tspan fill="#83C167">YES 赢</tspan>：(30×1 + 10×0) ÷ 1 = <tspan fill="#F0B90B" font-weight="700">30 USDC</tspan></text>
+        <text id="re-c2" class="h" x="140" y="732" font-size="34" fill="#e8e6df"><tspan fill="#FF9F43">无效</tspan>：(30×1 + 10×1) ÷ 2 = <tspan fill="#F0B90B" font-weight="700">20 USDC</tspan>（每份 0.5）</text>
+        <text id="re-c3a" class="h" x="140" y="830" font-size="30" fill="#8a8f99">最小单位</text>
+        <text id="re-c3" class="h mono" x="290" y="830" font-size="34" fill="#e8e6df">3 × 1 ÷ 2 = 1.5 → <tspan fill="#83C167" font-weight="700">1</tspan></text>
+        <text id="re-c3b" class="h" x="760" y="830" font-size="30" fill="#83C167">向下取整</text>
+        <g id="re-dm"><circle id="re-dust" class="h" cx="1060" cy="818" r="9" fill="#F0B90B"/></g>
+        <g id="re-pm"><circle id="re-pc" class="h" cx="1530" cy="560" r="22" fill="#F0B90B" stroke="#0f1117" stroke-width="3"/></g>
+        <text id="re-pl" class="h" x="1300" y="676" font-size="30" fill="#F0B90B">付出 20 USDC</text>
+        <text id="re-dl" class="h" x="1300" y="676" font-size="30" fill="#F0B90B">零头留在合约里</text>
+        <g id="re-stamp" class="h"><rect x="1340" y="390" width="380" height="100" rx="12" fill="#0f1117" fill-opacity="0.85" stroke="#83C167" stroke-width="5"/><text x="1530" y="456" font-size="44" font-weight="700" fill="#83C167" text-anchor="middle">合约永远不欠钱</text></g>
+
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+const HL_re_cd = (a, b, t) => { tl.to("#re-cdhl, #re-cdhb", { attr: { y: 278 + (a - 1) * 38, height: (b - a + 1) * 38 }, opacity: 1, duration: 0.4, ease: "power2.inOut" }, t); };
+      const HLOFF_re_cd = t => tl.to("#re-cdhl, #re-cdhb", { opacity: 0, duration: 0.3 }, t);
+
+      // L0 代码 + 锁箱
+      IN("#re-cd", at(0, 0.0), 0.5, { y: -20 }, { y: 0 });
+      IN("#re-lbl", at(0, 0.2), 0.4); IN("#re-box", at(0, 0.2), 0.5);
+      HL_re_cd(1, 5, at(0, 0.4));
+      // L1 赔付公式
+      HL_re_cd(6, 6, at(1, 0.05));
+      IN("#re-f", at(1, 0.2), 0.6, { y: 16 }, { y: 0 });
+      tl.to("#re-f tspan", { fill: "#FF9F43", duration: 0.3, yoyo: true, repeat: 1 }, at(1, 0.65));
+      DRAW("#re-ful", at(1, 0.72), 0.6);
+      IN("#re-w", at(1, 0.5), 0.5, { y: 10 }, { y: 0 });
+      // L2 三种权重
+      IN("#re-k0", at(2, 0.05), 0.4, { y: 16 }, { y: 0 });
+      IN("#re-k1", at(2, 0.3), 0.4, { y: 16 }, { y: 0 });
+      IN("#re-k2", at(2, 0.6), 0.4, { y: 16 }, { y: 0 });
+      // L3 算一算：YES 赢
+      OUT("#re-cd", at(3, 0), 0.4);
+      OUT("#re-ful, #re-w", at(3, 0), 0.3);
+      tl.to("#re-fm", { y: -438, duration: 0.7, ease: "power2.inOut" }, at(3, 0.02));
+      tl.to("#re-km", { y: -420, duration: 0.7, ease: "power2.inOut" }, at(3, 0.02));
+      IN("#re-bd", at(3, 0.15), 0.4);
+      IN("#re-c0", at(3, 0.2), 0.4);
+      tl.to("#re-kr0", { strokeWidth: 6, fill: "#17241a", duration: 0.3 }, at(3, 0.55));
+      IN("#re-c1", at(3, 0.6), 0.5);
+      // L4 无效
+      tl.to("#re-kr0", { strokeWidth: 2.5, fill: "#161a22", duration: 0.3 }, at(4, 0));
+      tl.to("#re-kr2", { strokeWidth: 6, fill: "#2a1f12", duration: 0.3 }, at(4, 0.05));
+      IN("#re-c2", at(4, 0.15), 0.5);
+      IN("#re-pc", at(4, 0.5), 0.3);
+      tl.to("#re-pm", { y: 120, duration: 0.8, ease: "power2.in" }, at(4, 0.55));
+      tl.to("#re-pc", { opacity: 0, duration: 0.3 }, at(4, 0.55) + 0.6);
+      IN("#re-pl", at(4, 0.6), 0.4);
+      // L5 向下取整
+      OUT("#re-pl", at(5, 0), 0.3);
+      IN("#re-c3a", at(5, 0.05), 0.4);
+      IN("#re-c3", at(5, 0.1), 0.5);
+      IN("#re-c3b", at(5, 0.4), 0.4);
+      IN("#re-dust", at(5, 0.55), 0.3);
+      tl.to("#re-dm", { x: 640, y: -260, duration: 1.2, ease: "power2.inOut" }, at(5, 0.6));
+      IN("#re-dl", at(5, 0.8), 0.4);
+      // L6 印章
+      IN("#re-stamp", at(6, 0.05), 0.4, { scale: 1.5, rotation: -6, svgOrigin: "1530 440" }, { scale: 1, rotation: -6, svgOrigin: "1530 440", ease: "back.out(2)" });
+
+      tl.to("#re-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["redeem"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,162 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 lesson，id 前缀 le- -->
+  <div id="root" data-composition-id="lesson" data-duration="39.39" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="le-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#8a8f99" />
+        </marker>
+        <marker id="le-arrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#FC6255" />
+        </marker>
+      </defs>
+      <g id="le-all">
+        <!-- L0 有毒仓位塞给金库 -->
+        <g id="le-s0">
+          <g id="le-vault" class="h">
+            <rect x="1240" y="400" width="400" height="300" rx="18" fill="#161a22" stroke="#B48EF0" stroke-width="4" />
+            <circle cx="1440" cy="520" r="44" fill="none" stroke="#B48EF0" stroke-width="5" />
+            <path d="M1440 476 V564 M1396 520 H1484" stroke="#B48EF0" stroke-width="4" />
+            <text x="1440" y="650" font-size="40" font-weight="700" fill="#B48EF0" text-anchor="middle">金库</text>
+          </g>
+          <g id="le-tox" class="h">
+            <rect x="300" y="470" width="320" height="140" rx="14" fill="#FC6255" fill-opacity="0.18" stroke="#FC6255" stroke-width="3.5" />
+            <text x="460" y="552" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle">有毒仓位</text>
+          </g>
+          <g id="le-ext" class="h">
+            <rect x="300" y="420" width="340" height="240" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+            <text x="470" y="470" font-size="30" fill="#8a8f99" text-anchor="middle">外部现货</text>
+          </g>
+          <path id="le-pump" class="dr h" pathLength="1" d="M340 630 L400 610 L450 615 L500 570 L540 540 L600 500" stroke="#FC6255" stroke-width="5" fill="none" marker-end="url(#le-arrr)" />
+          <path id="le-hit" class="dr h" pathLength="1" d="M600 420 C 820 300, 1120 300, 1290 392" stroke="#FC6255" stroke-width="5" fill="none" marker-end="url(#le-arrr)" />
+          <text id="le-loss" class="h" x="1440" y="770" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle">亏损</text>
+        </g>
+
+        <!-- L1 因果链 + 三把剪刀 -->
+        <g id="le-chain" class="h">
+          <rect x="200" y="270" width="420" height="110" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="3" />
+          <text x="410" y="336" font-size="34" fill="#FC6255" text-anchor="middle">大额空单</text>
+          <rect x="200" y="460" width="420" height="110" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="3" />
+          <text x="410" y="526" font-size="34" fill="#FC6255" text-anchor="middle">外部拉盘</text>
+          <rect x="200" y="650" width="420" height="110" rx="14" fill="#161a22" stroke="#e8e6df" stroke-width="3" />
+          <text x="410" y="716" font-size="34" fill="#e8e6df" text-anchor="middle">标记价跟随</text>
+          <rect x="200" y="840" width="420" height="110" rx="14" fill="#161a22" stroke="#B48EF0" stroke-width="3" />
+          <text x="410" y="906" font-size="34" fill="#B48EF0" text-anchor="middle">金库接管</text>
+        </g>
+        <path id="le-abt" class="h" d="M410 384 V416" stroke="#8a8f99" stroke-width="4" fill="none" />
+        <path id="le-abb" class="h" d="M410 424 V450" stroke="#8a8f99" stroke-width="4" fill="none" marker-end="url(#le-arr)" />
+        <g id="le-abs" class="h">
+          <circle cx="448" cy="406" r="9" fill="none" stroke="#83C167" stroke-width="4" /><circle cx="448" cy="434" r="9" fill="none" stroke="#83C167" stroke-width="4" />
+          <path d="M455 412 L500 430 M455 428 L500 410" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+        </g>
+        <text id="le-abl" class="h" x="700" y="414" font-size="34" font-weight="700" fill="#83C167">OI 上限</text>
+        <text id="le-abd" class="h" x="700" y="454" font-size="32" fill="#8a8f99">按外部现货深度</text>
+        <path id="le-bct" class="h" d="M410 574 V606" stroke="#8a8f99" stroke-width="4" fill="none" />
+        <path id="le-bcb" class="h" d="M410 614 V640" stroke="#8a8f99" stroke-width="4" fill="none" marker-end="url(#le-arr)" />
+        <g id="le-bcs" class="h">
+          <circle cx="448" cy="596" r="9" fill="none" stroke="#83C167" stroke-width="4" /><circle cx="448" cy="624" r="9" fill="none" stroke="#83C167" stroke-width="4" />
+          <path d="M455 602 L500 620 M455 618 L500 600" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+        </g>
+        <text id="le-bcl" class="h" x="700" y="604" font-size="34" font-weight="700" fill="#83C167">多来源指数</text>
+        <text id="le-bcd" class="h" x="700" y="644" font-size="32" fill="#8a8f99">成分太少暂不上线</text>
+        <path id="le-cdt" class="h" d="M410 764 V796" stroke="#8a8f99" stroke-width="4" fill="none" />
+        <path id="le-cdb" class="h" d="M410 804 V830" stroke="#8a8f99" stroke-width="4" fill="none" marker-end="url(#le-arr)" />
+        <g id="le-cds" class="h">
+          <circle cx="448" cy="786" r="9" fill="none" stroke="#83C167" stroke-width="4" /><circle cx="448" cy="814" r="9" fill="none" stroke="#83C167" stroke-width="4" />
+          <path d="M455 792 L500 810 M455 808 L500 790" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+        </g>
+        <text id="le-cdl" class="h" x="700" y="794" font-size="34" font-weight="700" fill="#83C167">金库接管上限</text>
+        <text id="le-cdd" class="h" x="700" y="834" font-size="32" fill="#8a8f99">限制单一标的</text>
+
+        <!-- L2 中心化交易所 -->
+        <g id="le-cex" class="h">
+          <rect x="1240" y="300" width="580" height="260" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2" />
+        </g>
+        <text id="le-x1" class="h" x="1280" y="370" font-size="30" fill="#e8e6df">几家中心化交易所</text>
+        <text id="le-x2" class="h" x="1280" y="430" font-size="30" fill="#e8e6df">上线 JELLY 永续</text>
+        <text id="le-x3" class="h" x="1280" y="500" font-size="32" fill="#8a8f99">市场解读为竞争</text>
+
+        <!-- L3 HLP 收益曲线 -->
+        <g id="le-ch" class="h">
+          <path d="M300 300 V800 H1640" fill="none" stroke="#6b6f7a" stroke-width="3" />
+          <text x="340" y="340" font-size="32" fill="#B48EF0">HLP 收益</text>
+          <text x="1640" y="846" font-size="28" fill="#8a8f99" text-anchor="end">时间</text>
+        </g>
+        <path id="le-yc" class="dr" pathLength="1" d="M320 700 L460 660 L560 630 L620 700 L680 610 L820 560 L920 520 L980 640 L1050 520 L1200 470 L1320 430 L1380 580 L1450 440 L1600 380" fill="none" stroke="#B48EF0" stroke-width="5" stroke-linejoin="round" />
+        <path id="le-d0" class="dr" pathLength="1" d="M560 630 L620 700 L680 610" fill="none" stroke="#FC6255" stroke-width="7" stroke-linejoin="round" />
+        <path id="le-d1" class="dr" pathLength="1" d="M920 520 L980 640 L1050 520" fill="none" stroke="#FC6255" stroke-width="7" stroke-linejoin="round" />
+        <path id="le-d2" class="dr" pathLength="1" d="M1320 430 L1380 580 L1450 440" fill="none" stroke="#FC6255" stroke-width="7" stroke-linejoin="round" />
+        <text id="le-nt" class="h" x="960" y="920" font-size="44" font-weight="700" fill="#FC6255" text-anchor="middle">不是稳赚的理财产品</text>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+      <g id="le-term" class="h">
+        <rect x="70" y="56" width="630" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">未平仓量上限 <tspan font-size="28" font-weight="400" fill="#8a8f99">Open Interest Cap</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">某市场允许的最大未平仓总量</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+
+      // L0
+      IN("#le-tox", at(0, 0.03), 0.5);
+      IN("#le-vault", at(0, 0.1), 0.5);
+      tl.to("#le-tox", { x: 560, duration: 1.2, ease: "power2.inOut" }, at(0, 0.2));
+      IN("#le-ext", at(0, 0.5), 0.4);
+      ARROW("#le-pump", at(0, 0.58), 0.7);
+      ARROW("#le-hit", at(0, 0.7), 0.6);
+      tl.to("#le-vault rect", { stroke: "#FC6255", duration: 0.3, yoyo: true, repeat: 1 }, at(0, 0.78));
+      IN("#le-loss", at(0, 0.8), 0.4);
+      OUT("#le-s0", at(1, 0) - 0.4, 0.35);
+      // L1 术语卡 + 链 + 剪刀
+      IN("#le-term", at(1, 0.02), 0.5);
+      OUT("#le-term", at(1, 0.02) + 4.2, 0.4);
+      IN("#le-chain", at(1, 0.06), 0.5, { x: -20 }, { x: 0 });
+      ["ab", "bc", "cd"].forEach(k => IN(`#le-${k}t, #le-${k}b`, at(1, 0.1), 0.4));
+      const CUT = (k, t) => {
+        IN(`#le-${k}s`, t, 0.3, { x: 30 }, { x: 0 });
+        tl.to(`#le-${k}t`, { y: -6, stroke: "#3a3f4a", duration: 0.3 }, t + 0.35);
+        tl.to(`#le-${k}b`, { y: 6, stroke: "#3a3f4a", duration: 0.3 }, t + 0.35);
+        IN(`#le-${k}l`, t + 0.3, 0.4, { x: -10 }, { x: 0 });
+        IN(`#le-${k}d`, t + 0.6, 0.4);
+      };
+      CUT("ab", at(1, 0.25));
+      CUT("cd", at(1, 0.55));
+      CUT("bc", at(1, 0.84));
+      // L2
+      IN("#le-cex", at(2, 0.03), 0.4, { x: 20 }, { x: 0 });
+      IN("#le-x1", at(2, 0.08), 0.4);
+      IN("#le-x2", at(2, 0.3), 0.4);
+      IN("#le-x3", at(2, 0.6), 0.4);
+      OUT("#le-chain, #le-cex, #le-x1, #le-x2, #le-x3, #le-abt, #le-abb, #le-abs, #le-abl, #le-abd, #le-bct, #le-bcb, #le-bcs, #le-bcl, #le-bcd, #le-cdt, #le-cdb, #le-cds, #le-cdl, #le-cdd", at(3, 0) - 0.4, 0.35);
+      // L3
+      IN("#le-ch", at(3, 0.02), 0.4);
+      DRAW("#le-yc", at(3, 0.06), 3.0);
+      DRAW("#le-d0", at(3, 0.18), 0.4);
+      DRAW("#le-d1", at(3, 0.3), 0.4);
+      DRAW("#le-d2", at(3, 0.42), 0.4);
+      IN("#le-nt", at(3, 0.6), 0.5, { y: 10 }, { y: 0 });
+
+      tl.to("#le-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#le-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["lesson"] = tl;
+    })();
+  </script>
+</template>

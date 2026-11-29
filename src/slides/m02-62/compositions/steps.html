@@ -129,7 +129,10 @@ const PX = [120, 410, 700, 990, 1280, 1570];
 // L0 audit = fixed time, fixed version
 IN("#st-term", at(0, 0.02), 0.5);
 IN("#st-pkg", at(0, 0.12), 0.7, { scale: 0.4, svgOrigin: "960 1000" }, { scale: 1, svgOrigin: "960 1000" });
+tl.fromTo("#st-pkg", { scale: 1 }, { scale: 1.05, svgOrigin: "960 1000", duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(0, 0.45));
+tl.to("#st-pkg > rect:nth-of-type(3)", { attr: { stroke: "#F0B90B" }, duration: 0.5 }, at(0, 0.32));
 IN("#st-n0", at(0, 0.72), 0.4, { x: 20 }, { x: 0 });
+
 DRAW("#st-x0", at(0, 0.8), 0.4);
 IN("#st-n1", at(0, 0.86), 0.4, { x: 20 }, { x: 0 });
 DRAW("#st-x1", at(0, 0.92), 0.4);

@@ -99,6 +99,15 @@
 <circle id="se-v8" class="h" cx="1720" cy="966" r="18" fill="none" stroke="#6b6f7a" stroke-width="3" />
 </g>
 <path id="se-vc8" class="h" d="M1707 966 L1716 975 L1734 955" fill="none" stroke="#83C167" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+<rect id="se-b0" class="h" x="716" y="292" width="0" height="4" rx="2" fill="#83C167" fill-opacity="0.7" />
+<rect id="se-b1" class="h" x="716" y="380" width="0" height="4" rx="2" fill="#83C167" fill-opacity="0.7" />
+<rect id="se-b2" class="h" x="716" y="468" width="0" height="4" rx="2" fill="#83C167" fill-opacity="0.7" />
+<rect id="se-b3" class="h" x="716" y="556" width="0" height="4" rx="2" fill="#83C167" fill-opacity="0.7" />
+<rect id="se-b4" class="h" x="716" y="644" width="0" height="4" rx="2" fill="#83C167" fill-opacity="0.7" />
+<rect id="se-b5" class="h" x="716" y="732" width="0" height="4" rx="2" fill="#83C167" fill-opacity="0.7" />
+<rect id="se-b6" class="h" x="716" y="820" width="0" height="4" rx="2" fill="#83C167" fill-opacity="0.7" />
+<rect id="se-b7" class="h" x="716" y="908" width="0" height="4" rx="2" fill="#83C167" fill-opacity="0.7" />
+<rect id="se-b8" class="h" x="716" y="996" width="0" height="4" rx="2" fill="#83C167" fill-opacity="0.7" />
 <g id="se-bell" class="h"><path id="se-bp" d="M1640 364 L1640 348 Q1640 330 1656 328 Q1672 330 1672 348 L1672 364 Z M1650 368 Q1656 376 1662 368" fill="#FF9F43" fill-opacity="0.25" stroke="#FF9F43" stroke-width="3" stroke-linejoin="round" />
 <text x="1690" y="360" font-size="28" fill="#FF9F43">告警演练</text></g>
       </g>
@@ -132,7 +141,7 @@
         DRAW("#se-k" + i, t + 0.3, 0.5); tl.set("#se-k" + i, { opacity: 1 }, t + 0.3);
         IN("#se-d" + i, t + 0.6, 0.6, { x: -20 }, { x: 0 });
       };
-      const DIM = (i, t) => tl.to(["#se-t" + i, "#se-k" + i, "#se-d" + i], { opacity: 0.45, duration: 0.4 }, t);
+      const DIM = (i, t) => tl.to(["#se-t" + i, "#se-k" + i, "#se-d" + i, "#se-b" + i], { opacity: 0.45, duration: 0.4 }, t);
       IN("#se-ttl", at(0, 0.02)); IN("#se-hd", at(0, 0.06));
       for (let i = 0; i < 9; i++) IN("#se-t" + i, at(0, 0.08 + 0.025 * i), 0.4);
       LIT(0, at(0, 0.35));
@@ -145,6 +154,9 @@
       DIM(5, at(4, 0)); DIM(6, at(4, 0)); LIT(7, at(4, 0.02));
       LIT(8, at(4, 0.52));
       DIM(7, at(5, 0)); DIM(8, at(5, 0));
+      // 每行防护下方的进度条：念到这一行期间持续变长
+      const LT = [at(0, 0.35), at(1, 0.03), at(1, 0.55), at(2, 0.02), at(2, 0.42), at(3, 0.02), at(3, 0.58), at(4, 0.02), at(4, 0.52), at(5, 0)];
+      for (let i = 0; i < 9; i++) { tl.set("#se-b" + i, { opacity: 1 }, LT[i] + 0.6); tl.to("#se-b" + i, { attr: { width: 900 }, duration: LT[i + 1] - LT[i] - 0.7, ease: "none" }, LT[i] + 0.6); }
       for (let i = 0; i < 9; i++) { if (i === 1) continue;
         IN("#se-v" + i, at(5, 0.03 + 0.03 * i), 0.3);
         IN("#se-vc" + i, at(5, 0.12 + 0.04 * i), 0.3);

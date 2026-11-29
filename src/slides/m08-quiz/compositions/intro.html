@@ -1,0 +1,177 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 intro，id 前缀 in- -->
+  <div id="root" data-composition-id="intro" data-duration="51.54" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="in-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="in-all">
+        <g id="in-g0">
+          <!-- 左：一张票 -->
+          <g id="in-tk" class="h">
+            <rect x="140" y="330" width="480" height="270" rx="18" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+            <text x="180" y="420" font-size="36" fill="#e8e6df">发生 → <tspan fill="#F0B90B">1 USDC</tspan></text>
+            <text x="180" y="490" font-size="36" fill="#e8e6df">不发生 → 0</text>
+          </g>
+          <g id="in-tag" class="h">
+            <rect x="420" y="520" width="170" height="60" rx="10" fill="#F0B90B" />
+            <text x="505" y="563" font-size="40" font-weight="700" fill="#0f1117" text-anchor="middle">0.62</text>
+          </g>
+          <text id="in-pct" class="h" x="180" y="562" font-size="32" fill="#F0B90B">≈ 62% 概率</text>
+          <!-- L2 份额对 -->
+          <g id="in-yn" class="h">
+            <rect x="140" y="650" width="140" height="64" rx="10" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD" stroke-width="3" />
+            <text x="210" y="693" font-size="30" font-weight="700" fill="#58C4DD" text-anchor="middle">YES</text>
+            <text x="310" y="693" font-size="30" fill="#8a8f99" text-anchor="middle">+</text>
+            <rect x="340" y="650" width="140" height="64" rx="10" fill="#7fa3b8" fill-opacity="0.12" stroke="#7fa3b8" stroke-width="3" />
+            <text x="410" y="693" font-size="30" font-weight="700" fill="#7fa3b8" text-anchor="middle">NO</text>
+          </g>
+          <path id="in-ya" class="dr h" pathLength="1" d="M495 682 L598 682" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#in-arr)" />
+          <text id="in-one" class="h" x="615" y="694" font-size="34" font-weight="700" fill="#F0B90B">1 USDC</text>
+          <!-- 右：保证金 → 名义价值 -->
+          <text id="in-perp" class="h" x="1080" y="375" font-size="28" fill="#8a8f99">永续 · 无到期日</text>
+          <text id="in-x10" class="h" x="1800" y="375" font-size="28" fill="#F0B90B" text-anchor="end">10 倍</text>
+          <rect id="in-bar" class="h" x="1080" y="400" width="220" height="100" rx="12" fill="#F0B90B" fill-opacity="0.08" stroke="#F0B90B" stroke-width="3" />
+          <g id="in-mg" class="h">
+            <rect x="1080" y="400" width="220" height="100" rx="12" fill="#F0B90B" />
+            <text x="1190" y="462" font-size="30" font-weight="700" fill="#0f1117" text-anchor="middle">1,000 USDC</text>
+          </g>
+          <text id="in-mgl" class="h" x="1190" y="545" font-size="28" fill="#8a8f99" text-anchor="middle">保证金</text>
+          <text id="in-fx" class="h mono" x="1080" y="625" font-size="30" fill="#8a8f99">1,000 × 10 = 10,000</text>
+          <text id="in-bart" class="h" x="1330" y="462" font-size="30" fill="#F0B90B">名义价值 10,000</text>
+          <!-- 橡皮筋：合约价 ↔ 现货价 -->
+          <g id="in-spot" class="h">
+            <line x1="1080" y1="650" x2="1800" y2="650" stroke="#8a8f99" stroke-width="3" stroke-dasharray="12 8" />
+            <text x="1800" y="695" font-size="28" fill="#8a8f99" text-anchor="end">现货价</text>
+          </g>
+          <path id="in-band" class="h" d="M1440 600 Q1424 625 1440 650" stroke="#F0B90B" stroke-width="4" fill="none" />
+          <g id="in-cd" class="h">
+            <circle cx="1440" cy="590" r="10" fill="#58C4DD" />
+            <text x="1462" y="600" font-size="28" fill="#58C4DD">合约价</text>
+          </g>
+          <!-- L1 三个问题 -->
+          <g id="in-b1" class="h">
+            <rect x="380" y="770" width="200" height="70" rx="35" fill="#161a22" stroke="#FF9F43" stroke-width="3" />
+            <text x="480" y="816" font-size="30" fill="#FF9F43" text-anchor="middle">钱在哪？</text>
+          </g>
+          <g id="in-b2" class="h">
+            <rect x="785" y="770" width="350" height="70" rx="35" fill="#161a22" stroke="#FF9F43" stroke-width="3" />
+            <text x="960" y="816" font-size="30" fill="#FF9F43" text-anchor="middle">价格凭什么不乱跑？</text>
+          </g>
+          <g id="in-b3" class="h">
+            <rect x="1340" y="770" width="200" height="70" rx="35" fill="#161a22" stroke="#FF9F43" stroke-width="3" />
+            <text x="1440" y="816" font-size="30" fill="#FF9F43" text-anchor="middle">谁兜底？</text>
+          </g>
+          <!-- L3 外部数据 → 预言机 -->
+          <line id="in-l1" class="h" x1="330" y1="735" x2="850" y2="865" stroke="#FF9F43" stroke-width="4" stroke-dasharray="12 8" />
+          <text id="in-l1t" class="h" x="430" y="870" font-size="30" fill="#FF9F43">事件结果</text>
+          <line id="in-l2" class="h" x1="1440" y1="668" x2="1070" y2="865" stroke="#FF9F43" stroke-width="4" stroke-dasharray="12 8" />
+          <text id="in-l2t" class="h" x="1290" y="878" font-size="30" fill="#FF9F43">标记价格</text>
+          <g id="in-orc" class="h">
+            <rect id="in-orcb" x="860" y="820" width="200" height="100" rx="16" fill="#161a22" stroke="#FF9F43" stroke-width="3" />
+            <text x="960" y="883" font-size="36" font-weight="700" fill="#FF9F43" text-anchor="middle">预言机</text>
+          </g>
+        </g>
+        <!-- L4 两条空轨道 -->
+        <text id="in-rl1" class="h" x="120" y="414" font-size="40" font-weight="700" fill="#58C4DD">预测市场</text>
+        <text id="in-rl2" class="h" x="120" y="714" font-size="40" font-weight="700" fill="#58C4DD">衍生品</text>
+        <line id="in-r1" class="dr" pathLength="1" x1="380" y1="400" x2="1640" y2="400" stroke="#58C4DD" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round" />
+        <line id="in-r2" class="dr" pathLength="1" x1="380" y1="700" x2="1640" y2="700" stroke="#58C4DD" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round" />
+        <path id="in-c1" class="dr" pathLength="1" d="M1640 400 Q1730 400 1752 515" stroke="#58C4DD" stroke-opacity="0.6" stroke-width="5" fill="none" />
+        <path id="in-c2" class="dr" pathLength="1" d="M1640 700 Q1730 700 1752 585" stroke="#58C4DD" stroke-opacity="0.6" stroke-width="5" fill="none" />
+        <g id="in-qm" class="h">
+          <circle cx="1765" cy="550" r="34" fill="#161a22" stroke="#FF9F43" stroke-width="4" />
+          <text x="1765" y="562" font-size="34" font-weight="700" fill="#FF9F43" text-anchor="middle">?</text>
+        </g>
+        <text id="in-disc" class="h" x="960" y="900" font-size="30" fill="#8a8f99" text-anchor="middle">只讲机制与风险 · 不构成投资建议</text>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+      <g id="in-term" class="h">
+        <rect x="70" y="56" width="600" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
+        <text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">完整集合 <tspan font-size="28" font-weight="400" fill="#8a8f99">Complete Set</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#e8e6df">1 份 YES + 1 份 NO = 1 USDC</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      // L0 一张票 + 一笔 10 倍永续多单
+      IN("#in-tk", at(0, 0.02), 0.7, { y: 20 }, { y: 0 });
+      IN("#in-tag", at(0, 0.36), 0.4, { scale: 1.7, svgOrigin: "505 550" }, { scale: 1, svgOrigin: "505 550" });
+      IN("#in-mg", at(0, 0.52), 0.6, { x: 30 }, { x: 0 });
+      IN("#in-mgl", at(0, 0.56), 0.5);
+      IN("#in-bar", at(0, 0.72), 0.2);
+      tl.fromTo("#in-bar", { attr: { width: 220 } }, { attr: { width: 720 }, duration: 1.0, ease: "power2.inOut", immediateRender: false }, at(0, 0.73));
+      IN("#in-bart", at(0, 0.84), 0.5);
+      IN("#in-x10", at(0, 0.86), 0.5);
+      IN("#in-perp", at(0, 0.9), 0.5);
+      IN("#in-fx", at(0, 0.92), 0.5, { y: 10 }, { y: 0 });
+      // L1 三个问题
+      tl.to("#in-tk rect, #in-bar", { attr: { "stroke-width": 5 }, duration: 0.35, yoyo: true, repeat: 1 }, at(1, 0.02));
+      IN("#in-b1", at(1, 0.05), 0.5, { y: 15 }, { y: 0 });
+      IN("#in-b2", at(1, 0.28), 0.5, { y: 15 }, { y: 0 });
+      IN("#in-b3", at(1, 0.72), 0.5, { y: 15 }, { y: 0 });
+      // L2 一句话：完整集合 + 橡皮筋
+      OUT("#in-b1, #in-b2, #in-b3, #in-fx", at(2, 0.0), 0.35);
+      IN("#in-term", at(2, 0.04), 0.6, { x: -20 }, { x: 0 });
+      IN("#in-yn", at(2, 0.12), 0.6, { y: -20 }, { y: 0 });
+      ARROW("#in-ya", at(2, 0.2), 0.5);
+      IN("#in-one", at(2, 0.24), 0.5);
+      IN("#in-pct", at(2, 0.34), 0.5);
+      tl.to("#in-bar", { attr: { "stroke-width": 6 }, duration: 0.3, yoyo: true, repeat: 1 }, at(2, 0.5));
+      IN("#in-spot", at(2, 0.66), 0.5);
+      IN("#in-cd", at(2, 0.7), 0.5);
+      IN("#in-band", at(2, 0.72), 0.5);
+      tl.to("#in-cd", { y: -50, duration: 0.8, ease: "power2.out" }, at(2, 0.8));
+      tl.to("#in-band", { attr: { d: "M1440 550 Q1440 600 1440 650" }, stroke: "#FF9F43", duration: 0.8, ease: "power2.out" }, at(2, 0.8));
+      tl.to("#in-cd", { y: 0, duration: 0.8, ease: "back.out(2)" }, at(2, 0.93));
+      tl.to("#in-band", { attr: { d: "M1440 600 Q1424 625 1440 650" }, stroke: "#F0B90B", duration: 0.8, ease: "back.out(2)" }, at(2, 0.93));
+      // L3 共同点：外部数据 → 预言机
+      OUT("#in-term", at(3, 0.0), 0.35);
+      IN("#in-orc", at(3, 0.12), 0.6, { scale: 0.85, svgOrigin: "960 870" }, { scale: 1, svgOrigin: "960 870" });
+      IN("#in-l1", at(3, 0.32), 0.5, { x: -20, y: -5 }, { x: 0, y: 0 });
+      IN("#in-l1t", at(3, 0.36), 0.5);
+      IN("#in-l2", at(3, 0.56), 0.5, { x: 20, y: -5 }, { x: 0, y: 0 });
+      IN("#in-l2t", at(3, 0.6), 0.5);
+      tl.to("#in-orcb", { attr: { "stroke-width": 6 }, fill: "#2a2116", duration: 0.5 }, at(3, 0.8));
+      tl.to("#in-l1, #in-l2", { strokeDashoffset: -20, duration: 1.2, ease: "none" }, at(3, 0.88));
+      // L4 收起成两条空轨道
+      OUT("#in-g0", at(4, 0.0), 0.5);
+      IN("#in-rl1", at(4, 0.08), 0.5, { x: -20 }, { x: 0 });
+      IN("#in-rl2", at(4, 0.12), 0.5, { x: -20 }, { x: 0 });
+      DRAW("#in-r1", at(4, 0.1), 1.0);
+      DRAW("#in-r2", at(4, 0.14), 1.0);
+      DRAW("#in-c1", at(4, 0.28), 0.5);
+      DRAW("#in-c2", at(4, 0.28), 0.5);
+      IN("#in-qm", at(4, 0.36), 0.5, { scale: 0.5, svgOrigin: "1765 550" }, { scale: 1, svgOrigin: "1765 550" });
+      IN("#in-disc", at(4, 0.66), 0.6);
+
+      tl.to("#in-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#in-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["intro"] = tl;
+    })();
+  </script>
+</template>

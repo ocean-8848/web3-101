@@ -90,7 +90,7 @@ flowchart TB
 <p><strong>算一算（示例一：二元市场，b = 100）</strong></p>
 ${steps(['初始：C(0,0) = 100 · ln 2 ≈ 69.31，YES = NO = 0.50。', '买 100 份 YES：C(100,0) = 100 · ln(e¹ + 1) = 100 · ln 3.7183 ≈ 131.33。', '花费 = 131.33 − 69.31 ≈ 62.01 USDC（用未取整的值计算），均价 0.620。', '新价格 YES = e / (e + 1) ≈ 0.731。', '如果结算为 YES：做市商收 62.01、付 100，亏 37.99，小于上限 100 · ln 2 ≈ 69.31。'])}
 <p><strong>算一算（示例二：把价格推到 0.90 要花多少）</strong>。二元市场里，q<sub>NO</sub> = 0 时 YES 价格 p 对应 q<sub>YES</sub> = b · ln(p / (1 − p))。</p>
-${steps(['b = 100，p = 0.90：q<sub>YES</sub> = 100 · ln 9 ≈ 219.7 份。', '此时 C = 100 · ln(9 + 1) = 100 · ln 10 ≈ 230.26。', '花费 = 230.26 − 69.31 = 160.95 USDC。', '结论：在 b = 100 的市场里，约 161 USDC 就能把价格从 0.50 推到 0.90。b 太小的市场容易被操纵。'])}
+${steps(['b = 100，p = 0.90：q<sub>YES</sub> = 100 · ln 9 ≈ 219.7 份。', '此时 C = 100 · ln(9 + 1) = 100 · ln 10 ≈ 230.26。', '花费 = 100 · ln 10 − 100 · ln 2 = 100 · ln 5 ≈ 160.94 USDC（用未取整的值计算）。', '结论：在 b = 100 的市场里，约 161 USDC 就能把价格从 0.50 推到 0.90。b 太小的市场容易被操纵。'])}
 <p><strong>算一算（示例三：三结果市场，b = 100）</strong></p>
 ${steps(['初始：C = 100 · ln 3 ≈ 109.86，三个价格都是 1/3。', '买 50 份结果 A：C = 100 · ln(e^0.5 + 2) = 100 · ln 3.6487 ≈ 129.44。', '花费 = 129.44 − 109.86 = 19.58 USDC。', '新价格：A = 1.6487 / 3.6487 ≈ 0.452；B = C = 1 / 3.6487 ≈ 0.274。合计 1.000。', '最大亏损 = 100 · ln 3 ≈ 109.86，比二元市场的 69.31 大：结果越多，补贴越多。'])}
 ${lab('lmsr')}
@@ -98,7 +98,7 @@ ${lab('lmsr')}
 <h3>3.5 参数 b 怎么选</h3>
 <p>两种思路（示例）：</p>
 ${steps(['<strong>按预算定 b</strong>：平台愿意为这个市场最多补贴 B<sub>max</sub> USDC，则 b = B<sub>max</sub> / ln n。补贴 1,000 USDC 的二元市场：b = 1,000 / 0.693 ≈ 1,443。', '<strong>按深度定 b</strong>：希望 Q 份的单笔交易把价格从 0.50 最多推到 0.55。需要 Q ≤ b · ln(0.55/0.45) ≈ 0.2007 · b。Q = 1,000 时 b ≈ 4,983，最大亏损 ≈ 3,454 USDC。', '<strong>两者取较小值</strong>，预算不够时接受更浅的深度，或者在界面上提示“流动性低”。'])}
-${call('deep', `<p><strong>液体敏感 LMSR（Liquidity-Sensitive LMSR, LS-LMSR）</strong>：Othman 等人在 2010 年提出${cite('Othman et al. (2010) A Practical Liquidity-Sensitive Automated Market Maker', 'https://aminer.org/pub/5390aa7620f70186a0eab8df/a-practical-liquidity-sensitive-automated-market-maker')}，让 b 随已售份额总量增长。好处是成交量大时市场自动变深，并且做市商可能盈利；代价是价格之和略大于 1（隐含手续费），实现更复杂。</p>`)}
+${call('deep', `<p><strong>流动性敏感 LMSR（Liquidity-Sensitive LMSR, LS-LMSR）</strong>：Othman 等人在 2010 年提出${cite('Othman et al. (2010) A Practical Liquidity-Sensitive Automated Market Maker', 'https://aminer.org/pub/5390aa7620f70186a0eab8df/a-practical-liquidity-sensitive-automated-market-maker')}，让 b 随已售份额总量增长。好处是成交量大时市场自动变深，并且做市商可能盈利；代价是价格之和略大于 1（隐含手续费），实现更复杂。</p>`)}
 
 <h2>4. CPMM / FPMM：固定乘积做市</h2>
 <p><strong>固定乘积做市商（Fixed Product Market Maker, FPMM）</strong>是 Gnosis 团队为条件代币设计的 AMM，曾用于 Omen 等预测市场。它和 Uniswap 的恒定乘积（CPMM，x · y = k，见 <a href="#m02-10">M05.2 AMM 深入</a>）同源，但池子里存的是各结果的份额，而不是两种代币。</p>
@@ -137,7 +137,7 @@ ${tbl(['维度', '订单簿（CLOB）', 'LMSR', 'FPMM'], [
 ])}
 
 <h2>5. 工程层：实现 LMSR</h2>
-<p>直接计算 e^(q/b) 很容易溢出（q/b = 800 时双精度浮点数就会变成无穷大）。生产代码用 <strong>log-sum-exp 技巧</strong>：先减去最大值再求指数。下面的 TypeScript 可以直接运行：</p>
+<p>直接计算 e^(q/b) 很容易溢出（q/b 超过约 710 时，例如 800，双精度浮点数就会变成无穷大；e^x 在 x 超过约 709.8 即 ln(1.797 × 10³⁰⁸) 时溢出）。生产代码用 <strong>log-sum-exp 技巧</strong>：先减去最大值再求指数。下面的 TypeScript 可以直接运行：</p>
 ${code('TYPESCRIPT', `
 // 数值稳定的 log-sum-exp：ln(Σ e^x_i)
 function lse(xs: number[]): number {

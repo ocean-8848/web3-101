@@ -160,7 +160,7 @@
           <text id="wa-mixL" class="h" x="1660" y="880" font-size="28" fill="#FC6255" text-anchor="middle">混币器</text>
           <g id="wa-shield" class="h">
             <path d="M1490 905 L1540 920 L1540 960 Q1540 1000 1490 1018 Q1440 1000 1440 960 L1440 920 Z" fill="#83C167" fill-opacity="0.2" stroke="#83C167" stroke-width="5" stroke-linejoin="round"/>
-            <text x="1490" y="972" font-size="28" font-weight="700" fill="#83C167" text-anchor="middle">冻结</text>
+            <text x="1490" y="973" font-size="30" font-weight="700" fill="#83C167" text-anchor="middle">冻结</text>
           </g>
         </g>
       </g>
@@ -240,6 +240,8 @@
       OUT("#wa-d2", at(4, 0), 0.4);
       IN("#wa-dm", at(4, 0.03), 0.4);
       IN("#wa-dia", at(4, 0.06), 0.5, { scale: 0.85, svgOrigin: "640 650" }, { scale: 1, svgOrigin: "640 650" });
+      tl.fromTo("#wa-dia", { scale: 1 }, { scale: 1.06, svgOrigin: "640 650", duration: 0.4, yoyo: true, repeat: 3, ease: "sine.inOut", immediateRender: false }, at(4, 0.24));
+      tl.to("#wa-dia", { opacity: 0.6, duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(4, 0.3));
       ARROW("#wa-yes", at(4, 0.42), 0.4); IN("#wa-yesL", at(4, 0.45), 0.3);
       IN("#wa-resc", at(4, 0.5), 0.4, { x: -16 }, { x: 0 });
       ARROW("#wa-no", at(4, 0.65), 0.4); IN("#wa-noL", at(4, 0.68), 0.3);
@@ -263,7 +265,7 @@
         tl.fromTo(`#wa-co${k}`, { opacity: 0 }, { opacity: 1, duration: 0.05 }, t);
         tl.fromTo(`#wa-co${k}`, { x: 0 }, { x: 1040 - k * 34, duration: 1.6, ease: "power2.out", immediateRender: false }, t);
       }
-      IN("#wa-shield", at(5, 0.68), 0.4, { scale: 0.6, svgOrigin: "1490 960" }, { scale: 1, svgOrigin: "1490 960" });
+      IN("#wa-shield", at(5, 0.68), 0.4, { scale: 0.8, svgOrigin: "1490 960" }, { scale: 1, svgOrigin: "1490 960" });
 
       tl.to("#wa-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
       tl.to("#wa-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);

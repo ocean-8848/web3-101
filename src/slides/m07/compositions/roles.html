@@ -95,7 +95,7 @@
           </g>
           <g id="ro-mn2" class="h">
             <rect x="836" y="196" width="148" height="46" rx="23" fill="#161a22" stroke="#83C167" stroke-width="2.5"/>
-            <text x="910" y="229" font-size="28" fill="#83C167" text-anchor="middle">Base ✓</text>
+            <text x="910" y="229" font-size="32" fill="#83C167" text-anchor="middle">Base ✓</text>
           </g>
           <g id="ro-bs" class="h">
             <rect x="160" y="408" width="180" height="48" rx="24" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
@@ -115,7 +115,7 @@
           <line x1="560" y1="345" x2="1360" y2="345" stroke="#8a8f99" stroke-width="2"/>
           <circle cx="588" cy="322" r="7" fill="#8a8f99"/><circle cx="610" cy="322" r="7" fill="#8a8f99"/><circle cx="632" cy="322" r="7" fill="#8a8f99"/>
           <text x="610" y="412" font-size="34" font-weight="700" fill="#e8e6df">授权交易</text>
-          <text x="610" y="480" font-size="30" fill="#8a8f99">被授权方</text>
+          <text id="ro-bq" x="610" y="480" font-size="30" fill="#8a8f99">被授权方</text>
           <rect id="ro-vb" x="610" y="505" width="700" height="90" rx="12" fill="none" stroke="#83C167" stroke-width="2.5"/>
         </g>
         <text id="ro-v1" class="h" x="640" y="562" font-size="34" fill="#83C167">0x… 正常地址</text>
@@ -216,11 +216,12 @@
       ARROW("#ro-sw", at(4, 0.6), 0.5);
       IN("#ro-swl", at(4, 0.62), 0.5, { x: -16 }, { x: 0 });
       OUT("#ro-mn", at(4, 0.84), 0.2);
-      IN("#ro-mn2", at(4, 0.84) + 0.25, 0.4, { scaleY: 0, svgOrigin: "910 219" }, { scaleY: 1, svgOrigin: "910 219" });
+      IN("#ro-mn2", at(4, 0.84) + 0.25, 0.4, { scale: 0.9, svgOrigin: "910 219" }, { scale: 1, svgOrigin: "910 219" });
       OUT("#ro-cm", at(4, 0.9), 0.3);
       // L5 前端是攻击面
       OUT("#ro-flow", at(5, 0), 0.5);
       IN("#ro-big", at(5, 0.04), 0.8, { scale: 0.45, svgOrigin: "-167 621" }, { scale: 1, svgOrigin: "-167 621" });
+      IN("#ro-bq", at(5, 0.04) + 0.75, 0.4);
       IN("#ro-v1", at(5, 0.1), 0.5);
       IN("#ro-dnl", at(5, 0.2), 0.4);
       ARROW("#ro-dns", at(5, 0.22), 0.6);
@@ -229,7 +230,8 @@
       OUT("#ro-v1", at(5, 0.47), 0.2);
       tl.to("#ro-vb", { stroke: "#FC6255", duration: 0.3 }, at(5, 0.47));
       IN("#ro-v2", at(5, 0.47) + 0.25, 0.4, { scaleY: 0, svgOrigin: "800 550" }, { scaleY: 1, svgOrigin: "800 550" });
-      IN("#ro-dt", at(5, 0.72), 0.6);
+      IN("#ro-dt", at(5, 0.62), 0.6);
+      tl.to("#ro-dt", { attr: { fill: "#FF9F43" }, duration: 0.3, yoyo: true, repeat: 1 }, at(5, 0.8));
       // L6 三层护盾
       IN("#ro-sh1", at(6, 0.04), 0.5, { scale: 1.05, svgOrigin: "960 530" }, { scale: 1, svgOrigin: "960 530" });
       IN("#ro-s1l", at(6, 0.06), 0.5, { x: 12 }, { x: 0 });

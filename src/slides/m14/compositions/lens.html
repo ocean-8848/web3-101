@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 lens，id 前缀 le- -->
-  <div id="root" data-composition-id="lens" data-duration="49.0" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="lens" data-duration="49.69" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="le-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -130,7 +130,7 @@
           <rect id="le-a5" class="h" x="990" y="718" width="34" height="34" rx="4" fill="#F0B90B"/>
           <rect id="le-a6" class="h" x="927" y="760" width="34" height="34" rx="4" fill="#F0B90B"/>
           <rect id="le-a7" class="h" x="969" y="760" width="34" height="34" rx="4" fill="#F0B90B"/>
-          <text id="le-lost" class="h" x="960" y="912" font-size="52" font-weight="700" fill="#FC6255" text-anchor="middle">全部资产</text>
+          <text id="le-lost" class="h" x="960" y="912" font-size="52" font-weight="700" fill="#FC6255" text-anchor="middle">锁住的资产</text>
         </g>
       </g>
       <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
@@ -202,6 +202,8 @@
       IN("#le-hl", at(5, 0.14), 0.5);
       [0, 1, 2, 3, 4, 5, 6, 7].forEach(k => IN("#le-a" + k, at(5, 0.2) + k * 0.12, 0.3, { y: -14 }, { y: 0 }));
       const tb = at(5, 0.62);
+      tl.to("#le-hc", { attr: { stroke: "#FF9F43" }, duration: 0.3 }, at(5, 0.4));
+      tl.fromTo("#le-hub0", { scale: 1 }, { scale: 1.04, svgOrigin: "960 720", duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(5, 0.4));
       tl.to("#le-hc", { attr: { stroke: "#FC6255" }, duration: 0.2 }, tb - 0.4);
       tl.to("#le-hl", { fill: "#FC6255", duration: 0.2 }, tb - 0.4);
       tl.fromTo("#le-hub0", { scale: 1 }, { scale: 1.08, svgOrigin: "960 720", duration: 0.15, yoyo: true, repeat: 3, immediateRender: false }, tb - 0.4);
@@ -214,6 +216,7 @@
       tl.to("#le-a6", { x: -120, y: 150, opacity: 0, duration: 0.9, ease: "power2.out" }, tb + 0.18);
       tl.to("#le-a7", { x: 130, y: 160, opacity: 0, duration: 0.9, ease: "power2.out" }, tb + 0.21);
       IN("#le-lost", at(5, 0.76), 0.6, { y: 16 }, { y: 0 });
+      tl.fromTo("#le-lost", { scale: 1 }, { scale: 1.12, svgOrigin: "960 896", duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, at(5, 0.9));
       /*ENDANIM*/
       OUT("#le-term", at(2, 0.55), 0.4);
 

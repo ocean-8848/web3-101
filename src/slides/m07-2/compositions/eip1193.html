@@ -30,7 +30,7 @@
       <g id="ei-all">
         <g id="ei-s0">
           <g id="ei-pv" class="h">
-            <rect x="700" y="260" width="520" height="440" rx="22" fill="#161a22" stroke="#B48EF0" stroke-width="3"/>
+            <rect id="ei-pvr" x="700" y="260" width="520" height="440" rx="22" fill="#161a22" stroke="#B48EF0" stroke-width="3"/>
             <text x="960" y="325" font-size="40" font-weight="700" fill="#B48EF0" text-anchor="middle">Provider</text>
             <rect id="ei-rq" x="740" y="360" width="440" height="140" rx="14" fill="#58C4DD" fill-opacity="0.08" stroke="#58C4DD" stroke-width="2"/>
             <text class="mono" x="960" y="420" font-size="36" fill="#58C4DD" text-anchor="middle">request()</text>
@@ -148,7 +148,7 @@
       // L0
       IN("#ei-pv", at(0, 0.05), 0.8, { scale: 0.85, svgOrigin: "960 480" }, { scale: 1, svgOrigin: "960 480" });
       IN("#ei-term", at(0, 0.12), 0.5);
-      PULSE("#ei-pv > rect", at(0, 0.75), 6);
+      [0.42, 0.75].forEach(f => { tl.to("#ei-pvr", { attr: { x: 692, y: 252, width: 536, height: 456, "stroke-width": 6 }, duration: 0.35, ease: "sine.out" }, at(0, f)); tl.to("#ei-pvr", { attr: { x: 700, y: 260, width: 520, height: 440, "stroke-width": 3 }, duration: 0.4, ease: "sine.inOut" }, at(0, f) + 1.0); });
       // L1
       OUT("#ei-term", at(1, 0.15), 0.4);
       IN("#ei-w1", at(1, 0.05), 0.5, { x: -40 }, { x: 0 }); IN("#ei-k1", at(1, 0.08), 0.5, { x: 40 }, { x: 0 });

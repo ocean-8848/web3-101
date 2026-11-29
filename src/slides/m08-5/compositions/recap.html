@@ -1,0 +1,109 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 recap，id 前缀 re- -->
+  <div id="root" data-composition-id="recap" data-duration="48.97" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="re-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="re-all">
+        <g id="re-main">
+          <!-- L0 左右分区 -->
+          <g id="re-off" class="h">
+            <rect x="340" y="200" width="540" height="240" rx="16" fill="#FF9F43" fill-opacity="0.06" stroke="#FF9F43" stroke-width="3" stroke-dasharray="14 10"/>
+            <text x="610" y="300" font-size="36" font-weight="700" fill="#FF9F43" text-anchor="middle">链下</text>
+            <text x="610" y="356" font-size="30" fill="#e8e6df" text-anchor="middle">撮合</text>
+          </g>
+          <g id="re-on" class="h">
+            <rect x="1040" y="200" width="540" height="240" rx="16" fill="#58C4DD" fill-opacity="0.06" stroke="#58C4DD" stroke-width="3"/>
+            <text x="1310" y="300" font-size="36" font-weight="700" fill="#58C4DD" text-anchor="middle">链上 Polygon</text>
+            <text x="1310" y="356" font-size="30" fill="#e8e6df" text-anchor="middle">交割 · 铸造 · 结算</text>
+          </g>
+          <g id="re-paper" class="h">
+            <rect x="915" y="250" width="90" height="120" rx="8" fill="#d9d6cc"/>
+            <line x1="930" y1="276" x2="990" y2="276" stroke="#8a8f99" stroke-width="3"/>
+            <line x1="930" y1="296" x2="980" y2="296" stroke="#8a8f99" stroke-width="3"/>
+            <line x1="930" y1="316" x2="986" y2="316" stroke="#8a8f99" stroke-width="3"/>
+            <circle id="re-stamp" cx="978" cy="346" r="16" fill="none" stroke="#83C167" stroke-width="4"/>
+          </g>
+          <text id="re-key" class="h" x="960" y="488" font-size="30" fill="#83C167" text-anchor="middle">你的私钥签名 · 只按签过的条件成交</text>
+          <!-- L1 三张要点卡 -->
+          <g id="re-k0" class="h"><rect x="200" y="550" width="500" height="170" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/>
+            <text x="450" y="618" font-size="30" fill="#8a8f99" text-anchor="middle">份额 = ERC-1155 编号</text>
+            <text x="450" y="672" font-size="32" fill="#e8e6df" text-anchor="middle"><tspan class="mono" fill="#58C4DD">positionId</tspan> 含抵押品</text></g>
+          <g id="re-k1" class="h"><rect x="760" y="550" width="500" height="170" rx="16" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/>
+            <text x="1010" y="618" font-size="32" fill="#e8e6df" text-anchor="middle">限价 = 两数之比</text>
+            <text x="1010" y="672" font-size="30" fill="#F0B90B" text-anchor="middle">普通 · 铸造 · 合并</text></g>
+          <g id="re-k2" class="h"><rect x="1320" y="550" width="500" height="170" rx="16" fill="#161a22" stroke="#B48EF0" stroke-width="2.5"/>
+            <text x="1570" y="618" font-size="30" fill="#B48EF0" text-anchor="middle">UMA 适配器</text>
+            <text x="1570" y="672" font-size="32" fill="#e8e6df" text-anchor="middle">写入兑付向量</text></g>
+          <!-- L2 前提 -->
+          <text id="re-pre" class="h" x="960" y="806" font-size="32" fill="#FF9F43" text-anchor="middle">前提：合约无漏洞 · 授权可控 · 预言机可信 · 运营方可用</text>
+          <!-- L3 误区 -->
+          <text id="re-m0" class="h" x="400" y="930" font-size="32" fill="#e8e6df" text-anchor="middle">完全去中心化</text>
+          <text id="re-m1" class="h" x="960" y="930" font-size="32" fill="#e8e6df" text-anchor="middle">平台随意挪用</text>
+          <text id="re-m2" class="h" x="1520" y="930" font-size="32" fill="#e8e6df" text-anchor="middle">两张买单不能成交</text>
+          <line id="re-s0" class="dr" pathLength="1" x1="296" y1="919" x2="504" y2="919" stroke="#FC6255" stroke-width="4"/>
+          <line id="re-s1" class="dr" pathLength="1" x1="856" y1="919" x2="1064" y2="919" stroke="#FC6255" stroke-width="4"/>
+          <line id="re-s2" class="dr" pathLength="1" x1="1384" y1="919" x2="1656" y2="919" stroke="#FC6255" stroke-width="4"/>
+          <text id="re-m1n" class="h" x="960" y="990" font-size="28" fill="#FC6255" text-anchor="middle">真正的风险：合约漏洞与授权</text>
+        </g>
+        <!-- L4 下一集 -->
+        <text id="re-next" class="h" x="960" y="540" font-size="64" font-weight="700" fill="#e8e6df" text-anchor="middle">下一集：衍生品基础</text>
+        <text id="re-next2" class="h" x="960" y="620" font-size="34" fill="#8a8f99" text-anchor="middle">远期 · 期货 · 永续 · 期权</text>
+        <rect id="re-black" x="0" y="0" width="1920" height="1080" fill="#000" opacity="0"/>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+
+      // L0
+      IN("#re-paper", at(0, 0.02), 0.5, { y: 20 }, { y: 0 });
+      PULSE("#re-stamp", at(0, 0.1), "978 346", 1.3);
+      IN("#re-off", at(0, 0.3), 0.5, { x: -30 }, { x: 0 });
+      IN("#re-on", at(0, 0.45), 0.5, { x: 30 }, { x: 0 });
+      IN("#re-key", at(0, 0.78), 0.5);
+      // L1 三张要点卡
+      IN("#re-k0", at(1, 0.03), 0.5, { y: 20 }, { y: 0 });
+      IN("#re-k1", at(1, 0.38), 0.5, { y: 20 }, { y: 0 });
+      tl.to("#re-k1 rect", { fill: "#2a2414", duration: 0.4, yoyo: true, repeat: 1 }, at(1, 0.52));
+      tl.to("#re-k0 rect", { fill: "#13262c", duration: 0.4, yoyo: true, repeat: 1 }, at(1, 0.66));
+      IN("#re-k2", at(1, 0.78), 0.5, { y: 20 }, { y: 0 });
+      // L2 前提
+      IN("#re-pre", at(2, 0.05), 0.5);
+      PULSE("#re-pre", at(2, 0.6), "960 796", 1.04);
+      // L3 误区
+      IN("#re-m0", at(3, 0.05), 0.3); DRAW("#re-s0", at(3, 0.15), 0.4);
+      tl.to("#re-m0", { fill: "#6b6f7a", duration: 0.3 }, at(3, 0.2));
+      IN("#re-m1", at(3, 0.3), 0.3); DRAW("#re-s1", at(3, 0.42), 0.4);
+      tl.to("#re-m1", { fill: "#6b6f7a", duration: 0.3 }, at(3, 0.47));
+      IN("#re-m1n", at(3, 0.5), 0.4);
+      IN("#re-m2", at(3, 0.76), 0.3); DRAW("#re-s2", at(3, 0.86), 0.4);
+      tl.to("#re-m2", { fill: "#6b6f7a", duration: 0.3 }, at(3, 0.9));
+      // L4 下一集
+      OUT("#re-main", at(4, 0), 0.5);
+      IN("#re-next", at(4, 0.12), 0.6);
+      IN("#re-next2", at(4, 0.3), 0.5);
+
+      tl.to("#re-black", { opacity: 1, duration: 1.0, ease: "power1.in" }, C.d - 1.1);
+      window.__timelines["recap"] = tl;
+    })();
+  </script>
+</template>

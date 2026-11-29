@@ -76,7 +76,7 @@ ${steps([
 ${call('info', `<p>“逐日盯市”是理解所有保证金产品的钥匙。它的意思是：盈亏<strong>每时每刻</strong>都算进你的账户权益。所以哪怕合约还没到期，只要亏损让权益低于维持保证金，你就会被强制平仓。</p>`)}
 
 <h3>3.3 永续合约（Perpetual Futures）</h3>
-<p>永续合约是没有到期日的期货。2016 年 BitMEX 推出了 XBTUSD 永续合约，此后永续合约成为加密市场成交量最大的产品。BitMEX 已于 2026 年 9 月决定关闭交易所并下架 XBTUSD。${cite('BitMEX：合约下架与只减仓安排', 'https://www.bitmex.com/blog/reduce-only-september')}</p>
+<p>永续合约是没有到期日的期货。2016 年 BitMEX 推出了 XBTUSD 永续合约，此后永续合约成为加密市场成交量最大的产品。BitMEX 于 2026 年 7 月 23 日宣布永久关闭，8 月 26 日起只允许减仓，9 月 23 日（04:00 UTC）停止运营，XBTUSD 随之下架（以官方公告为准）。${cite('BitMEX：合约下架与只减仓安排', 'https://www.bitmex.com/blog/reduce-only-september')}${cite('BitMEX：交易所已关闭', 'https://www.bitmex.com/blog/bitmex-closure-live/')}</p>
 <p>没有到期日，就没有“到期时价格必须回到现货”的力量。永续合约用<strong>资金费率（Funding Rate）</strong>代替这个力量：合约价格高于现货时，多头定期付钱给空头；低于现货时，空头付钱给多头。细节见 <a href="#m08-8">M11.8 资金费率与标记价格</a>。</p>
 
 <h3>3.4 期权（Option）</h3>
@@ -142,7 +142,7 @@ flowchart LR
   ['fail', '持币者的空单在币价暴涨时会亏损。如果保证金放太少，空单先被强平，现货的上涨就“保护不了”空单。'],
   ['risk', '对冲腿和现货腿可能在不同平台。平台倒闭或提币暂停时，一条腿就丢了，对冲变成裸敞口。']
 ])}
-<p>另一种对冲是买保护性看跌期权（Protective Put）：持有 1 BTC，买 1 张行权价 55,000 的看跌期权。币价跌到 40,000 时，期权赔给你 15,000，最差相当于在 55,000 卖出；币价上涨时你只损失权利金。它像给资产买保险。</p>
+<p>另一种对冲是买保护性看跌期权（Protective Put）：持有 1 BTC，买 1 张行权价 55,000 的看跌期权。币价跌到 40,000 时，期权赔给你 15,000，最差相当于在 55,000 卖出，再扣掉已付的权利金；币价上涨时你只损失权利金。它像给资产买保险。</p>
 
 <h2>5. 基差与期现套利</h2>
 <p><strong>基差（Basis）= 期货价格 − 现货价格。</strong>牛市里人们愿意为“将来持有 BTC”付更高价格，所以期货通常高于现货，称为升水（Contango）；反过来叫贴水（Backwardation）。到期时期货价格必须收敛到现货，基差归零。</p>
@@ -162,7 +162,7 @@ ${call('info', `<p>“无风险套利”并不无风险：期货空头在价格�
 <p>以下是确定的结构性事实：</p>
 <ul>
 <li><strong>衍生品成交量大于现货。</strong>在中心化交易所（CEX），衍生品（主要是永续合约）成交量长期高于现货成交量，行业数据报告中衍生品占比常见在七成左右。</li>
-<li><strong>CEX 主导。</strong>Binance、OKX、Bybit 等交易所承担了大部分永续成交。受监管的 CME 自 2017 年 12 月上线比特币期货，2023 年 11 月起在 BTC 期货未平仓量上多次位居各平台前列，是机构参与的主要渠道。${cite('CoinDesk：CME 超越 Binance 成为最大比特币期货交易所', 'https://www.coindesk.com/markets/2023/11/10/cme-topples-binance-as-top-bitcoin-futures-exchange-as-crypto-etf-excitement-soars')}期权方面 Deribit 长期占据主要份额，2025 年 8 月被 Coinbase 以约 29 亿美元收购完成。${cite('The Block：Coinbase 完成收购 Deribit', 'https://www.theblock.co/post/366957/coinbase-completes-2-9-billion-cash-and-stock-acquisition-of-deribit')}</li>
+<li><strong>CEX 主导。</strong>Binance、OKX、Bybit 等交易所承担了大部分永续成交。受监管的 CME 自 2017 年 12 月上线比特币期货，2023 年 11 月起在 BTC 期货未平仓量上曾多次位居各平台第一，排名随市场变化（例如 2026 年上半年 Binance 又曾超过 CME，以最新数据为准），是机构参与的主要渠道。${cite('CoinDesk：CME 超越 Binance 成为最大比特币期货交易所', 'https://www.coindesk.com/markets/2023/11/10/cme-topples-binance-as-top-bitcoin-futures-exchange-as-crypto-etf-excitement-soars')}期权方面 Deribit 长期占据主要份额，2025 年 8 月被 Coinbase 以约 29 亿美元收购完成。${cite('The Block：Coinbase 完成收购 Deribit', 'https://www.theblock.co/post/366957/coinbase-completes-2-9-billion-cash-and-stock-acquisition-of-deribit')}</li>
 <li><strong>DEX 增长。</strong>链上永续交易所（Perp DEX）的份额在 2024—2025 年快速上升（2025 年全年成交约 7.9 万亿美元）。Hyperliquid 在 2024 年至 2025 年上半年是成交量最大的 Perp DEX；2025 年下半年起 Aster、Lighter 等在部分月份成交量超过它，格局变为多强竞争。${cite('Cointelegraph：2025 年 Perp DEX 成交量回顾（DefiLlama 数据）', 'https://cointelegraph.com/news/perpetuals-dex-volume-2025-onchain-derivatives-growth')}架构对比见 <a href="#m08-10">M11.10</a>。</li>
 </ul>
 ${tbl(['风险', '含义', '新人怎么防'], [
@@ -175,7 +175,7 @@ ${tbl(['风险', '含义', '新人怎么防'], [
 ])}
 ${tryit(`<p>动手练习：打开任意一家主流交易所的“合约数据”或公开数据面板（不需要登录），完成三件事：</p>
 <ol><li>找到 BTC 季度交割合约和现货价格，算出基差率和年化（用第 5 节的公式）。</li>
-<li>找到 BTC 永续合约当前资金费率，乘以 3 × 365 算出年化，和季度基差年化比较。</li>
+<li>找到 BTC 永续合约当前资金费率，按该平台的结算频率折算成年化（例如每 8 小时结算一次就乘以 3 × 365；每小时结算的平台乘以 24 × 365），和季度基差年化比较。</li>
 <li>找到 BTC 期权链，任选一个行权价的看涨期权，写出它的盈亏平衡点。</li></ol>
 <p>预期结果：牛市时基差年化和资金费年化通常都为正，且量级接近；期权盈亏平衡点 = 行权价 + 权利金。</p>`)}
 ${mistakes([

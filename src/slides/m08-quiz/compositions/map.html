@@ -1,0 +1,461 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    #root .kd { fill: #161a22; stroke: #3a4252; stroke-width: 2; }
+  </style>
+  <!-- 场景 map，id 前缀 ma- -->
+  <div id="root" data-composition-id="map" data-duration="157.35" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ma-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="ma-arrn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#8a8f99" />
+        </marker>
+      </defs>
+      <g id="ma-all">
+        <!-- 两条轨道 -->
+        <g id="ma-top" transform="translate(0 -60)">
+        <text id="ma-tl" class="h" x="70" y="262" font-size="34" font-weight="700" fill="#58C4DD">预测市场</text>
+        <line id="ma-tr" class="dr" pathLength="1" x1="120" y1="300" x2="1830" y2="300" stroke="#3a4252" stroke-width="5" stroke-linecap="round" />
+        </g>
+        <text id="ma-bl" class="h" x="70" y="628" font-size="34" font-weight="700" fill="#58C4DD">衍生品</text>
+        <line id="ma-br" class="dr" pathLength="1" x1="120" y1="660" x2="1830" y2="660" stroke="#3a4252" stroke-width="5" stroke-linecap="round" />
+        <!-- 上轨站点 x 220/620/1020/1420/1760，y 300（整体上移 60） -->
+        <g transform="translate(0 -60)">
+        <g id="ma-t1" class="h"><circle id="ma-t1c" cx="220" cy="300" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-t1n" x="220" y="356" font-size="30" fill="#8a8f99" text-anchor="middle">份额</text></g>
+        <g id="ma-t2" class="h"><circle id="ma-t2c" cx="620" cy="300" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-t2n" x="620" y="356" font-size="30" fill="#8a8f99" text-anchor="middle">价格约束</text></g>
+        <g id="ma-t3" class="h"><circle id="ma-t3c" cx="1020" cy="300" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-t3n" x="1020" y="356" font-size="30" fill="#8a8f99" text-anchor="middle">做市</text></g>
+        <g id="ma-t4" class="h"><circle id="ma-t4c" cx="1420" cy="300" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-t4n" x="1420" y="356" font-size="30" fill="#8a8f99" text-anchor="middle">结算</text></g>
+        <g id="ma-t5" class="h"><circle id="ma-t5c" cx="1760" cy="300" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-t5n" x="1760" y="356" font-size="30" fill="#8a8f99" text-anchor="middle">Polymarket</text></g>
+        </g>
+        <!-- 下轨站点 y 660 -->
+        <g id="ma-b1" class="h"><circle id="ma-b1c" cx="220" cy="660" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-b1n" x="220" y="716" font-size="30" fill="#8a8f99" text-anchor="middle">衍生品基础</text></g>
+        <g id="ma-b2" class="h"><circle id="ma-b2c" cx="620" cy="660" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-b2n" x="620" y="716" font-size="30" fill="#8a8f99" text-anchor="middle">三个价格</text></g>
+        <g id="ma-b3" class="h"><circle id="ma-b3c" cx="1020" cy="660" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-b3n" x="1020" y="716" font-size="30" fill="#8a8f99" text-anchor="middle">资金费</text></g>
+        <g id="ma-b4" class="h"><circle id="ma-b4c" cx="1420" cy="660" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-b4n" x="1420" y="716" font-size="30" fill="#8a8f99" text-anchor="middle">兜底链</text></g>
+        <g id="ma-b5" class="h"><circle id="ma-b5c" cx="1760" cy="660" r="16" fill="#0f1117" stroke="#8a8f99" stroke-width="4" /><text id="ma-b5n" x="1760" y="716" font-size="30" fill="#8a8f99" text-anchor="middle">Perp DEX</text></g>
+
+        <!-- 卡 t1 份额 -->
+        <g id="ma-k1" class="h">
+        <g transform="translate(0 -60)"><g transform="translate(-14.0 -68.4) scale(1.2)">
+          <rect class="kd" x="70" y="372" width="550" height="218" rx="16" />
+          <text id="ma-k1e" class="h" x="95" y="425" font-size="34" font-weight="700" fill="#83C167">1 YES + 1 NO = 1 USDC</text>
+          <g id="ma-k1p" class="h">
+            <rect x="95" y="468" width="360" height="14" rx="7" fill="#2a2f3a" />
+            <rect id="ma-k1f" x="95" y="468" width="0" height="14" rx="7" fill="#58C4DD" />
+            <text x="470" y="487" font-size="30" font-weight="700" fill="#F0B90B">0.62</text>
+          </g>
+          <text id="ma-k1g1" class="h" x="95" y="545" font-size="28" fill="#FF9F43">价差</text>
+          <text id="ma-k1g2" class="h" x="185" y="545" font-size="28" fill="#FF9F43">手续费</text>
+          <text id="ma-k1g3" class="h" x="305" y="545" font-size="28" fill="#FF9F43">时间价值</text>
+          <g id="ma-k1g4" class="h">
+            <rect x="455" y="514" width="92" height="44" rx="22" fill="none" stroke="#FF9F43" stroke-width="2" />
+            <text x="501" y="545" font-size="28" fill="#FF9F43" text-anchor="middle">折现</text>
+          </g>
+        </g></g>
+        </g>
+        <!-- 卡 t2 价格约束 -->
+        <g id="ma-k2" class="h">
+        <g transform="translate(0 -60)"><g transform="translate(-126.0 -68.4) scale(1.2)">
+          <rect class="kd" x="380" y="372" width="500" height="218" rx="16" />
+          <text id="ma-k2i1" class="h" x="405" y="418" font-size="32" fill="#58C4DD">卖一之和 ≥ 1</text>
+          <text id="ma-k2i2" class="h" x="405" y="462" font-size="32" fill="#58C4DD">买一之和 ≤ 1</text>
+          <g id="ma-k2nl" class="h">
+            <line x1="405" y1="525" x2="855" y2="525" stroke="#8a8f99" stroke-width="3" />
+            <line x1="630" y1="513" x2="630" y2="537" stroke="#e8e6df" stroke-width="3" />
+            <text class="mono" x="630" y="500" font-size="28" fill="#e8e6df" text-anchor="middle">1</text>
+          </g>
+          <rect id="ma-k2b" class="h" x="575" y="515" width="110" height="20" rx="4" fill="#FF9F43" fill-opacity="0.35" stroke="#FF9F43" stroke-width="2" />
+          <text id="ma-k2bl" class="h mono" x="630" y="575" font-size="28" fill="#FF9F43" text-anchor="middle">[1/(1+f), 1/(1-f)]</text>
+          <circle id="ma-k2d" class="h" cx="655" cy="525" r="7" fill="#e8e6df" />
+          <text id="ma-k2dl" class="h" x="720" y="500" font-size="28" fill="#8a8f99">不可套利</text>
+        </g></g>
+        </g>
+        <!-- 卡 t3 做市 -->
+        <g id="ma-k3" class="h">
+        <g transform="translate(0 -60)"><g transform="translate(-206.0 -68.4) scale(1.2)">
+          <rect class="kd" x="760" y="372" width="540" height="250" rx="16" />
+          <path d="M785 475 L985 475 M785 475 L785 392" stroke="#8a8f99" stroke-width="2" fill="none" />
+          <path id="ma-k3c" class="dr" pathLength="1" d="M785 462 C850 458 930 435 985 395" stroke="#58C4DD" stroke-width="4" fill="none" />
+          <text id="ma-k3f" class="h" x="785" y="522" font-size="30" fill="#58C4DD">p = e<tspan dy="-12" font-size="28">a</tspan><tspan dy="12"> / (e</tspan><tspan dy="-12" font-size="28">a</tspan><tspan dy="12"> + e</tspan><tspan dy="-12" font-size="28">b</tspan><tspan dy="12">)</tspan></text>
+          <g id="ma-k3m" class="h">
+            <rect x="785" y="545" width="280" height="40" rx="8" fill="#FC6255" fill-opacity="0.12" stroke="#FC6255" stroke-width="2" />
+            <text x="800" y="574" font-size="28" fill="#FC6255">最多亏 b·ln n</text>
+          </g>
+          <g id="ma-k3p" class="h">
+            <rect x="1125" y="395" width="155" height="140" rx="14" fill="none" stroke="#B48EF0" stroke-width="3" />
+            <text x="1202" y="428" font-size="28" fill="#B48EF0" text-anchor="middle">FPMM 池</text>
+            <rect id="ma-k3s1" x="1145" y="448" width="34" height="34" rx="5" fill="#58C4DD" />
+            <rect id="ma-k3s2" x="1189" y="448" width="34" height="34" rx="5" fill="#58C4DD" />
+            <rect id="ma-k3s3" x="1233" y="448" width="34" height="34" rx="5" fill="#58C4DD" />
+            <rect id="ma-k3s4" x="1145" y="492" width="34" height="34" rx="5" fill="#58C4DD" />
+            <rect id="ma-k3s5" x="1189" y="492" width="34" height="34" rx="5" fill="#58C4DD" />
+            <rect id="ma-k3s6" x="1233" y="492" width="34" height="34" rx="5" fill="#58C4DD" />
+          </g>
+          <text id="ma-k3z" class="h" x="1202" y="572" font-size="28" fill="#FC6255" text-anchor="middle">结算归零</text>
+          <text id="ma-k3t1" class="h" x="785" y="613" font-size="28" fill="#F0B90B">b 大：价格稳 · 补贴多；</text>
+          <text id="ma-k3t2" class="h" x="1105" y="613" font-size="28" fill="#8a8f99">二元 n = 2</text>
+        </g></g>
+        </g>
+        <!-- 卡 t4 结算 -->
+        <g id="ma-k4" class="h">
+        <g transform="translate(0 -60)"><g transform="translate(-283.0 -68.4) scale(1.2)">
+          <rect class="kd" x="1130" y="372" width="570" height="218" rx="16" />
+          <g id="ma-k4p" class="h">
+            <rect x="1155" y="398" width="110" height="56" rx="10" fill="none" stroke="#e8e6df" stroke-width="2.5" />
+            <text x="1210" y="437" font-size="30" fill="#e8e6df" text-anchor="middle">提议</text>
+          </g>
+          <path id="ma-k4a" class="dr h" pathLength="1" d="M1272 426 L1310 426" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <g id="ma-k4h" class="h">
+            <path d="M1322 398 L1358 398 L1322 454 L1358 454 Z" fill="none" stroke="#FF9F43" stroke-width="3" />
+            <path id="ma-k4sand" d="M1330 404 L1350 404 L1340 418 Z" fill="#FF9F43" />
+            <text x="1340" y="492" font-size="28" fill="#FF9F43" text-anchor="middle">挑战期</text>
+          </g>
+          <path id="ma-k4u" class="dr h" pathLength="1" d="M1372 420 L1438 406" stroke="#83C167" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <text id="ma-k4ut" class="h" x="1452" y="418" font-size="28" fill="#83C167">无争议：生效</text>
+          <path id="ma-k4d" class="dr h" pathLength="1" d="M1372 434 L1438 470" stroke="#FF9F43" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <text id="ma-k4dt" class="h" x="1452" y="484" font-size="28" fill="#FF9F43">有争议：投票</text>
+          <g id="ma-k4w" class="h">
+            <rect x="1155" y="528" width="320" height="48" rx="24" fill="none" stroke="#FF9F43" stroke-width="2" />
+            <text x="1175" y="562" font-size="28" fill="#FF9F43">多数争议来自规则措辞</text>
+          </g>
+        </g></g>
+        </g>
+        <!-- 卡 t5 Polymarket -->
+        <g id="ma-k5" class="h">
+        <g transform="translate(0 -60)"><g transform="translate(-372.0 -68.4) scale(1.2)">
+          <rect class="kd" x="1300" y="372" width="560" height="226" rx="16" />
+          <g id="ma-k5a" class="h">
+            <rect x="1325" y="392" width="260" height="54" rx="10" fill="#B48EF0" fill-opacity="0.12" stroke="#B48EF0" stroke-width="2.5" />
+            <text x="1455" y="429" font-size="30" fill="#B48EF0" text-anchor="middle">链下撮合</text>
+          </g>
+          <g id="ma-k5b" class="h">
+            <rect x="1325" y="464" width="260" height="54" rx="10" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="2.5" />
+            <text x="1455" y="501" font-size="30" fill="#58C4DD" text-anchor="middle">链上结算</text>
+          </g>
+          <text id="ma-k5s" class="h" x="1325" y="565" font-size="28" fill="#58C4DD">份额：ERC-1155 编号</text>
+          <g id="ma-k5n" class="h">
+            <text x="1648" y="412" font-size="28" fill="#8a8f99">2026-11 起</text>
+            <text x="1648" y="450" font-size="28" fill="#8a8f99">部分新市场</text>
+            <text x="1648" y="488" font-size="28" fill="#8a8f99">迁入新一代协议</text>
+          </g>
+          <g id="ma-k5o" class="h">
+            <text x="1648" y="526" font-size="28" fill="#8a8f99">旧持仓不转换</text>
+            <text x="1648" y="564" font-size="28" fill="#FF9F43">以官方为准</text>
+          </g>
+        </g></g>
+        </g>
+        <!-- 卡 b1 衍生品基础 -->
+        <g id="ma-kb1" class="h">
+          <rect class="kd" x="70" y="735" width="530" height="300" rx="16" />
+          <g id="ma-q1" class="h"><rect x="90" y="752" width="110" height="55" rx="10" fill="none" stroke="#58C4DD" stroke-width="2.5" /><text x="145" y="791" font-size="30" fill="#e8e6df" text-anchor="middle">远期</text></g>
+          <g id="ma-q2" class="h"><rect x="212" y="752" width="110" height="55" rx="10" fill="none" stroke="#58C4DD" stroke-width="2.5" /><text x="267" y="791" font-size="30" fill="#e8e6df" text-anchor="middle">期货</text></g>
+          <g id="ma-q3" class="h"><rect x="334" y="752" width="110" height="55" rx="10" fill="none" stroke="#58C4DD" stroke-width="2.5" /><text x="389" y="791" font-size="30" fill="#e8e6df" text-anchor="middle">永续</text></g>
+          <g id="ma-q4" class="h"><rect id="ma-q4r" x="456" y="752" width="110" height="55" rx="10" fill="none" stroke="#58C4DD" stroke-width="2.5" /><text x="511" y="791" font-size="30" fill="#e8e6df" text-anchor="middle">期权</text></g>
+          <text id="ma-q4t" class="h" x="566" y="852" font-size="28" fill="#F0B90B" text-anchor="end">买方最多亏权利金</text>
+          <g id="ma-lv" class="h">
+            <rect x="90" y="878" width="476" height="40" rx="8" fill="none" stroke="#F0B90B" stroke-width="2" />
+            <rect id="ma-lvf" x="90" y="878" width="476" height="40" rx="8" fill="#F0B90B" />
+            <text id="ma-lvt" x="105" y="907" font-size="28" fill="#0f1117">保证金</text>
+            <line x1="90" y1="950" x2="566" y2="950" stroke="#8a8f99" stroke-width="3" />
+            <text x="90" y="995" font-size="28" fill="#8a8f99">反向波动</text>
+            <circle id="ma-lvd" cx="90" cy="950" r="8" fill="#e8e6df" />
+          </g>
+          <g id="ma-lvr" class="h">
+            <line x1="380" y1="868" x2="380" y2="960" stroke="#FC6255" stroke-width="4" />
+            <text class="mono" x="380" y="995" font-size="28" fill="#FC6255" text-anchor="middle">1/L</text>
+          </g>
+          <text id="ma-lvz" class="h" x="105" y="907" font-size="28" font-weight="700" fill="#FC6255">归零</text>
+        </g>
+        <!-- 卡 b2 三个价格 -->
+        <g id="ma-kb2" class="h">
+          <rect class="kd" x="330" y="735" width="680" height="300" rx="16" />
+          <line x1="370" y1="755" x2="370" y2="1015" stroke="#8a8f99" stroke-width="3" />
+          <g id="ma-p1" class="h"><line x1="356" y1="785" x2="384" y2="785" stroke="#8a8f99" stroke-width="4" /><text x="400" y="795" font-size="28" fill="#8a8f99">开仓价</text></g>
+          <g id="ma-p2" class="h"><line x1="356" y1="880" x2="384" y2="880" stroke="#FC6255" stroke-width="4" /><text x="400" y="890" font-size="28" fill="#FC6255">强平价 · 权益 = 维持保证金</text></g>
+          <g id="ma-p3" class="h"><line x1="356" y1="970" x2="384" y2="970" stroke="#C0392B" stroke-width="4" /><text x="400" y="980" font-size="28" font-weight="700" fill="#D9473B">破产价 · 权益 = 0</text></g>
+          <circle id="ma-pd" class="h" cx="370" cy="785" r="9" fill="#e8e6df" />
+          <g id="ma-ix" class="h">
+            <circle cx="800" cy="785" r="8" fill="#58C4DD" />
+            <circle cx="800" cy="830" r="8" fill="#58C4DD" />
+            <circle cx="800" cy="875" r="8" fill="#58C4DD" />
+          </g>
+          <g id="ma-spk" class="h">
+            <path d="M590 800 L640 797 L662 801 L672 858 L682 800 L705 798 L760 800" stroke="#FF9F43" stroke-width="3" fill="none" stroke-linejoin="round" />
+            <text x="590" y="772" font-size="28" fill="#FF9F43">单一市场插针</text>
+          </g>
+          <text id="ma-mkn" class="h" x="915" y="985" font-size="28" fill="#8a8f99" text-anchor="middle">不跟插针跑</text>
+          <path id="ma-ixl" class="dr" pathLength="1" d="M808 785 L866 826 M808 830 L866 830 M808 875 L866 834" stroke="#58C4DD" stroke-width="2" fill="none" />
+          <g id="ma-ixb" class="h">
+            <rect x="870" y="810" width="90" height="42" rx="8" fill="none" stroke="#58C4DD" stroke-width="2.5" />
+            <text x="915" y="840" font-size="28" fill="#58C4DD" text-anchor="middle">指数</text>
+          </g>
+          <path id="ma-ixa" class="dr h" pathLength="1" d="M915 858 L915 900" stroke="#e8e6df" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <text id="ma-mk" class="h" x="915" y="942" font-size="28" font-weight="700" fill="#58C4DD" text-anchor="middle">标记价格</text>
+        </g>
+        <!-- 卡 b3 资金费 -->
+        <g id="ma-kb3" class="h">
+          <rect class="kd" x="760" y="735" width="530" height="300" rx="16" />
+          <g id="ma-ck" class="h">
+            <circle cx="830" cy="835" r="50" fill="none" stroke="#FF9F43" stroke-width="3" />
+            <path d="M830 835 L830 798 M830 835 L856 850" stroke="#FF9F43" stroke-width="3" fill="none" />
+            <text x="830" y="922" font-size="28" fill="#FF9F43" text-anchor="middle">结算时刻</text>
+          </g>
+          <g id="ma-ls" class="h">
+            <rect x="930" y="765" width="100" height="125" rx="10" fill="none" stroke="#58C4DD" stroke-width="2.5" />
+            <text x="980" y="838" font-size="30" fill="#58C4DD" text-anchor="middle">多</text>
+            <rect x="1160" y="765" width="100" height="125" rx="10" fill="none" stroke="#58C4DD" stroke-width="2.5" />
+            <text x="1210" y="838" font-size="30" fill="#58C4DD" text-anchor="middle">空</text>
+          </g>
+          <text id="ma-fp" class="h" x="1095" y="780" font-size="28" fill="#F0B90B" text-anchor="middle">费率为正</text>
+          <path id="ma-fa" class="dr h" pathLength="1" d="M1040 800 L1150 800" stroke="#F0B90B" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+          <circle id="ma-coin" class="h" cx="1045" cy="800" r="10" fill="#F0B90B" />
+          <path id="ma-fr" class="dr h" pathLength="1" d="M1150 856 L1040 856" stroke="#8a8f99" stroke-width="3" fill="none" marker-end="url(#ma-arrn)" />
+          <text id="ma-frt" class="h" x="1095" y="898" font-size="28" fill="#8a8f99" text-anchor="middle">费率为负</text>
+          <g transform="translate(-60 55)">
+          <g id="ma-ex" class="h">
+            <path d="M1000 910 L1040 885 L1080 910 Z" fill="none" stroke="#8a8f99" stroke-width="3" />
+            <rect x="1006" y="910" width="68" height="46" fill="none" stroke="#8a8f99" stroke-width="3" />
+            <path d="M1023 918 L1023 950 M1040 918 L1040 950 M1057 918 L1057 950" stroke="#8a8f99" stroke-width="3" />
+          </g>
+          <path id="ma-exx" class="dr" pathLength="1" d="M994 966 L1086 878" stroke="#FC6255" stroke-width="5" fill="none" />
+          <text id="ma-ext" class="h" x="1104" y="935" font-size="28" fill="#FC6255">平台不收</text>
+          </g>
+        </g>
+        <!-- 卡 b4 兜底链 -->
+        <g id="ma-kb4" class="h" data-hold="1">
+          <rect class="kd" x="1100" y="735" width="760" height="300" rx="16" />
+          <g id="ma-f1" class="h"><rect x="1125" y="755" width="340" height="58" rx="10" fill="none" stroke="#FC6255" stroke-width="2.5" /><text x="1295" y="795" font-size="30" fill="#e8e6df" text-anchor="middle">强平成交</text></g>
+          <g id="ma-f2" class="h"><rect x="1135" y="828" width="320" height="58" rx="10" fill="#B48EF0" fill-opacity="0.12" stroke="#B48EF0" stroke-width="2.5" /><text x="1295" y="867" font-size="28" fill="#B48EF0" text-anchor="middle">保险基金 / 兜底金库</text></g>
+          <g id="ma-f3" class="h"><rect x="1155" y="901" width="280" height="58" rx="10" fill="#FC6255" fill-opacity="0.12" stroke="#FC6255" stroke-width="2.5" /><text x="1295" y="940" font-size="28" fill="#FC6255" text-anchor="middle">ADL · 减盈利仓位</text></g>
+          <text id="ma-fn" class="h" x="1295" y="1003" font-size="28" fill="#8a8f99" text-anchor="middle">常见设计 · 各平台不同</text>
+          <rect id="ma-cb" class="h" x="1500" y="755" width="340" height="160" rx="12" fill="#F0B90B" fill-opacity="0.06" stroke="#F0B90B" stroke-width="2.5" />
+          <text id="ma-c1" class="h mono" x="1820" y="800" font-size="28" fill="#F0B90B" text-anchor="end">1,000,000 × 1%</text>
+          <text id="ma-c2" class="h mono" x="1820" y="845" font-size="28" fill="#F0B90B" text-anchor="end">- 2,500</text>
+          <text id="ma-c3" class="h mono" x="1820" y="890" font-size="28" font-weight="700" fill="#F0B90B" text-anchor="end">= 7,500</text>
+          <text id="ma-c3l" class="h" x="1520" y="890" font-size="28" fill="#8a8f99">维持保证金</text>
+          <text id="ma-cn" class="h" x="1500" y="962" font-size="28" fill="#8a8f99">示例 · 以各平台为准</text>
+        </g>
+        <!-- 卡 b5 Perp DEX -->
+        <g id="ma-kb5" class="h" data-hold="1">
+          <rect class="kd" x="1100" y="735" width="760" height="300" rx="16" />
+          <g id="ma-pq">
+            <text id="ma-pq1" class="h" x="1130" y="790" font-size="30" fill="#e8e6df">在哪撮合？</text>
+            <text id="ma-pq2" class="h" x="1360" y="790" font-size="30" fill="#e8e6df">价格从哪来？</text>
+            <text id="ma-pq3" class="h" x="1620" y="790" font-size="30" fill="#e8e6df">谁做对手方？</text>
+            <g id="ma-ar1" class="h">
+              <rect x="1130" y="812" width="270" height="50" rx="25" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="2.5" />
+              <text x="1265" y="847" font-size="28" fill="#58C4DD" text-anchor="middle">订单簿 / 专用链</text>
+              <text x="1425" y="847" font-size="28" fill="#e8e6df">对手方：交易者、做市金库</text>
+            </g>
+            <g id="ma-ar2" class="h">
+              <rect x="1130" y="872" width="270" height="50" rx="25" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="2.5" />
+              <text x="1265" y="907" font-size="28" fill="#58C4DD" text-anchor="middle">预言机 + 资金池</text>
+              <text x="1425" y="907" font-size="28" fill="#e8e6df">对手方：LP</text>
+            </g>
+            <g id="ma-ar3" class="h">
+              <rect x="1130" y="932" width="270" height="50" rx="25" fill="#58C4DD" fill-opacity="0.12" stroke="#58C4DD" stroke-width="2.5" />
+              <text x="1265" y="967" font-size="28" fill="#58C4DD" text-anchor="middle">虚拟 AMM</text>
+              <text x="1425" y="967" font-size="28" fill="#e8e6df">虚拟池子报价</text>
+            </g>
+            <text id="ma-arn" class="h" x="1830" y="1015" font-size="28" fill="#8a8f99" text-anchor="end">代表项目以官方现状为准</text>
+          </g>
+          <g id="ma-jy" class="h">
+            <rect x="1130" y="790" width="700" height="115" rx="12" fill="#FC6255" fill-opacity="0.1" stroke="#FC6255" stroke-width="2.5" />
+            <text x="1160" y="836" font-size="30" fill="#FC6255">小市值 + 协议金库兜底</text>
+            <text x="1160" y="882" font-size="30" fill="#FC6255">= 攻击面（JELLY）</text>
+          </g>
+          <g id="ma-pr1" class="h">
+            <rect x="1130" y="922" width="340" height="92" rx="12" fill="none" stroke="#58C4DD" stroke-width="2.5" />
+            <text x="1150" y="979" font-size="30" fill="#e8e6df">实战：合约 + 撮合</text>
+          </g>
+          <g id="ma-pr2" class="h">
+            <rect x="1490" y="922" width="340" height="92" rx="12" fill="none" stroke="#FF9F43" stroke-width="2.5" />
+            <text x="1510" y="962" font-size="28" fill="#e8e6df">进阶：期权金库</text>
+            <text x="1510" y="998" font-size="28" fill="#FF9F43">= 卖保险</text>
+          </g>
+        </g>
+        <!-- 收尾因果箭头 -->
+        <path id="ma-ca1" class="dr h" pathLength="1" d="M245 218 Q420 155 595 218" stroke="#58C4DD" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+        <path id="ma-ca2" class="dr h" pathLength="1" d="M645 218 Q820 155 995 218" stroke="#58C4DD" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+        <path id="ma-cb2" class="dr h" pathLength="1" d="M1420 318 C1420 470 620 520 620 638" stroke="#FF9F43" stroke-width="3" fill="none" marker-start="url(#ma-arr)" marker-end="url(#ma-arr)" />
+        <text id="ma-cbt" class="h" x="1020" y="470" font-size="30" fill="#FF9F43" text-anchor="middle">外部数据</text>
+        <path id="ma-cc" class="dr h" pathLength="1" d="M650 736 Q1020 830 1390 736" stroke="#FC6255" stroke-width="3" fill="none" marker-end="url(#ma-arr)" />
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      // 站点：点亮 = 实心蓝 + 白字；走过 = 蓝圈 + 灰字
+      const LIT = (k, t) => { tl.to(`#ma-${k}c`, { fill: "#58C4DD", stroke: "#58C4DD", duration: 0.3 }, t); tl.to(`#ma-${k}n`, { fill: "#e8e6df", duration: 0.3 }, t); };
+      const PAST = (k, t) => { tl.to(`#ma-${k}c`, { fill: "#0f1117", duration: 0.3 }, t); tl.to(`#ma-${k}n`, { fill: "#8a8f99", duration: 0.3 }, t); };
+      const CARD = (s, t) => IN(s, t, 0.5, { y: -12 }, { y: 0 });
+
+      // 轨道与站点
+      IN("#ma-tl", at(0, 0.0), 0.5, { x: -20 }, { x: 0 });
+      DRAW("#ma-tr", at(0, 0.0), 1.2);
+      IN("#ma-bl", at(0, 0.03), 0.5, { x: -20 }, { x: 0 });
+      DRAW("#ma-br", at(0, 0.03), 1.2);
+      ["t1", "t2", "t3", "t4", "t5"].forEach((k, j) => IN(`#ma-${k}`, at(0, 0.02) + j * 0.15, 0.4));
+      ["b1", "b2", "b3", "b4", "b5"].forEach((k, j) => IN(`#ma-${k}`, at(0, 0.04) + j * 0.15, 0.4));
+      // L0 份额
+      LIT("t1", at(0, 0.1));
+      CARD("#ma-k1", at(0, 0.12));
+      IN("#ma-k1e", at(0, 0.16), 0.6);
+      IN("#ma-k1p", at(0, 0.4), 0.4);
+      tl.fromTo("#ma-k1f", { attr: { width: 0 } }, { attr: { width: 223 }, duration: 0.9, ease: "power2.out", immediateRender: false }, at(0, 0.42));
+      IN("#ma-k1g1", at(0, 0.6), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-k1g2", at(0, 0.68), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-k1g3", at(0, 0.78), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-k1g4", at(0, 0.9), 0.4, { y: 8 }, { y: 0 });
+      // L1 价格约束
+      OUT("#ma-k1", at(1, 0.0), 0.35); PAST("t1", at(1, 0.0)); LIT("t2", at(1, 0.02));
+      CARD("#ma-k2", at(1, 0.05));
+      IN("#ma-k2i1", at(1, 0.08), 0.5);
+      IN("#ma-k2i2", at(1, 0.3), 0.5);
+      IN("#ma-k2nl", at(1, 0.55), 0.5);
+      IN("#ma-k2b", at(1, 0.65), 0.5, { attr: { x: 625, width: 10 } }, { attr: { x: 575, width: 110 } });
+      IN("#ma-k2bl", at(1, 0.68), 0.5);
+      IN("#ma-k2d", at(1, 0.84), 0.4, { scale: 0.3, svgOrigin: "655 525" }, { scale: 1, svgOrigin: "655 525" });
+      IN("#ma-k2dl", at(1, 0.86), 0.4);
+      // L2 做市：softmax → b 的取舍 → 最大亏损 → FPMM
+      OUT("#ma-k2", at(2, 0.0), 0.35); PAST("t2", at(2, 0.0)); LIT("t3", at(2, 0.02));
+      CARD("#ma-k3", at(2, 0.03));
+      DRAW("#ma-k3c", at(2, 0.07), 1.0);
+      IN("#ma-k3f", at(2, 0.23), 0.5);
+      IN("#ma-k3t1", at(2, 0.3), 0.5, { y: 8 }, { y: 0 });
+      tl.to("#ma-k3c", { attr: { d: "M785 455 C850 452 930 440 985 418" }, duration: 0.9, ease: "power2.inOut" }, at(2, 0.34));
+      IN("#ma-k3m", at(2, 0.43), 0.5, { x: -15 }, { x: 0 });
+      tl.to("#ma-k3m rect", { attr: { "stroke-width": 4 }, duration: 0.3, yoyo: true, repeat: 1 }, at(2, 0.56));
+      IN("#ma-k3t2", at(2, 0.66), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-k3p", at(2, 0.73), 0.5);
+      tl.to("#ma-k3s2, #ma-k3s4, #ma-k3s6", { fill: "#4a4f5a", duration: 0.5 }, at(2, 0.84));
+      IN("#ma-k3z", at(2, 0.88), 0.4);
+      // L3 结算 → Polymarket
+      OUT("#ma-k3", at(3, 0.0), 0.35); PAST("t3", at(3, 0.0)); LIT("t4", at(3, 0.02));
+      CARD("#ma-k4", at(3, 0.02));
+      IN("#ma-k4p", at(3, 0.03), 0.4);
+      ARROW("#ma-k4a", at(3, 0.06), 0.3);
+      IN("#ma-k4h", at(3, 0.07), 0.4);
+      tl.to("#ma-k4sand", { attr: { d: "M1334 448 L1346 448 L1340 440 Z" }, duration: 1.4, ease: "none" }, at(3, 0.08));
+      ARROW("#ma-k4u", at(3, 0.11), 0.4); IN("#ma-k4ut", at(3, 0.12), 0.4);
+      ARROW("#ma-k4d", at(3, 0.14), 0.4); IN("#ma-k4dt", at(3, 0.15), 0.4);
+      IN("#ma-k4w", at(3, 0.23), 0.5);
+      OUT("#ma-k4", at(3, 0.33), 0.35); PAST("t4", at(3, 0.33)); LIT("t5", at(3, 0.35));
+      CARD("#ma-k5", at(3, 0.36));
+      IN("#ma-k5a", at(3, 0.38), 0.4, { x: -15 }, { x: 0 });
+      IN("#ma-k5b", at(3, 0.46), 0.4, { x: -15 }, { x: 0 });
+      IN("#ma-k5s", at(3, 0.51), 0.5);
+      IN("#ma-k5n", at(3, 0.61), 0.5);
+      tl.to("#ma-k5n text", { fill: "#e8e6df", duration: 0.4 }, at(3, 0.73));
+      IN("#ma-k5o", at(3, 0.86), 0.5);
+      // L4 衍生品基础
+      OUT("#ma-k5", at(4, 0.0), 0.35); PAST("t5", at(4, 0.0)); LIT("b1", at(4, 0.02));
+      CARD("#ma-kb1", at(4, 0.04));
+      IN("#ma-q1", at(4, 0.1), 0.4, { y: 10 }, { y: 0 });
+      IN("#ma-q2", at(4, 0.2), 0.4, { y: 10 }, { y: 0 });
+      IN("#ma-q3", at(4, 0.36), 0.4, { y: 10 }, { y: 0 });
+      IN("#ma-q4", at(4, 0.46), 0.4, { y: 10 }, { y: 0 });
+      tl.to("#ma-q4r", { stroke: "#F0B90B", duration: 0.3 }, at(4, 0.52));
+      IN("#ma-q4t", at(4, 0.53), 0.4);
+      IN("#ma-lv", at(4, 0.65), 0.4);
+      IN("#ma-lvr", at(4, 0.72), 0.4);
+      tl.to("#ma-lvd", { attr: { cx: 380 }, duration: 1.8, ease: "power1.inOut" }, at(4, 0.76));
+      tl.to("#ma-lvf", { attr: { width: 0 }, duration: 1.8, ease: "power1.inOut" }, at(4, 0.76));
+      tl.to("#ma-lvt", { opacity: 0, duration: 0.6 }, at(4, 0.76));
+      IN("#ma-lvz", at(4, 0.76) + 1.8, 0.3);
+      // L5 三个价格 → 标记价格（防插针）→ 资金费方向
+      OUT("#ma-kb1", at(5, 0.0), 0.35); PAST("b1", at(5, 0.0)); LIT("b2", at(5, 0.02));
+      CARD("#ma-kb2", at(5, 0.02));
+      IN("#ma-p1", at(5, 0.02), 0.4);
+      IN("#ma-pd", at(5, 0.03), 0.3);
+      IN("#ma-p2", at(5, 0.07), 0.4);
+      tl.to("#ma-pd", { attr: { cy: 880 }, duration: 1.2, ease: "power2.in" }, at(5, 0.08));
+      IN("#ma-p3", at(5, 0.15), 0.4);
+      IN("#ma-ix", at(5, 0.24), 0.4);
+      DRAW("#ma-ixl", at(5, 0.27), 0.5);
+      IN("#ma-ixb", at(5, 0.3), 0.4);
+      ARROW("#ma-ixa", at(5, 0.33), 0.3);
+      IN("#ma-mk", at(5, 0.34), 0.4);
+      IN("#ma-spk", at(5, 0.41), 0.5, { y: -10 }, { y: 0 });
+      tl.to("#ma-spk", { opacity: 0.35, duration: 0.5 }, at(5, 0.47));
+      tl.to("#ma-mk", { scale: 1.12, svgOrigin: "915 932", duration: 0.3, yoyo: true, repeat: 1 }, at(5, 0.48));
+      IN("#ma-mkn", at(5, 0.49), 0.4);
+      OUT("#ma-kb2", at(5, 0.53), 0.35); PAST("b2", at(5, 0.53)); LIT("b3", at(5, 0.54));
+      CARD("#ma-kb3", at(5, 0.545));
+      IN("#ma-ls", at(5, 0.555), 0.4);
+      IN("#ma-fp", at(5, 0.58), 0.4);
+      ARROW("#ma-fa", at(5, 0.6), 0.4);
+      IN("#ma-coin", at(5, 0.62), 0.2);
+      tl.to("#ma-coin", { attr: { cx: 1145 }, duration: 1.0, ease: "power1.inOut" }, at(5, 0.63));
+      ARROW("#ma-fr", at(5, 0.7), 0.4);
+      IN("#ma-frt", at(5, 0.71), 0.4);
+      IN("#ma-ck", at(5, 0.79), 0.4);
+      tl.to("#ma-coin", { attr: { cx: 1045 }, duration: 0.01 }, at(5, 0.86));
+      tl.to("#ma-coin", { attr: { cx: 1145 }, duration: 0.9, ease: "power1.inOut" }, at(5, 0.87));
+      IN("#ma-ex", at(5, 0.9), 0.3);
+      DRAW("#ma-exx", at(5, 0.92), 0.4);
+      IN("#ma-ext", at(5, 0.95), 0.4);
+      // L6 兜底链
+      OUT("#ma-kb3", at(6, 0.0), 0.35); PAST("b3", at(6, 0.0)); LIT("b4", at(6, 0.02));
+      CARD("#ma-kb4", at(6, 0.03));
+      IN("#ma-f1", at(6, 0.06), 0.4, { y: -10 }, { y: 0 });
+      IN("#ma-f2", at(6, 0.2), 0.4, { y: -10 }, { y: 0 });
+      tl.to("#ma-f2 rect", { attr: { "fill-opacity": 0.28 }, duration: 0.4 }, at(6, 0.3));
+      IN("#ma-f3", at(6, 0.4), 0.4, { y: -10 }, { y: 0 });
+      IN("#ma-fn", at(6, 0.46), 0.4);
+      IN("#ma-cb", at(6, 0.55), 0.4);
+      IN("#ma-c1", at(6, 0.6), 0.4);
+      IN("#ma-c2", at(6, 0.7), 0.4);
+      IN("#ma-c3", at(6, 0.8), 0.4);
+      IN("#ma-c3l", at(6, 0.82), 0.4);
+      IN("#ma-cn", at(6, 0.92), 0.4);
+      // L7 Perp DEX：三问 → 三种架构 → JELLY → 实战 / 进阶 → 因果箭头
+      OUT("#ma-kb4", at(7, 0.0), 0.35); PAST("b4", at(7, 0.0)); LIT("b5", at(7, 0.02));
+      CARD("#ma-kb5", at(7, 0.02));
+      IN("#ma-pq1", at(7, 0.03), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-pq2", at(7, 0.08), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-pq3", at(7, 0.13), 0.4, { y: 8 }, { y: 0 });
+      IN("#ma-ar1", at(7, 0.22), 0.4, { x: -15 }, { x: 0 });
+      tl.to("#ma-ar1 rect", { attr: { "fill-opacity": 0.3 }, duration: 0.4 }, at(7, 0.3));
+      IN("#ma-ar2", at(7, 0.39), 0.4, { x: -15 }, { x: 0 });
+      tl.to("#ma-ar2 rect", { attr: { "fill-opacity": 0.3 }, duration: 0.4 }, at(7, 0.465));
+      IN("#ma-ar3", at(7, 0.5), 0.4, { x: -15 }, { x: 0 });
+      IN("#ma-arn", at(7, 0.6), 0.4);
+      OUT("#ma-pq", at(7, 0.67), 0.35);
+      IN("#ma-jy", at(7, 0.68), 0.5, { y: 10 }, { y: 0 });
+      tl.to("#ma-jy rect", { attr: { "fill-opacity": 0.22 }, duration: 0.5 }, at(7, 0.73));
+      tl.to("#ma-jy rect", { attr: { "stroke-width": 5 }, duration: 0.4 }, at(7, 0.787));
+      IN("#ma-pr1", at(7, 0.85), 0.4, { y: 10 }, { y: 0 });
+      IN("#ma-pr2", at(7, 0.89), 0.4, { y: 10 }, { y: 0 });
+      ARROW("#ma-ca1", at(7, 0.9), 0.5);
+      ARROW("#ma-ca2", at(7, 0.91), 0.5);
+      ARROW("#ma-cb2", at(7, 0.92), 0.8);
+      IN("#ma-cbt", at(7, 0.93), 0.4);
+      OUT("#ma-kb5", at(7, 0.945), 0.35); PAST("b5", at(7, 0.945));
+      ARROW("#ma-cc", at(7, 0.96), 0.6);
+
+      tl.to("#ma-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["map"] = tl;
+    })();
+  </script>
+</template>

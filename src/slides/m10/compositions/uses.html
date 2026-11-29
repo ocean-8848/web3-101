@@ -27,6 +27,8 @@
 <g id="us-l1" class="h"><rect x="200" y="320" width="400" height="60" rx="10" fill="#0f1117" stroke="#58C4DD" stroke-width="2"/><text class="mono" x="222" y="362" font-size="32" font-weight="700" fill="#58C4DD">L1</text></g>
 <circle class="h us-dot" cx="230" cy="430" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="268" cy="430" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="306" cy="430" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="344" cy="430" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="382" cy="430" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="420" cy="430" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="458" cy="430" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="496" cy="430" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="534" cy="430" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="572" cy="430" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="230" cy="460" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="268" cy="460" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="306" cy="460" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="344" cy="460" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="382" cy="460" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="420" cy="460" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="458" cy="460" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="496" cy="460" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="534" cy="460" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="572" cy="460" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="230" cy="490" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="268" cy="490" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="306" cy="490" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="344" cy="490" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="382" cy="490" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="420" cy="490" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="458" cy="490" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="496" cy="490" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="534" cy="490" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="572" cy="490" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="230" cy="520" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="268" cy="520" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="306" cy="520" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="344" cy="520" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="382" cy="520" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="420" cy="520" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="458" cy="520" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="496" cy="520" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="534" cy="520" r="6" fill="#F0B90B"/><circle class="h us-dot" cx="572" cy="520" r="6" fill="#F0B90B"/>
 <g id="us-pc" class="h"><rect x="355" y="455" width="90" height="50" rx="8" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text class="mono" x="400" y="491" font-size="32" font-weight="700" fill="#58C4DD" text-anchor="middle">π</text></g>
+<text id="us-sum1" class="h" x="400" y="478" font-size="34" font-weight="700" fill="#F0B90B" text-anchor="middle">上千笔交易</text>
+<text id="us-sum2" class="h" x="400" y="530" font-size="30" fill="#e8e6df" text-anchor="middle">→ 1 个证明，验一次</text>
 <path id="us-ck1" class="dr h" pathLength="1" d="M300 352 L314 366 L340 336" fill="none" stroke="#83C167" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 <path id="us-ax" class="dr h" pathLength="1" d="M240 610 V760 H580" fill="none" stroke="#8a8f99" stroke-width="2.5"/>
 <text id="us-axy" class="h" x="256" y="632" font-size="28" fill="#8a8f99">成本</text>
@@ -109,7 +111,8 @@
 const PULSE = (s, t) => tl.to(s, { strokeWidth: 7, duration: 0.25, yoyo: true, repeat: 1 }, t);
 // L0 three cards
 for (let i = 0; i < 3; i++) { IN(`#us-c${i}`, at(0, 0.08 + i * 0.2), 0.5, { y: 30 }, { y: 0 }); IN(`#us-h${i}`, at(0, 0.14 + i * 0.2), 0.4); }
-// L1 scaling
+// L1 scaling（隐私卡、身份卡先调暗，到各自 PULSE 再点亮）
+tl.to("#us-c1, #us-h1, #us-c2, #us-h2", { opacity: 0.35, duration: 0.4 }, at(1, 0));
 PULSE("#us-c0", at(1, 0.02));
 IN("#us-l1", at(1, 0.1), 0.4);
 tl.fromTo(".us-dot", { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.025 }, at(1, 0.14));
@@ -117,12 +120,14 @@ tl.to(".us-dot", { attr: { cx: 400, cy: 480 }, duration: 0.7, ease: "power2.in",
 tl.to(".us-dot", { opacity: 0, duration: 0.15 }, at(1, 0.33) + 0.95);
 IN("#us-pc", at(1, 0.33) + 0.8, 0.3);
 tl.to("#us-pc", { x: 120, y: -130, duration: 0.7, ease: "power3.inOut" }, at(1, 0.42));
+IN("#us-sum1, #us-sum2", at(1, 0.47), 0.4, { y: 12 }, { y: 0 });
 IN("#us-ck1", at(1, 0.47), 0.05); DRAW("#us-ck1", at(1, 0.47), 0.35);
 DRAW("#us-ax", at(1, 0.52), 0.5); IN("#us-ax", at(1, 0.52), 0.05);
 IN("#us-axy, #us-axx", at(1, 0.55), 0.4);
 DRAW("#us-cv", at(1, 0.6), 1.2); IN("#us-cv", at(1, 0.6), 0.05);
 for (let i = 0; i < 4; i++) IN(`#us-p${i}`, at(1, 0.76 + i * 0.05), 0.35, { y: 12 }, { y: 0 });
 // L2 privacy
+tl.to("#us-c1, #us-h1", { opacity: 1, duration: 0.3 }, at(2, 0));
 PULSE("#us-c1", at(2, 0.02));
 for (let j = 0; j < 3; j++) IN(`#us-coin${j}`, at(2, 0.14 + j * 0.04), 0.35, { x: -16 }, { x: 0 });
 IN("#us-sel", at(2, 0.28), 0.3);
@@ -135,6 +140,7 @@ for (let j = 0; j < 3; j++) { OUT(`#us-v${j}`, at(2, 0.6 + j * 0.05), 0.2); IN(`
 IN("#us-p4", at(2, 0.8), 0.35, { y: 12 }, { y: 0 });
 IN("#us-p5", at(2, 0.85), 0.35, { y: 12 }, { y: 0 });
 // L3 identity
+tl.to("#us-c2, #us-h2", { opacity: 1, duration: 0.3 }, at(3, 0));
 PULSE("#us-c2", at(3, 0.02));
 IN("#us-ls", at(3, 0.2), 0.4);
 for (let j = 0; j < 4; j++) IN(`#us-lb${j}`, at(3, 0.22 + j * 0.02), 0.3);

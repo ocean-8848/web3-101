@@ -1,0 +1,212 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 match，id 前缀 ma- -->
+  <div id="root" data-composition-id="match" data-duration="83.91" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ma-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ma-all">
+
+        <g id="ma-ca" class="h"><rect x="80" y="220" width="1120" height="530" rx="12" fill="#161a22" stroke="#2a2f3a" stroke-width="2"/>
+<rect x="81" y="221" width="1118" height="46" rx="11" fill="#1c2130"/><line x1="80" y1="268" x2="1200" y2="268" stroke="#2a2f3a" stroke-width="2"/>
+<text class="mono" x="102" y="254" font-size="28" fill="#58C4DD">Exchange.sol · matchOrders ①</text>
+<rect id="ma-cahl" x="84" y="278" width="1112" height="38" fill="#58C4DD" fill-opacity="0.15" opacity="0"/>
+<rect id="ma-cahb" x="84" y="278" width="6" height="38" fill="#F0B90B" opacity="0"/>
+<text id="ma-cal1" class="mono" xml:space="preserve" x="102" y="306" font-size="28" fill="#e8e6df">require(msg.sender == operator);</text>
+<text id="ma-cal2" class="mono" xml:space="preserve" x="102" y="344" font-size="28" fill="#e8e6df">bytes32 ht = _check(taker, takerSig);</text>
+<text id="ma-cal3" class="mono" xml:space="preserve" x="102" y="382" font-size="28" fill="#e8e6df">bytes32 hm = _check(maker, makerSig);</text>
+<text id="ma-cal4" class="mono" xml:space="preserve" x="102" y="420" font-size="28" fill="#e8e6df">(, uint64 closeTime, ) = ct.markets(marketOf[taker.tokenId]);</text>
+<text id="ma-cal5" class="mono" xml:space="preserve" x="102" y="458" font-size="28" fill="#e8e6df">require(block.timestamp &lt; closeTime);</text>
+<text id="ma-cal6" class="mono" xml:space="preserve" x="102" y="496" font-size="28" fill="#e8e6df">require(taker.tokenId == maker.tokenId</text>
+<text id="ma-cal7" class="mono" xml:space="preserve" x="102" y="534" font-size="28" fill="#e8e6df">  &amp;&amp; taker.side != maker.side &amp;&amp; shares &gt; 0);</text>
+<text id="ma-cal8" class="mono" xml:space="preserve" x="102" y="572" font-size="28" fill="#e8e6df">require(filled[ht] + shares &lt;= taker.amount</text>
+<text id="ma-cal9" class="mono" xml:space="preserve" x="102" y="610" font-size="28" fill="#e8e6df">  &amp;&amp; filled[hm] + shares &lt;= maker.amount);</text>
+<text id="ma-cal10" class="mono" xml:space="preserve" x="102" y="648" font-size="28" fill="#e8e6df">bool tb = taker.side == 0;</text>
+<text id="ma-cal11" class="mono" xml:space="preserve" x="102" y="686" font-size="28" fill="#e8e6df">require(tb ? taker.price &gt;= maker.price</text>
+<text id="ma-cal12" class="mono" xml:space="preserve" x="102" y="724" font-size="28" fill="#e8e6df">           : maker.price &gt;= taker.price);</text>
+</g>
+        <g id="ma-cb" class="h"><rect x="80" y="220" width="1120" height="492" rx="12" fill="#161a22" stroke="#2a2f3a" stroke-width="2"/>
+<rect x="81" y="221" width="1118" height="46" rx="11" fill="#1c2130"/><line x1="80" y1="268" x2="1200" y2="268" stroke="#2a2f3a" stroke-width="2"/>
+<text class="mono" x="102" y="254" font-size="28" fill="#58C4DD">Exchange.sol · matchOrders ②</text>
+<rect id="ma-cbhl" x="84" y="278" width="1112" height="38" fill="#58C4DD" fill-opacity="0.15" opacity="0"/>
+<rect id="ma-cbhb" x="84" y="278" width="6" height="38" fill="#F0B90B" opacity="0"/>
+<text id="ma-cbl1" class="mono" xml:space="preserve" x="102" y="306" font-size="28" fill="#e8e6df">(address buyer, address seller) = tb</text>
+<text id="ma-cbl2" class="mono" xml:space="preserve" x="102" y="344" font-size="28" fill="#e8e6df">  ? (taker.maker, maker.maker) : (maker.maker, taker.maker);</text>
+<text id="ma-cbl3" class="mono" xml:space="preserve" x="102" y="382" font-size="28" fill="#e8e6df">filled[ht] += shares;  filled[hm] += shares;</text>
+<text id="ma-cbl4" class="mono" xml:space="preserve" x="102" y="420" font-size="28" fill="#e8e6df">uint256 cost = Math.mulDiv(shares, maker.price,</text>
+<text id="ma-cbl5" class="mono" xml:space="preserve" x="102" y="458" font-size="28" fill="#e8e6df">                ONE, Math.Rounding.Ceil);</text>
+<text id="ma-cbl6" class="mono" xml:space="preserve" x="102" y="496" font-size="28" fill="#e8e6df">require(feeBps &lt;= taker.feeBps);</text>
+<text id="ma-cbl7" class="mono" xml:space="preserve" x="102" y="534" font-size="28" fill="#e8e6df">uint256 fee = cost * feeBps / 10_000;</text>
+<text id="ma-cbl8" class="mono" xml:space="preserve" x="102" y="572" font-size="28" fill="#e8e6df">usdc.safeTransferFrom(buyer, seller,</text>
+<text id="ma-cbl9" class="mono" xml:space="preserve" x="102" y="610" font-size="28" fill="#e8e6df">                      tb ? cost : cost - fee);</text>
+<text id="ma-cbl10" class="mono" xml:space="preserve" x="102" y="648" font-size="28" fill="#e8e6df">if (fee &gt; 0) usdc.safeTransferFrom(buyer, treasury, fee);</text>
+<text id="ma-cbl11" class="mono" xml:space="preserve" x="102" y="686" font-size="28" fill="#e8e6df">ct.safeTransferFrom(seller, buyer, taker.tokenId, shares, &quot;&quot;);</text>
+</g>
+        <g id="ma-op" class="h"><circle cx="1380" cy="310" r="28" fill="none" stroke="#B48EF0" stroke-width="4"/><path d="M1324 400 Q1324 350 1380 350 Q1436 350 1436 400 Z" fill="none" stroke="#B48EF0" stroke-width="4"/>
+          <text x="1380" y="450" font-size="30" fill="#B48EF0" text-anchor="middle">运营方</text></g>
+        <g id="ma-sg1" class="h"><rect x="1580" y="280" width="200" height="60" rx="8" fill="#2a1f12" stroke="#FF9F43" stroke-width="3"/><text x="1680" y="320" font-size="28" fill="#FF9F43" text-anchor="middle">买方签名</text></g>
+        <g id="ma-sg2" class="h"><rect x="1580" y="370" width="200" height="60" rx="8" fill="#2a1f12" stroke="#FF9F43" stroke-width="3"/><text x="1680" y="410" font-size="28" fill="#FF9F43" text-anchor="middle">卖方签名</text></g>
+        <text id="ma-sgl" class="h" x="1560" y="500" font-size="30" fill="#e8e6df" text-anchor="middle">每笔都要双方签名</text>
+        <text id="ma-mo" class="h" x="102" y="796" font-size="28" fill="#8a8f99"><tspan class="mono">marketOf</tspan>：示意，由 tokenId 查市场编号的登记表（简化）</text>
+        <text id="ma-q0" class="h" x="1260" y="320" font-size="30" fill="#e8e6df">市场未截止</text>
+        <text id="ma-q1" class="h" x="1260" y="390" font-size="30" fill="#e8e6df">同一份额 · 一买一卖 · 份数 &gt; 0</text>
+        <text id="ma-q2" class="h" x="1260" y="460" font-size="30" fill="#e8e6df">累计成交 ≤ 订单份数</text>
+        <g id="ma-ld">
+          <line id="ma-ax" class="dr" pathLength="1" x1="1400" y1="260" x2="1400" y2="620" stroke="#8a8f99" stroke-width="3"/>
+          <rect id="ma-band" class="h" x="1390" y="340" width="20" height="180" rx="6" fill="#83C167"/>
+          <g id="ma-bp" class="h"><circle cx="1400" cy="340" r="12" fill="#58C4DD"/><text x="1430" y="350" font-size="30" fill="#58C4DD">买价 <tspan class="mono">0.65</tspan></text></g>
+          <g id="ma-sp" class="h"><circle cx="1400" cy="520" r="12" fill="#FF9F43"/><text x="1430" y="530" font-size="30" fill="#FF9F43">卖价 <tspan class="mono">0.62</tspan></text></g>
+          <text id="ma-cx" class="h" x="1430" y="445" font-size="30" font-weight="700" fill="#83C167">价格交叉</text>
+        </g>
+        <g id="ma-bub" class="h"><rect x="1260" y="660" width="560" height="130" rx="12" fill="#2a2410" stroke="#F0B90B" stroke-width="2.5"/>
+          <text x="1286" y="710" font-size="30" fill="#e8e6df">出价 <tspan class="mono">0.65</tspan> · 挂单 <tspan class="mono">0.62</tspan></text>
+          <text x="1286" y="762" font-size="30" font-weight="700" fill="#F0B90B">→ 按 <tspan class="mono">0.62</tspan> 成交</text></g>
+        <g id="ma-led" class="h"><rect x="1260" y="280" width="200" height="64" rx="32" fill="#17241a" stroke="#83C167" stroke-width="3"/><text x="1360" y="323" font-size="30" font-weight="700" fill="#83C167" text-anchor="middle">先记账</text></g>
+        <g id="ma-xb" class="h"><rect x="1270" y="440" width="190" height="80" rx="12" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/><text x="1365.0" y="491" font-size="30" fill="#e8e6df" text-anchor="middle">买方</text></g><g id="ma-xs" class="h"><rect x="1640" y="440" width="190" height="80" rx="12" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/><text x="1735.0" y="491" font-size="30" fill="#e8e6df" text-anchor="middle">卖方</text></g>
+        <path id="ma-xa1" class="dr h" pathLength="1" d="M1464 465 H1632" stroke="#F0B90B" stroke-width="4" fill="none" marker-end="url(#ma-arr)"/>
+        <path id="ma-xa2" class="dr h" pathLength="1" d="M1636 505 H1468" stroke="#58C4DD" stroke-width="4" fill="none" marker-end="url(#ma-arr)"/>
+        <text id="ma-xl1" class="h" x="1550" y="420" font-size="28" fill="#F0B90B" text-anchor="middle">USDC</text>
+        <text id="ma-xl2" class="h" x="1550" y="560" font-size="28" fill="#58C4DD" text-anchor="middle">份额</text>
+        <text id="ma-xl3" class="h" x="1270" y="640" font-size="30" fill="#8a8f99">记完账，才转钱和份额</text>
+        <g id="ma-rd" class="h"><rect x="1260" y="280" width="580" height="300" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/>
+          <text x="1290" y="335" font-size="32" fill="#e8e6df">1 单位 × <tspan class="mono">0.62</tspan></text>
+          <rect x="1280" y="380" width="260" height="100" rx="10" fill="#17241a" stroke="#83C167" stroke-width="2.5"/><text x="1410" y="442" font-size="32" fill="#83C167" text-anchor="middle">向上 → 1</text>
+          <rect x="1560" y="380" width="260" height="100" rx="10" fill="#2a1416" stroke="#FC6255" stroke-width="2.5"/><text x="1675" y="442" font-size="32" fill="#FC6255" text-anchor="middle">向下 → 0</text>
+          <text x="1690" y="540" font-size="28" fill="#FC6255" text-anchor="middle">等于白拿份额</text></g>
+        <g id="ma-rdx" class="h"><path  d="M1784.4 394.4 L1803.6 413.6 M1803.6 394.4 L1784.4 413.6" fill="none" stroke="#FC6255" stroke-width="5" stroke-linecap="round"/></g>
+        <g id="ma-fe" class="h"><rect x="1260" y="300" width="580" height="150" rx="12" fill="#2a2410" stroke="#F0B90B" stroke-width="2.5"/>
+          <text x="1286" y="360" font-size="30" fill="#e8e6df">平台费率 ≤ 签名上限</text><text x="1286" y="415" font-size="30" font-weight="700" fill="#F0B90B">只向吃单方收</text></g>
+        <g id="ma-calc" class="h"><rect x="200" y="220" width="1520" height="260" rx="16" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/>
+          <text x="240" y="280" font-size="32" fill="#e8e6df">算一算：挂单价 <tspan class="mono" fill="#F0B90B">0.62</tspan> · 50 份 · 费率 20 个基点</text>
+          <text id="ma-cl1" class="h" x="240" y="360" font-size="30" fill="#e8e6df"><tspan class="mono">cost = 50,000,000 × 620,000 ÷ 1,000,000 = </tspan><tspan class="mono" fill="#F0B90B" font-weight="700">31,000,000</tspan>（31 USDC）</text>
+          <text id="ma-cl2" class="h" x="240" y="430" font-size="30" fill="#e8e6df"><tspan class="mono">fee  = 31,000,000 × 20 ÷ 10,000 = </tspan><tspan class="mono" fill="#F0B90B" font-weight="700">62,000</tspan>（0.062 USDC）</text></g>
+        <g id="ma-fa">
+      <text id="ma-fat" class="h" x="100" y="590" font-size="32" font-weight="700" fill="#e8e6df">A · 吃单方 = 买方</text>
+      <g id="ma-fab" class="h"><rect x="100" y="640" width="200" height="80" rx="12" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/><text x="200.0" y="691" font-size="30" fill="#e8e6df" text-anchor="middle">买方</text></g><g id="ma-fas" class="h"><rect x="680" y="640" width="220" height="80" rx="12" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/><text x="790.0" y="691" font-size="30" fill="#e8e6df" text-anchor="middle">卖方</text></g><g id="ma-fak" class="h"><rect x="680" y="780" width="220" height="80" rx="12" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/><text x="790.0" y="831" font-size="30" fill="#8a8f99" text-anchor="middle">金库</text></g>
+      <path id="ma-fa1" class="dr h" pathLength="1" d="M304 680 H672" stroke="#F0B90B" stroke-width="4" fill="none" marker-end="url(#ma-arr)"/>
+      <text id="ma-fa1l" class="h mono" x="490" y="664" font-size="32" font-weight="700" fill="#F0B90B" text-anchor="middle">31</text>
+      <path id="ma-fa2" class="dr h" pathLength="1" d="M200 724 V820 H672" stroke="#F0B90B" stroke-width="4" fill="none" marker-end="url(#ma-arr)"/>
+      <text id="ma-fa2l" class="h mono" x="440" y="802" font-size="32" font-weight="700" fill="#F0B90B" text-anchor="middle">0.062</text>
+      <text id="ma-faT" class="h" x="100" y="930" font-size="34" font-weight="700" fill="#F0B90B">合计 <tspan class="mono">31.062</tspan></text></g>
+        <g id="ma-fb">
+      <text id="ma-fbt" class="h" x="1020" y="590" font-size="32" font-weight="700" fill="#e8e6df">B · 吃单方 = 卖方</text>
+      <g id="ma-fbb" class="h"><rect x="1020" y="640" width="200" height="80" rx="12" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/><text x="1120.0" y="691" font-size="30" fill="#e8e6df" text-anchor="middle">买方</text></g><g id="ma-fbs" class="h"><rect x="1600" y="640" width="220" height="80" rx="12" fill="#161a22" stroke="#e8e6df" stroke-width="2.5"/><text x="1710.0" y="691" font-size="30" fill="#e8e6df" text-anchor="middle">卖方</text></g><g id="ma-fbk" class="h"><rect x="1600" y="780" width="220" height="80" rx="12" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/><text x="1710.0" y="831" font-size="30" fill="#8a8f99" text-anchor="middle">金库</text></g>
+      <path id="ma-fb1" class="dr h" pathLength="1" d="M1224 680 H1592" stroke="#F0B90B" stroke-width="4" fill="none" marker-end="url(#ma-arr)"/>
+      <text id="ma-fb1l" class="h mono" x="1410" y="664" font-size="32" font-weight="700" fill="#F0B90B" text-anchor="middle">30.938</text>
+      <path id="ma-fb2" class="dr h" pathLength="1" d="M1120 724 V820 H1592" stroke="#F0B90B" stroke-width="4" fill="none" marker-end="url(#ma-arr)"/>
+      <text id="ma-fb2l" class="h mono" x="1360" y="802" font-size="32" font-weight="700" fill="#F0B90B" text-anchor="middle">0.062</text>
+      <text id="ma-fbT" class="h" x="1020" y="930" font-size="34" font-weight="700" fill="#F0B90B">合计 <tspan class="mono">31</tspan></text></g>
+        <text id="ma-who" class="h" x="960" y="1002" font-size="36" font-weight="700" fill="#e8e6df" text-anchor="middle">谁吃单，谁付手续费</text>
+        <g id="ma-ts" class="h"><rect x="200" y="220" width="1520" height="260" rx="16" fill="#17241a" stroke="#83C167" stroke-width="3"/>
+          <text class="mono" x="240" y="300" font-size="32" fill="#e8e6df">assertEq(cost, <tspan fill="#F0B90B">31_000_000</tspan>);</text>
+          <text class="mono" x="240" y="360" font-size="32" fill="#e8e6df">assertEq(fee, <tspan fill="#F0B90B">62_000</tspan>);</text>
+          <text class="mono" x="240" y="420" font-size="32" fill="#e8e6df">assertEq(buyerPaid, <tspan fill="#F0B90B">31_062_000</tspan>);</text>
+          <text x="1290" y="420" font-size="30" fill="#83C167">单元测试期望值</text></g>
+        <path id="ma-tk" class="dr" pathLength="1" d="M1300 316 L1324 340 L1372 288" fill="none" stroke="#83C167" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+const HL_ma_ca = (a, b, t) => { tl.to("#ma-cahl, #ma-cahb", { attr: { y: 278 + (a - 1) * 38, height: (b - a + 1) * 38 }, opacity: 1, duration: 0.4, ease: "power2.inOut" }, t); };
+      const HLOFF_ma_ca = t => tl.to("#ma-cahl, #ma-cahb", { opacity: 0, duration: 0.3 }, t);
+const HL_ma_cb = (a, b, t) => { tl.to("#ma-cbhl, #ma-cbhb", { attr: { y: 278 + (a - 1) * 38, height: (b - a + 1) * 38 }, opacity: 1, duration: 0.4, ease: "power2.inOut" }, t); };
+      const HLOFF_ma_cb = t => tl.to("#ma-cbhl, #ma-cbhb", { opacity: 0, duration: 0.3 }, t);
+
+      // L0 仅运营方 + 双方签名
+      IN("#ma-ca", at(0, 0.0), 0.5, { y: 16 }, { y: 0 });
+      HL_ma_ca(1, 1, at(0, 0.12));
+      IN("#ma-op", at(0, 0.18), 0.4);
+      HL_ma_ca(2, 3, at(0, 0.5));
+      IN("#ma-sg1", at(0, 0.52), 0.35, { scale: 1.4, svgOrigin: "1680 310" }, { scale: 1, svgOrigin: "1680 310" });
+      IN("#ma-sg2", at(0, 0.6), 0.35, { scale: 1.4, svgOrigin: "1680 400" }, { scale: 1, svgOrigin: "1680 400" });
+      IN("#ma-sgl", at(0, 0.7), 0.4);
+      // L1 检查 + 价格交叉
+      OUT("#ma-op, #ma-sg1, #ma-sg2, #ma-sgl", at(1, 0), 0.35);
+      HL_ma_ca(4, 5, at(1, 0.03)); IN("#ma-q0", at(1, 0.05), 0.4); IN("#ma-mo", at(1, 0.07), 0.4);
+      HL_ma_ca(6, 7, at(1, 0.16)); IN("#ma-q1", at(1, 0.18), 0.4);
+      HL_ma_ca(8, 9, at(1, 0.36)); IN("#ma-q2", at(1, 0.38), 0.4);
+      OUT("#ma-q0, #ma-q1, #ma-q2", at(1, 0.56), 0.3);
+      HL_ma_ca(10, 12, at(1, 0.6));
+      DRAW("#ma-ax", at(1, 0.62), 0.5);
+      IN("#ma-bp", at(1, 0.68), 0.3); IN("#ma-sp", at(1, 0.72), 0.3);
+      IN("#ma-band", at(1, 0.82), 0.4, { scaleY: 0, svgOrigin: "1400 430" }, { scaleY: 1, svgOrigin: "1400 430" });
+      IN("#ma-cx", at(1, 0.86), 0.4);
+      // L2 按挂单价
+      IN("#ma-bub", at(2, 0.1), 0.5, { y: 12 }, { y: 0 });
+      tl.to("#ma-sp circle", { attr: { r: 18 }, duration: 0.3, yoyo: true, repeat: 1 }, at(2, 0.55));
+      // L3 先记账，再转账
+      OUT("#ma-ca, #ma-mo, #ma-ld > *, #ma-bub", at(3, 0), 0.35);
+      IN("#ma-cb", at(3, 0.04), 0.5);
+      HL_ma_cb(3, 3, at(3, 0.1));
+      IN("#ma-led", at(3, 0.15), 0.4, { scale: 0.6, svgOrigin: "1360 312" }, { scale: 1, svgOrigin: "1360 312" });
+      HL_ma_cb(1, 2, at(3, 0.32)); IN("#ma-xb", at(3, 0.35), 0.3); IN("#ma-xs", at(3, 0.35), 0.3);
+      HL_ma_cb(8, 11, at(3, 0.5));
+      ARROW("#ma-xa1", at(3, 0.55), 0.4); IN("#ma-xl1", at(3, 0.58), 0.3);
+      ARROW("#ma-xa2", at(3, 0.68), 0.4); IN("#ma-xl2", at(3, 0.7), 0.3);
+      IN("#ma-xl3", at(3, 0.5), 0.4);
+      // L4 向上取整
+      OUT("#ma-led, #ma-xb, #ma-xs, #ma-xa1, #ma-xa2, #ma-xl1, #ma-xl2, #ma-xl3", at(4, 0), 0.35);
+      HL_ma_cb(4, 5, at(4, 0.04));
+      IN("#ma-rd", at(4, 0.12), 0.5);
+      IN("#ma-rdx", at(4, 0.6), 0.3, { scale: 0.3, svgOrigin: "1794 404" }, { scale: 1, svgOrigin: "1794 404" });
+      // L5 手续费
+      OUT("#ma-rd, #ma-rdx", at(5, 0), 0.35);
+      HL_ma_cb(6, 7, at(5, 0.04));
+      IN("#ma-fe", at(5, 0.15), 0.5);
+      HL_ma_cb(8, 10, at(5, 0.6));
+      // L6 算一算
+      OUT("#ma-cb, #ma-fe", at(6, 0), 0.4);
+      IN("#ma-calc", at(6, 0.05), 0.5, { y: 260, scale: 1.12, svgOrigin: "960 350" }, { y: 260, scale: 1.12, svgOrigin: "960 350" });
+      tl.fromTo("#ma-cl1", { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: false }, at(6, 0.3));
+      tl.fromTo("#ma-cl2", { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: false }, at(6, 0.65));
+      tl.fromTo("#ma-cl1 tspan[font-weight]", { attr: { fill: "#F0B90B" } }, { attr: { fill: "#83C167" }, duration: 0.3, yoyo: true, repeat: 1, immediateRender: false }, at(6, 0.48));
+      tl.fromTo("#ma-cl2 tspan[font-weight]", { attr: { fill: "#F0B90B" } }, { attr: { fill: "#83C167" }, duration: 0.3, yoyo: true, repeat: 1, immediateRender: false }, at(6, 0.85));
+      // L7 吃单方 = 买方
+      tl.to("#ma-calc", { y: 0, scale: 1, svgOrigin: "960 350", duration: 0.5, ease: "power2.inOut" }, at(7, 0.0));
+      IN("#ma-fat", at(7, 0.1), 0.4);
+      IN("#ma-fab", at(7, 0.05), 0.3); IN("#ma-fas", at(7, 0.08), 0.3); IN("#ma-fak", at(7, 0.11), 0.3);
+      ARROW("#ma-fa1", at(7, 0.2), 0.5); IN("#ma-fa1l", at(7, 0.25), 0.3);
+      ARROW("#ma-fa2", at(7, 0.45), 0.5); IN("#ma-fa2l", at(7, 0.5), 0.3);
+      IN("#ma-faT", at(7, 0.75), 0.4);
+      // L8 吃单方 = 卖方
+      IN("#ma-fbt", at(8, 0.0), 0.4);
+      IN("#ma-fbb", at(8, 0.05), 0.3); IN("#ma-fbs", at(8, 0.08), 0.3); IN("#ma-fbk", at(8, 0.11), 0.3);
+      ARROW("#ma-fb1", at(8, 0.22), 0.5); IN("#ma-fb1l", at(8, 0.26), 0.3);
+      ARROW("#ma-fb2", at(8, 0.42), 0.5); IN("#ma-fb2l", at(8, 0.46), 0.3);
+      IN("#ma-fbT", at(8, 0.6), 0.4);
+      IN("#ma-who", at(8, 0.8), 0.5);
+      // L9 写成单元测试
+      OUT("#ma-calc", at(9, 0), 0.35);
+      IN("#ma-ts", at(9, 0.1), 0.5);
+      DRAW("#ma-tk", at(9, 0.5), 0.4);
+
+      tl.to("#ma-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["match"] = tl;
+    })();
+  </script>
+</template>

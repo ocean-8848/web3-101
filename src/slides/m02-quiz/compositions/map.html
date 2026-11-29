@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 map，id 前缀 ma- -->
-  <div id="root" data-composition-id="map" data-duration="167.08" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="map" data-duration="167.03" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="ma-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -371,7 +371,7 @@
       const NODEIN = (k, t) => IN(`#ma-n${k}`, t, 0.6, { scale: 0.85, svgOrigin: cen(k) }, { scale: 1, svgOrigin: cen(k), ease: "back.out(1.6)" });
       // 动画区收进节点：整体缩小并淡出，节点里出现结论
       const COLLAPSE = (k, t) => {
-        tl.to(`#ma-b${k}`, { scale: 0.2, svgOrigin: cen(k), opacity: 0, duration: 0.6, ease: "power2.in" }, t);
+        tl.to(`#ma-b${k}`, { opacity: 0, duration: 0.45, ease: "power2.in" }, t);
         IN(`#ma-n${k}-c`, t + 0.45, 0.5);
       };
 
@@ -402,6 +402,7 @@
       IN("#ma-a12t", at(1, 0.03), 0.4);
       NODEIN(2, at(1, 0.08));
       IN("#ma-b2-loc", at(1, 0.14), 0.5, { y: 10 }, { y: 0 });
+      tl.to("#ma-b2-loc", { opacity: 0.45, duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(1, 0.27));
       IN("#ma-b2-key", at(1, 0.38), 0.5);
       tl.to("#ma-b2-key", { scale: 1.12, svgOrigin: "900 415", duration: 0.3, yoyo: true, repeat: 1 }, at(1, 0.5));
       IN("#ma-b2-ord", at(1, 0.6), 0.5, { x: -15 }, { x: 0 });
@@ -517,6 +518,7 @@
       NODEIN(8, at(7, 0.04));
       tl.to("#ma-n8", { opacity: 0.6, duration: 0.2, yoyo: true, repeat: 1 }, at(7, 0.18));
       IN("#ma-b8-bars", at(7, 0.25), 0.5, { y: 10 }, { y: 0 });
+      tl.to("#ma-b8-bars", { opacity: 0.45, duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(7, 0.33));
       IN("#ma-b8-k1", at(7, 0.42), 0.4, { x: -12 }, { x: 0 });
       IN("#ma-b8-a1, #ma-b8-k2", at(7, 0.5), 0.4, { x: -12 }, { x: 0 });
       tl.to("#ma-b8-spk", { attr: { y: 912, height: 88 }, fill: "#FC6255", duration: 0.5, ease: "power3.out" }, at(7, 0.51));
@@ -549,6 +551,7 @@
       NODEIN(10, at(9, 0.16));
       IN("#ma-n10-c", at(9, 0.36), 0.5, { x: -15 }, { x: 0 });
       tl.to("#ma-n10-e", { attr: { fill: "#FFE27A" }, duration: 0.3, yoyo: true, repeat: 1 }, at(9, 0.55));
+      tl.to("#ma-n10-c", { opacity: 0.45, duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut" }, at(9, 0.6));
       IN("#ma-n10-lk", at(9, 0.8), 0.4, { scale: 1.5, svgOrigin: "686 950" }, { scale: 1, svgOrigin: "686 950" });
 
       // ===== L10 节点 11（选修）OpSec、节点 12（选修）Yul =====
@@ -559,6 +562,7 @@
       ARROW("#ma-a1112", at(10, 0.5), 0.4);
       NODEIN(12, at(10, 0.5));
       IN("#ma-n12-c", at(10, 0.62), 0.5, { x: -15 }, { x: 0 });
+      tl.to("#ma-n12", { opacity: 0.55, duration: 0.3, yoyo: true, repeat: 3, ease: "sine.inOut" }, at(10, 0.78));
 
       // ===== L11 什么时候看选修：结论行换成适用标签；亮点流过 12 个节点 =====
       [6, 8, 9, 10, 11, 12].forEach((k, j) => tl.to(`#ma-n${k}`, { opacity: 0.6, duration: 0.12, yoyo: true, repeat: 1 }, at(11, 0.04) + j * 0.12));

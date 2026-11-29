@@ -1,0 +1,128 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 logic，id 前缀 lo- -->
+  <div id="root" data-composition-id="logic" data-duration="68.62" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="lo-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="lo-all">
+        <g id="lo-m1" class="h">
+          <rect id="lo-m1r" x="160" y="250" width="800" height="140" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/>
+          <text x="200" y="333" font-size="36" fill="#e8e6df"><tspan fill="#8a8f99">市场一：</tspan>X 获得党内提名</text>
+        </g>
+        <g id="lo-m2" class="h">
+          <rect id="lo-m2r" x="160" y="430" width="800" height="140" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/>
+          <text x="200" y="513" font-size="36" fill="#e8e6df"><tspan fill="#8a8f99">市场二：</tspan>X 赢得大选</text>
+        </g>
+        <text id="lo-p1" class="h" x="920" y="335" font-size="40" font-weight="700" fill="#83C167" text-anchor="end">YES <tspan fill="#58C4DD">0.40</tspan></text>
+        <text id="lo-p2" class="h" x="920" y="515" font-size="40" font-weight="700" fill="#83C167" text-anchor="end">YES <tspan fill="#58C4DD">0.45</tspan></text>
+        <text id="lo-p2n" class="h" x="920" y="515" font-size="40" font-weight="700" fill="#9CDCFE" text-anchor="end">NO <tspan fill="#F0B90B">0.55</tspan></text>
+        <g id="lo-big" class="h">
+          <circle cx="1400" cy="500" r="200" fill="#58C4DD" fill-opacity="0.08" stroke="#58C4DD" stroke-width="3"/>
+          <text x="1400" y="372" font-size="32" fill="#58C4DD" text-anchor="middle">获提名</text>
+        </g>
+        <g id="lo-smo"><g id="lo-sm" class="h">
+          <circle id="lo-smc" cx="1420" cy="580" r="90" fill="#83C167" fill-opacity="0.12" stroke="#83C167" stroke-width="3"/>
+          <text x="1420" y="591" font-size="30" fill="#83C167" text-anchor="middle">赢大选</text>
+        </g></g>
+        <text id="lo-ineq" class="h" x="1400" y="790" font-size="36" fill="#e8e6df" text-anchor="middle">P(市场二) ≤ P(市场一)</text>
+        <text id="lo-bad" class="h" x="1400" y="852" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle">0.45 &gt; 0.40 → 矛盾</text>
+        <text id="lo-sum" class="h" x="560" y="672" font-size="44" font-weight="700" fill="#F0B90B" text-anchor="middle">0.40 + 0.55 = 0.95</text>
+        <text id="lo-c0" class="h" x="200" y="780" font-size="32" fill="#e8e6df">X 赢得大选</text>
+        <text id="lo-c1" class="h" x="200" y="850" font-size="32" fill="#e8e6df">获提名、输了大选</text>
+        <text id="lo-c2" class="h" x="200" y="920" font-size="32" fill="#e8e6df">没获提名</text>
+        <text id="lo-v0" class="h" x="920" y="780" font-size="36" font-weight="700" fill="#83C167" text-anchor="end">1</text>
+        <text id="lo-v1" class="h" x="920" y="850" font-size="36" font-weight="700" fill="#83C167" text-anchor="end">2</text>
+        <text id="lo-v2" class="h" x="920" y="920" font-size="36" font-weight="700" fill="#83C167" text-anchor="end">1</text>
+        <text id="lo-c3" class="h" x="200" y="990" font-size="32" font-weight="700" fill="#FC6255">没获提名却赢了大选</text>
+        <text id="lo-v3" class="h" x="920" y="990" font-size="36" font-weight="700" fill="#FC6255" text-anchor="end">0</text>
+        <text id="lo-lose" class="h" x="1400" y="852" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle">最差拿回 0 → 0.95 全亏</text>
+        <text id="lo-worst" class="h" x="1400" y="790" font-size="36" font-weight="700" fill="#83C167" text-anchor="middle">最差拿回 1 &gt; 0.95</text>
+        <text id="lo-fee" class="h" x="1400" y="852" font-size="30" fill="#F0B90B" text-anchor="middle">含 1% 手续费：0.9595 → 最差剩 0.0405</text>
+        <text id="lo-ex" class="h" x="1400" y="902" font-size="28" fill="#6b6f7a" text-anchor="middle">（示例）</text>
+        <path id="lo-pull" class="dr h" pathLength="1" d="M1500 712 H 1780" stroke="#FC6255" stroke-width="5" fill="none" marker-end="url(#lo-arr)"/>
+        <text id="lo-why" class="h" x="1560" y="272" font-size="28" fill="#FC6255" text-anchor="middle">提名中途换人 · 非提名者也能参选</text>
+        <line id="lo-strike" class="dr" pathLength="1" x1="1268" y1="778" x2="1532" y2="778" stroke="#FC6255" stroke-width="4"/>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      const PULSE = (s, t, o, k = 1.08) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      // L0
+      IN("#lo-m1", at(0, 0.25), 0.5, { x: -24 }, { x: 0 });
+      IN("#lo-m2", at(0, 0.7), 0.5, { x: -24 }, { x: 0 });
+      // L1
+      tl.to("#lo-m1r", { stroke: "#58C4DD", duration: 0.3 }, at(1, 0.05));
+      tl.to("#lo-m2r", { stroke: "#58C4DD", duration: 0.3 }, at(1, 0.55));
+      IN("#lo-p1", at(1, 0.38), 0.5, { y: 10 }, { y: 0 });
+      IN("#lo-p2", at(1, 0.85), 0.5, { y: 10 }, { y: 0 });
+      // L2
+      IN("#lo-big", at(2, 0.05), 0.6, { scale: 0.85, svgOrigin: "1400 500" }, { scale: 1, svgOrigin: "1400 500" });
+      IN("#lo-sm", at(2, 0.2), 0.6, { scale: 0.6, svgOrigin: "1420 580" }, { scale: 1, svgOrigin: "1420 580" });
+      IN("#lo-ineq", at(2, 0.45), 0.5);
+      IN("#lo-bad", at(2, 0.75), 0.4);
+      tl.to("#lo-p2 tspan", { fill: "#FC6255", duration: 0.2, yoyo: true, repeat: 3 }, at(2, 0.78));
+      PULSE("#lo-bad", at(2, 0.85), "1400 840", 1.1);
+      // L3
+      tl.to("#lo-m1r", { stroke: "#F0B90B", duration: 0.3 }, at(3, 0.1));
+      tl.to("#lo-p1 tspan", { fill: "#F0B90B", duration: 0.3 }, at(3, 0.1));
+      OUT("#lo-p2", at(3, 0.42), 0.3);
+      IN("#lo-p2n", at(3, 0.5), 0.4, { y: -10 }, { y: 0 });
+      tl.to("#lo-m2r", { stroke: "#F0B90B", duration: 0.3 }, at(3, 0.5));
+      IN("#lo-sum", at(3, 0.78), 0.5, { scale: 0.8, svgOrigin: "560 660" }, { scale: 1, svgOrigin: "560 660" });
+      // L4
+      OUT("#lo-ineq, #lo-bad", at(4, 0) - 0.3, 0.3);
+      IN("#lo-c0", at(4, 0.02), 0.4, { x: -12 }, { x: 0 }); IN("#lo-v0", at(4, 0.1), 0.3);
+      IN("#lo-c1", at(4, 0.14), 0.4, { x: -12 }, { x: 0 }); IN("#lo-v1", at(4, 0.24), 0.3);
+      IN("#lo-c2", at(4, 0.3), 0.4, { x: -12 }, { x: 0 }); IN("#lo-v2", at(4, 0.37), 0.3);
+      IN("#lo-worst", at(4, 0.44), 0.5);
+      PULSE("#lo-worst", at(4, 0.56), "1400 778", 1.06);
+      IN("#lo-fee", at(4, 0.66), 0.5, { y: 10 }, { y: 0 });
+      IN("#lo-ex", at(4, 0.7), 0.4);
+      tl.to("#lo-fee", { fill: "#83C167", duration: 0.3 }, at(4, 0.85));
+      PULSE("#lo-fee", at(4, 0.95), "1400 842", 1.08);
+      // L5
+      IN("#lo-why", at(5, 0.3), 0.4);
+      ARROW("#lo-pull", at(5, 0.0), 0.6);
+      tl.to("#lo-smo", { x: 330, duration: 1.0, ease: "power2.inOut" }, at(5, 0.18));
+      tl.to("#lo-smc", { stroke: "#FC6255", fill: "#FC6255", duration: 0.4 }, at(5, 0.4));
+      tl.to("#lo-worst", { fill: "#FC6255", duration: 0.3 }, at(5, 0.6));
+      DRAW("#lo-strike", at(5, 0.62), 0.4);
+      tl.to("#lo-fee", { opacity: 0.0, duration: 0.3 }, at(5, 0.8));
+      OUT("#lo-ex", at(5, 0.8), 0.3);
+      // L6
+      IN("#lo-c3", at(6, 0.05), 0.4, { x: -12 }, { x: 0 });
+      IN("#lo-v3", at(6, 0.3), 0.3, { scale: 0.6, svgOrigin: "905 978" }, { scale: 1, svgOrigin: "905 978" });
+      tl.to("#lo-v0, #lo-v1, #lo-v2", { opacity: 0.35, duration: 0.3 }, at(6, 0.3));
+      IN("#lo-lose", at(6, 0.55), 0.4, { y: 10 }, { y: 0 });
+      PULSE("#lo-lose", at(6, 0.75), "1400 840", 1.08);
+
+      tl.to("#lo-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["logic"] = tl;
+    })();
+  </script>
+</template>

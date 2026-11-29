@@ -90,9 +90,13 @@ IN("#ho-okd", at(3, 0.3), 0.5, { y: 12 }, { y: 0 });
 IN("#ho-q", at(3, 0.72), 0.5, { scale: 0.8, svgOrigin: "960 230" }, { scale: 1, svgOrigin: "960 230" });
 // L4 three empty slots: before / during / after
 OUT("#ho-main", at(4, 0.04), 0.5);
-IN("#ho-s0", at(4, 0.5), 0.5, { y: 20 }, { y: 0 });
-IN("#ho-s1", at(4, 0.6), 0.5, { y: 20 }, { y: 0 });
-IN("#ho-s2", at(4, 0.7), 0.5, { y: 20 }, { y: 0 });
+IN("#ho-s0", at(4, 0.2), 0.5, { y: 20 }, { y: 0 });
+IN("#ho-s1", at(4, 0.28), 0.5, { y: 20 }, { y: 0 });
+IN("#ho-s2", at(4, 0.36), 0.5, { y: 20 }, { y: 0 });
+[0, 1, 2].forEach(i => {
+  tl.to(`#ho-s${i} rect`, { attr: { stroke: "#e8e6df" }, duration: 0.3 }, at(4, 0.55 + i * 0.1));
+  tl.to(`#ho-s${i} text`, { attr: { fill: "#e8e6df" }, duration: 0.3 }, at(4, 0.55 + i * 0.1));
+});
 tl.to("#ho-slots", { opacity: 0.55, duration: 0.6 }, at(4, 0.92));
 
       tl.to("#ho-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
