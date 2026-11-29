@@ -26,9 +26,9 @@ ${tbl(['产品决定', '常见后果（框架层面）', '工程上要准备什�
 ${layers('M12 的八篇文章', [
   { name: 'M12.1 合规全景', sub: '谁算 VASP、托管与非托管、执法案例', chips: ['FATF 定义', '控制权测试', '制裁', '开发者责任'], kind: 'key' },
   { name: 'M12.2 KYC、AML 与制裁筛查', sub: '认识客户、监控交易、报告可疑', chips: ['CDD/EDD', 'KYT', 'SAR/STR', '案件管理'] },
-  { name: 'M12.3 旅行规则', sub: 'VASP 之间转账时交换身份信息', chips: ['FATF R.16', 'EU TFR', 'IVMS101', '自托管地址'] },
+  { name: 'M12.3 旅行规则', sub: 'VASP 之间转账时交换身份信息', chips: ['FATF R.16（2025-06 已修订，以 FATF 官方文本为准）', 'EU TFR', 'IVMS101', '自托管地址'] },
   { name: 'M12.4–M12.5 链上数据与取证', sub: 'Dune 与 SQL 分析、资金追踪', chips: ['M12.4 链上数据分析', 'M12.5 链上取证与资金追踪', '地址聚类', '风险标签'], kind: 'l2' },
-  { name: 'M12.6 主要法域', sub: '美国、欧盟 MiCA、香港、新加坡等', chips: ['牌照类别', '稳定币规则', '营销限制'] },
+  { name: 'M12.6 主要法域', sub: '美国、欧盟 MiCA（存量机构过渡期已于 2026-07-01 结束，以 ESMA / EUR-Lex 为准）、香港、新加坡等', chips: ['牌照类别', '稳定币规则', '营销限制'] },
   { name: 'M12.7 税务与会计', sub: '成本法、事件分类、报表', chips: ['应税事件', '成本基础', '信息报告'] },
   { name: 'M12.8 ★ 实战：合规引擎', sub: 'KYT 评分 + 旅行规则 + 地域限制', chips: ['规则引擎', '案件流', '审计'], kind: 'risk' }
 ], [
@@ -170,8 +170,8 @@ ${compare('托管与非托管：义务对比（框架层面）', [
 <p>不同法域给 VASP 的“身份”名称不同，但结构相似：先登记或拿牌照，再持续接受监管。具体国家的条件在 <a href="#m11-4">M12.6 主要法域</a> 展开，这里只给出分类：</p>
 ${tbl(['法域（举例）', '主要身份或牌照', '监管机构'], [
   ['美国', '联邦层面在 FinCEN 注册为货币服务业务（MSB）；多数州另需货币转移牌照；证券、衍生品活动另受 SEC、CFTC 管辖', 'FinCEN、各州监管机构、SEC、CFTC'],
-  ['欧盟', 'MiCA 下的加密资产服务提供商（CASP）授权，可在成员国之间通行' + cite('EUR-Lex：条例 (EU) 2023/1114（MiCA）', 'https://eur-lex.europa.eu/eli/reg/2023/1114/oj'), '各成员国主管机构，ESMA、EBA 协调'],
-  ['香港', '虚拟资产交易平台牌照；稳定币发行人牌照', 'SFC、HKMA'],
+  ['欧盟', 'MiCA 下的加密资产服务提供商（CASP）授权，可在成员国之间通行；存量机构的过渡期已于 2026 年 7 月 1 日全部结束（截至 2026 年 11 月，以 ESMA 为准）' + cite('EUR-Lex：条例 (EU) 2023/1114（MiCA）', 'https://eur-lex.europa.eu/eli/reg/2023/1114/oj'), '各成员国主管机构，ESMA、EBA 协调'],
+  ['香港', '虚拟资产交易平台牌照；稳定币发行人牌照（HKMA 于 2026 年 4 月 10 日发出首批两张；截至 2026 年 11 月以 HKMA 持牌名单为准）' + cite('HKMA：Granting of stablecoin issuer licences（2026-04-10）', 'https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/04/20260410-4/'), 'SFC、HKMA'],
   ['新加坡', '《支付服务法》下的数字支付代币（DPT）服务牌照', 'MAS']
 ])}
 <p>制裁是独立于牌照的另一套规则。美国 OFAC 的 SDN 名单里，除了人名和公司，还列出了“Digital Currency Address”（数字货币地址）。与名单上的对象交易，原则上被禁止，不管你是不是 VASP。联合国、欧盟、英国也各有制裁名单。工程上，这意味着<strong>每一个对外收付款的入口都要做地址筛查</strong>，筛查方法在 <a href="#m11-2">M12.2</a> 讲。</p>
@@ -185,10 +185,10 @@ ${steps([
   '结论：读执法新闻时，先找官方新闻稿里的“总计”和“抵扣”说明，不要把不同机构的数字直接相加。'
 ])}
 ${cases([
-  ['Binance：无牌照转移、反洗钱失败与制裁违规', '2023-11-21', '<p>Binance 承认经营无牌照货币转移业务、未建立有效反洗钱计划、违反《国际紧急经济权力法》（IEEPA）。财政部指出，平台撮合了美国用户与伊朗、朝鲜、叙利亚、克里米亚等受制裁地区用户之间的交易。创始人赵长鹏承认未维持有效反洗钱计划并辞去 CEO 职务，后服刑约 4 个月。和解还要求设立监察人（monitor）。2025 年 10 月 23 日，美国总统宣布赦免赵长鹏。</p><p>工程启示：KYC 绕过（例如不实名就能交易）、地域屏蔽失效（VPN 用户）、没有把制裁筛查接入撮合与提币，都会在执法文件里被逐条列出。</p>', [['DOJ 新闻稿', 'https://www.justice.gov/archives/opa/pr/binance-and-ceo-plead-guilty-federal-charges-4b-resolution'], ['美国财政部新闻稿', 'https://home.treasury.gov/news/press-releases/jy1925'], ['The Block：赦免报道', 'https://www.theblock.co/post/375917/president-trump-pardons-former-binance-ceo-changpeng-zhao/']]],
+  ['Binance：无牌照转移、反洗钱失败与制裁违规', '2023-11-21', '<p>Binance 承认经营无牌照货币转移业务、未建立有效反洗钱计划、违反《国际紧急经济权力法》（IEEPA）。财政部指出，平台撮合了美国用户与伊朗、朝鲜、叙利亚、克里米亚等受制裁地区用户之间的交易。创始人赵长鹏承认未维持有效反洗钱计划并辞去 CEO 职务，后服刑约 4 个月。和解还要求设立监察人（monitor）；此后关于提前结束监察安排的说法只见于媒体报道，截至 2026 年 11 月未见官方确认，后续以 DOJ、FinCEN 官方文件为准。2025 年 10 月 23 日，美国总统宣布赦免赵长鹏。</p><p>工程启示：KYC 绕过（例如不实名就能交易）、地域屏蔽失效（VPN 用户）、没有把制裁筛查接入撮合与提币，都会在执法文件里被逐条列出。</p>', [['DOJ 新闻稿', 'https://www.justice.gov/archives/opa/pr/binance-and-ceo-plead-guilty-federal-charges-4b-resolution'], ['美国财政部新闻稿', 'https://home.treasury.gov/news/press-releases/jy1925'], ['The Block：赦免报道', 'https://www.theblock.co/post/375917/president-trump-pardons-former-binance-ceo-changpeng-zhao/']]],
   ['BitMEX：未建立反洗钱计划', '2022-02 · 2025-01', '<p>2022 年 2 月，BitMEX 创始人 Arthur Hayes、Benjamin Delo 各自承认一项违反《银行保密法》（BSA）的罪名，各付 1,000 万美元罚金。2024 年 7 月，运营主体 HDR Global Trading 认罪；2025 年 1 月被判罚 1 亿美元。2025 年 3 月，美国总统赦免了公司和几名创始人。</p><p>工程启示：所谓“只服务海外用户”，如果实际上没有有效地拦截美国用户，仍会被认定为在美国经营。</p>', [['DOJ SDNY：创始人认罪', 'https://www.justice.gov/usao-sdny/pr/founders-cryptocurrency-exchange-plead-guilty-bank-secrecy-act-violations'], ['DOJ SDNY：BitMEX 被罚 1 亿美元', 'https://www.justice.gov/usao-sdny/pr/global-cryptocurrency-exchange-bitmex-fined-100-million-violating-bank-secrecy-act'], ['The Block：赦免报道', 'https://www.theblock.co/post/348719/trump-pardons-bitmex-co-founders-including-arthur-hayes-report']]],
-  ['Tornado Cash：制裁、撤销制裁与开发者刑事案', '2022-08 至今', '<p>2022 年 8 月，OFAC 把 Tornado Cash 及其合约地址列入 SDN。2024 年 11 月 26 日，美国第五巡回上诉法院在 Van Loon 案中认定，不可变的智能合约不是 IEEPA 意义上的“财产”，OFAC 越权。2025 年 3 月 21 日，OFAC 把 Tornado Cash 从 SDN 名单移除。</p><p>刑事方面：荷兰法院 2024 年 5 月以协助洗钱判处开发者 Alexey Pertsev 64 个月监禁，他已上诉，2025 年 2 月获准在电子监控下离开羁押准备上诉。美国方面，联合创始人 Roman Storm 2025 年 8 月 6 日被陪审团认定“共谋经营无牌照货币转移业务”成立，洗钱共谋和违反制裁共谋两项陪审团未能达成一致；据 2026 年 8 月报道，这两项的重审被推迟到 2027 年 4 月，他对已定罪项的无罪判决动议尚未裁决。另一位联合创始人 Roman Semenov 未到案。</p>', [['第五巡回法院判决（Van Loon）', 'https://www.ca5.uscourts.gov/Opinions/pub/23/23-50669-CV0.pdf'], ['OFAC：2025-03-21 撤销指定', 'https://ofac.treasury.gov/recent-actions/20250321'], ['The Block：Pertsev 被判 64 个月', 'https://www.theblock.co/amp/post/294322/tornado-cash-developer-found-guilty-alexey-pertsev-money-laundering-charges-to-serve-five-year-prison-sentence'], ['The Block：Pertsev 附条件释放', 'https://www.theblock.co/news/regulation/2025-02-07-tornado-cash-developer-alexey-pertsev-gets-nod-for-conditional-release-from-prison-to-work-on-appeal-339401'], ['Mayer Brown：Storm 案部分裁决分析', 'https://www.mayerbrown.com/en/insights/publications/2025/08/the-tornado-cash-trials-mixed-verdict-implications-for-developer-liability'], ['The Block：重审推迟至 2027 年 4 月', 'https://www.theblock.co/news/regulation/2026-08-26-tornado-cash-roman-storm-retrial-april-2027-412761']]],
-  ['Samourai Wallet：混币服务创始人认罪', '2025-07 · 2025-11', '<p>两名创始人 2025 年 7 月承认共谋经营无牌照货币转移业务，2025 年 11 月 19 日分别被判处 5 年和 4 年监禁。检方称平台处理了超过 2.37 亿美元的非法交易，且团队选择不实施 KYC 和反洗钱计划。</p>', [['DOJ SDNY：判决新闻稿', 'https://www.justice.gov/usao-sdny/pr/founders-samourai-wallet-cryptocurrency-mixing-service-sentenced-five-and-four-years']]]
+  ['Tornado Cash：制裁、撤销制裁与开发者刑事案', '2022-08 至今', '<p>2022 年 8 月，OFAC 把 Tornado Cash 及其合约地址列入 SDN。2024 年 11 月 26 日，美国第五巡回上诉法院在 Van Loon 案中认定，不可变的智能合约不是 IEEPA 意义上的“财产”，OFAC 越权。2025 年 3 月 21 日，OFAC 把 Tornado Cash 从 SDN 名单移除。</p><p>刑事方面：荷兰法院 2024 年 5 月以协助洗钱判处开发者 Alexey Pertsev 64 个月监禁，他已上诉，2025 年 2 月获准在电子监控下离开羁押准备上诉。美国方面，联合创始人 Roman Storm 2025 年 8 月 6 日被陪审团认定“共谋经营无牌照货币转移业务”成立，洗钱共谋和违反制裁共谋两项陪审团未能达成一致；据 2026 年 8 月报道，这两项的重审被推迟到 2027 年 4 月（定于 4 月 26 日）；截至 2026 年 11 月，他对已定罪项的无罪判决动议仍未见裁决（以法院文件为准）。另一位联合创始人 Roman Semenov 未到案。</p>', [['第五巡回法院判决（Van Loon）', 'https://www.ca5.uscourts.gov/Opinions/pub/23/23-50669-CV0.pdf'], ['OFAC：2025-03-21 撤销指定', 'https://ofac.treasury.gov/recent-actions/20250321'], ['The Block：Pertsev 被判 64 个月', 'https://www.theblock.co/amp/post/294322/tornado-cash-developer-found-guilty-alexey-pertsev-money-laundering-charges-to-serve-five-year-prison-sentence'], ['The Block：Pertsev 附条件释放', 'https://www.theblock.co/news/regulation/2025-02-07-tornado-cash-developer-alexey-pertsev-gets-nod-for-conditional-release-from-prison-to-work-on-appeal-339401'], ['Mayer Brown：Storm 案部分裁决分析', 'https://www.mayerbrown.com/en/insights/publications/2025/08/the-tornado-cash-trials-mixed-verdict-implications-for-developer-liability'], ['The Block：重审推迟至 2027 年 4 月', 'https://www.theblock.co/news/regulation/2026-08-26-tornado-cash-roman-storm-retrial-april-2027-412761']]],
+  ['Samourai Wallet：混币服务创始人认罪', '2025-07 · 2025-11', '<p>两名创始人 2025 年 7 月承认共谋经营无牌照货币转移业务。2025 年 11 月先后宣判：CEO Keonne Rodriguez 于 11 月 6 日被判 5 年，CTO William Lonergan Hill 于 11 月 19 日被判 4 年，各处 25 万美元罚金（11 月 19 日也是 SDNY 新闻稿的日期）。检方称平台处理了超过 2.37 亿美元的非法交易，且团队选择不实施 KYC 和反洗钱计划。截至 2026 年 11 月，公开报道中有请求赦免的呼声，但未见赦免或减刑的官方记录（以官方为准）。</p>', [['DOJ SDNY：判决新闻稿', 'https://www.justice.gov/usao-sdny/pr/founders-samourai-wallet-cryptocurrency-mixing-service-sentenced-five-and-four-years']]]
 ], 'h3')}
 ${call('deep', `<p><strong>从案例里能读出的共同点</strong>（${tag('推断')}）：被追究的通常不是“写了某段代码”，而是检方认为存在下列事实之一：① 团队实际控制资金或关键参数；② 团队从服务中收取费用并持续运营；③ 团队知道服务被用于犯罪而没有采取措施；④ 团队对外宣称合规或屏蔽了某地区用户，实际上没有做到。</p>`)}
 
@@ -334,7 +334,7 @@ flowchart LR
   <li><strong>直接暴露</strong>：资金直接从一个已知高风险地址转来（一跳）。</li>
   <li><strong>间接暴露</strong>：资金经过若干中间地址后才到达（多跳）。分析服务会沿路径往回追，直到遇到一个已识别的服务。</li>
 </ul>
-<p>Chainalysis 2026 年的合规基准报告提到：对勒索软件、诈骗、暗网市场、受制裁法域等类别，机构设定的间接暴露阈值通常是直接暴露阈值的 10–20 倍。${cite('Chainalysis：Crypto Compliance Program Benchmark 2026', 'https://www.chainalysis.com/blog/crypto-compliance-program-benchmark-2026/')}常见的 KYT 供应商有 Chainalysis、Elliptic、TRM Labs（举例，不构成推荐）。地址聚类和资金路径追踪的原理在 <a href="#m05-67">M12.5 链上取证与资金追踪</a> 讲，混币器 Tornado Cash 的制裁时间线和欧盟 AMLR 第 79 条见 <a href="#m10-5">M07.5 隐私协议与合规</a>。</p>
+<p>Chainalysis 2026 年的合规基准报告提到：对勒索软件、诈骗、暗网市场、受制裁法域等类别，机构设定的间接暴露阈值通常是直接暴露阈值的 10–20 倍；同一报告也指出，受制裁实体、恐怖融资、儿童虐待材料等最敏感的类别，直接和间接阈值都接近零容忍。${cite('Chainalysis：Crypto Compliance Program Benchmark 2026', 'https://www.chainalysis.com/blog/crypto-compliance-program-benchmark-2026/')}常见的 KYT 供应商有 Chainalysis、Elliptic、TRM Labs（举例，不构成推荐）。地址聚类和资金路径追踪的原理在 <a href="#m05-67">M12.5 链上取证与资金追踪</a> 讲，混币器 Tornado Cash 的制裁时间线和欧盟 AMLR 第 79 条见 <a href="#m10-5">M07.5 隐私协议与合规</a>。</p>
 ${mm('一笔充值的直接暴露与间接暴露', `
 flowchart LR
   S["受制裁地址"]:::risk -->|"0.5 ETH"| U["用户充值地址"]
@@ -472,12 +472,15 @@ ${tryit(`<p><strong>动手练习：</strong>下载 OFAC 的 SDN 名单，统计�
 ${code('BASH', `
 # 1. 下载 SDN 名单（CSV，几 MB）
 curl -sL -o sdn.csv https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV
+# 主文件的备注字段有长度上限（1,000 字符），放不下的部分在补充备注文件里，要一起解析
+curl -sL -o sdn_comments.csv https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN_COMMENTS.CSV
+cat sdn.csv sdn_comments.csv > sdn_all.csv
 
 # 2. 统计各链的数字货币地址条数
-grep -o "Digital Currency Address - [A-Z0-9]*" sdn.csv | sort | uniq -c | sort -rn | head
+grep -o "Digital Currency Address - [A-Z0-9]*" sdn_all.csv | sort | uniq -c | sort -rn | head
 
 # 3. 提取所有以太坊地址，统一转成小写，存成名单文件
-grep -o "Digital Currency Address - ETH 0x[0-9a-fA-F]\\{40\\}" sdn.csv \\
+grep -o "Digital Currency Address - ETH 0x[0-9a-fA-F]\\{40\\}" sdn_all.csv \\
   | awk '{print tolower($NF)}' | sort -u > eth_sdn.txt
 wc -l eth_sdn.txt
 
@@ -485,7 +488,7 @@ wc -l eth_sdn.txt
 ADDR=0x0000000000000000000000000000000000000000
 grep -qx "$(echo $ADDR | tr A-Z a-z)" eth_sdn.txt && echo "命中 SDN" || echo "未命中"
 `)}
-<p>预期结果：第 2 步列出 XBT、ETH、USDT、TRX 等链的地址条数；第 4 步对名单里的地址输出“命中 SDN”。思考：这个脚本只做了<strong>直接匹配</strong>，它发现不了经过两跳的间接暴露，也不知道名单什么时候更新。生产系统要补上哪些能力？</p>`)}
+<p>预期结果：第 2 步列出 XBT、ETH、USDT、TRX 等链的地址条数；第 4 步对名单里的地址输出“命中 SDN”。思考：这个脚本只做了<strong>直接匹配</strong>，它发现不了经过两跳的间接暴露，也不知道名单什么时候更新。另外，OFAC 自己说明名单上的地址“不太可能穷尽”${cite('OFAC：FAQ 562', 'https://ofac.treasury.gov/faqs/562')}：地址没命中不等于完成了制裁筛查，还要看地址的持有人和关联主体。生产系统要补上哪些能力？</p>`)}
 
 ${exercises([
   ['一位客户开户时是低风险。半年后，他的充值有 2% 直接来自一个新加入 SDN 的地址。你的系统应该依次做什么？', '<p>① 名单更新后，重筛触发对该地址的命中；② 硬规则冻结这笔入账（不因 2% 的比例而放行）；③ 生成告警并开案件，分析员核查交易细节和客户背景；④ 按当地法律要求向主管机构报告或冻结资产，客户沟通不得泄露报告信息；⑤ 把客户风险等级上调为高，进入 EDD；⑥ 所有步骤写入审计日志。</p>'],
@@ -517,7 +520,7 @@ ${recap([
 ${quiz([
   { q: '下面哪类客户最需要做强化尽职调查（EDD）？', o: ['本地上班族，每月小额定投', '某国前任部长的配偶，计划大额 OTC 交易', '用实名银行卡入金的学生', '只浏览行情不交易的用户'], a: 1, why: '前任部长的配偶属于 PEP 的近亲属，加上大额 OTC，风险较高，需要核实资金来源等 EDD 措施。' },
   { q: '一笔 10 ETH 的充值中，0.2 ETH 直接来自 SDN 地址。按本文的设计，系统应该？', o: ['比例只有 2%，放行', '把这 0.2 ETH 退回，其余入账', '冻结入账并进入人工审核', '直接封禁客户账户并公开原因'], a: 2, why: '直接制裁暴露触发硬规则，冻结并人工审核，再按法律处理。比例低不能放行；公开原因可能构成 tipping-off。' },
-  { q: '关于间接暴露，下面哪一项正确？', o: ['间接暴露和直接暴露应该使用相同阈值', '间接暴露是指资金经过中间地址后才到达，通常设置更高的阈值', '间接暴露只存在于比特币', '只要有间接暴露就必须提交可疑报告'], a: 1, why: '间接暴露经过多跳，证据较弱。Chainalysis 的基准报告显示机构常把间接阈值设得比直接阈值高很多。' },
+  { q: '关于间接暴露，下面哪一项正确？', o: ['间接暴露和直接暴露应该使用相同阈值', '间接暴露是指资金经过中间地址后才到达，通常设置更高的阈值', '间接暴露只存在于比特币', '只要有间接暴露就必须提交可疑报告'], a: 1, why: '间接暴露经过多跳，证据较弱。Chainalysis 的基准报告显示，对勒索软件、诈骗等部分类别，机构常把间接阈值设得比直接阈值高很多；受制裁实体等最敏感类别则直接、间接都接近零容忍。' },
   { q: '美国 MSB 的 SAR 规则中，提交时限是？', o: ['初次发现可疑事实后 30 个日历日内', '交易发生后 24 小时内', '每季度汇总一次', '没有时限'], a: 0, why: '31 CFR 1022.320 规定 MSB 在初次发现可疑事实后 30 个日历日内提交。' },
   { q: 'KYT 供应商接口超时，提币请求应该如何处理？', o: ['直接放行，避免影响用户体验', '随机放行一半', '进入排队或拒绝（fail-closed），并告警', '改用前端缓存的旧结果放行'], a: 2, why: '提币不可撤回，资金流出类操作在筛查不可用时应默认不放行，同时告警运维。' }
 ])}
@@ -574,9 +577,9 @@ ${recall('<p><a href="#m03-8">M08.9 企业钱包系统设计</a> 用一段话介
 <h2>2. 规则从哪来：FATF R.16 与各地落地</h2>
 <p>第 16 号建议原本针对银行电汇。2019 年 6 月，FATF 在第 15 号建议的释义注释（INR.15）里把 R.16 的要求适用到 VASP：发起方 VASP 要获取并持有付款人和收款人信息，并传给受益方 VASP；受益方 VASP 也要获取并持有这些信息。FATF 建议的豁免门槛（de minimis）是 1,000 美元/欧元。${cite('FATF：Public Statement – Mitigating Risks from Virtual Assets（2019-06）', 'https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Regulation-virtual-assets-interpretive-note.html')}</p>
 <p>2025 年 6 月，FATF 公布了修订后的 R.16，目标是让跨境支付更透明：明确支付链上谁负责附带信息、统一信息要求，并要求金融机构使用核验收款人信息等防欺诈工具；新标准要在 2030 年底前生效。${cite('FATF：Update to Recommendation 16 on Payment Transparency（2025-06）', 'https://www.fatf-gafi.org/en/publications/Fatfrecommendations/update-Recommendation-16-payment-transparency-june-2025.html')}这次修订主要面向整体支付体系，VASP 的具体要求仍以 INR.15 和各国立法为准 ${tag('推断')}。</p>
-<p>落地进度：FATF 2026 年 7 月的第七次定向更新显示，受访法域中 83% 已通过旅行规则立法（2025 年为 73%），但接近一半已立法的法域还没有开展相关的监管检查或执法。${cite('FATF：Seventh Targeted Update on VAs/VASPs（2026）', 'https://www.fatf-gafi.org/en/publications/Fatfrecommendations/targeted-updated-virtualassets-vasps-2026.html')}</p>
+<p>落地进度：FATF 2026 年 7 月的第七次定向更新显示，受访法域中 83% 已通过旅行规则立法（2025 年为 73%），但报告正文指出，已立法的 91 个法域中有 55 个（约六成）尚未发布旅行规则相关的检查结论或指令，也没有采取执法或其他监管行动（执行摘要的措辞是“近一半”，以 FATF 报告原文为准）。${cite('FATF：Seventh Targeted Update on VAs/VASPs（2026）', 'https://www.fatf-gafi.org/en/publications/Fatfrecommendations/targeted-updated-virtualassets-vasps-2026.html')}</p>
 ${tbl(['规则', '门槛', '要点'], [
-  ['FATF INR.15（2019）', '建议 1,000 美元/欧元以下可简化', '低于门槛仍需付款人与收款人姓名、地址/账户号'],
+  ['FATF INR.15（2019）', '建议 1,000 美元/欧元以下可简化', '低于门槛仍需付款人与收款人姓名，以及钱包地址（或唯一交易参考号）/ 账户号'],
   ['欧盟 TFR 条例 (EU) 2023/1113', '<strong>无金额门槛</strong>（CASP 之间）', '2024 年 12 月 30 日起适用；向/从自托管地址超过 1,000 欧元，要评估地址是否归客户所有或控制' + cite('EUR-Lex：条例 (EU) 2023/1113', 'https://eur-lex.europa.eu/eli/reg/2023/1113/oj')],
   ['美国 BSA 记录保存与旅行规则', '3,000 美元及以上', 'FinCEN 2019 指南确认适用于可兑换虚拟货币转移；2020 年把跨境门槛降到 250 美元的提案已于 2026 年 11 月撤回' + cite('Federal Register：2026-22809 撤回通知', 'https://www.federalregister.gov/d/2026-22809')]
 ])}
@@ -615,7 +618,7 @@ ${code('JSON', `
   }
 }
 `)}
-<p class="muted small">上面是结构示意，数据均为虚构。字段名以 IVMS101 规范原文为准；不同协议会在外层再包一层信封（交易哈希、资产、金额、签名、加密）。</p>
+<p class="muted small">上面是结构示意，数据均为虚构。示例用的是 <strong>IVMS101 2020 版的元素名</strong>（复数 originatorPersons / beneficiaryPersons，accountNumber 放在 originator / beneficiary 层）；101.2023 版改用单数 originatorPerson / beneficiaryPerson，accountNumber 归入 Person 组件。字段名以 IVMS101 规范原文为准；不同协议会在外层再包一层信封（交易哈希、资产、金额、签名、加密）。</p>
 
 <h2>4. 怎么传：发现对手方与消息流</h2>
 <p>最难的不是格式，而是<strong>知道收款地址属于哪家 VASP</strong>。链上地址本身不告诉你它属于谁。常见做法：</p>

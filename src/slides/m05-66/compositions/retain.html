@@ -1,0 +1,148 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 retain，id 前缀 re- -->
+  <div id="root" data-composition-id="retain" data-duration="42.49" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="re-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker><marker id="re-arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker><marker id="re-arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker><marker id="re-arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker><marker id="re-arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker><marker id="re-arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker><marker id="re-arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a8f99" /></marker><marker id="re-arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker></defs>
+      <g id="re-all">
+<g id="re-pn" class="h"><rect x="80" y="220" width="1110" height="528" rx="14" fill="#161a22" stroke="#4a4f5a" stroke-width="2"/><text class="mono" x="128" y="269" font-size="28" fill="#8a8f99" text-anchor="end">1</text><text class="mono" x="146" y="269" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">WITH</tspan> weekly <tspan fill="#58C4DD">AS</tspan> (</text><text class="mono" x="128" y="310" font-size="28" fill="#8a8f99" text-anchor="end">2</text><text class="mono" x="146" y="310" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">SELECT</tspan> <tspan fill="#58C4DD">DISTINCT</tspan> tx_from <tspan fill="#58C4DD">AS</tspan> trader,</text><text class="mono" x="128" y="351" font-size="28" fill="#8a8f99" text-anchor="end">3</text><text class="mono" x="146" y="351" font-size="28" fill="#e8e6df" xml:space="preserve">         <tspan fill="#58C4DD">date_trunc</tspan>(<tspan fill="#F0B90B">'week'</tspan>, block_time) <tspan fill="#58C4DD">AS</tspan> wk</text><text class="mono" x="128" y="392" font-size="28" fill="#8a8f99" text-anchor="end">4</text><text class="mono" x="146" y="392" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">FROM</tspan> dex.trades</text><text class="mono" x="128" y="433" font-size="28" fill="#8a8f99" text-anchor="end">5</text><text class="mono" x="146" y="433" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">WHERE</tspan> blockchain = <tspan fill="#F0B90B">'base'</tspan></text><text class="mono" x="128" y="474" font-size="28" fill="#8a8f99" text-anchor="end">6</text><text class="mono" x="146" y="474" font-size="28" fill="#e8e6df" xml:space="preserve">    <tspan fill="#58C4DD">AND</tspan> block_time &gt;= <tspan fill="#58C4DD">now</tspan>() - <tspan fill="#58C4DD">interval</tspan> <tspan fill="#F0B90B">'90'</tspan> day),</text><text class="mono" x="128" y="515" font-size="28" fill="#8a8f99" text-anchor="end">7</text><text class="mono" x="146" y="515" font-size="28" fill="#e8e6df" xml:space="preserve">first_seen <tspan fill="#58C4DD">AS</tspan> (<tspan fill="#58C4DD">SELECT</tspan> trader, <tspan fill="#58C4DD">min</tspan>(wk) <tspan fill="#58C4DD">AS</tspan> cohort</text><text class="mono" x="128" y="556" font-size="28" fill="#8a8f99" text-anchor="end">8</text><text class="mono" x="146" y="556" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">FROM</tspan> weekly <tspan fill="#58C4DD">GROUP</tspan> <tspan fill="#58C4DD">BY</tspan> <tspan fill="#F0B90B">1</tspan>)</text><text class="mono" x="128" y="597" font-size="28" fill="#8a8f99" text-anchor="end">9</text><text class="mono" x="146" y="597" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">SELECT</tspan> f.cohort, <tspan fill="#58C4DD">date_diff</tspan>(<tspan fill="#F0B90B">'week'</tspan>, f.cohort, w.wk) <tspan fill="#58C4DD">AS</tspan> week_n,</text><text class="mono" x="128" y="638" font-size="28" fill="#8a8f99" text-anchor="end">10</text><text class="mono" x="146" y="638" font-size="28" fill="#e8e6df" xml:space="preserve">       <tspan fill="#58C4DD">count</tspan>(<tspan fill="#58C4DD">DISTINCT</tspan> w.trader) <tspan fill="#58C4DD">AS</tspan> traders</text><text class="mono" x="128" y="679" font-size="28" fill="#8a8f99" text-anchor="end">11</text><text class="mono" x="146" y="679" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">FROM</tspan> first_seen f <tspan fill="#58C4DD">JOIN</tspan> weekly w <tspan fill="#58C4DD">ON</tspan> w.trader = f.trader</text><text class="mono" x="128" y="720" font-size="28" fill="#8a8f99" text-anchor="end">12</text><text class="mono" x="146" y="720" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">GROUP</tspan> <tspan fill="#58C4DD">BY</tspan> <tspan fill="#F0B90B">1</tspan>, <tspan fill="#F0B90B">2</tspan> <tspan fill="#58C4DD">ORDER</tspan> <tspan fill="#58C4DD">BY</tspan> <tspan fill="#F0B90B">1</tspan>, <tspan fill="#F0B90B">2</tspan>;</text></g>
+<rect id="re-hl" class="h" x="88" y="242" width="1094" height="41" rx="6" fill="#58C4DD" fill-opacity="0.15"/>
+<g id="re-hd" class="h"><text class="mono" text-anchor="middle" x="1420" y="268" font-size="28" fill="#8a8f99">W1</text><text class="mono" text-anchor="middle" x="1530" y="268" font-size="28" fill="#8a8f99">W2</text><text class="mono" text-anchor="middle" x="1640" y="268" font-size="28" fill="#8a8f99">W3</text><text class="mono" text-anchor="middle" x="1750" y="268" font-size="28" fill="#8a8f99">W4</text></g>
+<g id="re-hd2" class="h"><text class="mono" text-anchor="middle" x="1420" y="268" font-size="28" fill="#8a8f99">+0</text><text class="mono" text-anchor="middle" x="1530" y="268" font-size="28" fill="#8a8f99">+1</text><text class="mono" text-anchor="middle" x="1640" y="268" font-size="28" fill="#8a8f99">+2</text><text class="mono" text-anchor="middle" x="1750" y="268" font-size="28" fill="#8a8f99">+3</text></g>
+<g id="re-mx">
+<text id="re-ra0" class="h mono" text-anchor="middle" x="1262" y="320" font-size="28" fill="#e8e6df">A</text>
+<text id="re-rc0" class="h mono" text-anchor="middle" x="1262" y="320" font-size="28" fill="#58C4DD">W1</text>
+<g id="re-r0" class="h"><circle id="re-d00" cx="1420" cy="310" r="14" fill="#e8e6df"/><circle id="re-d01" cx="1530" cy="310" r="14" fill="#e8e6df"/><circle id="re-d02" cx="1640" cy="310" r="14" fill="#e8e6df"/></g>
+<text id="re-ra1" class="h mono" text-anchor="middle" x="1262" y="382" font-size="28" fill="#e8e6df">B</text>
+<text id="re-rc1" class="h mono" text-anchor="middle" x="1262" y="382" font-size="28" fill="#58C4DD">W1</text>
+<g id="re-r1" class="h"><circle id="re-d10" cx="1420" cy="372" r="14" fill="#e8e6df"/><circle id="re-d11" cx="1530" cy="372" r="14" fill="#e8e6df"/></g>
+<text id="re-ra2" class="h mono" text-anchor="middle" x="1262" y="444" font-size="28" fill="#e8e6df">C</text>
+<text id="re-rc2" class="h mono" text-anchor="middle" x="1262" y="444" font-size="28" fill="#58C4DD">W1</text>
+<g id="re-r2" class="h"><circle id="re-d20" cx="1420" cy="434" r="14" fill="#e8e6df"/></g>
+<text id="re-ra3" class="h mono" text-anchor="middle" x="1262" y="506" font-size="28" fill="#e8e6df">D</text>
+<text id="re-rc3" class="h mono" text-anchor="middle" x="1262" y="506" font-size="28" fill="#58C4DD">W2</text>
+<g id="re-r3" class="h"><circle id="re-d31" cx="1530" cy="496" r="14" fill="#e8e6df"/><circle id="re-d32" cx="1640" cy="496" r="14" fill="#e8e6df"/><circle id="re-d33" cx="1750" cy="496" r="14" fill="#e8e6df"/></g>
+<text id="re-ra4" class="h mono" text-anchor="middle" x="1262" y="568" font-size="28" fill="#e8e6df">E</text>
+<text id="re-rc4" class="h mono" text-anchor="middle" x="1262" y="568" font-size="28" fill="#58C4DD">W2</text>
+<g id="re-r4" class="h"><circle id="re-d41" cx="1530" cy="558" r="14" fill="#e8e6df"/><circle id="re-d42" cx="1640" cy="558" r="14" fill="#e8e6df"/></g>
+<text id="re-ra5" class="h mono" text-anchor="middle" x="1262" y="630" font-size="28" fill="#e8e6df">F</text>
+<text id="re-rc5" class="h mono" text-anchor="middle" x="1262" y="630" font-size="28" fill="#58C4DD">W3</text>
+<g id="re-r5" class="h"><circle id="re-d52" cx="1640" cy="620" r="14" fill="#e8e6df"/><circle id="re-d53" cx="1750" cy="620" r="14" fill="#e8e6df"/></g>
+</g>
+<g id="re-tb" class="h">
+<text class="mono" text-anchor="middle" x="1262" y="350" font-size="28" fill="#58C4DD">W1</text>
+<g id="re-t00" class="h"><rect x="1370" y="306" width="100" height="64" rx="8" fill="#58C4DD" fill-opacity="0.9"/><text class="mono" font-weight="700" text-anchor="middle" x="1420" y="348" font-size="30" fill="#0f1117">3</text></g>
+<g id="re-t01" class="h"><rect x="1480" y="306" width="100" height="64" rx="8" fill="#58C4DD" fill-opacity="0.6"/><text class="mono" font-weight="700" text-anchor="middle" x="1530" y="348" font-size="30" fill="#0f1117">2</text></g>
+<g id="re-t02" class="h"><rect x="1590" y="306" width="100" height="64" rx="8" fill="#58C4DD" fill-opacity="0.35"/><text class="mono" font-weight="700" text-anchor="middle" x="1640" y="348" font-size="30" fill="#e8e6df">1</text></g>
+<g id="re-t03" class="h"><rect x="1700" y="306" width="100" height="64" rx="8" fill="#58C4DD" fill-opacity="0.12"/><text class="mono" font-weight="700" text-anchor="middle" x="1750" y="348" font-size="30" fill="#e8e6df">0</text></g>
+<text class="mono" text-anchor="middle" x="1262" y="440" font-size="28" fill="#58C4DD">W2</text>
+<g id="re-t10" class="h"><rect x="1370" y="396" width="100" height="64" rx="8" fill="#58C4DD" fill-opacity="0.6"/><text class="mono" font-weight="700" text-anchor="middle" x="1420" y="438" font-size="30" fill="#0f1117">2</text></g>
+<g id="re-t11" class="h"><rect x="1480" y="396" width="100" height="64" rx="8" fill="#58C4DD" fill-opacity="0.6"/><text class="mono" font-weight="700" text-anchor="middle" x="1530" y="438" font-size="30" fill="#0f1117">2</text></g>
+<g id="re-t12" class="h"><rect x="1590" y="396" width="100" height="64" rx="8" fill="#58C4DD" fill-opacity="0.35"/><text class="mono" font-weight="700" text-anchor="middle" x="1640" y="438" font-size="30" fill="#e8e6df">1</text></g>
+<text class="mono" text-anchor="middle" x="1262" y="530" font-size="28" fill="#58C4DD">W3</text>
+<g id="re-t20" class="h"><rect x="1370" y="486" width="100" height="64" rx="8" fill="#58C4DD" fill-opacity="0.35"/><text class="mono" font-weight="700" text-anchor="middle" x="1420" y="528" font-size="30" fill="#e8e6df">1</text></g>
+<g id="re-t21" class="h"><rect x="1480" y="486" width="100" height="64" rx="8" fill="#58C4DD" fill-opacity="0.35"/><text class="mono" font-weight="700" text-anchor="middle" x="1530" y="528" font-size="30" fill="#e8e6df">1</text></g>
+<text x="1240" y="630" font-size="28" fill="#8a8f99">示意数据 · 每格 = 活跃地址数</text>
+</g>
+<rect id="re-tbr" class="h" x="1356" y="298" width="484" height="80" rx="10" fill="none" stroke="#FC6255" stroke-width="3"/>
+<text id="re-lt" class="h" font-weight="700" text-anchor="end" x="1840" y="222" font-size="30" fill="#FC6255">左截断</text>
+<rect id="re-hist" class="h" x="960" y="840" width="840" height="120" rx="12" fill="#58C4DD" fill-opacity="0.08" stroke="#58C4DD" stroke-width="2.5"/>
+<text id="re-histt" class="h" x="160" y="828" font-size="28" fill="#58C4DD">更长历史</text>
+<path id="re-tline" class="dr" pathLength="1" d="M140 900 H1800" stroke="#8a8f99" stroke-width="3" fill="none"/>
+<rect id="re-win" class="h" x="970" y="850" width="820" height="100" rx="10" fill="#FF9F43" fill-opacity="0.08" stroke="#FF9F43" stroke-width="2.5"/>
+<text id="re-wint" class="h" text-anchor="end" x="1780" y="828" font-size="28" fill="#FF9F43">观察窗口 · 90 天</text>
+<g id="re-ins" class="h"><circle id="re-i0" cx="1020" cy="900" r="12" fill="#e8e6df"/><circle id="re-i1" cx="1120" cy="900" r="12" fill="#e8e6df"/><circle id="re-i2" cx="1220" cy="900" r="12" fill="#e8e6df"/><circle id="re-i3" cx="1320" cy="900" r="12" fill="#e8e6df"/><circle id="re-i4" cx="1420" cy="900" r="12" fill="#e8e6df"/><circle id="re-i5" cx="1520" cy="900" r="12" fill="#e8e6df"/><circle id="re-i6" cx="1620" cy="900" r="12" fill="#e8e6df"/><circle id="re-i7" cx="1720" cy="900" r="12" fill="#e8e6df"/></g>
+<circle id="re-o0" class="h" cx="330" cy="900" r="12" fill="#8a8f99"/><circle id="re-o1" class="h" cx="620" cy="900" r="12" fill="#8a8f99"/>
+<path id="re-a0" class="dr h" pathLength="1" d="M330 886 Q725 760 1120 886" stroke="#8a8f99" stroke-width="2.5" fill="none"/>
+<path id="re-a1" class="dr h" pathLength="1" d="M620 886 Q1070 740 1520 886" stroke="#8a8f99" stroke-width="2.5" fill="none"/>
+<text id="re-ot" class="h" text-anchor="middle" x="475" y="990" font-size="28" fill="#8a8f99">90 天前就来过</text>
+<text id="re-ot2" class="h" text-anchor="middle" x="475" y="990" font-size="28" fill="#58C4DD">先找首次时间</text>
+<text id="re-rt" class="h" text-anchor="middle" x="1320" y="990" font-size="28" fill="#FC6255">被算成新用户</text>
+<text id="re-gt" class="h" text-anchor="middle" x="1320" y="990" font-size="28" fill="#83C167">只保留首次在窗口内</text>
+      </g>
+      <g id="re-term" class="h re-tm"><rect x="70" y="56" width="620" height="132" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" /><text x="100" y="110" font-size="38" font-weight="700" fill="#e8e6df">留存分析 <tspan font-size="28" font-weight="400" fill="#8a8f99">Cohort retention</tspan></text><text x="100" y="160" font-size="28" fill="#e8e6df">按首次时间分组，看之后还剩多少</text></g>
+      
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const PULSE = (s, t, o = 0.5) => tl.to(s, { opacity: o, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const TO = (s, props, t, d = 0.5, ease = "power2.inOut") => tl.to(s, { ...props, duration: d, ease }, t);
+      const ATTR = (s, a, t, d = 0.8, ease = "power2.inOut") => tl.to(s, { attr: a, duration: d, ease }, t);
+      const TERM = (s, t, hold = 7) => { IN(s, t, 0.5, { x: -16 }, { x: 0 }); OUT(s, t + hold, 0.4); };
+      const HL = (s, row, t, n = 1, d = 0.4) => tl.to(s, { opacity: 1, attr: { y: Y0 + row * LH, height: n * LH }, duration: d, ease: "power2.inOut" }, t);
+      const Y0 = 241, LH = 41;
+
+      TERM("#re-term", at(0, 0.02), 6.6);
+      IN("#re-pn", at(0, 0.35), 0.8, { y: 20 }, { y: 0 });
+      IN("#re-hl", at(1, 0.0), 0.3); HL("#re-hl", 0, at(1, 0.0), 6);
+      IN("#re-hd", at(1, 0.15), 0.5);
+      for (let r = 0; r < 6; r++) { IN(`#re-ra${r}`, at(1, 0.25 + r * 0.08), 0.4); IN(`#re-r${r}`, at(1, 0.3 + r * 0.08), 0.4, { x: -20 }, { x: 0 }); }
+      HL("#re-hl", 6, at(2, 0.02), 2);
+      const FIRST = [0, 0, 0, 1, 1, 2];
+      for (let r = 0; r < 6; r++) { TO(`#re-d${r}${FIRST[r]}`, { attr: { fill: "#83C167" } }, at(2, 0.2 + r * 0.06), 0.3); }
+      OUT("#re-ra0,#re-ra1,#re-ra2,#re-ra3,#re-ra4,#re-ra5", at(2, 0.55), 0.3);
+      for (let r = 0; r < 6; r++) IN(`#re-rc${r}`, at(2, 0.62 + r * 0.04), 0.4);
+      HL("#re-hl", 8, at(3, 0.02), 4);
+      TO("#re-r3,#re-r4", { x: -110 }, at(3, 0.12), 0.7); TO("#re-r5", { x: -220 }, at(3, 0.12), 0.7);
+      OUT("#re-hd", at(3, 0.25), 0.3); IN("#re-hd2", at(3, 0.32), 0.4);
+      OUT("#re-mx", at(3, 0.45), 0.4);
+      IN("#re-tb", at(3, 0.52), 0.2);
+      { const T = [[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[2,0],[2,1]]; T.forEach(([r, c], k) => IN(`#re-t${r}${c}`, at(3, 0.55 + k * 0.04), 0.4, { y: -12 }, { y: 0 })); }
+      TO("#re-hl", { attr: { y: Y0 + 5 * LH, height: LH }, fill: "#FF9F43" }, at(4, 0.02), 0.4);
+      DRAW("#re-tline", at(4, 0.04), 0.8);
+      IN("#re-win", at(4, 0.1), 0.5); IN("#re-wint", at(4, 0.12), 0.5);
+      IN("#re-ins", at(4, 0.2), 0.5);
+      IN("#re-o0", at(4, 0.35), 0.4); IN("#re-o1", at(4, 0.38), 0.4); IN("#re-ot", at(4, 0.4), 0.5);
+      ARROW("#re-a0", at(4, 0.5), 0.7); ARROW("#re-a1", at(4, 0.54), 0.7);
+      TO("#re-i1,#re-i5", { attr: { fill: "#FC6255" } }, at(4, 0.64), 0.3);
+      IN("#re-rt", at(4, 0.68), 0.5);
+      IN("#re-tbr", at(4, 0.8), 0.4); IN("#re-lt", at(4, 0.84), 0.4);
+      IN("#re-hist", at(5, 0.04), 0.3); ATTR("#re-hist", { x: 140, width: 1660 }, at(5, 0.04), 0.9);
+      IN("#re-histt", at(5, 0.18), 0.4);
+      OUT("#re-ot", at(5, 0.24), 0.3); TO("#re-o0,#re-o1", { attr: { fill: "#58C4DD" } }, at(5, 0.3), 0.3); IN("#re-ot2", at(5, 0.33), 0.4);
+      OUT("#re-rt", at(5, 0.5), 0.3);
+      TO("#re-i1,#re-i5", { attr: { fill: "#3a3f4a" } }, at(5, 0.56), 0.3);
+      TO("#re-i0,#re-i2,#re-i3,#re-i4,#re-i6,#re-i7", { attr: { fill: "#83C167" }, stagger: 0.06 }, at(5, 0.64), 0.3);
+      IN("#re-gt", at(5, 0.74), 0.4);
+      TO("#re-tbr", { attr: { stroke: "#83C167" } }, at(5, 0.85), 0.4);
+
+      // 填补：任何 2.6 s 以上无动作的空档，对当句的焦点元素做一次轻微呼吸
+      const FOCUS = ["#re-pn", "#re-hl", "#re-mx", "#re-tb", "#re-win", "#re-hist"];
+      (function () {
+        const iv = tl.getChildren(false, true, true).map(c => [c.startTime(), c.endTime()]).sort((a, b) => a[0] - b[0]);
+        let end = 0; const gaps = [];
+        iv.forEach(([s, e]) => { if (s - end > 2.6) gaps.push([end, s]); end = Math.max(end, e); });
+        if (C.d - 0.5 - end > 2.6) gaps.push([end, C.d - 0.5]);
+        gaps.forEach(([a, b]) => {
+          for (let t = a + 1.1; t < b - 0.6; t += 2.0) {
+            let i = 0; for (let k = 0; k < L.length; k++) if (t >= L[k][0] - 0.4) i = k;
+            if (FOCUS[i]) PULSE(FOCUS[i], t, 0.55);
+          }
+        });
+      })();
+      tl.to("#re-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to(".re-tm", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["retain"] = tl;
+    })();
+  </script>
+</template>

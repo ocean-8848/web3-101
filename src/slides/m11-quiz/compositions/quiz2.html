@@ -1,0 +1,231 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 quiz2，id 前缀 q2- -->
+  <div id="root" data-composition-id="quiz2" data-duration="60.44" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="q2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="q2-arro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" />
+        </marker>
+      </defs>
+      <g id="q2-all">
+        <!-- 题号徽章 x70–260 y70–130 -->
+        <g id="q2-badge" class="h">
+          <rect x="70" y="70" width="190" height="60" rx="14" fill="#FF9F43" />
+          <text x="165" y="112" font-size="32" font-weight="700" fill="#0f1117" text-anchor="middle">第 2 题</text>
+        </g>
+        <!-- 题干：两行 40px，打字机用 clipPath 揭开 -->
+        <clipPath id="q2-qclip1"><rect id="q2-qcr1" x="60" y="200" width="0" height="64" /></clipPath>
+        <clipPath id="q2-qclip2"><rect id="q2-qcr2" x="60" y="264" width="0" height="54" /></clipPath>
+        <text id="q2-q1" class="h" data-hold="1" x="70" y="250" font-size="40" fill="#e8e6df" clip-path="url(#q2-qclip1)">用户向另一家服务商提币，已发出旅行规则报文，</text>
+        <text id="q2-q2" class="h" data-hold="1" x="70" y="304" font-size="40" fill="#e8e6df" clip-path="url(#q2-qclip2)">对方 <tspan fill="#FF9F43">30 分钟</tspan><tspan fill="#FF9F43">没有响应</tspan>。应该怎么做？</text>
+        <!-- 暂停图标 + 倒数圆环：x 1500–1850 y 150–300 -->
+        <g id="q2-pause" class="h">
+          <rect x="1570" y="195" width="18" height="60" rx="4" fill="#FF9F43" />
+          <rect x="1602" y="195" width="18" height="60" rx="4" fill="#FF9F43" />
+          <circle cx="1740" cy="225" r="55" fill="none" stroke="#2a2f3a" stroke-width="9" />
+          <path id="q2-ring" class="dr" pathLength="1" d="M1740 170 A55 55 0 1 1 1739.99 170" fill="none" stroke="#FF9F43" stroke-width="9" stroke-linecap="round" style="stroke-dashoffset:0" />
+        </g>
+        <!-- 选项卡：x 70–1100，y0 = 380 / 515 / 650 / 785，高 115 -->
+        <g id="q2-oA" class="h" data-hold="1">
+          <rect id="q2-oA-box" x="70" y="380" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <rect id="q2-oA-tint" x="70" y="380" width="1030" height="115" rx="18" fill="#83C167" opacity="0" />
+          <g id="q2-oA-dim">
+            <circle id="q2-oA-c" cx="130" cy="437.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
+            <text id="q2-oA-l" x="130" y="449" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">A</text>
+            <text id="q2-oA-t" x="190" y="449" font-size="32" fill="#e8e6df">直接广播，信息之后再补</text>
+          </g>
+          <text id="q2-oA-n" class="h" x="190" y="477" font-size="28" fill="#FC6255">可能违反“之前或同时”</text>
+        </g>
+        <g id="q2-oB" class="h" data-hold="1">
+          <rect id="q2-oB-box" x="70" y="515" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <rect id="q2-oB-tint" x="70" y="515" width="1030" height="115" rx="18" fill="#83C167" opacity="0" />
+          <g id="q2-oB-dim">
+            <circle id="q2-oB-c" cx="130" cy="572.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
+            <text id="q2-oB-l" x="130" y="584" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">B</text>
+            <text id="q2-oB-t" x="190" y="584" font-size="32" fill="#e8e6df">按策略继续等待，转入人工审核，不先广播</text>
+          </g>
+        </g>
+        <g id="q2-oC" class="h" data-hold="1">
+          <rect id="q2-oC-box" x="70" y="650" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <rect id="q2-oC-tint" x="70" y="650" width="1030" height="115" rx="18" fill="#83C167" opacity="0" />
+          <g id="q2-oC-dim">
+            <circle id="q2-oC-c" cx="130" cy="707.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
+            <text id="q2-oC-l" x="130" y="719" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">C</text>
+            <text id="q2-oC-t" x="190" y="719" font-size="32" fill="#e8e6df">把付款人信息写进链上交易的备注</text>
+          </g>
+          <text id="q2-oC-n" class="h" x="190" y="747" font-size="28" fill="#FC6255">上链等于公开个人信息</text>
+        </g>
+        <g id="q2-oD" class="h" data-hold="1">
+          <rect id="q2-oD-box" x="70" y="785" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <rect id="q2-oD-tint" x="70" y="785" width="1030" height="115" rx="18" fill="#83C167" opacity="0" />
+          <g id="q2-oD-dim">
+            <circle id="q2-oD-c" cx="130" cy="842.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
+            <text id="q2-oD-l" x="130" y="854" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">D</text>
+            <text id="q2-oD-t" x="190" y="854" font-size="32" fill="#e8e6df">自动把收款方当作自托管地址</text>
+          </g>
+          <text id="q2-oD-n" class="h" x="190" y="882" font-size="28" fill="#FC6255">要识别和验证对方是谁</text>
+        </g>
+        <!-- 右侧示意区 x 1160–1850 y 330–930 -->
+        <g id="q2-panel">
+          <g id="q2-me" class="h">
+            <rect id="q2-mer" x="1180" y="400" width="200" height="90" rx="14" fill="#161a22" stroke="#B48EF0" stroke-width="3" />
+            <text x="1280" y="456" font-size="30" fill="#B48EF0" text-anchor="middle">我方</text>
+          </g>
+          <g id="q2-them" class="h">
+            <rect id="q2-themr" x="1640" y="400" width="200" height="90" rx="14" fill="#161a22" stroke="#B48EF0" stroke-width="3" />
+            <text x="1740" y="456" font-size="30" fill="#B48EF0" text-anchor="middle">对方服务商</text>
+          </g>
+          <line id="q2-wire" class="dr" pathLength="1" x1="1385" y1="445" x2="1635" y2="445" stroke="#58C4DD" stroke-width="3" stroke-dasharray="1" />
+          <text id="q2-wl" class="h" x="1510" y="398" font-size="28" fill="#58C4DD" text-anchor="middle">旅行规则报文</text>
+          <g id="q2-env" class="h">
+            <rect id="q2-envr" x="1390" y="425" width="56" height="40" rx="5" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+            <path d="M1390 427 L1418 448 L1446 427" fill="none" stroke="#58C4DD" stroke-width="3" />
+          </g>
+          <g id="q2-clk" class="h">
+            <circle id="q2-clkc" cx="1650" cy="600" r="38" fill="none" stroke="#FF9F43" stroke-width="4" />
+            <line id="q2-hand" x1="1650" y1="600" x2="1650" y2="572" stroke="#FF9F43" stroke-width="4" stroke-linecap="round" />
+          </g>
+          <text id="q2-tm" class="h mono" x="1705" y="612" font-size="34" fill="#FF9F43">00:00</text>
+          <!-- 揭晓：广播被锁，转人工审核 -->
+          <path id="q2-a1" class="dr h" pathLength="1" d="M1280 498 L1280 728" stroke="#8a8f99" stroke-width="3" fill="none" marker-end="url(#q2-arr)" />
+          <g id="q2-bc" class="h">
+            <rect id="q2-bcr" x="1190" y="740" width="180" height="70" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+            <text x="1255" y="786" font-size="30" fill="#8a8f99" text-anchor="middle">广播</text>
+          </g>
+          <g id="q2-lk" class="h">
+            <path d="M1318 762 L1318 754 A11 11 0 0 1 1340 754 L1340 762" fill="none" stroke="#FC6255" stroke-width="3.5" />
+            <rect id="q2-lkb" x="1311" y="762" width="36" height="30" rx="5" fill="#FC6255" />
+          </g>
+          <path id="q2-a2" class="dr h" pathLength="1" d="M1385 500 Q1500 560 1600 730" stroke="#FF9F43" stroke-width="3.5" fill="none" marker-end="url(#q2-arro)" />
+          <g id="q2-rv" class="h">
+            <rect id="q2-rvr" x="1560" y="740" width="280" height="70" rx="14" fill="#FF9F43" fill-opacity="0.12" stroke="#FF9F43" stroke-width="3" />
+            <text x="1700" y="786" font-size="30" fill="#FF9F43" text-anchor="middle">人工审核</text>
+          </g>
+          <text id="q2-eg" class="h" x="1510" y="890" font-size="28" fill="#8a8f99" text-anchor="middle">30 分钟只是示例值</text>
+        </g>
+        <!-- L6 两个旅行规则网络 + 互通网关 -->
+        <g id="q2-net">
+          <g id="q2-nA" class="h">
+            <circle cx="1330" cy="600" r="130" fill="#58C4DD" fill-opacity="0.06" stroke="#58C4DD" stroke-width="3" />
+            <text x="1330" y="590" font-size="32" fill="#58C4DD" text-anchor="middle">网络 A</text>
+            <text x="1330" y="640" font-size="28" fill="#8a8f99" text-anchor="middle">我方</text>
+          </g>
+          <g id="q2-nB" class="h">
+            <circle cx="1700" cy="600" r="130" fill="#58C4DD" fill-opacity="0.06" stroke="#58C4DD" stroke-width="3" />
+            <text x="1700" y="590" font-size="32" fill="#58C4DD" text-anchor="middle">网络 B</text>
+            <text x="1700" y="640" font-size="28" fill="#8a8f99" text-anchor="middle">对方</text>
+          </g>
+          <rect id="q2-br" class="h" x="1440" y="586" width="150" height="28" rx="8" fill="#58C4DD" fill-opacity="0.3" stroke="#58C4DD" stroke-width="3" />
+          <circle id="q2-pk" class="h" cx="1450" cy="600" r="9" fill="#e8e6df" />
+          <text id="q2-brl" class="h" x="1515" y="800" font-size="30" fill="#58C4DD" text-anchor="middle">互通网关</text>
+          <text id="q2-brn" class="h" x="1515" y="860" font-size="28" fill="#8a8f99" text-anchor="middle">或接入多个网络</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const PULSE = (s, t, w = 5) => tl.to(s, { strokeWidth: w, duration: 0.25, yoyo: true, repeat: 1 }, t);
+
+      // ===== 测验版式（照 EP009 quiz1）=====
+      const Y0 = { A: 380, B: 515, C: 650, D: 785 };
+      IN("#q2-badge", at(0, 0.0), 0.5, { x: -20 }, { x: 0 });
+      IN("#q2-q1", at(0, 0.03), 0.01);
+      tl.fromTo("#q2-qcr1", { attr: { width: 0 } }, { attr: { width: 1300 }, duration: 2.4, ease: "none" }, at(0, 0.05));
+      IN("#q2-q2", at(0, 0.36), 0.01);
+      tl.fromTo("#q2-qcr2", { attr: { width: 0 } }, { attr: { width: 1300 }, duration: 2.0, ease: "none" }, at(0, 0.38));
+      // 示意：报文飞到对方，计时到 30:00
+      IN("#q2-me", at(0, 0.08), 0.5, { y: 10 }, { y: 0 });
+      IN("#q2-them", at(0, 0.14), 0.5, { y: 10 }, { y: 0 });
+      DRAW("#q2-wire", at(0, 0.22), 0.6);
+      IN("#q2-wl", at(0, 0.25), 0.4);
+      IN("#q2-env", at(0, 0.3), 0.3);
+      tl.to("#q2-env", { x: 134, duration: 1.4, ease: "power1.inOut" }, at(0, 0.32));
+      IN("#q2-clk", at(0, 0.52), 0.4);
+      IN("#q2-tm", at(0, 0.53), 0.4);
+      tl.to("#q2-hand", { rotation: 720, svgOrigin: "1650 600", duration: 2.2, ease: "power1.inOut" }, at(0, 0.56));
+      COUNT("#q2-tm", 0, 30, at(0, 0.56), 2.2, v => String(Math.round(v)).padStart(2, "0") + ":00");
+      PULSE("#q2-clkc", at(0, 0.9), 7);
+      // L1 选项：按旁白念到的位置滑入；正在念的那张描边提亮
+      const SHOW = (k, t) => {
+        IN(`#q2-o${k}`, t, 0.5, { x: -40 }, { x: 0 });
+        tl.to(`#q2-o${k}-box`, { stroke: "#e8e6df", duration: 0.25 }, t);
+        tl.to(`#q2-o${k}-box`, { stroke: "#8a8f99", duration: 0.4 }, t + 2.4);
+      };
+      SHOW("A", at(1, 0.0)); SHOW("B", at(1, 0.2)); SHOW("C", at(1, 0.52)); SHOW("D", at(1, 0.77));
+      PULSE("#q2-themr", at(1, 0.92), 5);
+      // L2 暂停：选项不动；暂停图标 + 圆环倒数到 L3 开头
+      IN("#q2-pause", at(2, 0.0), 0.3);
+      tl.fromTo("#q2-ring", { strokeDashoffset: 0 }, { strokeDashoffset: 1, duration: L[3][0] - L[2][0], ease: "none", immediateRender: false }, at(2, 0.0));
+      OUT("#q2-pause", at(3, 0.0), 0.3);
+      PULSE("#q2-clkc", at(3, 0.2), 7);
+      // 揭晓：正确项 = 描边 + 圆标变绿、绿底 15%
+      const RIGHT = (k, t) => {
+        tl.to(`#q2-o${k}-box`, { stroke: "#83C167", strokeWidth: 4, duration: 0.3 }, t);
+        tl.to(`#q2-o${k}-c`, { stroke: "#83C167", fill: "#83C167", duration: 0.3 }, t);
+        tl.to(`#q2-o${k}-l`, { fill: "#0f1117", duration: 0.3 }, t);
+        tl.to(`#q2-o${k}-tint`, { opacity: 0.15, duration: 0.4 }, t);
+      };
+      // 干扰项 = 红描边、内容降到 60%，选项文字上移到 y0+50，卡内第二行 y0+97 出红色短评（28px）
+      const WRONG = (k, t) => {
+        tl.to(`#q2-o${k}-box`, { stroke: "#FC6255", duration: 0.3 }, t);
+        tl.to(`#q2-o${k}-c`, { stroke: "#FC6255", duration: 0.3 }, t);
+        tl.to(`#q2-o${k}-dim`, { opacity: 0.6, duration: 0.4 }, t);
+        tl.to(`#q2-o${k}-t`, { attr: { y: Y0[k] + 50 }, duration: 0.4, ease: "power2.out" }, t);
+        IN(`#q2-o${k}-n`, t + 0.3, 0.5);
+      };
+      RIGHT("B", at(4, 0.02));
+      ARROW("#q2-a1", at(4, 0.08), 0.5);
+      IN("#q2-bc", at(4, 0.12), 0.4, { y: 10 }, { y: 0 });
+      IN("#q2-lk", at(4, 0.26), 0.4, { y: -12 }, { y: 0 });
+      OUT("#q2-a1", at(4, 0.42), 0.3);
+      ARROW("#q2-a2", at(4, 0.45), 0.7);
+      IN("#q2-rv", at(4, 0.52), 0.5, { x: 15 }, { x: 0 });
+      PULSE("#q2-rvr", at(4, 0.66), 6);
+      IN("#q2-eg", at(4, 0.8), 0.5);
+      WRONG("A", at(5, 0.02));
+      tl.to("#q2-lkb", { scale: 1.2, svgOrigin: "1329 777", duration: 0.25, yoyo: true, repeat: 1 }, at(5, 0.15));
+      WRONG("C", at(5, 0.29));
+      PULSE("#q2-envr", at(5, 0.45), 6);
+      WRONG("D", at(5, 0.58));
+      PULSE("#q2-themr", at(5, 0.75), 6);
+      PULSE("#q2-rvr", at(5, 0.9), 6);
+      // L6 干扰项淡出；示意区换成两个网络 + 互通网关
+      OUT("#q2-oA, #q2-oC, #q2-oD", at(6, 0.0), 0.4);
+      OUT("#q2-panel", at(6, 0.0), 0.4);
+      IN("#q2-nA", at(6, 0.08), 0.5, { scale: 0.8, svgOrigin: "1330 600" }, { scale: 1, svgOrigin: "1330 600" });
+      IN("#q2-nB", at(6, 0.22), 0.5, { scale: 0.8, svgOrigin: "1700 600" }, { scale: 1, svgOrigin: "1700 600" });
+      IN("#q2-br", at(6, 0.5), 0.5, { attr: { width: 0 } }, { attr: { width: 150 } });
+      IN("#q2-brl", at(6, 0.55), 0.4);
+      IN("#q2-pk", at(6, 0.65), 0.2);
+      tl.to("#q2-pk", { attr: { cx: 1580 }, duration: 1.0, ease: "power1.inOut" }, at(6, 0.67));
+      IN("#q2-brn", at(6, 0.75), 0.4);
+
+      tl.to("#q2-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["quiz2"] = tl;
+    })();
+  </script>
+</template>

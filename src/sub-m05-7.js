@@ -580,6 +580,8 @@ ${code('SQL', `
 SELECT
   block_date                AS day,
   count(DISTINCT tx_from)   AS active_traders,  -- 用发起交易的 EOA，而不是 taker（taker 常是路由合约）
+  -- 局限：ERC-4337 智能账户的交易由打包者（bundler）发起，tx_from 是 bundler 而不是用户，日活会被低估；
+  --       这类用户要另查 4337 相关表（如 EntryPoint 的 UserOperationEvent 事件）
   sum(amount_usd)           AS volume_usd
 FROM dex.trades
 WHERE blockchain = 'ethereum'
@@ -646,7 +648,7 @@ ${steps([
   '用户真实的交易规模是 <strong>100 万</strong>。上面两种算法分别高估 2 倍和 3 倍。',
   '口径说明：“DEX 池子总成交量”算 200 万是对的，因为两个池子确实各成交了 100 万；“用户需求量”算 100 万才对。<strong>先定口径，再写 SQL。</strong>'
 ])}
-<p>刷量的规模可以很大。Chainalysis 2022 年对 NFT 市场的研究，把“卖给由卖方自己出资的地址”视为刷量信号，发现 262 个地址各自这样卖出超过 25 次。${cite('Blockworks：Chainalysis 关于 NFT 刷量的研究', 'https://blockworks.co/news/wash-trading-which-inflates-nft-prices-growing-area-of-concern-for-traders')} 它用的“资金来源”方法，就是下一篇讲的地址聚类；NFT 市场的刷量与版税规则见 <a href="#m09-7">M14.6 NFT 市场、版税与 Memecoin 发行</a>。</p>
+<p>刷量的规模可以很大。Chainalysis 2022 年对 NFT 市场的研究，把“卖给由卖方自己出资的地址”视为刷量信号，发现 262 个用户（按地址聚类后的实体）各自把 NFT 卖给自己出资（由卖方或卖方的出资方出资）的地址超过 25 次。${cite('Blockworks：Chainalysis 关于 NFT 刷量的研究', 'https://blockworks.co/news/wash-trading-which-inflates-nft-prices-growing-area-of-concern-for-traders')} 它用的“资金来源”方法，就是下一篇讲的地址聚类；NFT 市场的刷量与版税规则见 <a href="#m09-7">M14.6 NFT 市场、版税与 Memecoin 发行</a>。</p>
 
 <h2>6. 仪表盘与替代平台</h2>
 ${steps2('做一个可复现的仪表盘', [
@@ -664,11 +666,11 @@ ${tbl(['平台', '形态', '适合'], [
   ['Dune', '浏览器里写 DuneSQL，社区查询与看板可复制；有 API', '研究、运营复盘、公开看板'],
   ['Flipside', '2025 年 7 月起关闭分析 Studio、看板和 API，核心数据继续通过 Snowflake 提供' + cite('Flipside：弃用 Studio、Dashboards、API 公告', 'https://docs.flipsidecrypto.xyz/support/product-special-releases/2025/2025-06-20-or-deprecating-studio-dashboards-api-sdk'), '已有 Snowflake 环境的团队'],
   ['Allium', '把数据直接共享到 Snowflake、BigQuery 等数据仓库，另有 SQL 浏览器和低延迟 API' + cite('Allium 文档', 'https://docs.allium.so/'), '企业把链上数据并入自己的数仓'],
-  ['Goldsky', '托管子图与数据流水线，把链上数据推送到你自己的数据库' + cite('Goldsky 文档', 'https://docs.goldsky.com/'), '应用后端需要较低延迟的数据'],
-  ['Google BigQuery 公共数据集', '2018 年起提供以太坊公共数据集（后称 crypto_ethereum），按天更新' + cite('Google Cloud：Ethereum in BigQuery', 'https://cloud.google.com/blog/products/data-analytics/ethereum-bigquery-public-dataset-smart-contract-analytics'), '已在 GCP 上、需要大规模批处理的团队']
+  ['Goldsky', '托管子图（Subgraphs）与数据流水线（现名 Turbo，把实时链上数据流式写入你的数据库、数仓或队列），另有 Edge RPC 等产品；产品名以官方文档为准' + cite('Goldsky 文档', 'https://docs.goldsky.com/'), '应用后端需要较低延迟的数据'],
+  ['Google BigQuery 公共数据集', '2018 年起提供以太坊社区公共数据集（后称 crypto_ethereum）；另有 Google Cloud 托管的 Blockchain Analytics 数据集（如 goog_blockchain_ethereum_mainnet_us），截至 2026 年 11 月官方列出 15 个数据集，覆盖以太坊、Arbitrum、Base、Optimism、Polygon、Solana、Tron 等多条链（目前为预览版），按 BigQuery 查询量计费；覆盖链、价格与更新频率以官方文档为准' + cite('Google Cloud：Blockchain Analytics 支持的数据集', 'https://docs.cloud.google.com/blockchain-analytics/docs/supported-datasets') + cite('Google Cloud：Ethereum in BigQuery', 'https://cloud.google.com/blog/products/data-analytics/ethereum-bigquery-public-dataset-smart-contract-analytics'), '已在 GCP 上、需要大规模批处理的团队']
 ])}
 
-${tryit(`<p><strong>动手练习：</strong>在 Dune 上做一个“某代币过去 30 天”迷你看板（注册免费账号即可）。</p>
+${tryit(`<p><strong>动手练习：</strong>在 Dune 上做一个“某代币过去 30 天”迷你看板。截至 2026 年 11 月，Dune 免费账号只能浏览看板和查询，运行查询需要开通试用或付费套餐（新用户试用为 7 天或 2,500 credits，先到为准），额度与价格以 Dune 官方为准。${cite('Dune：Pricing FAQs', 'https://docs.dune.com/learning/how-tos/pricing-faqs')}</p>
 ${steps([
   '新建查询，粘贴第 3 节的手工解码 SQL，把合约地址换成你选的代币（例如 USDT <code>0xdac17f958d2ee523a2206206994597c13d831ec7</code>，同样是 6 位小数），运行并抽查 3 笔：复制 tx_hash 到 Etherscan，核对金额和地址。',
   '改写成按天汇总：转账笔数、去重发送地址数、总金额。再用 <code>tokens.transfers</code> 写一遍同样的指标，比较两者是否一致；如不一致，找出原因（例如精选表的口径或刷新延迟）。',
@@ -822,7 +824,7 @@ ${tbl(['来源', '内容', '注意'], [
 ])}
 ${tbl(['工具', '定位'], [
   ['Etherscan / 各链浏览器', '查单笔交易、事件、内部交易和公开标签；免费'],
-  ['Arkham', '实体标签与资金流可视化，面向公众的情报平台'],
+  ['Arkham', '实体标签与资金流可视化，面向公众的情报平台。截至 2026 年 11 月部分功能付费：2026-10-20 起免费用户每个地址只显示最近 100 条交易，Tracer 2.0、自定义标签等改为付费的 Enterprise 版，标签与 Visualizer 仍免费；以官方为准' + cite('Crypto Briefing：Arkham 限制免费用户交易历史（2026-10）', 'https://cryptobriefing.com/arkham-limits-transaction-history-free-users/')],
   ['Breadcrumbs', '可视化的资金流图与地址调查'],
   ['MetaSleuth（BlockSec）', '多链资金流追踪与调查图' + cite('MetaSleuth', 'https://metasleuth.io/')],
   ['Chainalysis Reactor（商业）', '面向执法与合规团队的调查平台，用图谱跨多链追踪 swap、桥和混币器，并关联现实实体' + cite('Chainalysis Reactor', 'https://www.chainalysis.com/product/reactor/')],
@@ -863,11 +865,11 @@ ${tbl(['冻结方', '机制', '要点'], [
 ${steps([
   '<strong>拆分</strong>：两小时内，资金被分到 50 个钱包，每个约 1 万 ETH；这些钱包在之后 9 天内被逐个清空。' + cite('Elliptic：Bybit 被盗资金追踪', 'https://www.elliptic.co/blog/bybit-hack-largest-in-history'),
   '<strong>换掉可冻结资产</strong>：被盗的 stETH、cmETH 等代币几分钟内就在 DEX 上换成 ETH。Tether 冻结了 18.1 万 USDT；mETH 协议利用提款延迟追回 15,000 枚 cmETH。',
-  '<strong>跨链换成 BTC</strong>：大部分 ETH 通过基于 THORChain 的服务换成比特币；另有一部分经过不做 KYC 的兑换服务 eXch。' + cite('TRM Labs：Bybit 洗钱进入下一阶段', 'https://www.trmlabs.com/resources/blog/bybit-hack-update-north-korea-moves-to-next-stage-of-laundering'),
+  '<strong>跨链换成 BTC</strong>：大部分 ETH 通过基于 THORChain 的服务换成比特币；另有一部分经过不做 KYC 的兑换服务 eXch。' + cite('TRM Labs：Bybit 洗钱进入下一阶段', 'https://www.trmlabs.com/resources/blog/bybit-hack-update-north-korea-moves-to-next-stage-of-laundering') + 'eXch 于 2025 年 4 月 17 日宣布关闭，4 月 30 日其服务器与约 3,400 万欧元加密资产被德国法兰克福检察院（ZIT）与联邦刑事警察局（BKA）查封（以官方公告为准）。' + cite('The Record：德国查封 eXch', 'https://therecord.media/exch-cryptocurrency-mixer-germany-takedown'),
   '<strong>分散与混币</strong>：3 月 20 日 Bybit 披露，约 44 万 ETH 换成了 12,836 BTC，分散到 9,117 个钱包；部分 BTC 进入 Wasabi、CryptoMixer 等混币服务。' + cite('Cointelegraph：Bybit 称 88% 被盗资金仍可追踪', 'https://cointelegraph.com/news/bybit-1-4b-hack-88-percent-traceable-lazarus-group'),
-  '<strong>追踪结果</strong>：同一披露给出 88.87% 仍可追踪、7.59% 已“消失”、3.54% 已冻结。3 月 4 日时“消失”的 20% 中，经 eXch 的约 16% 被认为无法追踪。' + cite('The Block：Bybit CEO 称 20% 被盗资金已“消失”', 'https://www.theblock.co/post/344384/bybit-ceo-says-20-from-1-4-billion-theft-has-gone-dark-as-hackers-swap-to-bitcoin')
+  '<strong>追踪结果</strong>：截至 3 月 20 日的披露给出 88.87% 仍可追踪、7.59% 已“消失”、3.54% 已冻结。这组数字会变：4 月 21 日 Bybit 更新为 68.57% 可追踪、27.59% 已“消失”、3.84% 已冻结。' + cite('The Block：Bybit CEO 称近 28% 被盗资金已“消失”（2025-04-21）', 'https://www.theblock.co/news/business/2025-04-21-bybit-ceo-says-nearly-28-of-1-4-billion-hacked-crypto-gone-dark-351344') + '更早的 3 月 4 日披露称约 20% 已“消失”、77% 可追踪、3% 冻结，并称约 16%（79,655 ETH）经 eXch，暂时无法追踪。' + cite('The Block：Bybit CEO 称 20% 被盗资金已“消失”', 'https://www.theblock.co/post/344384/bybit-ceo-says-20-from-1-4-billion-theft-has-gone-dark-as-hackers-swap-to-bitcoin')
 ])}
-<p><strong>算一算（示例）</strong>：按约 14 亿美元计，3.54% 冻结约 <strong>4,960 万美元</strong>；88.87% 可追踪约 12.4 亿美元。“可追踪”不等于“可追回”：钱分散在 9,000 多个 BTC 地址上，没有中心化冻结开关，只有当某一笔流入合规交易所或 OTC 时才有机会拦截。这个案例同时说明了三件事：前几小时是冻结窗口；跨链兑换的 memo 让追踪可以继续；无 KYC 兑换服务和混币器是追踪真正的断点。</p>
+<p><strong>算一算（示例）</strong>：按约 14 亿美元和 3 月 20 日的数字计，3.54% 冻结约 <strong>4,960 万美元</strong>；88.87% 可追踪约 12.4 亿美元（到 4 月 21 日，可追踪比例已降到 68.57%）。“可追踪”不等于“可追回”：钱分散在 9,000 多个 BTC 地址上，没有中心化冻结开关，只有当某一笔流入合规交易所或 OTC 时才有机会拦截。这个案例同时说明了三件事：前几小时是冻结窗口；跨链兑换的 memo 让追踪可以继续；无 KYC 兑换服务和混币器是追踪真正的断点。</p>
 
 <h2>7. 局限、隐私与伦理</h2>
 ${steps([
@@ -891,7 +893,7 @@ ${mistakes([
   ['链上所有转账都公开，所以资金一定能追到底。', '普通转账确定可查，但混币器、无 KYC 兑换和交易所内部账本会让链上追踪中断，只能做概率推断或依靠链下配合。'],
   ['聚类结果就是证据。', '聚类是启发式推断，有误判。报告要给每一跳标置信度和证据，弱的一跳要找额外证据补强。'],
   ['发现被盗后慢慢分析，最后再通知各方。', '攻击者通常几分钟内就把可冻结资产换掉。应先把攻击者地址同步给稳定币发行方、交易所和安全社区，再深入分析。'],
-  ['“可追踪”就等于“能追回”。', 'Bybit 披露约 89% 可追踪，但只有约 3.5% 被冻结。追回要求资金停在能被冻结的地方。'],
+  ['“可追踪”就等于“能追回”。', 'Bybit 3 月 20 日披露约 89% 可追踪，但只有约 3.5% 被冻结；到 4 月 21 日，可追踪降到 68.57%，冻结 3.84%。追回要求资金停在能被冻结的地方。'],
   ['用过隐私工具的地址都是犯罪地址。', '隐私是正当需求，相关法律也在变化。风险评分可以把它作为一个信号，但不能单独据此定性。']
 ])}
 ${recap([
@@ -899,7 +901,7 @@ ${recap([
   'DEX 兑换和带消息 ID 的跨链桥可以高置信度继续追；混币器只能做概率推断；交易所是链上追踪的终点。',
   '每一跳的置信度连乘得到整体置信度，报告要写明证据、口径和弱点。',
   '冻结点：稳定币发行方黑名单、交易所账户、协议的延迟期或暂停开关；窗口通常只有几个小时。',
-  'Bybit 案例：拆分到 50 个钱包 → 换掉可冻结代币 → 经 THORChain 等换成 BTC → 分散与混币；约 89% 可追踪，约 3.5% 被冻结。',
+  'Bybit 案例：拆分到 50 个钱包 → 换掉可冻结代币 → 经 THORChain 等换成 BTC → 分散与混币；截至 2025-03-20 约 89% 可追踪、约 3.5% 被冻结，4 月 21 日更新为 68.57% 可追踪、3.84% 冻结。',
   '取证有隐私和法律边界：不把推断当事实，不公开个人身份，通过法律程序处理冻结。'
 ])}
 ${quiz([
@@ -907,7 +909,7 @@ ${quiz([
   { q: '资金穿过哪一类节点时，链上追踪的置信度通常最低？', o: ['同一交易内的 DEX 兑换', '带消息 ID 的跨链桥', '固定面额的混币池', '向交易所充值地址转账'], a: 2, why: '混币池的存入和取出之间没有链上联系，只能用时间、面额、Gas 来源做概率推断。' },
   { q: '攻击发生后，哪一项最可能在几小时内冻结部分被盗资金？', o: ['向以太坊基金会申请回滚', '通知稳定币发行方和交易所拉黑攻击者地址', '在社交媒体上公布攻击者地址', '等待攻击者主动归还'], a: 1, why: 'USDT、USDC 发行方可以拉黑地址，交易所可以冻结充值账户。以太坊不会为单次攻击回滚，公开地址本身不能冻结资金。' },
   { q: '四跳追踪的置信度分别是 1.00、0.98、0.75、0.95，整体置信度约为？', o: ['0.70', '0.92', '0.75', '3.68'], a: 0, why: '各跳置信度连乘：1.00 × 0.98 × 0.75 × 0.95 ≈ 0.70。最弱的一跳决定了整体上限。' },
-  { q: '关于 Bybit 事件，下列哪项最能说明“可追踪不等于可追回”？', o: ['资金全部进入了混币器', '攻击者主动归还了资金', '约 89% 仍可追踪，但只有约 3.5% 被冻结', 'Bybit 没有公布任何数据'], a: 2, why: '大部分资金换成 BTC 并分散到数千个地址，链上看得见但没有冻结开关，只有流入可配合的机构时才有机会拦截。' }
+  { q: '关于 Bybit 事件，下列哪项最能说明“可追踪不等于可追回”？', o: ['资金全部进入了混币器', '攻击者主动归还了资金', '3 月 20 日的披露约 89% 仍可追踪，但只有约 3.5% 被冻结', 'Bybit 没有公布任何数据'], a: 2, why: '大部分资金换成 BTC 并分散到数千个地址，链上看得见但没有冻结开关，只有流入可配合的机构时才有机会拦截。' }
 ])}
 ${exercises([
   ['你是一家交易所的合规工程师。安全社区公布了一次攻击的攻击者地址，你的系统应自动做哪些事？', '<p>① 把攻击者地址及其高置信度关联地址加入风险名单；② 对过去和未来进入本所的资金做多跳回溯（例如回溯 3–5 跳），命中则暂停入账并人工复核；③ 冻结相关用户账户的提币，保留证据；④ 按法律要求向监管或执法机构报告；⑤ 对低置信度关联只做增强审查，不直接冻结，避免误伤。</p>'],

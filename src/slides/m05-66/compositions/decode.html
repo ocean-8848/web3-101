@@ -1,0 +1,143 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 decode，id 前缀 de- -->
+  <div id="root" data-composition-id="decode" data-duration="63.18" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="de-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="de-arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker>
+        <marker id="de-arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker>
+        <marker id="de-arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker>
+        <marker id="de-arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker>
+        <marker id="de-arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+        <marker id="de-arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6b6f7a" /></marker>
+        <marker id="de-arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker>
+      </defs>
+      <g id="de-all">
+
+<g id="de-cp" class="h"><rect x="80" y="200" width="1140" height="490" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2"/>
+<g id="de-cp-hl" class="h"><rect id="de-cp-hlr" x="84" y="222" width="1132" height="44" fill="rgba(88,196,221,.13)"/><rect id="de-cp-hlb" x="84" y="222" width="6" height="44" fill="#58C4DD"/></g>
+<g id="de-cp-l1" class="h"><text class="mono" x="108" y="256" font-size="28" fill="#8a8f99">1</text><text class="mono" x="160" y="256" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">SELECT</tspan> block_time, tx_hash,</text></g>
+<g id="de-cp-l2" class="h"><text class="mono" x="108" y="300" font-size="28" fill="#8a8f99">2</text><text class="mono" x="160" y="300" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">varbinary_substring</tspan>(topic1, <tspan fill="#F0B90B">13</tspan>, <tspan fill="#F0B90B">20</tspan>) <tspan fill="#58C4DD">AS</tspan> sender,</text></g>
+<g id="de-cp-l3" class="h"><text class="mono" x="108" y="344" font-size="28" fill="#8a8f99">3</text><text class="mono" x="160" y="344" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">varbinary_substring</tspan>(topic2, <tspan fill="#F0B90B">13</tspan>, <tspan fill="#F0B90B">20</tspan>) <tspan fill="#58C4DD">AS</tspan> receiver,</text></g>
+<g id="de-cp-l4" class="h"><text class="mono" x="108" y="388" font-size="28" fill="#8a8f99">4</text><text class="mono" x="160" y="388" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">CAST</tspan>(<tspan fill="#58C4DD">varbinary_to_uint256</tspan>(data) <tspan fill="#58C4DD">AS</tspan> <tspan fill="#58C4DD">double</tspan>)</text></g>
+<g id="de-cp-l5" class="h"><text class="mono" x="108" y="432" font-size="28" fill="#8a8f99">5</text><text class="mono" x="160" y="432" font-size="28" fill="#e8e6df" xml:space="preserve">    / <tspan fill="#F0B90B">1e6</tspan> <tspan fill="#58C4DD">AS</tspan> amount_usdc</text></g>
+<g id="de-cp-l6" class="h"><text class="mono" x="108" y="476" font-size="28" fill="#8a8f99">6</text><text class="mono" x="160" y="476" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">FROM</tspan> ethereum.logs</text></g>
+<g id="de-cp-l7" class="h"><text class="mono" x="108" y="520" font-size="28" fill="#8a8f99">7</text><text class="mono" x="160" y="520" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">WHERE</tspan> contract_address = <tspan fill="#F0B90B">0xa0b8…eb48</tspan></text></g>
+<g id="de-cp-l8" class="h"><text class="mono" x="108" y="564" font-size="28" fill="#8a8f99">8</text><text class="mono" x="160" y="564" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">AND</tspan> topic0 = <tspan fill="#F0B90B">0xddf2…b3ef</tspan></text></g>
+<g id="de-cp-l9" class="h"><text class="mono" x="108" y="608" font-size="28" fill="#8a8f99">9</text><text class="mono" x="160" y="608" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">AND</tspan> block_time &gt; <tspan fill="#58C4DD">now</tspan>() - <tspan fill="#58C4DD">interval</tspan> <tspan fill="#F0B90B">'1'</tspan> hour</text></g>
+<g id="de-cp-l10" class="h"><text class="mono" x="108" y="652" font-size="28" fill="#8a8f99">10</text><text class="mono" x="160" y="652" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">LIMIT</tspan> <tspan fill="#F0B90B">100</tspan>;</text></g>
+</g>
+<text id="de-n1" class="h" x="80" y="740" font-size="28" fill="#8a8f99"><tspan class="mono" fill="#F0B90B">0xa0b8…eb48</tspan> USDC 合约 · <tspan class="mono" fill="#F0B90B">0xddf2…b3ef</tspan> Transfer 签名哈希（已缩写，完整见仓库）</text>
+<text id="de-n2" class="h" x="1840" y="1010" font-size="28" fill="#8a8f99" text-anchor="end">完整查询见视频简介仓库链接</text>
+<g id="de-r1">
+<text id="de-k0" class="h mono" x="1280" y="300" font-size="28" fill="#58C4DD">keccak256(</text>
+<text id="de-k1" class="h mono" x="1300" y="345" font-size="28" fill="#F0B90B">"Transfer(address,</text>
+<text id="de-k2" class="h mono" x="1300" y="390" font-size="28" fill="#F0B90B">address,uint256)")</text>
+<path id="de-ka" class="dr h" pathLength="1" d="M1420 420 L1420 490" stroke="#e8e6df" stroke-width="3" marker-end="url(#de-arr)"/>
+<text id="de-k3" class="h mono" x="1280" y="550" font-size="34" font-weight="700" fill="#58C4DD">0xddf252ad…</text>
+<text id="de-k4" class="h" x="1280" y="610" font-size="28" fill="#8a8f99">= topic0</text>
+</g>
+<g id="de-r2">
+<text id="de-bt" class="h" x="1280" y="300" font-size="30" fill="#e8e6df"><tspan class="mono" fill="#58C4DD">topic1</tspan> · 32 字节</text>
+<g id="de-bar" class="h"><rect x="1281.0" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1298.5" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1316.0" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1333.5" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1351.0" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1368.5" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1386.0" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1403.5" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1421.0" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1438.5" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1456.0" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1473.5" y="370" width="15.5" height="56" fill="#3a3f4a" opacity="0.6"/><rect x="1491.0" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1508.5" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1526.0" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1543.5" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1561.0" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1578.5" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1596.0" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1613.5" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1631.0" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1648.5" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1666.0" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1683.5" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1701.0" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1718.5" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1736.0" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1753.5" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1771.0" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1788.5" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1806.0" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/><rect x="1823.5" y="370" width="15.5" height="56" fill="#58C4DD" opacity="0.85"/></g>
+<text id="de-i1" class="h mono" x="1281" y="344" font-size="28" fill="#8a8f99">1</text>
+<text id="de-i13" class="h mono" x="1491" y="344" font-size="28" fill="#FF9F43">13</text>
+<text id="de-z" class="h" x="1385" y="470" font-size="28" fill="#8a8f99" text-anchor="middle">补 0</text>
+<text id="de-ad" class="h" x="1665" y="470" font-size="28" fill="#58C4DD" text-anchor="middle">地址 20 字节</text>
+<rect id="de-fr" class="h" x="1486" y="362" width="358" height="72" rx="6" fill="none" stroke="#FF9F43" stroke-width="4"/>
+<text id="de-fl" class="h" x="1280" y="560" font-size="30" fill="#e8e6df">从第 13 个开始取 20 个</text>
+<text id="de-fl2" class="h" x="1280" y="615" font-size="28" fill="#FF9F43">下标从 1 开始</text>
+</g>
+<g id="de-r3">
+<g id="de-db" class="h"><rect x="1280" y="250" width="560" height="64" rx="10" fill="#2a2410" stroke="#F0B90B" stroke-width="2.5"/><text x="1300" y="293" font-size="28" fill="#F0B90B"><tspan class="mono">data</tspan> · 32 字节</text></g>
+<path id="de-da" class="dr h" pathLength="1" d="M1420 320 L1420 370" stroke="#e8e6df" stroke-width="3" marker-end="url(#de-arr)"/>
+<text id="de-di" class="h" x="1280" y="420" font-size="30" fill="#e8e6df">转成整数</text>
+<path id="de-da2" class="dr h" pathLength="1" d="M1420 440 L1420 490" stroke="#e8e6df" stroke-width="3" marker-end="url(#de-arr)"/>
+<text id="de-dd" class="h mono" x="1280" y="545" font-size="36" font-weight="700" fill="#F0B90B">÷ 10⁶</text>
+<text id="de-ddt" class="h" x="1420" y="545" font-size="28" fill="#8a8f99">USDC 6 位小数</text>
+<text id="de-s0" class="h" x="1280" y="650" font-size="28" fill="#8a8f99">算一算（举个例子）</text>
+<text id="de-s1" class="h mono" x="1280" y="705" font-size="30" fill="#e8e6df">2,500,000,000 ÷ 1,000,000</text>
+<text id="de-s2" class="h mono" x="1280" y="765" font-size="40" font-weight="700" fill="#83C167">= 2,500 USDC</text>
+<text id="de-w1" class="h mono" x="1280" y="850" font-size="30" fill="#FC6255">2,500,000,000 ÷ 10¹⁸</text>
+<text id="de-w2" class="h mono" x="1280" y="905" font-size="30" fill="#FC6255">= 0.0000000025</text>
+<path id="de-wx0" class="dr" pathLength="1" d="M1560 870 L1620 920" stroke="#FC6255" stroke-width="6"/>
+<path id="de-wx1" class="dr" pathLength="1" d="M1620 870 L1560 920" stroke="#FC6255" stroke-width="6"/>
+</g>
+<text id="de-pt" class="h" x="1000" y="608" font-size="28" fill="#FF9F43">分区过滤</text>
+
+      </g>
+
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const PULSE = (s, t, o, k = 1.06) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const TO = (s, t, v, d = 0.4) => tl.to(s, { duration: d, ease: "power2.inOut", ...v }, t);
+      // code highlight: move bar to line a..b of panel pid (lh, y0 = panel y)
+      const HL = (pid, a, b, t, y0, lh = 44, col = "#58C4DD") => {
+        const y = y0 + 22 + (a - 1) * lh, h = (b - a + 1) * lh;
+        tl.to(`#${pid}-hl`, { opacity: 1, duration: 0.3 }, t);
+        tl.to(`#${pid}-hlr, #${pid}-hlb`, { attr: { y, height: h }, duration: 0.4, ease: "power2.inOut" }, t);
+        tl.to(`#${pid}-hlb`, { attr: { fill: col }, duration: 0.3 }, t);
+      };
+
+IN("#de-cp", at(0, 0.02), 0.4);
+for (let k = 1; k <= 10; k++) IN(`#de-cp-l${k}`, at(0, 0.06) + (k - 1) * 0.6, 0.35, { x: -20 }, { x: 0 });
+IN("#de-n1", at(0, 0.62), 0.5);
+IN("#de-n2", at(0, 0.72), 0.5);
+PULSE("#de-n2", at(0, 0.92), "1640 1000", 1.04);
+// L1
+HL("de-cp", 7, 8, at(1, 0.02), 200);
+IN("#de-k0", at(1, 0.4), 0.3); IN("#de-k1", at(1, 0.45), 0.3); IN("#de-k2", at(1, 0.5), 0.3);
+ARROW("#de-ka", at(1, 0.65), 0.4); IN("#de-k3", at(1, 0.72), 0.4); IN("#de-k4", at(1, 0.8), 0.4);
+PULSE("#de-k3", at(1, 0.93), "1400 538", 1.05);
+// L2
+OUT("#de-r1", at(2, 0), 0.4);
+HL("de-cp", 2, 3, at(2, 0.02), 200);
+IN("#de-bt", at(2, 0.1), 0.4); IN("#de-bar", at(2, 0.2), 0.6);
+IN("#de-ad", at(2, 0.45), 0.4); IN("#de-z", at(2, 0.72), 0.4);
+PULSE("#de-bar", at(2, 0.88), "1560 398", 1.03);
+// L3
+IN("#de-i1", at(3, 0.02), 0.3); IN("#de-i13", at(3, 0.08), 0.3);
+IN("#de-fr", at(3, 0.14), 0.4);
+IN("#de-fl", at(3, 0.3), 0.4);
+IN("#de-fl2", at(3, 0.62), 0.4); PULSE("#de-i1", at(3, 0.66), "1290 348", 1.3);
+PULSE("#de-fr", at(3, 0.9), "1665 398", 1.03);
+// L4
+OUT("#de-r2", at(4, 0), 0.4);
+HL("de-cp", 4, 5, at(4, 0.02), 200, 44, "#F0B90B");
+IN("#de-db", at(4, 0.1), 0.4); ARROW("#de-da", at(4, 0.25), 0.3); IN("#de-di", at(4, 0.3), 0.4);
+ARROW("#de-da2", at(4, 0.5), 0.3); IN("#de-dd", at(4, 0.56), 0.4); IN("#de-ddt", at(4, 0.7), 0.4);
+// L5
+IN("#de-s0", at(5, 0.02), 0.4); IN("#de-s1", at(5, 0.2), 0.5);
+PULSE("#de-s1", at(5, 0.4), "1460 695", 1.04); IN("#de-s2", at(5, 0.6), 0.5); PULSE("#de-s2", at(5, 0.85), "1400 750", 1.06);
+// L6
+IN("#de-w1", at(6, 0.02), 0.4); IN("#de-w2", at(6, 0.22), 0.4);
+DRAW("#de-wx0", at(6, 0.4), 0.25); DRAW("#de-wx1", at(6, 0.45), 0.25);
+HL("de-cp", 9, 9, at(6, 0.62), 200, 44, "#FF9F43"); IN("#de-pt", at(6, 0.68), 0.4);
+
+      tl.to("#de-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+
+      window.__timelines["decode"] = tl;
+    })();
+  </script>
+</template>

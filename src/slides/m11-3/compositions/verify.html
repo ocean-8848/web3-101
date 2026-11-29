@@ -1,0 +1,128 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 verify，id 前缀 ve- -->
+  <div id="root" data-composition-id="verify" data-duration="44.86" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ve-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ve-all">
+        <g id="ve-code">
+<rect id="ve-pn" class="h" x="120" y="240" width="1060" height="515" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5"/>
+<rect id="ve-hl" class="h" x="126" y="424" width="1048" height="40" rx="6" fill="#58C4DD" fill-opacity="0.15"/>
+<g id="ve-c0" class="h"><text class="mono" x="150" y="290" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">const client = createPublicClient({ chain: mainnet,</text></g>
+<g id="ve-c1" class="h"><text class="mono" x="150" y="331" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">  transport: http() });</text></g>
+<g id="ve-c2" class="h"><text class="mono" x="150" y="372" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">async function verifyOwnership(address, signature,</text></g>
+<g id="ve-c3" class="h"><text class="mono" x="150" y="413" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">    nonce, expiresAt) {</text></g>
+<g id="ve-c4" class="h"><text class="mono" x="150" y="454" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">  const message = `</text><text x="469.2" y="454" font-size="28" fill="#c9b88a" text-anchor="start">我确认我控制地址</text><text class="mono" x="693.2" y="454" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve"> ${address}</text></g>
+<g id="ve-c5" class="h"><text x="150" y="495" font-size="28" fill="#c9b88a" text-anchor="start">用途：旅行规则所有权证明</text></g>
+<g id="ve-c6" class="h"><text class="mono" x="150" y="536" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">nonce: ${nonce}</text></g>
+<g id="ve-c7" class="h"><text x="150" y="577" font-size="28" fill="#c9b88a" text-anchor="start">过期：</text><text class="mono" x="234" y="577" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">${expiresAt}`;</text></g>
+<g id="ve-c8" class="h"><text class="mono" x="150" y="618" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">  if (Date.now() &gt; Date.parse(expiresAt)) return false;</text></g>
+<g id="ve-c9" class="h"><text class="mono" x="150" y="659" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">  return client.verifyMessage({</text></g>
+<g id="ve-c10" class="h"><text class="mono" x="150" y="700" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">    address, message, signature });</text></g>
+<g id="ve-c11" class="h"><text class="mono" x="150" y="741" font-size="28" fill="#e8e6df" text-anchor="start" xml:space="preserve">}</text></g>
+</g>
+<text id="ve-cap1" class="h" x="120" y="810" font-size="28" fill="#8a8f99" text-anchor="start">教学示例 · 验证地址所有权（EOA 或 EIP-1271 合约钱包）</text>
+<text id="ve-cap2" class="h" x="120" y="855" font-size="28" fill="#8a8f99" text-anchor="start">消息由后端生成并存库，前端只负责签名</text>
+<g id="ve-flow">
+<g id="ve-f0" class="h"><rect x="1300" y="280" width="400" height="80" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="1500.0" y="330.8" font-size="30" fill="#e8e6df" text-anchor="middle">后端（存库）</text></g>
+<g id="ve-f1" class="h"><rect x="1300" y="440" width="400" height="80" rx="12" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/><text x="1500.0" y="490.8" font-size="30" fill="#e8e6df" text-anchor="middle">前端（签名）</text></g>
+<g id="ve-f2" class="h"><rect x="1300" y="600" width="400" height="80" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="1500.0" y="650.8" font-size="30" fill="#e8e6df" text-anchor="middle">后端（验签）</text></g>
+<path id="ve-fa0" class="dr h" pathLength="1" d="M 1500 360 L 1500 434" fill="none" stroke="#e8e6df" stroke-width="3" stroke-linecap="round" marker-end="url(#ve-arr)"/>
+<path id="ve-fa1" class="dr h" pathLength="1" d="M 1500 520 L 1500 594" fill="none" stroke="#e8e6df" stroke-width="3" stroke-linecap="round" marker-end="url(#ve-arr)"/>
+<g id="ve-clk" class="h"><circle cx="1340" cy="790" r="24" fill="none" stroke="#FF9F43" stroke-width="4"/><line x1="1340" y1="790" x2="1340" y2="774" stroke="#FF9F43" stroke-width="4" stroke-linecap="round"/><line x1="1340" y1="790" x2="1352" y2="796" stroke="#FF9F43" stroke-width="4" stroke-linecap="round"/><line x1="1390" y1="790" x2="1640" y2="790" stroke="#8a8f99" stroke-width="3"/><line x1="1560" y1="770" x2="1560" y2="810" stroke="#FC6255" stroke-width="5"/></g>
+<circle id="ve-dot" class="h" cx="1400" cy="790" r="10" fill="#FF9F43"/>
+<text id="ve-fl" class="h mono" x="1670" y="800" font-size="30" fill="#FC6255" text-anchor="start">false</text>
+<path id="ve-ba0" class="dr h" pathLength="1" d="M 1460 680 L 1372 744" fill="none" stroke="#e8e6df" stroke-width="3" stroke-linecap="round" marker-end="url(#ve-arr)"/>
+<path id="ve-ba1" class="dr h" pathLength="1" d="M 1540 680 L 1680 744" fill="none" stroke="#e8e6df" stroke-width="3" stroke-linecap="round" marker-end="url(#ve-arr)"/>
+<g id="ve-b0" class="h"><rect x="1240" y="750" width="260" height="110" rx="12" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/><text x="1370" y="795" font-size="28" fill="#8a8f99" text-anchor="middle">普通地址</text><text x="1370" y="840" font-size="28" fill="#e8e6df" text-anchor="middle">恢复地址比对</text></g>
+<g id="ve-b1" class="h"><rect x="1530" y="750" width="330" height="110" rx="12" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/><text x="1695" y="795" font-size="28" fill="#8a8f99" text-anchor="middle">Safe（多把钥匙）</text><text x="1695" y="840" font-size="28" fill="#e8e6df" text-anchor="middle">EIP-1271 合约校验</text></g>
+<path id="ve-k0" class="h" d="M 1351.8 920 l 13.0 14.3 l 26.0 -28.6" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="ve-k1" class="h" d="M 1676.8 920 l 13.0 14.3 l 26.0 -28.6" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="ve-t">
+<g id="ve-tm" class="h"><rect x="120" y="260" width="1180" height="220" rx="14" fill="#0b0d12" stroke="#3a3f4a" stroke-width="2.5"/><text class="mono" x="160" y="340" font-size="28" fill="#e8e6df" text-anchor="start">$ bitcoin-cli verifymessage &lt;addr&gt; &lt;sig&gt; &lt;msg&gt;</text></g>
+<g id="ve-q0" class="h"><rect x="120" y="540" width="300" height="76" rx="12" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text class="mono" x="230" y="589" font-size="28" fill="#83C167" text-anchor="middle">P2PKH</text></g>
+<path id="ve-q0k" class="h" d="M 336.0 578 l 10.0 11.0 l 20.0 -22.0" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="ve-q1" class="h"><rect x="460" y="540" width="640" height="76" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="780.0" y="588.08" font-size="28" fill="#58C4DD" text-anchor="middle">SegWit / Taproot → BIP-322</text></g>
+<text id="ve-o1" class="h mono" x="160" y="420" font-size="30" fill="#83C167" text-anchor="start">true</text>
+<text id="ve-o2" class="h mono" x="160" y="420" font-size="30" fill="#FC6255" text-anchor="start">false</text>
+<g id="ve-mcard" class="h"><rect x="1340" y="260" width="480" height="220" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/><text x="1370" y="312" font-size="28" fill="#8a8f99" text-anchor="start">测试私钥 · 所有权消息</text><text x="1370" y="390" font-size="32" fill="#e8e6df" text-anchor="start">我确认</text><text x="1498" y="390" font-size="32" fill="#e8e6df" text-anchor="start">控制地址</text></g>
+<text id="ve-ch1" class="h" x="1466" y="390" font-size="32" fill="#e8e6df" text-anchor="start">我</text>
+<text id="ve-ch2" class="h" x="1466" y="390" font-size="32" fill="#FC6255" text-anchor="start">他</text>
+</g>
+<g id="ve-qc" class="h"><rect x="360" y="380" width="1200" height="300" rx="20" fill="#1c1710" stroke="#FF9F43" stroke-width="2.5"/><text x="600" y="505" font-size="44" fill="#e8e6df" text-anchor="start">没有 nonce 和过期，</text><text x="600" y="585" font-size="44" fill="#e8e6df" text-anchor="start">旧签名能做什么？</text></g>
+<g id="ve-qm" class="h"><circle cx="490" cy="530" r="58" fill="none" stroke="#FF9F43" stroke-width="5"/><text x="490" y="556" font-size="72" font-weight="700" fill="#FF9F43" text-anchor="middle">?</text></g>
+      </g>
+      <!-- 术语卡（统一样式）：左上角；一次只放一个词 -->
+      
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      
+      const PULSE = (s, t, o, k = 1.06) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const TO = (s, t, v, d = 0.4) => tl.to(s, { duration: d, ease: "power2.inOut", ...v }, t);
+      const TICK = (s, o, t0, t1, k = 1.03, st = 2.2) => { for (let t = t0; t < t1 - 0.3; t += st) tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t); };
+
+IN("#ve-pn", at(0, 0), 0.4);
+for (let i = 0; i < 12; i++) IN(`#ve-c${i}`, at(0, 0.05) + 0.22 * i, 0.25);
+IN("#ve-f0", at(0, 0.3), 0.4); ARROW("#ve-fa0", at(0, 0.42), 0.4); IN("#ve-f1", at(0, 0.5), 0.4);
+IN("#ve-hl", at(0, 0.55), 0.3); IN("#ve-cap1", at(0, 0.45), 0.4); IN("#ve-cap2", at(0, 0.62), 0.4);
+ARROW("#ve-fa1", at(0, 0.8), 0.4); IN("#ve-f2", at(0, 0.86), 0.4);
+// L1
+TO("#ve-hl", at(1, 0), { y: 4 * 41, fill: "#FF9F43" }, 0.4);
+IN("#ve-clk", at(1, 0.08), 0.3); IN("#ve-dot", at(1, 0.1), 0.2); TO("#ve-dot", at(1, 0.12), { x: 220 }, 1.2);
+TO("#ve-dot", at(1, 0.38), { fill: "#FC6255" }, 0.2); IN("#ve-fl", at(1, 0.38), 0.3);
+TO("#ve-hl", at(1, 0.62), { y: 5 * 41, fill: "#58C4DD" }, 0.4); PULSE("#ve-f2", at(1, 0.8), "1500 640", 1.05);
+// L2
+OUT("#ve-clk, #ve-dot, #ve-fl", at(2, 0), 0.3);
+ARROW("#ve-ba0", at(2, 0.12), 0.4); IN("#ve-b0", at(2, 0.18), 0.4);
+ARROW("#ve-ba1", at(2, 0.35), 0.4); IN("#ve-b1", at(2, 0.4), 0.4);
+IN("#ve-k0", at(2, 0.62), 0.3); IN("#ve-k1", at(2, 0.7), 0.3); PULSE("#ve-b1", at(2, 0.85), "1695 805", 1.04);
+// L3
+OUT("#ve-code, #ve-cap1, #ve-cap2, #ve-flow", at(3, 0), 0.4);
+IN("#ve-tm", at(3, 0.06), 0.5); PULSE("#ve-tm", at(3, 0.25), "710 370", 1.02);
+IN("#ve-q0", at(3, 0.45), 0.4); IN("#ve-q0k", at(3, 0.52), 0.3); IN("#ve-q1", at(3, 0.72), 0.4); PULSE("#ve-q1", at(3, 0.9), "780 578", 1.04);
+// L4
+IN("#ve-mcard", at(4, 0.05), 0.4); IN("#ve-ch1", at(4, 0.05), 0.4);
+IN("#ve-o1", at(4, 0.32), 0.4); PULSE("#ve-o1", at(4, 0.4), "195 410", 1.15);
+OUT("#ve-ch1", at(4, 0.6), 0.2); IN("#ve-ch2", at(4, 0.64), 0.25); PULSE("#ve-ch2", at(4, 0.68), "1482 380", 1.3);
+OUT("#ve-o1", at(4, 0.76), 0.2); IN("#ve-o2", at(4, 0.8), 0.3);
+// L5
+OUT("#ve-t", at(5, 0), 0.4);
+IN("#ve-qc", at(5, 0.08), 0.5); IN("#ve-qm", at(5, 0.12), 0.4);
+for (let t = at(5, 0.25); t < C.d - 0.9; t += 1.2) PULSE("#ve-qm", t, "490 530", 1.12);
+
+
+TICK("#ve-f0", "1500 320", at(0, 0.35), at(1, 0)); TICK("#ve-f0", "1500 320", at(1, 0.1), at(3, 0));
+TICK("#ve-tm", "710 370", at(3, 0.1), at(4, 0)); TICK("#ve-mcard", "1580 370", at(4, 0.1), at(5, 0));
+
+      tl.to("#ve-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["verify"] = tl;
+    })();
+  </script>
+</template>

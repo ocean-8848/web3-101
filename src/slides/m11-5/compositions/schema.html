@@ -1,0 +1,236 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 schema，id 前缀 sc- -->
+  <div id="root" data-composition-id="schema" data-duration="80.81" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="sc-mW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker>
+        <marker id="sc-mB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4f8cff" /></marker>
+        <marker id="sc-mG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f5b942" /></marker>
+        <marker id="sc-mR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ff5d5d" /></marker>
+        <marker id="sc-mO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ff9f43" /></marker>
+        <marker id="sc-mN" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3ecf8e" /></marker>
+        <marker id="sc-mP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#a879ff" /></marker>
+        <marker id="sc-mY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a93a6" /></marker>
+      </defs>
+      <g id="sc-all">
+<text id="sc-lab" x="960" y="44" font-size="28" fill="#8a93a6" text-anchor="middle">数据模型与对账</text>
+
+<g id="sc-c1" class="h"><rect id="sc-c1r" x="160" y="200" width="400" height="70" rx="12" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/>
+<text class="mono" x="360.0" y="246" font-size="32" fill="#4f8cff" text-anchor="middle">tax_event</text></g><g id="sc-c2" class="h"><rect id="sc-c2r" x="760" y="200" width="400" height="70" rx="12" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/>
+<text class="mono" x="960.0" y="246" font-size="32" fill="#4f8cff" text-anchor="middle">tax_lot</text></g><g id="sc-c3" class="h"><rect id="sc-c3r" x="1360" y="200" width="440" height="70" rx="12" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/>
+<text class="mono" x="1580.0" y="246" font-size="32" fill="#4f8cff" text-anchor="middle">disposal_match</text></g>
+<path id="sc-f1" class="h" d="M564 235 H752" stroke="#4f8cff" stroke-width="3" fill="none" stroke-dasharray="10 8"/>
+<path id="sc-f2" class="h" d="M1164 235 H1352" stroke="#4f8cff" stroke-width="3" fill="none" stroke-dasharray="10 8"/>
+<g id="sc-p1" class="h"><rect x="140" y="310" width="800" height="520" rx="14" fill="#161a22" stroke="#3a4050" stroke-width="2"/>
+<text class="mono" xml:space="preserve" x="170" y="360" font-size="28" fill="#e8e6df">CREATE TABLE tax_event (</text>
+<text class="mono" xml:space="preserve" x="170" y="400" font-size="28" fill="#e8e6df">  id           BIGINT PRIMARY KEY,</text>
+<text class="mono" xml:space="preserve" x="170" y="440" font-size="28" fill="#e8e6df">  user_id      BIGINT NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="480" font-size="28" fill="#e8e6df">  asset        VARCHAR(32) NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="520" font-size="28" fill="#e8e6df">  kind         VARCHAR(16) NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="560" font-size="28" fill="#e8e6df">  qty          NUMERIC(38, 18) NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="600" font-size="28" fill="#e8e6df">  fmv_usd      NUMERIC(20, 2),</text>
+<text class="mono" xml:space="preserve" x="170" y="640" font-size="28" fill="#e8e6df">  price_source VARCHAR(64),</text>
+<text class="mono" xml:space="preserve" x="170" y="680" font-size="28" fill="#e8e6df">  occurred_at  TIMESTAMP NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="720" font-size="28" fill="#e8e6df">  source_ref   VARCHAR(128) NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="760" font-size="28" fill="#e8e6df">  UNIQUE (source_ref, kind, asset)</text>
+<text class="mono" xml:space="preserve" x="170" y="800" font-size="28" fill="#e8e6df">);</text></g>
+<rect id="sc-hl" class="h" x="150" y="332" width="780" height="40" rx="6" fill="#58C4DD" fill-opacity="0.15"/>
+<text id="sc-n1" class="h" x="980" y="520" font-size="28" fill="#8a93a6">四类之一</text>
+<g id="sc-n2" class="h"><text x="980" y="600" font-size="28" fill="#e8e6df">账内成交号</text><text x="980" y="640" font-size="28" fill="#e8e6df">或 链编号 + 交易哈希 + 日志序号</text></g>
+<text id="sc-n3" class="h" x="980" y="760" font-size="28" fill="#3ecf8e">幂等</text>
+<path id="sc-sh" class="h" d="M1400 700 L1460 718 L1460 760 Q1460 800 1430 820 Q1400 800 1400 760 Z" fill="#3ecf8e" fill-opacity="0.2" stroke="#3ecf8e" stroke-width="3"/>
+<g id="sc-dup" class="h"><rect x="1540" y="732" width="200" height="56" rx="10" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/><text x="1640" y="770" font-size="28" fill="#e8e6df" text-anchor="middle">重复流水</text></g>
+<g id="sc-p2" class="h"><rect x="140" y="310" width="800" height="360" rx="14" fill="#161a22" stroke="#3a4050" stroke-width="2"/>
+<text class="mono" xml:space="preserve" x="170" y="360" font-size="28" fill="#e8e6df">CREATE TABLE tax_lot (</text>
+<text class="mono" xml:space="preserve" x="170" y="400" font-size="28" fill="#e8e6df">  id          BIGINT PRIMARY KEY,</text>
+<text class="mono" xml:space="preserve" x="170" y="440" font-size="28" fill="#e8e6df">  wallet_id   BIGINT NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="480" font-size="28" fill="#e8e6df">  qty         NUMERIC(38, 18) NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="520" font-size="28" fill="#e8e6df">  remaining   NUMERIC(38, 18) NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="560" font-size="28" fill="#e8e6df">  cost_usd    NUMERIC(20, 2),</text>
+<text class="mono" xml:space="preserve" x="170" y="600" font-size="28" fill="#e8e6df">  ...</text>
+<text class="mono" xml:space="preserve" x="170" y="640" font-size="28" fill="#e8e6df">);</text></g>
+<g id="sc-lt" class="h"><text x="1020" y="380" font-size="28" fill="#8a93a6">批次</text><text x="1180" y="380" font-size="28" fill="#8a93a6">钱包</text><text x="1360" y="380" font-size="28" fill="#8a93a6">剩余</text><text x="1560" y="380" font-size="28" fill="#8a93a6">成本</text>
+  <line x1="1000" y1="400" x2="1800" y2="400" stroke="#3a4050" stroke-width="2"/>
+  <text class="mono" x="1020" y="455" font-size="30" fill="#e8e6df">L1</text><text class="mono" x="1180" y="455" font-size="30" fill="#e8e6df">W1</text><text id="sc-rem" class="mono" x="1360" y="455" font-size="30" fill="#f5b942">2.0</text><text class="mono" x="1560" y="455" font-size="30" fill="#e8e6df">4,000</text>
+  <text class="mono" x="1020" y="525" font-size="30" fill="#e8e6df">L2</text><text class="mono" x="1180" y="525" font-size="30" fill="#e8e6df">W2</text><text class="mono" x="1360" y="525" font-size="30" fill="#e8e6df">1.0</text>
+  <text x="1560" y="525" font-size="30" fill="#ff9f43">成本未知</text>
+  <text x="1800" y="600" font-size="28" fill="#8a93a6" text-anchor="end">示例</text></g>
+<g id="sc-p3" class="h"><rect x="140" y="310" width="800" height="360" rx="14" fill="#161a22" stroke="#3a4050" stroke-width="2"/>
+<text class="mono" xml:space="preserve" x="170" y="360" font-size="28" fill="#e8e6df">CREATE TABLE disposal_match (</text>
+<text class="mono" xml:space="preserve" x="170" y="400" font-size="28" fill="#e8e6df">  ...</text>
+<text class="mono" xml:space="preserve" x="170" y="440" font-size="28" fill="#e8e6df">  qty           NUMERIC(38, 18) NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="480" font-size="28" fill="#e8e6df">  cost_usd      NUMERIC(20, 2),</text>
+<text class="mono" xml:space="preserve" x="170" y="520" font-size="28" fill="#e8e6df">  proceeds_usd  NUMERIC(20, 2) NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="560" font-size="28" fill="#e8e6df">  method        VARCHAR(16) NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="600" font-size="28" fill="#e8e6df">  rule_version  INT NOT NULL,</text>
+<text class="mono" xml:space="preserve" x="170" y="640" font-size="28" fill="#e8e6df">);</text></g>
+<g id="sc-dn" class="h"><rect x="1000" y="520" width="220" height="80" rx="12" fill="#161a22" stroke="#f5b942" stroke-width="3"/><text x="1110" y="571" font-size="30" fill="#f5b942" text-anchor="middle">处置 2.5</text></g>
+<g id="sc-L1" class="h"><rect x="1520" y="360" width="240" height="70" rx="10" fill="#161a22" stroke="#f5b942" stroke-width="2.5"/><text x="1640" y="406" font-size="28" fill="#e8e6df" text-anchor="middle">批次 A</text></g><g id="sc-L2" class="h"><rect x="1520" y="525" width="240" height="70" rx="10" fill="#161a22" stroke="#f5b942" stroke-width="2.5"/><text x="1640" y="571" font-size="28" fill="#e8e6df" text-anchor="middle">批次 B</text></g><g id="sc-L3" class="h"><rect x="1520" y="690" width="240" height="70" rx="10" fill="#161a22" stroke="#f5b942" stroke-width="2.5"/><text x="1640" y="736" font-size="28" fill="#e8e6df" text-anchor="middle">批次 C</text></g>
+<path id="sc-m1" class="dr h" pathLength="1" d="M1224 560 L1512 395" stroke="#4f8cff" stroke-width="3" fill="none"/>
+<path id="sc-m2" class="dr h" pathLength="1" d="M1224 560 L1512 560" stroke="#4f8cff" stroke-width="3" fill="none"/>
+<path id="sc-m3" class="dr h" pathLength="1" d="M1224 560 L1512 725" stroke="#4f8cff" stroke-width="3" fill="none"/>
+<g id="sc-v1" class="h"><rect id="sc-v1r" x="1000" y="820" width="340" height="64" rx="10" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/><text id="sc-v1t" class="mono" x="1170" y="862" font-size="28" fill="#4f8cff" text-anchor="middle">rule_version 1</text></g>
+<g id="sc-v2" class="h"><rect x="1420" y="820" width="340" height="64" rx="10" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/><text class="mono" x="1590" y="862" font-size="28" fill="#4f8cff" text-anchor="middle">rule_version 2</text></g>
+<text id="sc-v1l" class="h" x="1170" y="930" font-size="28" fill="#8a93a6" text-anchor="middle">旧结果保留</text>
+<g id="sc-p4" class="h"><rect x="120" y="310" width="1160" height="540" rx="14" fill="#161a22" stroke="#3a4050" stroke-width="2"/>
+<text class="mono" xml:space="preserve" x="150" y="360" font-size="28" fill="#e8e6df">sort.Slice(lots, byAcquiredAt)</text>
+<text class="mono" xml:space="preserve" x="150" y="400" font-size="28" fill="#e8e6df">need := sellQty</text>
+<text class="mono" xml:space="preserve" x="150" y="440" font-size="28" fill="#e8e6df">for _, l := range lots {</text>
+<text class="mono" xml:space="preserve" x="150" y="480" font-size="28" fill="#e8e6df">    if need.IsZero() { break }</text>
+<text class="mono" xml:space="preserve" x="150" y="520" font-size="28" fill="#e8e6df">    take := decimal.Min(need, l.Remaining)</text>
+<text class="mono" xml:space="preserve" x="150" y="560" font-size="28" fill="#e8e6df">    out = append(out, Match{l.ID, take, take.Mul(l.CostPerU)})</text>
+<text class="mono" xml:space="preserve" x="150" y="600" font-size="28" fill="#e8e6df">    l.Remaining = l.Remaining.Sub(take)</text>
+<text class="mono" xml:space="preserve" x="150" y="640" font-size="28" fill="#e8e6df">    need = need.Sub(take)</text>
+<text class="mono" xml:space="preserve" x="150" y="680" font-size="28" fill="#e8e6df">}</text>
+<text class="mono" xml:space="preserve" x="150" y="720" font-size="28" fill="#e8e6df">if need.IsPositive() {</text>
+<text class="mono" xml:space="preserve" x="150" y="760" font-size="28" fill="#e8e6df">    return nil, ErrInsufficient</text>
+<text class="mono" xml:space="preserve" x="150" y="800" font-size="28" fill="#e8e6df">}</text></g>
+<rect id="sc-hl4" class="h" x="130" y="332" width="1140" height="40" rx="6" fill="#58C4DD" fill-opacity="0.15"/>
+<text id="sc-g1" class="h" x="1320" y="368" font-size="30" fill="#8a93a6">换方法 = 换这个函数</text>
+<text id="sc-g2" class="h" x="1320" y="768" font-size="30" fill="#ff9f43">转人工对账</text>
+<g id="sc-fl" class="h"><rect x="200" y="380" width="680" height="300" rx="14" fill="#161a22" stroke="#ff5d5d" stroke-width="2.5"/>
+  <text x="540" y="440" font-size="32" font-weight="700" fill="#ff5d5d" text-anchor="middle">浮点数</text>
+  <text class="mono" x="540" y="530" font-size="34" fill="#e8e6df" text-anchor="middle">0.1 + 0.2</text></g>
+<text id="sc-flv" class="h mono" x="540" y="620" font-size="34" fill="#ff5d5d" text-anchor="middle">0.30000000000000004</text>
+<g id="sc-de" class="h"><rect x="1040" y="380" width="680" height="300" rx="14" fill="#161a22" stroke="#3ecf8e" stroke-width="2.5"/>
+  <text x="1380" y="440" font-size="32" font-weight="700" fill="#3ecf8e" text-anchor="middle">十进制</text>
+  <text class="mono" x="1380" y="530" font-size="34" fill="#e8e6df" text-anchor="middle">0.1 + 0.2</text></g>
+<text id="sc-dev" class="h mono" x="1380" y="620" font-size="34" fill="#3ecf8e" text-anchor="middle">0.3</text>
+<text id="sc-18" class="h" x="960" y="780" font-size="30" fill="#8a93a6" text-anchor="middle">代币常见 18 位小数</text>
+<g id="sc-r1" class="h"><rect x="260" y="340" width="440" height="80" rx="12" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/>
+<text x="480" y="391" font-size="32" fill="#e8e6df" text-anchor="middle">批次余额</text>
+<rect x="1220" y="340" width="440" height="80" rx="12" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/>
+<text x="1440" y="391" font-size="32" fill="#e8e6df" text-anchor="middle">账户余额</text></g>
+<path id="sc-r1a" class="dr h" pathLength="1" d="M704 380 H900" stroke="#3ecf8e" stroke-width="3" fill="none"/>
+<path id="sc-r1b" class="dr h" pathLength="1" d="M1020 380 H1216" stroke="#3ecf8e" stroke-width="3" fill="none"/>
+<text id="sc-r1e" class="h" x="960" y="394" font-size="40" font-weight="700" fill="#3ecf8e" text-anchor="middle">=</text>
+<path id="sc-r1t" class="h" d="M1700 380 L1716 398 L1746 362" stroke="#3ecf8e" stroke-width="5" fill="none"/>
+<g id="sc-r2" class="h"><rect x="260" y="480" width="440" height="80" rx="12" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/>
+<text x="480" y="531" font-size="32" fill="#e8e6df" text-anchor="middle">处置数量</text>
+<rect x="1220" y="480" width="440" height="80" rx="12" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/>
+<text x="1440" y="531" font-size="32" fill="#e8e6df" text-anchor="middle">匹配之和</text></g>
+<path id="sc-r2a" class="dr h" pathLength="1" d="M704 520 H900" stroke="#3ecf8e" stroke-width="3" fill="none"/>
+<path id="sc-r2b" class="dr h" pathLength="1" d="M1020 520 H1216" stroke="#3ecf8e" stroke-width="3" fill="none"/>
+<text id="sc-r2e" class="h" x="960" y="534" font-size="40" font-weight="700" fill="#3ecf8e" text-anchor="middle">=</text>
+<path id="sc-r2t" class="h" d="M1700 520 L1716 538 L1746 502" stroke="#3ecf8e" stroke-width="5" fill="none"/>
+<g id="sc-r3" class="h"><rect x="260" y="620" width="440" height="80" rx="12" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/>
+<text x="480" y="671" font-size="32" fill="#e8e6df" text-anchor="middle">报表汇总</text>
+<rect x="1220" y="620" width="440" height="80" rx="12" fill="#161a22" stroke="#4f8cff" stroke-width="2.5"/>
+<text x="1440" y="671" font-size="32" fill="#e8e6df" text-anchor="middle">明细汇总</text></g>
+<path id="sc-r3a" class="dr h" pathLength="1" d="M704 660 H900" stroke="#3ecf8e" stroke-width="3" fill="none"/>
+<path id="sc-r3b" class="dr h" pathLength="1" d="M1020 660 H1216" stroke="#3ecf8e" stroke-width="3" fill="none"/>
+<text id="sc-r3e" class="h" x="960" y="674" font-size="40" font-weight="700" fill="#3ecf8e" text-anchor="middle">=</text>
+<path id="sc-r3t" class="h" d="M1700 660 L1716 678 L1746 642" stroke="#3ecf8e" stroke-width="5" fill="none"/>
+<path id="sc-x3" class="h" d="M1704 642 L1740 678 M1740 642 L1704 678" stroke="#ff5d5d" stroke-width="5" fill="none"/>
+<g id="sc-btn" class="h"><rect id="sc-btnr" x="760" y="800" width="400" height="76" rx="14" fill="#4f8cff" fill-opacity="0.2" stroke="#4f8cff" stroke-width="2.5"/>
+  <text id="sc-btnt" x="960" y="850" font-size="32" fill="#e8e6df" text-anchor="middle">生成报表</text></g>
+<text id="sc-no" class="h" x="960" y="940" font-size="32" font-weight="700" fill="#ff5d5d" text-anchor="middle">不能出报表</text>
+
+      </g>
+
+
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const PULSE = (s, t, o = 0.45) => tl.to(s, { opacity: o, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const MV = (s, p, t, d = 0.8, e = "power2.inOut") => tl.to(s, { ...p, duration: d, ease: e }, t);
+      const COL = (s, p, t, d = 0.3) => tl.to(s, { ...p, duration: d }, t);
+      const POP = (s, t, ox, oy, d = 0.45) => tl.fromTo(s, { opacity: 0, scale: 0.6, svgOrigin: ox + " " + oy }, { opacity: 1, scale: 1, svgOrigin: ox + " " + oy, duration: d, ease: "back.out(1.7)" }, t);
+      const TXT = (sel, a, b, t) => { const el = document.querySelector(sel), o = { v: 0 }; tl.fromTo(o, { v: 0 }, { v: 1, duration: 0.02, immediateRender: false, onUpdate: () => { el.textContent = o.v >= 0.5 ? b : a; } }, t); };
+      const FLOW = (s, t0, t1, v = 40) => tl.fromTo(s, { strokeDashoffset: 0 }, { strokeDashoffset: -v * (t1 - t0), duration: t1 - t0, ease: "none", immediateRender: false }, t0);
+      const BOB = (s, t0, t1, dy = 6, p = 1.6) => { const n = Math.floor((t1 - t0) / p); if (n < 1) return; tl.to(s, { y: "+=" + dy, duration: p / 2, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut" }, t0); };
+      const TERM = (s, t) => IN(s, t, 0.4, { x: -30 }, { x: 0 });
+      const fmtK = v => Math.round(v).toLocaleString("en-US");
+
+
+      const HL = (s, k, t, d = 0.4) => MV(s, { attr: { y: 332 + 40 * k } }, t, d);
+      // L0 三张表 + 事件表
+      IN("#sc-c1", at(0, 0.02), 0.4, { y: -10 }, { y: 0 });
+      IN("#sc-c2", at(0, 0.08), 0.4, { y: -10 }, { y: 0 }); IN("#sc-f1", at(0, 0.1), 0.4);
+      IN("#sc-c3", at(0, 0.14), 0.4, { y: -10 }, { y: 0 }); IN("#sc-f2", at(0, 0.16), 0.4);
+      FLOW("#sc-f1, #sc-f2", at(0, 0.1), C.d - 0.5, 25);
+      COL("#sc-c1r", { fill: "#1a2540" }, at(0, 0.24));
+      IN("#sc-p1", at(0, 0.26), 0.6, { y: -16 }, { y: 0 });
+      IN("#sc-hl", at(0, 0.4), 0.3); HL("#sc-hl", 1, at(0, 0.4), 0.01);
+      HL("#sc-hl", 2, at(0, 0.48)); HL("#sc-hl", 3, at(0, 0.56)); HL("#sc-hl", 4, at(0, 0.64)); IN("#sc-n1", at(0, 0.64), 0.4);
+      HL("#sc-hl", 5, at(0, 0.72)); HL("#sc-hl", 6, at(0, 0.8)); HL("#sc-hl", 7, at(0, 0.87)); HL("#sc-hl", 8, at(0, 0.94));
+      // L1 source_ref + UNIQUE
+      HL("#sc-hl", 9, at(1, 0.03)); IN("#sc-n2", at(1, 0.1), 0.5);
+      HL("#sc-hl", 10, at(1, 0.45)); IN("#sc-n3", at(1, 0.5), 0.4);
+      IN("#sc-sh", at(1, 0.55), 0.4); IN("#sc-dup", at(1, 0.6), 0.3, { x: 120 }, { x: 0 });
+      tl.to("#sc-dup", { keyframes: [{ x: -66, duration: 0.5, ease: "power2.in" }, { x: 60, duration: 0.6, ease: "power2.out" }] }, at(1, 0.68));
+      PULSE("#sc-sh", at(1, 0.68) + 0.5, 0.5);
+      OUT("#sc-dup", at(1, 0.95), 0.3);
+      // L2 批次表
+      OUT("#sc-p1, #sc-hl, #sc-n1, #sc-n2, #sc-n3, #sc-sh", at(2, 0), 0.4);
+      COL("#sc-c1r", { fill: "#161a22" }, at(2, 0)); COL("#sc-c2r", { fill: "#1a2540" }, at(2, 0.04));
+      IN("#sc-p2", at(2, 0.08), 0.5, { y: -16 }, { y: 0 });
+      IN("#sc-hl", at(2, 0.2), 0.3); HL("#sc-hl", 2, at(2, 0.18), 0.01);
+      IN("#sc-lt", at(2, 0.3), 0.5);
+      HL("#sc-hl", 4, at(2, 0.45)); COUNT("#sc-rem", 2.0, 0.6, at(2, 0.5), 1.4, v => v.toFixed(1));
+      HL("#sc-hl", 5, at(2, 0.75)); PULSE("#sc-lt", at(2, 0.82), 0.6);
+      // L3 匹配表 + 版本
+      OUT("#sc-p2, #sc-hl, #sc-lt", at(3, 0), 0.4);
+      COL("#sc-c2r", { fill: "#161a22" }, at(3, 0)); COL("#sc-c3r", { fill: "#1a2540" }, at(3, 0.03));
+      IN("#sc-p3", at(3, 0.06), 0.5, { y: -16 }, { y: 0 });
+      IN("#sc-dn", at(3, 0.14), 0.4);
+      IN("#sc-L1", at(3, 0.2), 0.3); DRAW("#sc-m1", at(3, 0.2), 0.4); IN("#sc-m1", at(3, 0.2), 0.01);
+      IN("#sc-L2", at(3, 0.25), 0.3); DRAW("#sc-m2", at(3, 0.25), 0.4); IN("#sc-m2", at(3, 0.25), 0.01);
+      IN("#sc-L3", at(3, 0.3), 0.3); DRAW("#sc-m3", at(3, 0.3), 0.4); IN("#sc-m3", at(3, 0.3), 0.01);
+      IN("#sc-hl", at(3, 0.36), 0.3); HL("#sc-hl", 5, at(3, 0.34), 0.01); HL("#sc-hl", 6, at(3, 0.44));
+      IN("#sc-v1", at(3, 0.46), 0.4);
+      COL("#sc-v1r", { stroke: "#8a93a6" }, at(3, 0.66)); COL("#sc-v1t", { fill: "#8a93a6" }, at(3, 0.66));
+      IN("#sc-v2", at(3, 0.68), 0.4, { x: -40 }, { x: 0 }); IN("#sc-v1l", at(3, 0.74), 0.4);
+      PULSE("#sc-m1, #sc-m2, #sc-m3", at(3, 0.88), 0.4);
+      // L4 FIFO 核心循环
+      OUT("#sc-p3, #sc-hl, #sc-dn, #sc-L1, #sc-L2, #sc-L3, #sc-m1, #sc-m2, #sc-m3, #sc-v1, #sc-v2, #sc-v1l", at(4, 0), 0.4);
+      COL("#sc-c3r", { fill: "#161a22" }, at(4, 0));
+      IN("#sc-p4", at(4, 0.04), 0.5, { y: -16 }, { y: 0 });
+      IN("#sc-hl4", at(4, 0.12), 0.3);
+      IN("#sc-g1", at(4, 0.18), 0.4);
+      HL("#sc-hl4", 2, at(4, 0.28)); HL("#sc-hl4", 4, at(4, 0.36)); HL("#sc-hl4", 6, at(4, 0.46)); HL("#sc-hl4", 7, at(4, 0.54));
+      HL("#sc-hl4", 9, at(4, 0.64)); HL("#sc-hl4", 10, at(4, 0.72)); IN("#sc-g2", at(4, 0.74), 0.4);
+      PULSE("#sc-g2", at(4, 0.88), 0.5);
+      // L5 十进制
+      OUT("#sc-p4, #sc-hl4, #sc-g1, #sc-g2", at(5, 0), 0.4);
+      IN("#sc-fl", at(5, 0.06), 0.5); IN("#sc-de", at(5, 0.14), 0.5);
+      IN("#sc-flv", at(5, 0.3), 0.4); IN("#sc-dev", at(5, 0.4), 0.4);
+      IN("#sc-18", at(5, 0.6), 0.4);
+      PULSE("#sc-flv", at(5, 0.8), 0.4);
+      // L6 三条对账线
+      OUT("#sc-fl, #sc-de, #sc-flv, #sc-dev, #sc-18", at(6, 0), 0.4);
+      const ROW = (i, t) => { IN("#sc-r" + i, t, 0.4); IN("#sc-r" + i + "a, #sc-r" + i + "b", t + 0.3, 0.01); DRAW("#sc-r" + i + "a, #sc-r" + i + "b", t + 0.3, 0.5); IN("#sc-r" + i + "e", t + 0.6, 0.3); };
+      ROW(1, at(6, 0.04)); IN("#sc-r1t", at(6, 0.2), 0.3);
+      ROW(2, at(6, 0.28)); IN("#sc-r2t", at(6, 0.44), 0.3);
+      ROW(3, at(6, 0.52)); IN("#sc-btn", at(6, 0.6), 0.4);
+      COL("#sc-r3a, #sc-r3b", { stroke: "#ff5d5d" }, at(6, 0.74)); COL("#sc-r3e", { fill: "#ff5d5d" }, at(6, 0.74)); IN("#sc-x3", at(6, 0.74), 0.3);
+      COL("#sc-btnr", { stroke: "#8a93a6", fillOpacity: 0.05 }, at(6, 0.8)); COL("#sc-btnt", { fill: "#8a93a6" }, at(6, 0.8));
+      IN("#sc-no", at(6, 0.84), 0.4);
+      PULSE("#sc-x3", at(6, 0.92), 0.4);
+
+
+      tl.to("#sc-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["schema"] = tl;
+    })();
+  </script>
+</template>

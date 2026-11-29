@@ -1,0 +1,108 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 rules，id 前缀 ru- -->
+  <div id="root" data-composition-id="rules" data-duration="43.78" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ru-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+        <marker id="ru-arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker><marker id="ru-arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker><marker id="ru-arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker><marker id="ru-arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker><marker id="ru-arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker><marker id="ru-arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a8f99" /></marker><marker id="ru-arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker>
+      </defs>
+      <g id="ru-all">
+        <text id="ru-ti" class="h" x="100" y="150" font-size="48" fill="#e8e6df" font-weight="700">条件树与求值</text><rect id="ru-pn" class="h" x="100" y="220" width="980" height="322" rx="12" fill="#161a22" stroke="#58C4DD" stroke-width="2"/><rect id="ru-hl" class="h" x="108" y="243" width="964" height="40" rx="6" fill="#58C4DD" stroke="none" stroke-width="0" fill-opacity="0.18"/><g id="ru-cA" class="h"><text class="mono" x="128" y="272" font-size="28" fill="#e8e6df" xml:space="preserve">type Cond struct {</text><text class="mono" x="128" y="312" font-size="28" fill="#e8e6df" xml:space="preserve">    All     []Cond</text><text class="mono" x="128" y="352" font-size="28" fill="#e8e6df" xml:space="preserve">    Any     []Cond</text><text class="mono" x="128" y="392" font-size="28" fill="#e8e6df" xml:space="preserve">    Feature string</text><text class="mono" x="128" y="432" font-size="28" fill="#e8e6df" xml:space="preserve">    Op      string // eq / neq / gte / lte / in</text><text class="mono" x="128" y="472" font-size="28" fill="#e8e6df" xml:space="preserve">    Value   any</text><text class="mono" x="128" y="512" font-size="28" fill="#e8e6df" xml:space="preserve">}</text></g><g id="ru-cB" class="h"><text class="mono" x="128" y="272" font-size="28" fill="#e8e6df" xml:space="preserve">type Action int</text><text class="mono" x="128" y="312" font-size="28" fill="#e8e6df" xml:space="preserve"></text><text class="mono" x="128" y="352" font-size="28" fill="#e8e6df" xml:space="preserve">const (</text><text class="mono" x="128" y="392" font-size="28" fill="#e8e6df" xml:space="preserve">    Pass Action = iota</text><text class="mono" x="128" y="432" font-size="28" fill="#e8e6df" xml:space="preserve">    Review</text><text class="mono" x="128" y="472" font-size="28" fill="#e8e6df" xml:space="preserve">    Reject</text><text class="mono" x="128" y="512" font-size="28" fill="#e8e6df" xml:space="preserve">    Freeze</text><text class="mono" x="128" y="552" font-size="28" fill="#e8e6df" xml:space="preserve">)</text></g><g id="ru-cC" class="h"><text class="mono" x="114" y="272" font-size="28" fill="#e8e6df" xml:space="preserve">func Evaluate(rs []Rule, f Features) (Result, error) {</text><text class="mono" x="114" y="312" font-size="28" fill="#e8e6df" xml:space="preserve">  res := Result{Action: Pass}</text><text class="mono" x="114" y="352" font-size="28" fill="#e8e6df" xml:space="preserve">  for _, r := range rs {</text><text class="mono" x="114" y="392" font-size="28" fill="#e8e6df" xml:space="preserve">    ok, err := match(r.When, f)</text><text class="mono" x="114" y="432" font-size="28" fill="#e8e6df" xml:space="preserve">    if err != nil { return Result{}, err }</text><text class="mono" x="114" y="472" font-size="28" fill="#e8e6df" xml:space="preserve">    if !ok { continue }</text><text class="mono" x="114" y="512" font-size="28" fill="#e8e6df" xml:space="preserve">    res.Hits = append(res.Hits, Hit{r.ID, r.Action, r.Reason})</text><text class="mono" x="114" y="552" font-size="28" fill="#e8e6df" xml:space="preserve">    res.Steps = append(res.Steps, r.Steps...)</text><text class="mono" x="114" y="592" font-size="28" fill="#e8e6df" xml:space="preserve">    if r.Action &gt; res.Action { res.Action = r.Action }</text><text class="mono" x="114" y="632" font-size="28" fill="#e8e6df" xml:space="preserve">  }</text><text class="mono" x="114" y="672" font-size="28" fill="#e8e6df" xml:space="preserve">  return res, nil</text><text class="mono" x="114" y="712" font-size="28" fill="#e8e6df" xml:space="preserve">}</text></g><rect id="ru-gold" class="h" x="100" y="561" width="1066" height="44" rx="8" fill="none" stroke="#F0B90B" stroke-width="3"/><text id="ru-win" class="h" x="100" y="790" font-size="34" fill="#F0B90B" font-weight="700">最严格者胜</text><g id="ru-cD" class="h"><text class="mono" x="128" y="272" font-size="28" fill="#e8e6df" xml:space="preserve">func match(c Cond, f Features) (bool, error) {</text><text class="mono" x="128" y="312" font-size="28" fill="#e8e6df" xml:space="preserve">    switch {</text><text class="mono" x="128" y="352" font-size="28" fill="#e8e6df" xml:space="preserve">    case len(c.All) &gt; 0: /* ... */</text><text class="mono" x="128" y="392" font-size="28" fill="#e8e6df" xml:space="preserve">    case len(c.Any) &gt; 0: /* ... */</text><text class="mono" x="128" y="432" font-size="28" fill="#e8e6df" xml:space="preserve">    }</text><text class="mono" x="128" y="472" font-size="28" fill="#e8e6df" xml:space="preserve">    v, present := f[c.Feature]</text><text class="mono" x="128" y="512" font-size="28" fill="#e8e6df" xml:space="preserve">    if !present {</text><text class="mono" x="128" y="552" font-size="28" fill="#e8e6df" xml:space="preserve">        return false, nil</text><text class="mono" x="128" y="592" font-size="28" fill="#e8e6df" xml:space="preserve">    }</text><text class="mono" x="128" y="632" font-size="28" fill="#e8e6df" xml:space="preserve">    switch c.Op { /* eq · neq · gte · lte · in */ }</text><text x="128" y="672" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan class="mono">    return false, fmt.Errorf("</tspan><tspan>未知操作符</tspan><tspan class="mono"> %s", c.Op)</tspan></text><text class="mono" x="128" y="712" font-size="28" fill="#e8e6df" xml:space="preserve">}</text></g><g id="ru-tree" class="h"><path d="M1190 316 V380 H1230 M1190 380 V680 H1230 M1260 416 V480 H1310 M1260 480 V580 H1310" stroke="#8a8f99" stroke-width="3" fill="none"/><rect x="1160" y="262" width="84" height="54" rx="27" fill="#161a22" stroke="#B48EF0" stroke-width="2.5"/><text class="mono" x="1177" y="299" font-size="28" fill="#B48EF0">any</text><rect x="1230" y="362" width="84" height="54" rx="27" fill="#161a22" stroke="#B48EF0" stroke-width="2.5"/><text class="mono" x="1247" y="399" font-size="28" fill="#B48EF0">all</text><rect x="1310" y="462" width="269" height="54" rx="27" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="1327" y="499" font-size="28" fill="#e8e6df">kyt.score ≥ 90</text><rect x="1230" y="662" width="420" height="54" rx="27" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="1247" y="699" font-size="28" fill="#e8e6df">addr.on_ofac_sdn = true</text></g><g id="ru-n3" class="h"><rect x="1310" y="562" width="487" height="54" rx="27" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text class="mono" x="1327" y="599" font-size="28" fill="#e8e6df">kyt.direct_high_risk = true</text></g><rect id="ru-miss" class="h" x="1310" y="562" width="487" height="54" rx="27" fill="#0f1117" stroke="#8a8f99" stroke-width="2.5" stroke-dasharray="10 8"/><text id="ru-missT" class="h mono" x="1327" y="599" font-size="28" fill="#8a8f99">kyt.direct_high_risk = ?</text><text id="ru-mt" class="h" x="1230" y="790" font-size="30" fill="#8a8f99">特征缺失 → 不满足</text><text id="ru-et" class="h" x="1230" y="850" font-size="30" fill="#FC6255">未知操作符 → 报错</text><g transform="translate(24 0)"><g id="ru-st0" class="h"><rect x="1160" y="810" width="150" height="110" rx="10" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text class="mono" x="1235" y="854" font-size="28" fill="#83C167" text-anchor="middle">PASS</text><text class="mono" x="1235" y="902" font-size="36" fill="#e8e6df" text-anchor="middle">0</text></g></g><g transform="translate(24 0)"><g id="ru-st1" class="h"><rect x="1325" y="720" width="150" height="200" rx="10" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/><text class="mono" x="1400" y="764" font-size="28" fill="#FF9F43" text-anchor="middle">REVIEW</text><text class="mono" x="1400" y="812" font-size="36" fill="#e8e6df" text-anchor="middle">1</text></g></g><g transform="translate(24 0)"><g id="ru-st2" class="h"><rect x="1490" y="630" width="150" height="290" rx="10" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text class="mono" x="1565" y="674" font-size="28" fill="#FC6255" text-anchor="middle">REJECT</text><text class="mono" x="1565" y="722" font-size="36" fill="#e8e6df" text-anchor="middle">2</text></g></g><g transform="translate(24 0)"><g id="ru-st3" class="h"><rect x="1655" y="540" width="150" height="380" rx="10" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text class="mono" x="1730" y="584" font-size="28" fill="#FC6255" text-anchor="middle">FREEZE</text><text class="mono" x="1730" y="632" font-size="36" fill="#e8e6df" text-anchor="middle">3</text></g></g><g transform="translate(24 0)"><g id="ru-ptr" class="h"><path d="M1220 782 L1250 782 L1235 802 Z" fill="#e8e6df"/></g></g><g transform="translate(24 0)"><g id="ru-rc0" class="h"><rect x="1160" y="250" width="660" height="100" rx="14" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/><text class="mono" x="1190" y="312" font-size="28" fill="#e8e6df">KYT_HIGH_INDIRECT</text><rect x="1640" y="276" width="150" height="48" rx="24" fill="#161a22" stroke="#FF9F43" stroke-width="2.5"/><text class="mono" x="1715.0" y="310.08" font-size="28" fill="#FF9F43" text-anchor="middle">REVIEW</text></g></g><g transform="translate(24 0)"><g id="ru-rc1" class="h"><rect x="1160" y="250" width="660" height="100" rx="14" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text class="mono" x="1190" y="312" font-size="28" fill="#e8e6df">SANCTIONS_DIRECT</text><rect x="1640" y="276" width="150" height="48" rx="24" fill="#161a22" stroke="#FC6255" stroke-width="2.5"/><text class="mono" x="1715.0" y="310.08" font-size="28" fill="#FC6255" text-anchor="middle">FREEZE</text></g></g><g transform="translate(24 0)"><g id="ru-rc2" class="h"><rect x="1160" y="250" width="660" height="100" rx="14" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text class="mono" x="1190" y="312" font-size="28" fill="#e8e6df">TR_REQUIRED_VASP</text><rect x="1640" y="276" width="150" height="48" rx="24" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text class="mono" x="1715.0" y="310.08" font-size="28" fill="#83C167" text-anchor="middle">PASS</text></g></g><g transform="translate(24 0)"><text id="ru-same" class="h" x="1490" y="420" font-size="28" fill="#83C167" text-anchor="middle">命中 PASS：指针不动</text></g><g id="ru-tip" class="h"><rect x="1160" y="300" width="320" height="220" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2.5"/><text class="mono" x="1190" y="360" font-size="30" fill="#8a8f99">float64</text><text x="1190" y="412" font-size="28" fill="#e8e6df">只判断是否</text><text x="1190" y="456" font-size="28" fill="#e8e6df">超过阈值</text><rect x="1500" y="300" width="320" height="220" rx="14" fill="#161a22" stroke="#83C167" stroke-width="2.5"/><text x="1530" y="360" font-size="30" fill="#83C167" font-weight="700">入账扣款</text><text x="1530" y="412" font-size="28" fill="#e8e6df">十进制</text><text x="1530" y="456" font-size="28" fill="#e8e6df">或整数美分</text></g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+
+      const TO = (s, t, v, d = 0.4) => tl.to(s, { duration: d, ease: "power2.inOut", ...v }, t);
+      const PULSE = (s, t, o, k = 1.06) => tl.fromTo(s, { scale: 1, svgOrigin: o }, { scale: k, svgOrigin: o, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+      const HL = (s, t, y, h = 40, d = 0.3) => TO(s, t, { attr: { y: y, height: h } }, d);
+      const FOC = []; const F = (t, s) => FOC.push([t, s]);
+      // 补动作：任何 2.2 s 以上没有新动作的空档，让当前焦点元素做一次轻微的亮度呼吸
+      const KEEP = () => {
+        const ev = tl.getChildren(false, true, false).map(c => [c.startTime(), c.endTime()]).sort((a, b) => a[0] - b[0]);
+        let cur = 0.5; const gaps = []; const end = C.d - 0.6;
+        for (const [s, e] of ev) { if (s > end) break; if (s - cur > 2.2) gaps.push([cur, s]); cur = Math.max(cur, e); }
+        if (end - cur > 2.2) gaps.push([cur, end]);
+        FOC.sort((a, b) => a[0] - b[0]);
+        for (const [a, b] of gaps) {
+          let t = a + 0.45;
+          while (t + 1.1 <= b) {
+            const f = FOC.filter(x => x[0] <= t).pop();
+            if (f && f[1]) tl.fromTo(f[1], { filter: "brightness(1)" }, { filter: "brightness(1.6)", duration: 0.55, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, t);
+            t += 1.15;
+          }
+        }
+      };
+
+const HY = i => 243 + 40 * i;
+IN("#ru-ti", at(0, 0), 0.5);
+IN("#ru-pn", at(0, 0.04), 0.4); IN("#ru-cA", at(0, 0.08), 0.5); F(at(0, 0.1), "#ru-cA");
+IN("#ru-tree, #ru-n3", at(0, 0.14), 0.6); F(at(0, 0.2), "#ru-tree");
+tl.set("#ru-hl", { attr: { y: HY(3), height: 120 } }, at(0, 0.3)); IN("#ru-hl", at(0, 0.32), 0.3);
+PULSE("#ru-tree", at(0, 0.5), "1490 600", 1.03);
+HL("#ru-hl", at(0, 0.62), HY(1), 80);
+// L1
+OUT("#ru-cA, #ru-tree, #ru-n3, #ru-hl", at(1, 0), 0.4); TO("#ru-pn", at(1, 0.02), { attr: { height: 362 } }, 0.4);
+IN("#ru-cB", at(1, 0.05), 0.5); F(at(1, 0.08), "#ru-cB");
+tl.set("#ru-hl", { attr: { y: HY(3), height: 40 } }, at(1, 0.16)); IN("#ru-hl", at(1, 0.18), 0.3); F(at(1, 0.2), "#ru-hl");
+IN("#ru-st0", at(1, 0.2), 0.4, { y: 20 }, { y: 0 }); IN("#ru-ptr", at(1, 0.24), 0.3);
+HL("#ru-hl", at(1, 0.34), HY(4)); IN("#ru-st1", at(1, 0.34), 0.4, { y: 20 }, { y: 0 });
+HL("#ru-hl", at(1, 0.48), HY(5)); IN("#ru-st2", at(1, 0.48), 0.4, { y: 20 }, { y: 0 });
+HL("#ru-hl", at(1, 0.62), HY(6)); IN("#ru-st3", at(1, 0.62), 0.4, { y: 20 }, { y: 0 });
+HL("#ru-hl", at(1, 0.78), HY(3), 160);
+// L2
+OUT("#ru-cB", at(2, 0), 0.4); TO("#ru-pn", at(2, 0.02), { attr: { height: 522, x: 96, width: 1074 } }, 0.4); TO("#ru-hl", at(2, 0.02), { attr: { x: 100, width: 1062 } }, 0.3);
+IN("#ru-cC", at(2, 0.04), 0.5); HL("#ru-hl", at(2, 0.06), HY(1));
+HL("#ru-hl", at(2, 0.13), HY(2)); HL("#ru-hl", at(2, 0.2), HY(3), 120);
+IN("#ru-rc0", at(2, 0.28), 0.4, { x: 60 }, { x: 0 }); HL("#ru-hl", at(2, 0.3), HY(6), 80);
+TO("#ru-ptr", at(2, 0.4), { x: 165, y: -90 }, 0.5);
+TO("#ru-rc0", at(2, 0.48), { x: -60, opacity: 0 }, 0.4);
+IN("#ru-rc1", at(2, 0.53), 0.4, { x: 60 }, { x: 0 }); HL("#ru-hl", at(2, 0.55), HY(8));
+TO("#ru-ptr", at(2, 0.62), { x: 495, y: -270 }, 0.5);
+TO("#ru-rc1", at(2, 0.7), { x: -60, opacity: 0 }, 0.4);
+IN("#ru-rc2", at(2, 0.74), 0.4, { x: 60 }, { x: 0 }); IN("#ru-same", at(2, 0.78), 0.4); PULSE("#ru-ptr", at(2, 0.8), "1730 512", 1.25);
+IN("#ru-gold", at(2, 0.86), 0.4); IN("#ru-win", at(2, 0.88), 0.4); F(at(2, 0.9), "#ru-gold");
+// L3
+OUT("#ru-cC, #ru-gold, #ru-win, #ru-rc2, #ru-same, #ru-ptr, #ru-st0, #ru-st1, #ru-st2, #ru-st3", at(3, 0), 0.4);
+TO("#ru-pn", at(3, 0.02), { attr: { x: 100, width: 980 } }, 0.4); TO("#ru-hl", at(3, 0.02), { attr: { x: 108, width: 964 } }, 0.3); IN("#ru-cD", at(3, 0.05), 0.5); HL("#ru-hl", at(3, 0.06), HY(2), 80); IN("#ru-tree, #ru-n3", at(3, 0.08), 0.5); F(at(3, 0.12), "#ru-tree");
+PULSE("#ru-tree", at(3, 0.22), "1490 500", 1.03);
+HL("#ru-hl", at(3, 0.42), HY(5), 160);
+OUT("#ru-n3", at(3, 0.46), 0.3); IN("#ru-miss", at(3, 0.46) + 0.32, 0.4); IN("#ru-missT", at(3, 0.46) + 0.34, 0.4); IN("#ru-mt", at(3, 0.56), 0.4); F(at(3, 0.58), "#ru-miss");
+HL("#ru-hl", at(3, 0.76), HY(10)); IN("#ru-et", at(3, 0.8), 0.4); F(at(3, 0.82), "#ru-et");
+// L4
+OUT("#ru-tree, #ru-n3, #ru-miss, #ru-missT, #ru-mt, #ru-et", at(4, 0), 0.4);
+HL("#ru-hl", at(4, 0.04), HY(9));
+IN("#ru-tip", at(4, 0.1), 0.6); F(at(4, 0.14), "#ru-tip");
+PULSE("#ru-tip", at(4, 0.55), "1660 410", 1.03);
+
+      KEEP();
+
+      tl.to("#ru-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["rules"] = tl;
+    })();
+  </script>
+</template>

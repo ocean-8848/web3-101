@@ -82,10 +82,11 @@ ${tbl(['层面', '机构 / 法律', '管什么', '对产品的含义'], [
 ])}
 <p>2025–2026 年的几个关键变化（截至 2026 年公开资料）：</p>
 ${steps([
-  '<strong>GENIUS 法案</strong>：2025 年 7 月 18 日签署，建立支付型稳定币的联邦框架。' + cite('白宫：GENIUS 法案签署说明', 'https://www.whitehouse.gov/fact-sheets/2025/07/fact-sheet-president-donald-j-trump-signs-genius-act-into-law/') + '法案在“签署后 18 个月（2027 年 1 月 18 日）”与“主要监管机构发布最终实施规则后 120 天”中较早的日期生效。' + cite('Morgan Lewis：GENIUS Act 解读', 'https://www.morganlewis.com/pubs/2025/07/genius-act-passes-in-us-congress-a-breakdown-of-the-landmark-stablecoin-law') + 'OCC 于 2026 年 3 月发布实施规则提案。' + cite('OCC：GENIUS 法案实施规则提案（新闻稿）', 'https://occ.gov/news-issuances/news-releases/2026/nr-occ-2026-9.html'),
-  '<strong>SEC 质押声明</strong>：2025 年 5 月，SEC 公司金融部工作人员声明，特定的协议质押（自己质押、自托管委托、部分托管质押）不构成证券发行；流动性质押、再质押不在声明范围内。工作人员声明不具法律约束力。' + cite('DLA Piper：SEC staff concludes protocol staking activities…', 'https://www.dlapiper.com/en/insights/publications/2025/06/sec-staff-concludes-protocol-staking-activities'),
+  '<strong>GENIUS 法案</strong>：2025 年 7 月 18 日签署，建立支付型稳定币的联邦框架。' + cite('白宫：GENIUS 法案签署说明', 'https://www.whitehouse.gov/fact-sheets/2025/07/fact-sheet-president-donald-j-trump-signs-genius-act-into-law/') + '法案在“签署后 18 个月（2027 年 1 月 18 日）”与“主要监管机构发布最终实施规则后 120 天”中较早的日期生效。' + cite('Morgan Lewis：GENIUS Act 解读', 'https://www.morganlewis.com/pubs/2025/07/genius-act-passes-in-us-congress-a-breakdown-of-the-landmark-stablecoin-law') + 'OCC 于 2026 年 2 月 25 日公布实施规则提案' + cite('OCC：GENIUS 法案实施规则提案（新闻稿 2026-9）', 'https://occ.gov/news-issuances/news-releases/2026/nr-occ-2026-9.html') + '，2026 年 10 月 21 日发布最终规则，与法案同于 2027 年 1 月 18 日生效（“18 个月”与“最终规则后 120 天，即 2027-02-18”取较早者，仍是 2027-01-18）。' + cite('OCC：GENIUS 法案最终规则（新闻稿 2026-92）', 'https://occ.gov/news-issuances/news-releases/2026/nr-occ-2026-92.html') + '反洗钱与制裁部分不在 OCC 规则内，由 FinCEN 与 OFAC 另行制定（2026 年 4 月提案，4 月 10 日刊登联邦公报），以官方为准。' + cite('Federal Register：FinCEN / OFAC 稳定币发行人 AML 与制裁合规提案（2026-04-10）', 'https://www.govinfo.gov/content/pkg/FR-2026-04-10/html/2026-06963.htm'),
+  '<strong>SEC 质押声明</strong>：2025 年 5 月，SEC 公司金融部工作人员声明，特定的协议质押（自己质押、自托管委托、部分托管质押）不构成证券发行；流动性质押、再质押不在这份声明范围内。工作人员声明不具法律约束力。' + cite('DLA Piper：SEC staff concludes protocol staking activities…', 'https://www.dlapiper.com/en/insights/publications/2025/06/sec-staff-concludes-protocol-staking-activities'),
+  '<strong>SEC 流动性质押声明</strong>：2025 年 8 月 5 日，SEC 公司金融部另发工作人员声明：按其描述的特定流动性质押活动（含发行质押凭证代币）不涉及证券的发行与销售。同样不具法律约束力。' + cite('SEC：公司金融部关于特定流动性质押活动的工作人员声明（2025-08-05）', 'https://www.sec.gov/newsroom/press-releases/2025-104-securities-exchange-commission-division-corporation-finance-issues-staff-statement-certain-liquid'),
   '<strong>SEC / CFTC 联合声明</strong>：2025 年 9 月 2 日，两机构工作人员表示，已注册的交易所（SEC 的全国性证券交易所、CFTC 的指定合约市场等）并不被禁止撮合特定现货加密资产产品。' + cite('SEC：SEC-CFTC 工作人员联合声明', 'https://www.sec.gov/newsroom/press-releases/2025-110-sec-cftc-staff-issue-joint-statement-trading-certain-spot-crypto-asset-products'),
-  '<strong>SEC 解释性发布</strong>：2026 年 3 月，SEC 发布关于加密资产分类的解释，分为数字商品、数字收藏品、数字工具、稳定币和数字证券五类，CFTC 表示将保持一致。' + cite('Orrick：SEC Issues Interpretive Guidance on Crypto Asset Classification', 'https://www.orrick.com/en/Insights/2026/04/SEC-Issues-Interpretive-Guidance-on-Crypto-Asset-Classification'),
+  '<strong>SEC 解释性发布</strong>：2026 年 3 月 17 日，SEC（CFTC 共同参与）发布关于加密资产分类的解释性发布（Release No. 33-11412），分为数字商品、数字收藏品、数字工具、稳定币和数字证券五类，CFTC 表示将按与之一致的方式执行《商品交易法》。发布还写入了协议质押（含流动性质押）、协议挖矿、特定空投和可赎回的包装代币：符合其描述的一般不涉及证券发行；再质押未明确覆盖。解释性发布和工作人员声明都不是法律，可被修改，以 SEC 原文为准。' + cite('SEC：Release No. 33-11412（2026-03-17）', 'https://www.sec.gov/files/rules/interp/2026/33-11412.pdf') + cite('Orrick：SEC Issues Interpretive Guidance on Crypto Asset Classification', 'https://www.orrick.com/en/Insights/2026/04/SEC-Issues-Interpretive-Guidance-on-Crypto-Asset-Classification'),
   '<strong>市场结构法案（CLARITY）</strong>：众议院 2025 年 7 月通过；参议院 2026 年 9 月 15 日程序性投票未达 60 票，截至 2026 年 10 月处于搁置状态。' + cite('Orrick：The CLARITY Act Stalls in the Senate', 'https://www.orrick.com/Insights/2026/10/The-CLARITY-Act-Stalls-in-the-Senate-Whats-Next-for-Digital-Asset-Regulation')
 ])}
 ${call('info', '<p>工作人员声明（staff statement）、解释性发布、法律三者效力不同。前两者可能被后来的委员会修改，也可能被法院推翻。产品设计时，把依赖这类文件的功能做成<strong>可快速关闭</strong>的开关。</p>')}
@@ -112,7 +113,7 @@ flowchart LR
   C1 -->|"否"| WP["要有合规白皮书"] --> OK
 `, [
   ['flow', '授权在一个成员国完成，ESMA 登记册公开可查；护照让同一张授权覆盖整个欧盟。'],
-  ['key', '稳定币是上币决策里最容易出错的一类：锚定单一法币的币按 EMT 管，发行方必须是持牌信贷机构或电子货币机构。'],
+  ['key', '稳定币是上币决策里最容易出错的一类：锚定单一法币的币按 EMT 管，发行方必须是持牌信贷机构或电子货币机构。ESMA 2026-10-08 意见：已获授权的 CASP 应停止为不合规（未获授权）的稳定币向欧盟客户提供服务，存量敞口最迟在发布后三个月内（约 2027-01-08）整改，期间只保留有序退出所需的服务（如卖出、兑换、提取转出），以 ESMA 原文为准。'],
   ['fail', '过渡期结束后还在服务欧盟客户的未授权平台，要按退出计划处理存量客户，不能“先跑着再说”。'],
   ['limit', 'MiCA 不覆盖已经属于金融工具的代币（那归 MiFID II），也不直接覆盖完全去中心化、没有中介的服务。边界要逐案判断。']
 ])}
@@ -142,13 +143,13 @@ ${tbl(['事项', '内容（截至 2026 年公开资料）'], [
 ${tbl(['维度', '美国', '欧盟', '香港', '新加坡'], [
   ['主要监管机构', 'FinCEN、SEC、CFTC、各州、OCC 等', 'ESMA、EBA、成员国主管机构', 'SFC（平台）、HKMA（稳定币）', 'MAS'],
   ['交易 / 托管牌照', 'MSB 注册 + 州 MTL（纽约 BitLicense）；证券类另需 SEC 体系', 'CASP 授权，可护照', 'VATP 牌照', 'DPT 服务牌照（MPI）；境外业务另受 DTSP 规则'],
-  ['稳定币', 'GENIUS 法案，实施规则制定中', 'EMT / ART，2024-06-30 起', '《稳定币条例》，2025-08-01 起', 'SCS 框架，立法修订征询中'],
-  ['质押', 'SEC 工作人员声明覆盖部分协议质押', '视服务性质（托管、收益产品）判断', '持牌平台经事先批准可提供', '以 MAS 对具体服务的要求为准'],
-  ['关键时间点', 'GENIUS 最晚 2027-01-18 生效；市场结构法案搁置', 'CASP 过渡期 2026-07-01 结束', '首批稳定币牌照 2026-04', 'DTSP 2025-06-30 生效']
+  ['稳定币', 'GENIUS 法案；OCC 最终规则 2026-10-21 发布，FinCEN / OFAC 反洗钱与制裁规则另行制定', 'EMT / ART，2024-06-30 起；ESMA 2026-10-08 意见：CASP 应停止为未获授权的稳定币服务欧盟客户，存量敞口最迟约 2027-01-08 前整改（以 ESMA 原文为准）' + cite('ESMA：Supervisory expectations on services related to unauthorised stablecoins（2026-10-08）', 'https://www.esma.europa.eu/press-news/esma-news/esma-sets-out-supervisory-expectations-services-related-unauthorised'), '《稳定币条例》，2025-08-01 起', 'SCS 框架，立法修订征询中'],
+  ['质押', '工作人员声明（2025-05 协议质押、2025-08 流动性质押）+ 2026-03 解释性发布，只覆盖符合描述的情形（均非法律）', '视服务性质（托管、收益产品）判断', '持牌平台经事先批准可提供', '以 MAS 对具体服务的要求为准'],
+  ['关键时间点', 'GENIUS 按现安排 2027-01-18 生效（OCC 最终规则同日生效）；市场结构法案搁置', 'CASP 过渡期 2026-07-01 结束', '首批稳定币牌照 2026-04', 'DTSP 2025-06-30 生效']
 ])}
 ${compare('同一个产品问题，在不同法域的“问法”', [
   { name: '能不能上架代币 X', tag: '上币', kind: 'key', points: ['美国：X 是否证券？平台是否有对应注册？', '欧盟：X 是 EMT / ART 吗？发行方授权了吗？有白皮书吗？', '香港：是否通过 SFC 要求的上币审查？面向零售吗？', '工程：每个代币带“允许法域”列表'] },
-  { name: '能不能提供质押', tag: '收益', kind: 'warn', points: ['是自托管协议质押，还是平台代客操作？', '流动性质押、再质押是否被排除在声明之外？', '香港需事先批准', '工程：质押功能按法域独立开关'] },
+  { name: '能不能提供质押', tag: '收益', kind: 'warn', points: ['是自托管协议质押，还是平台代客操作？', '是否符合 SEC 声明与 2026-03 解释性发布描述的情形？再质押未明确覆盖', '香港需事先批准', '工程：质押功能按法域独立开关'] },
   { name: '能不能服务 Y 地用户', tag: '地域', kind: 'risk', points: ['Y 地是否要求本地牌照？', '是否主动营销到 Y 地？', 'Y 地是否受制裁？', '工程：按 KYC 居住地 + IP + 设备综合判断'] }
 ], [
   ['key', '三个问题最后都落到同一个工程模型：<strong>（用户法域 × 产品 × 资产）→ 允许 / 禁止 / 需额外步骤</strong>。'],
@@ -175,12 +176,12 @@ ${mistakes([
   ['拿到一个国家的牌照，就能服务全球用户。', '牌照只在发牌法域有效。欧盟护照也只覆盖欧盟成员国。'],
   ['美国有一部统一的加密法。', '截至 2026 年公开资料，美国由 FinCEN、州牌照、SEC、CFTC 和 GENIUS 法案多块拼成；市场结构法案在参议院搁置。'],
   ['MiCA 过渡期还没结束，可以先服务欧盟客户。', 'ESMA 声明过渡期最晚于 2026 年 7 月 1 日结束，之后未授权提供服务违反欧盟法律。'],
-  ['SEC 工作人员说质押不是证券，所以所有质押产品都没问题。', '声明只覆盖特定协议质押，排除了流动性质押和再质押，且不具法律约束力。'],
+  ['SEC 工作人员说质押不是证券，所以所有质押产品都没问题。', '工作人员声明和 2026-03 解释性发布只覆盖符合描述的质押（含特定流动性质押），再质押未明确覆盖；它们都不是法律，可被修改，以 SEC 原文为准。'],
   ['地域限制看 IP 就够了。', '监管更看重 KYC 居住地、营销对象和实际服务事实，IP 只是辅助信号。']
 ])}
 ${recap([
   '读任何法域都问四个问题：法律、监管机构、牌照、产品规则。',
-  '美国是联邦 + 州的双层结构：FinCEN MSB、州 MTL / BitLicense、SEC 与 CFTC 分工；GENIUS 法案最晚 2027-01-18 生效。',
+  '美国是联邦 + 州的双层结构：FinCEN MSB、州 MTL / BitLicense、SEC 与 CFTC 分工；GENIUS 法案按现安排 2027-01-18 生效（OCC 已于 2026-10-21 发布最终规则）。',
   '欧盟 MiCA：EMT / ART 2024-06-30 起，CASP 2024-12-30 起，过渡期 2026-07-01 结束；授权可护照。',
   '香港：SFC 管 VATP（含质押事先批准），HKMA 管稳定币发行（2025-08-01 生效）；新加坡：MAS 管 DPT、DTSP（2025-06-30）和 SCS 框架。',
   '产品层面统一建模为（用户法域 × 产品 × 资产）→ 允许 / 禁止 / 需额外步骤，由合规引擎执行。'
@@ -307,10 +308,10 @@ ${tbl(['日期', '行为', '数量', '单价', '金额'], [
 ])}
 ${steps([
   '<strong>FIFO：</strong>先匹配批次 A 的 2 个（成本 4,000），再匹配批次 B 的 0.5 个（成本 1,500）。成本合计 5,500，已实现收益 = 8,000 − 5,500 = <strong>2,500</strong>。剩余：B 0.5 个 + C 0.1 个。',
-  '<strong>指定批次（先指定 B 和 C，再用 A 补足）：</strong>B 1 个（3,000）+ C 0.1 个（250）+ A 1.4 个（2,800），成本合计 6,050，已实现收益 = 8,000 − 6,050 = <strong>1,950</strong>。剩余：A 0.6 个。',
+  '<strong>指定批次（先指定 B 和 C，再用 A 补足）：</strong>B 1 个（3,000）+ C 0.1 个（250）+ A 1.4 个（2,800），成本合计 6,050，已实现收益 = 8,000 − 6,050 = <strong>1,950</strong>。剩余：A 0.6 个。这个匹配顺序恰好就是后进先出（LIFO：先 C、再 B、再 A），LIFO 的结果同样是成本 6,050、收益 1,950；LIFO 能不能用由法域规则决定（例如英国强制适用同日、30 天和 s104 池化规则）。',
   '<strong>平均成本：</strong>总成本 4,000 + 3,000 + 250 = 7,250，总数量 3.1，平均成本 ≈ 2,338.71。卖出 2.5 个的成本 ≈ 5,846.77，已实现收益 ≈ <strong>2,153.23</strong>。',
   '另外：5 月 1 日的质押奖励在收到时已计入收入 250。这 250 同时成为批次 C 的成本，所以卖出时不会重复计税。',
-  '检查：三种方法下，“匹配成本 + 剩余批次成本”都等于总成本 7,250（FIFO：5,500 + 1,750；指定批次：6,050 + 1,200；平均：5,846.77 + 1,403.23）。所以方法只改变收益落在哪一年，全部卖完后的总收益相同。'
+  '检查：三种方法下，“匹配成本 + 剩余批次成本”都等于总成本 7,250（FIFO：5,500 + 1,750；指定批次：6,050 + 1,200；平均：5,846.77 + 1,403.23）。所以全部卖完后的总收益相同，方法改变的是收益落在哪一年；在区分持有期的法域（例如美国的短期 / 长期），还可能改变收益的分类和适用税率。'
 ])}
 ${exq([['如果把 5 月 1 日的质押奖励错误地记成成本为 0 的批次，会发生什么？', '<p>收到奖励时已经按 250 计入收入；如果批次成本记为 0，以后卖出这 0.1 个时，会再把 250 算作收益，相当于同一笔钱缴两次税。成本基础账本必须让“收入金额 = 新批次成本”。</p>']])}
 
@@ -319,16 +320,16 @@ ${layers('从平台到税务机关的信息流', [
   { name: '平台账本与链上数据', sub: '交易、充提、奖励、价格', chips: ['用户 ID', '税务居民身份', '成交明细', '成本基础'] },
   { name: '平台申报', sub: '按法域生成报表', chips: ['美国 1099-DA', '欧盟 DAC8', 'CARF 参与法域'], kind: 'key' },
   { name: '税务机关', sub: '接收、比对', chips: ['IRS', '成员国税务机关', '其他 CARF 法域'] },
-  { name: '跨境交换', sub: '机关之间自动交换', chips: ['DAC8：首个年度 2026，交换不晚于 2027-09-30', 'CARF：多数承诺法域 2027 起交换'], kind: 'risk' }
+  { name: '跨境交换', sub: '机关之间自动交换', chips: ['DAC8：首个年度 2026，交换不晚于 2027-09-30', 'CARF：分 2027 / 2028 / 2029 三批交换'], kind: 'risk' }
 ], [
   ['flow', '平台按用户的税务居民身份决定报给哪个机关；机关之间再按 CARF / DAC8 自动交换。'],
   ['key', '税务居民身份的自我声明（self-certification）是 KYC 流程的一部分，开户时就要采集。'],
   ['risk', '报表数据和用户自己申报的数据不一致，用户会收到税务机关的问询。平台的成本基础错误会直接变成用户的麻烦。']
 ], ['生成', '提交', '交换'])}
 ${tbl(['制度', '要点（截至 2026 年公开资料）'], [
-  ['美国 Form 1099-DA', '托管型经纪商自 2025 年 1 月 1 日起的交易报告总收入（gross proceeds），自 2026 年 1 月 1 日起的部分交易还要报告成本基础。' + cite('IRS：经纪商数字资产报告最终规则', 'https://www.irs.gov/newsroom/final-regulations-and-related-IRS-guidance-for-reporting-by-brokers-on-sales-and-exchanges-of-digital-assets') + '“覆盖证券”（covered security）指 2025 年之后在托管账户中取得并一直持有的资产，其成本基础必须报告；合格稳定币年度总收入不超过 10,000 美元、特定 NFT 不超过 600 美元可适用最低限额规则。' + cite('IRS：Instructions for Form 1099-DA', 'https://www.irs.gov/instructions/i1099da')],
+  ['美国 Form 1099-DA', '托管型经纪商自 2025 年 1 月 1 日起的交易报告总收入（gross proceeds），自 2026 年 1 月 1 日起的部分交易还要报告成本基础。' + cite('IRS：经纪商数字资产报告最终规则', 'https://www.irs.gov/newsroom/final-regulations-and-related-IRS-guidance-for-reporting-by-brokers-on-sales-and-exchanges-of-digital-assets') + '“覆盖证券”（covered security）指 2025 年之后（即 2026 年 1 月 1 日及以后）以现金、其他数字资产等方式在托管账户中取得、并一直在该账户持有到处置的资产，其成本基础必须报告；从外部转入的、2026 年前取得的属于非覆盖证券；合格稳定币年度总收入不超过 10,000 美元、特定 NFT 不超过 600 美元可适用最低限额规则，数字资产支付处理（PDAP）销售也有年度 600 美元的最低限额。另有过渡安排：Notice 2024-57 暂不要求报告包装、流动性提供、质押、借贷等部分交易，Notice 2025-33 对备用预扣给出过渡性减免（以 IRS 原文为准）。' + cite('IRS：Instructions for Form 1099-DA', 'https://www.irs.gov/instructions/i1099da')],
   ['美国 DeFi 经纪商规则', '针对非托管（DeFi）经纪商的报告规则已于 2025 年 4 月 10 日经国会审查法案（H.J.Res.25）废除。' + cite('众议院筹款委员会：H.J.Res.25 签署', 'https://waysandmeans.house.gov/2025/04/10/president-trump-signs-ways-means-resolution-overturning-biden-administrations-burdensome-irs-defi-broker-rule')],
-  ['OECD CARF', 'OECD 2023 年发布《加密资产报告框架》，规定加密资产服务商收集用户税务居民信息和交易数据，供各国自动交换。' + cite('OECD：CARF 与 CRS 2023 年更新', 'https://www.oecd.org/en/publications/2023/06/international-standards-for-automatic-exchange-of-information-in-tax-matters_ab3a23bc/full-report.html') + '截至 2025 年 11 月，75 个法域作出承诺，多数计划自 2027 年开始交换。' + cite('OECD 全球论坛：新德里会议新闻（2025）', 'https://www.oecd.org/en/networks/global-forum-tax-transparency/news-events/2025/international-community-meets-in-new-delhi-to-reflect-on-latest-advances-in-global-tax-transparency.html')],
+  ['OECD CARF', 'OECD 2022 年通过《加密资产报告框架》、2023 年 6 月发布含 CARF 与 CRS 修订的完整文本，规定加密资产服务商收集用户税务居民信息和交易数据，供各国自动交换。' + cite('OECD：CARF 与 CRS 2023 年更新', 'https://www.oecd.org/en/publications/2023/06/international-standards-for-automatic-exchange-of-information-in-tax-matters_ab3a23bc/full-report.html') + '截至 2026 年，七十多个法域作出承诺（OECD 2026 年公告称 77 个），分 2027 / 2028 / 2029 年三批开始交换，多数在 2027 年，美国承诺 2029 年；以 OECD 最新名单为准。' + cite('OECD 全球论坛：阿根廷承诺 2029 年前开始交换（2026）', 'https://www.oecd.org/en/networks/global-forum-tax-transparency/news-events/2026/argentina-commits-to-start-automatic-exchange-of-information-on-crypto-asset-transactions-by-2029.html')],
   ['欧盟 DAC8', '成员国须于 2025 年 12 月 31 日前转化，2026 年 1 月 1 日起适用；首个报告年度为 2026 年，相关信息交换不晚于 2027 年 9 月 30 日。' + cite('欧盟委员会：DAC8', 'https://taxation-customs.ec.europa.eu/taxation/tax-transparency-cooperation/administrative-co-operation-and-mutual-assistance/directive-administrative-cooperation-dac/dac8_en')]
 ])}
 
@@ -467,7 +468,7 @@ ${mistakes([
 ])}
 ${recap([
   '处置（卖出、兑换、支付）计算损益；收入（质押奖励、空投、报酬）按公允价值计入，并同时新建批次。',
-  '成本基础方法（FIFO、指定批次、平均 / 池化）只改变收益在年度间的分布，由法域规则决定能用哪种。',
+  '成本基础方法（FIFO、指定批次、平均 / 池化）决定每次卖出匹配哪个批次：全部卖完时总收益相同，但各年的收益（以及在有的法域里收益的长短期分类）不同；能用哪种由法域规则决定，以当地税务机关为准。',
   '美国 1099-DA：2025 年起报总收入，2026 年起对覆盖证券（covered security）报成本基础；DeFi 经纪商规则已于 2025 年废除。',
   'CARF 和 DAC8 让平台按用户税务居民身份采集并申报数据；DAC8 自 2026-01-01 适用。',
   '工程核心：分类、可追溯的价格、批次数据模型、可重算、三条对账线。'
@@ -1007,6 +1008,14 @@ var RuleSetV42 = []Rule{
 			{Feature: "kyt.available", Op: "eq", Value: false},
 			{Feature: "tx.amount_usd", Op: "gte", Value: 1000},
 		}}},
+	// KYT 不可用时 addr.owner_is_vasp 缺失，下面两条都不会命中；归属未知就按 VASP 处理并转人工，
+	// 否则在无门槛的法域（如欧盟 TFR 下 CASP 之间）小额提币会不做旅行规则就 PASS
+	{ID: "KYT_UNAVAILABLE_OWNER_UNKNOWN", Priority: 450, Action: Review, Steps: []string{"travel_rule_out"},
+		Reason: "KYT 不可用、地址归属未知，金额达到旅行规则阈值：按 VASP 发送旅行规则信息并转人工",
+		When: Cond{All: []Cond{
+			{Feature: "kyt.available", Op: "eq", Value: false},
+			{Feature: "tx.over_tr_threshold", Op: "eq", Value: true},
+		}}},
 	{ID: "TR_REQUIRED_VASP", Priority: 400, Action: Pass, Steps: []string{"travel_rule_out"},
 		Reason: "目标地址归属其他 VASP，金额超过本法域阈值",
 		When: Cond{All: []Cond{
@@ -1094,7 +1103,7 @@ type Policy interface {
 	UnhostedThreshold(entity string) float64
 }
 `)}
-<p>名单来源：OFAC 可能在 SDN 条目中列出数字货币地址，但明确说明这些地址“不太可能是完整的”，持有被制裁方财产的人应冻结并报告。${cite('OFAC：FAQ 562', 'https://ofac.treasury.gov/faqs/562')}OFAC 网站的名单搜索工具不支持按数字货币地址查询，所以要下载名单文件并自行解析。${cite('OFAC：FAQ 594', 'https://ofac.treasury.gov/faqs/594')}名单也会删除条目：例如 2025 年 3 月 21 日，财政部将 Tornado Cash 及相关地址移出 SDN 名单。${cite('美国财政部：Tornado Cash Delisting', 'https://home.treasury.gov/news/press-releases/sb0057')}所以名单表要保留 added_at / removed_at 和版本，而不是覆盖写。</p>
+<p>名单来源：OFAC 可能在 SDN 条目中列出数字货币地址，但明确说明这些地址“不太可能是完整的”，持有被制裁方财产的人应冻结并报告。${cite('OFAC：FAQ 562', 'https://ofac.treasury.gov/faqs/562')}截至 2026 年 11 月，OFAC 的 Sanctions List Search 可以在“ID #”字段输入数字货币地址查询，但只返回精确匹配；批量筛查仍要下载名单文件并自行解析。${cite('OFAC：FAQ 594', 'https://ofac.treasury.gov/faqs/594')}名单也会删除条目：例如 2025 年 3 月 21 日，财政部将 Tornado Cash 及相关地址移出 SDN 名单。${cite('美国财政部：Tornado Cash Delisting', 'https://home.treasury.gov/news/press-releases/sb0057')}所以名单表要保留 added_at / removed_at 和版本，而不是覆盖写。</p>
 ${call('warn', `<p>只依赖 SDN 上列出的地址是不够的。被制裁实体会更换地址（例如 2025 年 8 月 OFAC 再次制裁 Garantex 并制裁其后继平台 Grinex${cite('美国财政部：制裁 Garantex 与 Grinex（2025-08-14）', 'https://home.treasury.gov/news/press-releases/sb0225')}），所以要叠加 KYT 供应商的归属数据和间接暴露分析。地域方面，受全面制裁的国家和地区以 OFAC 当前公布为准，例如叙利亚制裁计划已于 2025 年 6 月 30 日的行政令后终止。${cite('OFAC：Changes to Syria Sanctions Program', 'https://ofac.treasury.gov/sanctions-programs-and-country-information/syria-sanctions-inactive-and-archived')}地域列表要配置化，不能写死在代码里。</p>`)}
 
 <h3>8.4 审计日志哈希链</h3>
@@ -1154,7 +1163,7 @@ ${tbl(['层级', '用例（示例）'], [
   ['名单', '解析 OFAC 名单文件：新增、删除、同一地址多条目；版本原子切换（切换期间不出现“空名单”）'],
   ['集成', '提币全链路：pre_check → 旅行规则 ACCEPTED → final PASS → 签名；对手方 REJECTED → 不签名'],
   ['集成', '充值：入账前命中 SDN → 资金进入隔离账户、生成案件，不进入用户可用余额'],
-  ['降级', 'KYT 超时：小额按规则放行并记录 kyt.available=false；大额进入人工；不允许“全部放行”'],
+  ['降级', 'KYT 超时：小额按规则放行并记录 kyt.available=false；大额进入人工；达到旅行规则阈值（欧盟 CASP 间无门槛）时归属未知，按 VASP 发旅行规则并转人工；不允许“全部放行”'],
   ['回测', '用过去 90 天的真实特征快照重放新规则集，比较 PASS / REVIEW / REJECT 分布差异，超过阈值需额外审批'],
   ['压测', '500 次 / 秒持续 30 分钟，P99 满足验收标准；名单 10 万条时匹配仍为 O(1)'],
   ['安全', '分析师账号越权访问其他案件 → 拒绝并留痕；直接 UPDATE audit_log → 数据库拒绝；哈希链篡改可被 Verify 发现']

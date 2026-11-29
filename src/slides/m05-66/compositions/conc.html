@@ -1,0 +1,150 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 conc，id 前缀 co- -->
+  <div id="root" data-composition-id="conc" data-duration="78.12" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="co-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" /></marker><marker id="co-arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58C4DD" /></marker><marker id="co-arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#83C167" /></marker><marker id="co-arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FC6255" /></marker><marker id="co-arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF9F43" /></marker><marker id="co-arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" /></marker><marker id="co-arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a8f99" /></marker><marker id="co-arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F0B90B" /></marker></defs>
+      <g id="co-all">
+<g id="co-pn1" class="h"><rect x="80" y="220" width="1120" height="405" rx="14" fill="#161a22" stroke="#4a4f5a" stroke-width="2"/><text class="mono" x="128" y="269" font-size="28" fill="#8a8f99" text-anchor="end">1</text><text class="mono" x="146" y="269" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">WITH</tspan> flows <tspan fill="#58C4DD">AS</tspan> (</text><text class="mono" x="128" y="310" font-size="28" fill="#8a8f99" text-anchor="end">2</text><text class="mono" x="146" y="310" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">SELECT</tspan> "to" <tspan fill="#58C4DD">AS</tspan> holder, <tspan fill="#58C4DD">CAST</tspan>(value <tspan fill="#58C4DD">AS</tspan> <tspan fill="#58C4DD">double</tspan>) <tspan fill="#58C4DD">AS</tspan> amt</text><text class="mono" x="128" y="351" font-size="28" fill="#8a8f99" text-anchor="end">3</text><text class="mono" x="146" y="351" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">FROM</tspan> erc20_ethereum.evt_Transfer</text><text class="mono" x="128" y="392" font-size="28" fill="#8a8f99" text-anchor="end">4</text><text class="mono" x="146" y="392" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">WHERE</tspan> contract_address = <tspan fill="#F0B90B">{{token}}</tspan></text><text class="mono" x="128" y="433" font-size="28" fill="#8a8f99" text-anchor="end">5</text><text class="mono" x="146" y="433" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">UNION</tspan> <tspan fill="#58C4DD">ALL</tspan></text><text class="mono" x="128" y="474" font-size="28" fill="#8a8f99" text-anchor="end">6</text><text class="mono" x="146" y="474" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">SELECT</tspan> "from" <tspan fill="#58C4DD">AS</tspan> holder, -<tspan fill="#58C4DD">CAST</tspan>(value <tspan fill="#58C4DD">AS</tspan> <tspan fill="#58C4DD">double</tspan>) <tspan fill="#58C4DD">AS</tspan> amt</text><text class="mono" x="128" y="515" font-size="28" fill="#8a8f99" text-anchor="end">7</text><text class="mono" x="146" y="515" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">FROM</tspan> erc20_ethereum.evt_Transfer</text><text class="mono" x="128" y="556" font-size="28" fill="#8a8f99" text-anchor="end">8</text><text class="mono" x="146" y="556" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">WHERE</tspan> contract_address = <tspan fill="#F0B90B">{{token}}</tspan>),</text></g>
+<g id="co-pn2" class="h"><rect x="80" y="220" width="1120" height="405" rx="14" fill="#161a22" stroke="#4a4f5a" stroke-width="2"/><text class="mono" x="128" y="269" font-size="28" fill="#8a8f99" text-anchor="end">1</text><text class="mono" x="146" y="269" font-size="28" fill="#e8e6df" xml:space="preserve">bal <tspan fill="#58C4DD">AS</tspan> (</text><text class="mono" x="128" y="310" font-size="28" fill="#8a8f99" text-anchor="end">2</text><text class="mono" x="146" y="310" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">SELECT</tspan> holder, <tspan fill="#58C4DD">sum</tspan>(amt) <tspan fill="#58C4DD">AS</tspan> b <tspan fill="#58C4DD">FROM</tspan> flows</text><text class="mono" x="128" y="351" font-size="28" fill="#8a8f99" text-anchor="end">3</text><text class="mono" x="146" y="351" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">WHERE</tspan> holder &lt;&gt; <tspan fill="#F0B90B">0x0000000000000000000000000000000000000000</tspan></text><text class="mono" x="128" y="392" font-size="28" fill="#8a8f99" text-anchor="end">4</text><text class="mono" x="146" y="392" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">GROUP</tspan> <tspan fill="#58C4DD">BY</tspan> <tspan fill="#F0B90B">1</tspan> <tspan fill="#58C4DD">HAVING</tspan> <tspan fill="#58C4DD">sum</tspan>(amt) &gt; <tspan fill="#F0B90B">0</tspan>),</text><text class="mono" x="128" y="433" font-size="28" fill="#8a8f99" text-anchor="end">5</text><text class="mono" x="146" y="433" font-size="28" fill="#e8e6df" xml:space="preserve">ranked <tspan fill="#58C4DD">AS</tspan> (</text><text class="mono" x="128" y="474" font-size="28" fill="#8a8f99" text-anchor="end">6</text><text class="mono" x="146" y="474" font-size="28" fill="#e8e6df" xml:space="preserve">  <tspan fill="#58C4DD">SELECT</tspan> holder, b,</text><text class="mono" x="128" y="515" font-size="28" fill="#8a8f99" text-anchor="end">7</text><text class="mono" x="146" y="515" font-size="28" fill="#e8e6df" xml:space="preserve">    <tspan fill="#58C4DD">row_number</tspan>() <tspan fill="#58C4DD">OVER</tspan> (<tspan fill="#58C4DD">ORDER</tspan> <tspan fill="#58C4DD">BY</tspan> b <tspan fill="#58C4DD">DESC</tspan>) <tspan fill="#58C4DD">AS</tspan> rk <tspan fill="#58C4DD">FROM</tspan> bal)</text><text class="mono" x="128" y="556" font-size="28" fill="#8a8f99" text-anchor="end">8</text><text class="mono" x="146" y="556" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">SELECT</tspan> <tspan fill="#58C4DD">sum</tspan>(b) <tspan fill="#58C4DD">FILTER</tspan> (<tspan fill="#58C4DD">WHERE</tspan> rk &lt;= <tspan fill="#F0B90B">10</tspan>) / <tspan fill="#58C4DD">sum</tspan>(b) <tspan fill="#58C4DD">AS</tspan> top10_share</text><text class="mono" x="128" y="597" font-size="28" fill="#8a8f99" text-anchor="end">9</text><text class="mono" x="146" y="597" font-size="28" fill="#e8e6df" xml:space="preserve"><tspan fill="#58C4DD">FROM</tspan> ranked;</text></g>
+<rect id="co-hl" class="h" x="88" y="242" width="1104" height="41" rx="6" fill="#58C4DD" fill-opacity="0.15"/>
+<text id="co-tk" class="h" x="90" y="672" font-size="28" fill="#8a8f99"><tspan class="mono" fill="#F0B90B">{{token}}</tspan> = Dune 查询参数，填代币合约地址（0x…，不加引号）</text>
+<g id="co-fl" class="h"><rect x="1420" y="440" width="300" height="100" rx="14" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/><text text-anchor="middle" x="1570" y="501" font-size="32" fill="#F0B90B">地址余额</text></g>
+<path id="co-fa" class="dr h" pathLength="1" d="M1300 330 L1430 440" stroke="#83C167" stroke-width="4" fill="none" marker-end="url(#co-arrG)"/>
+<text id="co-fat" class="h" x="1260" y="305" font-size="30" fill="#83C167">转入 记 +</text>
+<path id="co-fb" class="dr h" pathLength="1" d="M1300 650 L1430 545" stroke="#FC6255" stroke-width="4" fill="none" marker-end="url(#co-arrR)"/>
+<text id="co-fbt" class="h" x="1260" y="700" font-size="30" fill="#FC6255">转出 记 −</text>
+<g id="co-rk">
+<text id="co-z" class="h mono" x="1240" y="290" font-size="28" fill="#8a8f99">0x000…000</text>
+<text id="co-zx" class="h" x="1440" y="290" font-size="28" fill="#FC6255">✗ 排除零地址</text>
+<g id="co-b0" class="h"><text class="mono" x="1240" y="368" font-size="28" fill="#e8e6df">#1</text><rect x="1300" y="340" width="300" height="38" rx="6" fill="#F0B90B" fill-opacity="0.95"/></g>
+<g id="co-b1" class="h"><text class="mono" x="1240" y="426" font-size="28" fill="#e8e6df">#2</text><rect x="1300" y="398" width="150" height="38" rx="6" fill="#F0B90B" fill-opacity="0.87"/></g>
+<g id="co-b2" class="h"><text class="mono" x="1240" y="484" font-size="28" fill="#e8e6df">#3</text><rect x="1300" y="456" width="80" height="38" rx="6" fill="#F0B90B" fill-opacity="0.79"/></g>
+<g id="co-b3" class="h"><text class="mono" x="1240" y="542" font-size="28" fill="#e8e6df">#4</text><rect x="1300" y="514" width="62" height="38" rx="6" fill="#F0B90B" fill-opacity="0.71"/></g>
+<g id="co-b4" class="h"><text class="mono" x="1240" y="600" font-size="28" fill="#e8e6df">#5</text><rect x="1300" y="572" width="50" height="38" rx="6" fill="#F0B90B" fill-opacity="0.63"/></g>
+<g id="co-b5" class="h"><text class="mono" x="1240" y="658" font-size="28" fill="#e8e6df">#6</text><rect x="1300" y="630" width="40" height="38" rx="6" fill="#F0B90B" fill-opacity="0.55"/></g>
+<g id="co-b6" class="h"><text class="mono" x="1240" y="716" font-size="28" fill="#e8e6df">#7</text><rect x="1300" y="688" width="34" height="38" rx="6" fill="#F0B90B" fill-opacity="0.47"/></g>
+<text id="co-dots" class="h" x="1300" y="770" font-size="32" fill="#8a8f99">…</text>
+<g id="co-br" class="h"><rect x="1226" y="326" width="440" height="460" rx="12" fill="none" stroke="#FF9F43" stroke-width="3"/><text font-weight="700" x="1690" y="566" font-size="32" fill="#FF9F43">前 10</text></g>
+</g>
+<g id="co-bar">
+<text id="co-top" class="h" font-weight="700" x="300" y="200" font-size="36" fill="#e8e6df">前 10 合计 72%</text>
+<text id="co-top2" class="h" font-weight="700" x="300" y="200" font-size="36" fill="#e8e6df">剩余流通量 47%</text>
+<g id="co-eg" class="h"><rect x="600" y="166" width="152" height="46" rx="23" fill="#2a1f12" stroke="#FF9F43" stroke-width="2.5"/><text text-anchor="middle" x="676" y="199.08" font-size="28" fill="#FF9F43">举个例子</text></g>
+<g id="co-s0g"><rect id="co-s0" class="h" x="300" y="230" width="120" height="210" fill="#F0B90B" stroke="#0f1117" stroke-width="2"/><g id="co-c0" class="h"><rect x="450" y="311" width="208" height="48" rx="24" fill="#221a2e" stroke="#B48EF0" stroke-width="2.5"/><text text-anchor="middle" x="554" y="345.08" font-size="28" fill="#B48EF0">交易所热钱包</text></g><text id="co-n0" class="h" font-weight="700" x="760" y="347" font-size="34" fill="#F0B90B">30%</text></g>
+<g id="co-s1g"><rect id="co-s1" class="h" x="300" y="440" width="120" height="105" fill="#d9a50a" stroke="#0f1117" stroke-width="2"/><g id="co-c1" class="h"><rect x="450" y="468" width="236" height="48" rx="24" fill="#221a2e" stroke="#B48EF0" stroke-width="2.5"/><text text-anchor="middle" x="568" y="502.08" font-size="28" fill="#B48EF0">跨链桥托管合约</text></g><text id="co-n1" class="h" font-weight="700" x="760" y="504" font-size="34" fill="#F0B90B">15%</text></g>
+<g id="co-s2g"><rect id="co-s2" class="h" x="300" y="545" width="120" height="56" fill="#c29309" stroke="#0f1117" stroke-width="2"/><g id="co-c2" class="h"><rect x="450" y="549" width="230" height="48" rx="24" fill="#13232b" stroke="#58C4DD" stroke-width="2.5"/><text text-anchor="middle" x="565" y="583.08" font-size="28" fill="#58C4DD">Uniswap 池子</text></g><text id="co-n2" class="h" font-weight="700" x="760" y="585" font-size="34" fill="#F0B90B">8%</text></g>
+<rect id="co-s3" class="h" x="300" y="601" width="120" height="133" fill="#a88007" stroke="#0f1117" stroke-width="2"/>
+<g id="co-s3l" class="h"><line x1="300" x2="420" y1="620" y2="620" stroke="#0f1117" stroke-width="2"/><line x1="300" x2="420" y1="639" y2="639" stroke="#0f1117" stroke-width="2"/><line x1="300" x2="420" y1="658" y2="658" stroke="#0f1117" stroke-width="2"/><line x1="300" x2="420" y1="677" y2="677" stroke="#0f1117" stroke-width="2"/><line x1="300" x2="420" y1="696" y2="696" stroke="#0f1117" stroke-width="2"/><line x1="300" x2="420" y1="715" y2="715" stroke="#0f1117" stroke-width="2"/></g>
+<rect id="co-s4" class="h" x="300" y="734" width="120" height="196" fill="#3a3f4a" stroke="#0f1117" stroke-width="2"/>
+<text id="co-l3" class="h" x="450" y="680" font-size="32" fill="#F0B90B">其余 7 个 · 19%</text>
+<text id="co-l4" class="h" x="450" y="845" font-size="32" fill="#8a8f99">前 10 外 · 28%</text>
+<text id="co-q" class="h" x="450" y="482" font-size="34" fill="#e8e6df">前 10 大地址合计 = ?</text>
+</g>
+<text id="co-wh" class="h" font-weight="700" x="1000" y="330" font-size="56" fill="#FF9F43">巨鲸控盘？</text>
+<text id="co-cut" class="h" x="1000" y="300" font-size="36" fill="#FC6255">剔除 30% + 15% + 8% = 53%</text>
+<text id="co-f" class="h" font-weight="700" x="1000" y="440" font-size="60" fill="#83C167">19% ÷ 47% ≈ 40.4%</text>
+<g id="co-cmp" class="h"><text font-weight="700" x="1000" y="620" font-size="72" fill="#FC6255">72%</text><line id="co-st" class="dr" pathLength="1" x1="990" y1="596" x2="1145" y2="596" stroke="#FC6255" stroke-width="5"/><path d="M1175 596 H1265" stroke="#e8e6df" stroke-width="4" fill="none" marker-end="url(#co-arr)"/><text font-weight="700" x="1300" y="620" font-size="72" fill="#83C167">≈ 40%</text></g>
+<text id="co-nt" class="h" x="1000" y="720" font-size="30" fill="#FF9F43">交易所钱包背后也可能是少数大户</text>
+<g id="co-lab" class="h"><rect x="1000" y="790" width="800" height="200" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5"/><text x="1030" y="845" font-size="32" fill="#e8e6df"><tspan class="mono" fill="#58C4DD">labels</tspan> 地址标签数据集</text></g>
+<g id="co-lc0" class="h"><rect x="1030" y="880" width="124" height="50" rx="25" fill="#221a2e" stroke="#B48EF0" stroke-width="2.5"/><text text-anchor="middle" x="1092" y="915.08" font-size="28" fill="#B48EF0">交易所</text></g>
+<g id="co-lc1" class="h"><rect x="1180" y="880" width="124" height="50" rx="25" fill="#221a2e" stroke="#B48EF0" stroke-width="2.5"/><text text-anchor="middle" x="1242" y="915.08" font-size="28" fill="#B48EF0">跨链桥</text></g>
+<g id="co-lc2" class="h"><rect x="1330" y="880" width="152" height="50" rx="25" fill="#13232b" stroke="#58C4DD" stroke-width="2.5"/><text text-anchor="middle" x="1406" y="915.08" font-size="28" fill="#58C4DD">流动性池</text></g>
+<text id="co-lt" class="h" x="1520" y="915" font-size="30" fill="#83C167">→ 剔除 / 单独标注</text>
+      </g>
+      
+      
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+      const PULSE = (s, t, o = 0.5) => tl.to(s, { opacity: o, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+      const TO = (s, props, t, d = 0.5, ease = "power2.inOut") => tl.to(s, { ...props, duration: d, ease }, t);
+      const ATTR = (s, a, t, d = 0.8, ease = "power2.inOut") => tl.to(s, { attr: a, duration: d, ease }, t);
+      const TERM = (s, t, hold = 7) => { IN(s, t, 0.5, { x: -16 }, { x: 0 }); OUT(s, t + hold, 0.4); };
+      const HL = (s, row, t, n = 1, d = 0.4) => tl.to(s, { opacity: 1, attr: { y: Y0 + row * LH, height: n * LH }, duration: d, ease: "power2.inOut" }, t);
+      const Y0 = 241, LH = 41;
+
+      ["#co-s0","#co-s1","#co-s2","#co-s3","#co-s3l","#co-s4"].forEach((s, k) => IN(s, at(0, 0.05 + k * 0.08), 0.4, { y: -10 }, { y: 0 }));
+      IN("#co-q", at(0, 0.6), 0.5);
+      OUT("#co-bar", at(1, 0.0), 0.35);
+      IN("#co-pn1", at(1, 0.05), 0.6, { y: 16 }, { y: 0 });
+      IN("#co-hl", at(1, 0.12), 0.3); HL("#co-hl", 0, at(1, 0.12), 4);
+      IN("#co-fl", at(1, 0.18), 0.5); IN("#co-tk", at(1, 0.2), 0.5);
+      ARROW("#co-fa", at(1, 0.28), 0.6); IN("#co-fat", at(1, 0.32), 0.4);
+      HL("#co-hl", 4, at(1, 0.52), 1);
+      HL("#co-hl", 5, at(1, 0.68), 3);
+      ARROW("#co-fb", at(1, 0.72), 0.6); IN("#co-fbt", at(1, 0.76), 0.4);
+      OUT("#co-pn1,#co-tk,#co-fl,#co-fa,#co-fat,#co-fb,#co-fbt", at(2, 0.0), 0.35);
+      IN("#co-pn2", at(2, 0.04), 0.6, { y: 16 }, { y: 0 });
+      HL("#co-hl", 0, at(2, 0.08), 4);
+      IN("#co-z", at(2, 0.12), 0.4); IN("#co-zx", at(2, 0.3), 0.4);
+      HL("#co-hl", 4, at(2, 0.45), 3);
+      for (let k = 0; k < 7; k++) IN(`#co-b${k}`, at(2, 0.48 + k * 0.03), 0.4, { x: -20 }, { x: 0 });
+      IN("#co-dots", at(2, 0.7), 0.3);
+      HL("#co-hl", 7, at(2, 0.75), 2);
+      IN("#co-br", at(2, 0.82), 0.5);
+      OUT("#co-pn2,#co-hl,#co-rk", at(3, 0.0), 0.35);
+      OUT("#co-q", at(3, 0.0), 0.01);
+      TO("#co-bar", { opacity: 1 }, at(3, 0.05), 0.5);
+      IN("#co-wh", at(3, 0.12), 0.5, { y: 12 }, { y: 0 });
+      IN("#co-c0", at(3, 0.42), 0.4, { x: -16 }, { x: 0 }); IN("#co-c1", at(3, 0.56), 0.4, { x: -16 }, { x: 0 }); IN("#co-c2", at(3, 0.68), 0.4, { x: -16 }, { x: 0 });
+      TO("#co-wh", { opacity: 0.6 }, at(3, 0.85), 0.4);
+      OUT("#co-wh", at(4, 0.0), 0.35);
+      IN("#co-top", at(4, 0.12), 0.5); IN("#co-eg", at(4, 0.16), 0.5);
+      IN("#co-n0", at(4, 0.42), 0.4, { x: -10 }, { x: 0 }); IN("#co-n1", at(4, 0.64), 0.4, { x: -10 }, { x: 0 }); IN("#co-n2", at(4, 0.84), 0.4, { x: -10 }, { x: 0 });
+      IN("#co-l3", at(4, 0.92), 0.4); IN("#co-l4", at(4, 0.95), 0.4);
+      TO("#co-s0g,#co-s1g,#co-s2g", { x: -40, opacity: 0, stagger: 0.08 }, at(5, 0.04), 0.5);
+      IN("#co-cut", at(5, 0.12), 0.5);
+      TO("#co-s3", { attr: { fill: "#83C167" } }, at(5, 0.34), 0.4); TO("#co-l3", { fill: "#83C167" }, at(5, 0.34), 0.4);
+      OUT("#co-s3l", at(5, 0.34), 0.3);
+      OUT("#co-top", at(5, 0.55), 0.3); IN("#co-top2", at(5, 0.6), 0.4);
+      ATTR("#co-s3", { y: 230, height: 283 }, at(5, 0.58), 0.8); ATTR("#co-s4", { y: 513, height: 417 }, at(5, 0.58), 0.8);
+      TO("#co-l3", { y: -296 }, at(5, 0.58), 0.8); TO("#co-l4", { y: -124 }, at(5, 0.58), 0.8);
+      IN("#co-f", at(5, 0.8), 0.6, { y: 14 }, { y: 0 });
+      IN("#co-cmp", at(6, 0.05), 0.5); DRAW("#co-st", at(6, 0.22), 0.4);
+      IN("#co-nt", at(6, 0.62), 0.5);
+      TO("#co-cmp", { y: -12 }, at(6, 0.27), 3.6, "sine.inOut");
+      TO("#co-nt", { y: -10 }, at(6, 0.68), 3.4, "sine.inOut");
+      IN("#co-lab", at(7, 0.05), 0.5, { y: 16 }, { y: 0 });
+      IN("#co-lc0", at(7, 0.3), 0.4); IN("#co-lc1", at(7, 0.36), 0.4); IN("#co-lc2", at(7, 0.42), 0.4);
+      IN("#co-lt", at(7, 0.62), 0.5, { x: -12 }, { x: 0 });
+
+      // 填补：任何 2.6 s 以上无动作的空档，对当句的焦点元素做一次轻微呼吸
+      const FOCUS = ["#co-s4", "#co-pn1", "#co-pn2", "#co-wh", "#co-bar", "#co-f", "#co-cmp", "#co-lab"];
+      (function () {
+        const iv = tl.getChildren(false, true, true).map(c => [c.startTime(), c.endTime()]).sort((a, b) => a[0] - b[0]);
+        let end = 0; const gaps = [];
+        iv.forEach(([s, e]) => { if (s - end > 2.6) gaps.push([end, s]); end = Math.max(end, e); });
+        if (C.d - 0.5 - end > 2.6) gaps.push([end, C.d - 0.5]);
+        gaps.forEach(([a, b]) => {
+          for (let t = a + 1.1; t < b - 0.6; t += 2.0) {
+            let i = 0; for (let k = 0; k < L.length; k++) if (t >= L[k][0] - 0.4) i = k;
+            if (FOCUS[i]) PULSE(FOCUS[i], t, 0.55);
+          }
+        });
+      })();
+      tl.to("#co-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      window.__timelines["conc"] = tl;
+    })();
+  </script>
+</template>
