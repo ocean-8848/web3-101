@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const sh = fs.readFileSync(path.join(root, 'build.sh'), 'utf8');
 const ls = pre => fs.readdirSync(path.join(root, 'src')).filter(f => f.startsWith(pre) && f.endsWith('.js')).sort().map(f => 'src/' + f);
-const files = ['src/core.js', 'src/labs-a.js', 'src/labs-b.js', 'src/labs-c.js', ...ls('labs-m'), 'src/ch-intro.js', 'src/ch-a.js', 'src/ch-b.js', 'src/ch-c.js', 'src/ch-d.js', ...ls('sub-m'), ...ls('stage-')];
+const files = ['src/core.js', 'src/labs-a.js', 'src/labs-b.js', 'src/labs-c.js', ...ls('labs-m'), 'src/ch-intro.js', 'src/ch-a.js', 'src/ch-b.js', 'src/ch-c.js', 'src/ch-d.js', ...ls('sub-m'), ...ls('stage-'), 'src/desk.js'];
 const stubEl = { addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; } };
 const ctx = { console, document: stubEl, window: {}, location: { hash: '' }, localStorage: { getItem: () => null, setItem() {} }, getComputedStyle: () => ({ getPropertyValue: () => '' }), unescape, encodeURIComponent, performance: { now: () => 0 }, setTimeout, clearTimeout, setInterval, clearInterval, matchMedia: () => ({ addEventListener() {} }) };
 vm.createContext(ctx);

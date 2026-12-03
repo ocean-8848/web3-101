@@ -101,6 +101,23 @@ function updateProgress() {
   $$('[data-prog]').forEach(s => { const list = H.ch.filter(c => c.mod === s.dataset.prog); const n = list.filter(c => DONE.has(c.id)).length; s.textContent = n ? `${n}/${list.length}` : list.length + ' 篇'; s.classList.toggle('full', n === list.length); });
   const all = H.ch.filter(c => c.mod), n = all.filter(c => DONE.has(c.id)).length;
   const t = $('#progAll'); if (t) t.textContent = `已学完 ${n} / ${all.length} 篇`;
+  const d = $('#deskCount'); if (d) d.textContent = `${n}/${all.length}`;
+}
+
+/* 学习站：最近打开的文章与阶段测验成绩（只存在本机浏览器，不上传） */
+let LAST = (() => { try { return localStorage.getItem('w3hb-last') || ''; } catch (e) { return ''; } })();
+function setLast(id) { LAST = id; try { localStorage.setItem('w3hb-last', id); } catch (e) {} }
+const QUIZ = (() => { try { return JSON.parse(localStorage.getItem('w3hb-quiz') || '{}'); } catch (e) { return {}; } })();
+function setQuiz(mod, r, n) {
+  const prev = QUIZ[mod];
+  if (prev && prev.n === n && prev.r >= r) return; // keep the best attempt
+  QUIZ[mod] = { r, n, t: Date.now() };
+  try { localStorage.setItem('w3hb-quiz', JSON.stringify(QUIZ)); } catch (e) {}
+}
+function quizInfo(mod) {
+  const q = QUIZ[mod];
+  if (!q || !q.n) return null;
+  return { r: q.r, n: q.n, pct: Math.round(q.r / q.n * 100), pass: q.r / q.n >= 0.8 };
 }
 function addLab(id, def) { H.labs[id] = def; }
 
@@ -285,6 +302,7 @@ document.addEventListener('click', e => {
   if (sc) {
     const all = $$('.quiz', sc), done = all.filter(x => x.dataset.first), right = done.filter(x => x.dataset.first === 'ok');
     const box = $('[data-stscore]', sc);
+    if (done.length === all.length && sc.dataset.stage) setQuiz(sc.dataset.stage, right.length, all.length);
     box.innerHTML = done.length < all.length ? `已作答 ${done.length} / ${all.length} 题，首答正确 ${right.length} 题。`
       : `<b>完成：首答正确 ${right.length} / ${all.length}（${Math.round(right.length / all.length * 100)}%）。</b>${right.length / all.length >= 0.8 ? '已达到 80% 过关线，可以进入下一个模块。' : '未到 80% 过关线：按每题解析里的“复习”链接回看对应文章，再做一次。'}`;
     box.className = 'stscore ' + (done.length < all.length ? '' : right.length / all.length >= 0.8 ? 'ok' : 'bad');
@@ -298,7 +316,7 @@ function stageQuiz(mod, list) {
     const full = `${code} 阶段测验：${m ? m.nav || m.title : ''}`;
     return `<h1>${full}</h1>
 <div class="meta"><div class="k">怎么用</div><ol><li>学完本模块的子文章后再做。每题只按第一次点击计分。</li><li>首答正确率达到 80% 就算过关；没过关，按解析里的“复习”链接回看，再刷新页面重做。</li><li>本测验覆盖 ${refs.length} 篇文章：${refs.map(r => `<a href="#${r}">${H.byId[r].code}</a>`).join(' · ')}</li></ol></div>
-<div data-stage>${quiz(list.map(x => ({ ...x, why: x.why + (x.ref && H.byId[x.ref] ? ` <span class="muted">复习：<a href="#${x.ref}">${H.byId[x.ref].code} ${H.byId[x.ref].nav || ''}</a></span>` : '') })))}
+<div data-stage="${mod}">${quiz(list.map(x => ({ ...x, why: x.why + (x.ref && H.byId[x.ref] ? ` <span class="muted">复习：<a href="#${x.ref}">${H.byId[x.ref].code} ${H.byId[x.ref].nav || ''}</a></span>` : '') })))}
 <div class="stscore" data-stscore>已作答 0 / ${list.length} 题。</div></div>`;
   } });
 }
@@ -465,7 +483,7 @@ function buildNav() {
   const mods = H.ch.filter(c => c.mod && c.sub === 0);
   $('#navGroups').innerHTML =
     `<div class="group trackbox"><h4>我的方向</h4><select id="trackSel" class="search" aria-label="选择学习方向"><option value="">全部内容</option>${TRACKS.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}</select><div class="small muted" id="trackNote" style="padding:2px 8px"></div></div>` +
-    `<div class="group"><h4>起步</h4>${H.ch.filter(c => c.id === 'home').map(c => link(c)).join('')}<div class="small muted" id="progAll" style="padding:2px 8px"></div></div>` +
+    `<div class="group"><h4>起步</h4>${H.ch.filter(c => c.group === 'start').map(c => link(c)).join('')}<div class="small muted" id="progAll" style="padding:2px 8px"></div></div>` +
     BOOK_PARTS.map(bp => `<div class="group"><h4>${bp.name}</h4>${mods.filter(m => m.modNo >= bp.from && m.modNo <= bp.to).map(m => `<details class="mod" data-mod="${m.mod}"><summary><span class="code">${m.code}</span><span class="mt">${m.nav || m.title}</span><span class="prog" data-prog="${m.mod}"></span></summary>${H.ch.filter(c => c.mod === m.mod).map(c => c.sub === 0 ? link(c, '模块总览', '总览') : (PART[c.id] ? `<div class="navpart">${PART[c.id]}</div>` : '') + link(c)).join('')}</details>`).join('')}</div>`).join('') +
     `<div class="group"><h4>工具</h4>${H.ch.filter(c => c.group === 'tools').map(c => link(c)).join('')}</div>`;
   updateProgress();
@@ -515,11 +533,12 @@ function render(id) {
     c = chap;
   } else {
     if (!c) { c = H.ch[0]; id = c.id; }
-    view.innerHTML = (c.group === 'tools' ? '' : blockHead(c)) + slidesCta(c) + (typeof c.html === 'function' ? c.html() : c.html) + refsHtml(c.id) + pager(c);
+    view.innerHTML = (c.group === 'tools' || c.plain ? '' : blockHead(c)) + slidesCta(c) + (typeof c.html === 'function' ? c.html() : c.html) + refsHtml(c.id) + (c.plain ? '' : pager(c));
     if (c.mod && c.sub === 0) { const mt = $('.meta', view); if (mt) mt.insertAdjacentHTML('afterend', subGrid(c) + depGraph(c)); }
     if (c.mod && c.sub > 0) { const mt = $('.meta', view); if (mt) mt.insertAdjacentHTML('afterbegin', tagsHtml(c)); }
   }
   $$('.lab-slot', view).forEach(s => mountLab(s, s.dataset.lab));
+  if (c.mod && !String(id).startsWith('lab-')) setLast(c.id);
   const navId = id.startsWith('lab-') ? 'labs' : id;
   $$('.navlink').forEach(a => a.dataset.id === navId ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $$('details.mod').forEach(d => { if (d.dataset.mod === c.mod) d.open = true; });

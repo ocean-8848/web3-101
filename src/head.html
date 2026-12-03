@@ -1,4 +1,4 @@
-<title>Web3 101 学习手册</title>
+<title>Web3 101 学习站</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,7 +50,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* top bar */
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; height: var(--bar); display: flex; align-items: center; gap: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--paper); border-bottom: 1px solid var(--rule); }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--ink); text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 10px; flex: none; min-width: 0; color: var(--ink); text-decoration: none; }
 .brand .cube { width: 22px; height: 22px; flex: none; }
 .brand b { font-family: var(--f-display); font-weight: 900; font-size: 17px; white-space: nowrap; letter-spacing: .01em; }
 .brand .tick { font-family: var(--f-mono); font-size: 11px; color: var(--accent); letter-spacing: .06em; white-space: nowrap; }
@@ -260,6 +260,18 @@ details.mod .navlink { padding-left: 18px; font-size: 13.5px; }
 .card .t { font-weight: 700; line-height: 1.5; }
 .card .d { font-size: 13px; color: var(--ink-2); line-height: 1.6; }
 
+/* 学习台：进度总览 */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 18px 0; }
+.kpi { padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); min-width: 0; }
+.kpi .k { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+.kpi .v { font-family: var(--f-mono); font-size: 24px; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.kpi .v .small { font-family: var(--f-body); font-size: 13px; font-weight: 400; }
+.kpi .s { font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+.kpi.ok { border-color: var(--ok); background: var(--ok-soft); }
+.pb { height: 6px; margin-top: 6px; border-radius: 99px; background: var(--tint); overflow: hidden; }
+.pb > i { display: block; height: 100%; background: var(--accent); }
+.good { color: var(--ok); font-weight: 600; }
+.bad { color: var(--risk); font-weight: 600; }
 
 /* copy button, syntax colors, TOC, exercises, checklist, cases */
 .copy-btn { font-size: 12px; line-height: 1.5; padding: 1px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink-2); cursor: pointer; }
@@ -436,18 +448,20 @@ ol.refs li.flash { background: var(--warn-soft); border-radius: 4px; }
   .doc h2 { font-size: 20px; }
   .brand .tick { display: none; }
 }
-@media (max-width: 520px) { .brand b { font-size: 15px; } #labsBtn .full { display: none; } }
+@media (max-width: 700px) { .brand .site { display: none; } #labsBtn { display: none; } #deskBtn .full { display: none; } .bar { gap: 8px; } }
+@media (max-width: 560px) { .brand b { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rail { transition: none; } * { animation: none !important; } }
 </style>
 
 <header class="bar">
   <button class="btn" id="menuBtn" aria-label="打开目录">☰ 目录</button>
-  <a class="brand" href="#home">
+  <a class="brand" href="#home" aria-label="Web3 101 学习站">
     <svg class="cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><path d="M3 7l9 5 9-5M12 12v10" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>
-    <b>Web3 101</b><span class="tick">LEARN · BUILD · VERIFY</span>
+    <b>Web3 101<span class="site"> 学习站</span></b><span class="tick">LEARN · BUILD · VERIFY</span>
   </a>
   <span class="spacer"></span>
   <button type="button" class="btn" id="themeBtn" aria-label="切换深浅色">◐</button>
+  <a class="btn" id="deskBtn" href="#desk">学习台<span class="full"> · <span id="deskCount">0/196</span></span></a>
   <a class="btn" id="slidesBtn" href="slides.html">▶ Slides</a>
   <a class="btn" id="labsBtn" href="#labs">实验<span class="full">室 · <span id="labCount">30</span> 个</span></a>
 </header>
