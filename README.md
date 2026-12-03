@@ -2,6 +2,8 @@
 
 面向零基础工程师的 Web3 学习手册。它是一个单页 HTML 应用，分三部分（公共基础、应用领域、毕业项目），包含 16 个模块、196 篇文章（16 篇模块总览、164 篇子文章和 16 套阶段测验）和 48 个交互实验，每个模块均附阶段测验，并配套 `examples/` 最小可运行代码脚手架。在浏览器里打开就能读，不需要服务器。
 
+在线地址：<https://ocean-8848.github.io/web3-101/> （Slides：<https://ocean-8848.github.io/web3-101/slides.html>）
+
 ## 课程模块
 
 | 部分 | 模块 | 主题 |
@@ -37,6 +39,10 @@ open index.html
 ```bash
 node tools/smoke.js
 ```
+
+## 在线发布
+
+推送到 `main` 后，GitHub Actions（`.github/workflows/pages.yml`）会运行 `build.sh`，把 `dist/` 发布到 GitHub Pages。`dist/` 是完整站点：`index.html`、`slides.html`、`slides/` 和 `.nojekyll`，全部使用相对路径，所以放在 `/<repo>/` 子路径下也能正常工作。需要在仓库 Settings → Pages 里把 Source 设为 GitHub Actions（只需设置一次）。
 
 ## 目录结构
 
