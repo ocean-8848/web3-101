@@ -1,8 +1,8 @@
 /* ---------- 学习台：进度、测验与下一步 ---------- */
 CUR = 'desk';
 addCh({ id: 'desk', code: 'DESK', group: 'start', nav: '学习台 · 进度总览', title: '学习台：进度、测验与下一步', plain: true, html: () => {
-  const all = H.ch.filter(c => c.mod);
-  const arts = all.filter(c => c.sub > 0 && c.kind !== 'stage');
+  const all = H.ch.filter(isCounted);
+  const arts = all.filter(c => c.sub > 0 && !isAux(c));
   const doneAll = all.filter(c => DONE.has(c.id));
   const doneArts = arts.filter(c => DONE.has(c.id));
   const pct = all.length ? Math.round(doneAll.length / all.length * 100) : 0;
@@ -11,7 +11,7 @@ addCh({ id: 'desk', code: 'DESK', group: 'start', nav: '学习台 · 进度总�
   const tried = stages.filter(c => quizInfo(c.mod));
   const passed = stages.filter(c => { const q = quizInfo(c.mod); return q && q.pass; });
   const trackName = curTrack ? curTrack.name : '全部内容';
-  const trackCount = curTrack ? H.ch.filter(c => c.mod && c.sub && trackHas(curTrack, c)).length : 0;
+  const trackCount = curTrack ? H.ch.filter(c => isReading(c) && trackHas(curTrack, c)).length : 0;
   const last = H.byId[LAST];
   const pool = (curTrack ? arts.filter(c => trackHas(curTrack, c)) : arts).filter(c => !DONE.has(c.id));
   const next = pool.slice(0, 3);
@@ -45,7 +45,7 @@ ${tbl(['模块', '学习进度', '阶段测验'], mods.map(m => {
     `<a href="#${m.id}"><strong>${m.code}</strong> ${m.nav || m.title}</a><div class="small muted">${partOf(m.modNo)}</div>`,
     `<div class="small">${d} / ${list.length} 篇 · ${p}%</div><div class="pb"><i style="width:${p}%"></i></div>`,
     q ? `${q.pass ? '<span class="good">✓ 通过</span>' : '<span class="bad">未过关</span>'} <span class="small muted">${q.r}/${q.n} · ${q.pct}%</span>`
-      : `<a class="small" href="#${m.id}-quiz">去测验</a>`
+      : H.byId[m.id + '-quiz'] ? `<a class="small" href="#${m.id}-quiz">去测验</a>` : '—'
   ];
 }))}
 

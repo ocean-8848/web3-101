@@ -47,7 +47,7 @@ addCh({ id: 'roles', code: 'ROLE', group: 'tools', nav: '岗位能力地图', ti
 ${call('info', '<p>岗位边界在不同公司差别很大，本页是学习规划用的参照，不是招聘标准。选好岗位后，可以在左侧“我的方向”里选对应路线，目录会把选修篇变灰。</p>')}
 ${tbl(['岗位', '做什么', '对应路线', '必读模块', '作品项目'], ROLES.map(r => [`<strong>${r.n}</strong>`, r.what, r.tr ? `<button type="button" class="btn" data-role-track="${r.tr}">${trName(r.tr)}</button>` : '—', Ls(r.mods), Ls(r.proj)]))}
 <h2>逐个岗位：能力清单</h2>
-${ROLES.map(r => `<h3>${r.n}</h3><p>${r.what}${r.ext ? ' ' + r.ext : ''}</p><ul>${r.can.map(x => `<li>${x}</li>`).join('')}</ul><p class="small muted">在哪学：${Ls(r.mods)}；阶段测验：${r.mods.map(m => H.byId[m + '-quiz'] ? L(m + '-quiz') : '').filter(Boolean).join('、') || '—'}；作品：${Ls(r.proj)}</p>`).join('')}
+${ROLES.map(r => `<h3>${r.n}</h3><p>${r.what}${r.ext ? ' ' + r.ext : ''}</p><ul>${r.can.map(x => `<li>${x}</li>`).join('')}</ul><p class="small muted">在哪学：${Ls(r.mods)}；阶段测验：${r.mods.map(m => H.byId[m + '-quiz'] ? L(m + '-quiz') : '').filter(Boolean).join('、') || '—'}；作品：${Ls(r.proj)}；面试题：${Ls(H.ch.filter(c => c.kind === 'interview' && (c.track === 'all' || c.track === r.tr)).map(c => c.id)) || '—'}</p>`).join('')}
 <h2>所有方向的共同底座</h2>
 <ul><li>${Ls(['m00', 'm01'])}：信任模型、哈希、签名、交易与节点。</li><li>${Ls(['m00-6'])}：安全第一课。所有岗位都会接触私钥或资金。</li><li>${Ls(['m12'])}：用毕业项目把多个模块串起来，这是最有说服力的作品。</li></ul>`;
 }, after(view) {
@@ -60,7 +60,7 @@ H.byId.home.after = view => {
   if (tb) {
     const draw = () => {
       tb.innerHTML = `<div class="tracks">${TRACKS.map(tr => {
-        const list = H.ch.filter(c => c.mod && c.sub && trackHas(tr, c));
+        const list = H.ch.filter(c => isReading(c) && trackHas(tr, c));
         const mins = list.reduce((s, c) => s + minutesOf(c), 0);
         const proj = list.filter(c => levelOf(c) === '实战').map(c => `<a href="#${c.id}">${c.code}</a>`).join(' ');
         return `<div class="track${curTrack && curTrack.id === tr.id ? ' on' : ''}"><span class="t">${tr.name}</span><span class="d">${tr.who}</span><span class="d">必修 ${list.length} 篇 · 阅读约 ${Math.round(mins / 60)} 小时</span><span class="d">实战项目：${proj || '—'}</span><button type="button" class="btn ${curTrack && curTrack.id === tr.id ? '' : 'primary'}" data-track="${tr.id}">${curTrack && curTrack.id === tr.id ? '✓ 当前方向（点击取消）' : '设为我的方向'}</button></div>`;

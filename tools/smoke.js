@@ -57,6 +57,39 @@ function lintArt(html, id, problems) {
   }
 }
 
+const okRef = (r, mod) => { const ids = Array.isArray(r) ? r : r ? [r] : []; return ids.length > 0 && ids.every(x => H.byId[x] && (!mod || H.byId[x].mod === mod)); };
+const range = (n, lo, hi) => n >= lo && n <= hi;
+function checkSummary(c, problems) {
+  const d = c.sum || {}, P = m => problems.push(c.id + ': summary ' + m);
+  const core = (d.core || []).flatMap(g => g[1] || []);
+  if (!range(core.length, 8, 12)) P('core has ' + core.length + ' items (8-12)');
+  core.forEach(([t, r], i) => { if (!t || !okRef(r, c.mod)) P('core ' + (i + 1) + ' needs text and a ref inside the module'); });
+  if (!range((d.mistakes || []).length, 5, 8)) P('mistakes has ' + (d.mistakes || []).length + ' (5-8)');
+  (d.mistakes || []).forEach(([a, b, r], i) => { if (!a || !b || !okRef(r, c.mod)) P('mistake ' + (i + 1) + ' needs both sides and a ref inside the module'); });
+  if (!range((d.pitfalls || []).length, 5, 8)) P('pitfalls has ' + (d.pitfalls || []).length + ' (5-8)');
+  (d.pitfalls || []).forEach((p, i) => { if (!p.t || !p.sym || !p.cause || !p.fix || !okRef(p.ref, c.mod)) P('pitfall ' + (i + 1) + ' needs t, sym, cause, fix and a ref inside the module'); });
+  if (!range((d.cando || []).length, 3, 5)) P('cando has ' + (d.cando || []).length + ' (3-5)');
+  if (!H.byId[c.mod + '-quiz']) P('module has no stage quiz');
+}
+function checkInterview(c, problems) {
+  const L = c.iq || [], P = m => problems.push(c.id + ': interview ' + m), general = c.track === 'all';
+  if (!c.track || !(general || TRACKS.some(t => t.id === c.track))) P('unknown track ' + c.track);
+  const min = general ? 30 : 20, max = general ? 36 : 25;
+  if (!range(L.length, min, max)) P(L.length + ' questions (' + min + '-' + max + ')');
+  L.forEach((x, i) => {
+    const Q = m => P('Q' + (i + 1) + ' ' + m);
+    if (!x.q) Q('no question');
+    if (!IQ_LV.includes(x.lv)) Q('level ' + x.lv);
+    if (!IQ_TYPE.includes(x.type)) Q('type ' + x.type);
+    if (!range((x.pts || []).length, 3, 5)) Q('needs 3-5 points');
+    if (!range((x.fu || []).length, 1, 3)) Q('needs 1-3 follow-ups');
+    if (!x.trap) Q('no trap');
+    if (!okRef(x.ref)) Q('bad ref ' + x.ref);
+  });
+  const share = lv => L.filter(x => x.lv === lv).length / (L.length || 1);
+  if (share('初') < 0.25 || share('中') < 0.25 || share('高') < 0.12) P('level mix should be about 4:4:2');
+  if (!general) for (const t of ['系统设计', '场景排障']) if (L.filter(x => x.type === t).length < 3) P('needs at least 3 ' + t + ' questions');
+}
 const problems = [];
 const ids = new Set(H.ch.map(c => c.id));
 for (const c of H.ch) {
@@ -66,6 +99,8 @@ for (const c of H.ch) {
   for (const m of html.matchAll(/href="#([^"]+)"/g)) { const t = m[1]; if (t.startsWith('lab-') ? !H.labs[t.slice(4)] : !ids.has(t) && !['labs','glossary','home','roles'].includes(t)) problems.push(c.id + ': broken link #' + t); }
   lintArt(html, c.id, problems);
   if (c.kind === 'stage') { c._kb = (html.length / 1024).toFixed(1); const n = (html.match(/class="quiz"/g) || []).length; if (n < 6) problems.push(c.id + ': stage quiz has only ' + n + ' questions'); for (const m of html.matchAll(/data-a="(\\d+)"><div class="qq">[\\s\\S]*?<div class="qo">([\\s\\S]*?)<\\/div>/g)) if (+m[1] >= (m[2].match(/data-qi=/g) || []).length) problems.push(c.id + ': answer index out of range'); }
+  else if (c.kind === 'summary') { c._kb = (html.length / 1024).toFixed(1); checkSummary(c, problems); }
+  else if (c.kind === 'interview') { c._kb = (html.length / 1024).toFixed(1); checkInterview(c, problems); }
   else if (c.sub > 0) {
     if (!/class="quiz"/.test(html)) problems.push(c.id + ': no quiz');
     if (!/class="mmd"/.test(html)) problems.push(c.id + ': no diagram');

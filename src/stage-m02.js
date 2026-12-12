@@ -1,5 +1,55 @@
-/* ---------- M02 智能合约开发 阶段测验 ---------- */
+/* ---------- M02 智能合约开发 本章总结与阶段测验 ---------- */
 (() => {
+chapterSummary('m02', {
+  core: [
+    ['EVM 与 Solidity 基础', [
+      ['合约是存在链上的字节码，只在被交易调用时执行。交易是原子的：出错就撤销全部状态修改，但已用的 Gas 照付。', 'm02-1'],
+      ['EVM 有四个数据区：栈做计算，内存放临时数据，存储永久保存且最贵，calldata 只读。数组、mapping、struct、string 必须标明 <code>storage</code> / <code>memory</code> / <code>calldata</code>。', ['m02-1', 'm02-2']],
+      ['权限判断只用 <code>msg.sender</code>。事件写进日志，便宜且可被链外过滤，但合约自己读不到事件。', 'm02-2'],
+      ['<code>require</code> 和自定义错误校验外部输入，<code>assert</code> 只检查内部不变量。0.8 起加减乘自动检查溢出，<code>unchecked</code> 只用在能证明安全的地方。', 'm02-3']
+    ]],
+    ['工具链与代币标准', [
+      ['Foundry 是主力：单元测试、模糊测试、不变量测试和固定区块号的 fork 测试。部署用 keystore，不用明文私钥；主网操作走多签。', 'm02-4'],
+      ['ERC-20 的数量都是最小单位整数，<code>decimals</code> 只用于显示。<code>approve</code> 是覆盖不是累加；授权额度就是风险上限；permit 签名的效果等于 approve。', 'm02-5'],
+      ['NFT 的图片和属性大多在链外。<code>setApprovalForAll</code> 是 NFT 钓鱼的主要入口，<code>safeTransfer</code> 的回调是重入入口。', 'm02-50']
+    ]],
+    ['Gas 与存储', [
+      ['状态变量按 32 字节槽存放，相邻小变量可以打包。冷读 2,100 Gas、热读 100 Gas，0 → 非 0 写入 20,000 Gas。链上遍历会变长的数组会让函数永久失效，用拉取模式或分页。', 'm02-6']
+    ]],
+    ['安全、升级与运营', [
+      ['防重入 = 检查-生效-交互（CEI）顺序 + <code>nonReentrant</code> 锁，还要防只读重入。精度上先乘后除，舍入方向对协议有利。', 'm02-7'],
+      ['估值不能用单笔交易就能推动的即时价格。签名防重放 = EIP-712 域分隔符（chainId、合约地址）+ nonce + deadline。', 'm02-8'],
+      ['代理升级：新变量只在末尾追加或用 ERC-7201 命名空间；实现合约调用 <code>_disableInitializers()</code>；升级权限交给多签加时间锁。', ['m02-66', 'm02-8']],
+      ['安全是一个生命周期：威胁模型 → 测试 → 审计 → 限额上线 → 监控 → 出事先暂停再调查。多签签名前在独立设备上核对内容，不盲签。', ['m02-62', 'm02-67']]
+    ]]
+  ],
+  mistakes: [
+    ['<code>private</code> 变量别人看不到。', '<code>private</code> 只限制其他合约调用。任何人都能用 <code>eth_getStorageAt</code> 读出存储槽里的原始数据。', 'm02-1'],
+    ['用 <code>tx.origin</code> 判断调用者更安全。', '<code>tx.origin</code> 是最初签名的人。用户被诱导调用恶意合约时，<code>tx.origin</code> 仍是用户，鉴权被绕过。用 <code>msg.sender</code>。', 'm02-2'],
+    ['<code>transfer</code> 只给 2,300 Gas，所以最安全。', '多签和智能合约钱包会收不到钱，Gas 重新定价后还可能失效。用 <code>call</code> + 检查返回值 + 先记账后转账 + 重入锁。', ['m02-3', 'm02-7']],
+    ['Solidity 0.8 以后就不会有整数问题了。', '0.8 只检查加减乘溢出。<code>unchecked</code> 块、类型强转截断、除法截断、单位不一致仍然存在。', 'm02-7'],
+    ['签名里放了 nonce 就不会被重放。', '还需要 chainId 和 verifyingContract（EIP-712 域分隔符），否则签名可以拿到其他链或同代码的其他部署上用。', 'm02-8'],
+    ['撤销授权就能追回被盗的代币。', '撤销只阻止以后的 <code>transferFrom</code>。已经转走的代币追不回来。', 'm02-5'],
+    ['测试覆盖率 100%、Slither 没告警、审计通过，就安全了。', '覆盖率只说明每行执行过；静态分析只找已知模式；审计只覆盖一个 commit 和审计员想到的场景。它们降低风险，不消除风险。', ['m02-4', 'm02-62']]
+  ],
+  pitfalls: [
+    { t: '调用拼错的地址，却“成功”了', sym: '交易成功，返回值 ok = true，但目标上什么都没发生。', cause: '对没有代码的地址做底层 <code>call</code>，EVM 直接返回成功。Yul 里的 <code>call</code> 同样如此。', fix: '用 OpenZeppelin 的 <code>Address.functionCall</code>，或先检查 <code>target.code.length &gt; 0</code>。', ref: ['m02-1', 'm02-69'] },
+    { t: '接入 USDT 后交易回滚，或金额差了 10<sup>12</sup> 倍', sym: '对主网 USDT 调 <code>transfer</code> 时整笔交易回滚；按 18 位小数计算 USDC 金额，结果差了 10<sup>12</sup> 倍。', cause: '主网 USDT 的 <code>transfer</code> 不返回 bool，按标准接口解码会失败；USDC 和 USDT 是 6 位小数。', fix: '统一用 <code>SafeERC20</code>，读取每个代币的 <code>decimals</code>，用 fork 测试接一遍真实代币。', ref: 'm02-5' },
+    { t: '用户存入 100，合约里实际只有 98', sym: '账面余额大于合约真实余额，最后取款的用户取不出来。', cause: '收手续费的代币、rebase 代币到账数量不等于参数里的数量，合约却按参数记账。', fix: '按转账前后的余额差记账，或只支持白名单代币。', ref: 'm02-5' },
+    { t: '余额校验突然永久失败', sym: '<code>require(address(this).balance == totalDeposits)</code> 某天开始总是失败，函数永久不可用。', cause: '任何人都能通过 <code>selfdestruct</code> 或区块奖励强行给合约塞 ETH，严格相等再也不成立。', fix: '用内部记账变量，不依赖合约的实际余额，也不写严格相等。', ref: 'm02-7' },
+    { t: '人一多，分红函数就再也调不动', sym: '用户少时正常，用户多了以后，遍历所有用户的函数每次都 out of gas。', cause: '在链上循环一个会不断变长的数组，Gas 随人数增长，最终超过区块上限。', fix: '改成用户自己领取的拉取模式，或者分页处理；统计和列表交给链外索引器。', ref: ['m02-2', 'm02-6'] },
+    { t: '升级之后，owner 和余额变成了奇怪的值', sym: '新版本上线后，旧变量读出的数据错乱。', cause: '在旧变量中间插入了新变量，或改了变量类型，存储槽整体错位。', fix: '只在末尾追加变量，或使用 ERC-7201 命名空间；在 CI 里自动比对新旧存储布局。', ref: 'm02-66' },
+    { t: '实现合约被别人初始化', sym: '攻击者直接调用实现合约的 <code>initialize</code>，拿到了实现合约的管理员权限。', cause: '实现合约的状态只能用 <code>initialize</code> 设置，它自己没有被锁定。', fix: '在实现合约的构造函数里调用 <code>_disableInitializers()</code>；部署代理和调用 <code>initialize</code> 放在同一笔交易里完成。', ref: ['m02-66', 'm02-7'] },
+    { t: '部署私钥出现在 Git 历史或 CI 日志里', sym: '仓库或日志公开后，部署地址里的资金和合约权限被人拿走。', cause: '把私钥写进 <code>.env</code>，再用 <code>--private-key</code> 明文传参，它会进入 shell 历史、日志，或被误提交。', fix: '用 <code>cast wallet</code> keystore 或硬件钱包；私钥不进 CI；主网的管理操作走多签。', ref: 'm02-4' }
+  ],
+  cando: [
+    '不看资料，讲清一笔合约调用从 calldata 进入、读写存储、出错回滚到收取 Gas 的全过程。',
+    '用 Foundry 给一个金库合约写单元测试、模糊测试和不变量测试，并用 keystore 部署到测试网、验证源码。',
+    '拿到一份合约代码，按重入、访问控制、精度、外部调用、价格来源五项逐一检查，并写出发现的问题。',
+    '说清 UUPS 和 Beacon 各适合什么场景，并能在不破坏存储布局的前提下给合约加一个新变量完成升级。'
+  ]
+});
+
 stageQuiz('m02', [
   {
     "q": "一个猜数字合约把答案存在 <code>uint256 private answer</code> 里，猜中的人赢走奖池。问题在哪？",
