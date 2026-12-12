@@ -23,8 +23,8 @@ cp slides/*.js dist/slides/
 : > dist/.nojekyll
 {
   echo '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">'
-  echo '<meta name="description" content="面向零基础工程师的 Web3 学习站：16 个模块、203 篇文章、48 个交互实验，边读边做，记录进度。">'
-  echo '<meta property="og:type" content="website"><meta property="og:title" content="Web3 101 学习站"><meta property="og:description" content="16 个模块、203 篇文章、48 个交互实验，从私钥、合约到 DeFi、钱包与毕业项目。">'
+  echo '<meta name="description" content="面向零基础工程师的 Web3 学习站：17 个模块、228 篇文章、48 个交互实验、205 道高频面试题，边读边做，记录进度。">'
+  echo '<meta property="og:type" content="website"><meta property="og:title" content="Web3 101 学习站"><meta property="og:description" content="17 个模块、228 篇文章、48 个交互实验，从私钥、合约到 DeFi、钱包、毕业项目与求职面试。">'
   echo '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230a7a69%27/%3E%3Cpath d=%27M16 6l9 5.2v9.6L16 26l-9-5.2v-9.6z%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27/%3E%3C/svg%3E">'
   echo '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>'
   cat index.html

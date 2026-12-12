@@ -108,6 +108,8 @@ for (const c of H.ch) {
     c._kb = (html.length / 1024).toFixed(1);
   }
 }
+for (const m of H.ch.filter(c => c.mod && c.sub === 0 && c.mod !== 'm16')) if (!H.byId[m.mod + '-sum']) problems.push(m.mod + ': module has no chapter summary');
+for (const t of TRACKS) if (!H.ch.some(c => c.kind === 'interview' && c.track === t.id)) problems.push('track ' + t.id + ': no interview bank');
 for (const [id, L] of Object.entries(H.labs)) { if (!H.byId[L.ch]) problems.push('lab ' + id + ': unknown chapter ' + L.ch); if (typeof L.mount !== 'function') problems.push('lab ' + id + ': no mount'); }
 const subs = H.ch.filter(c => c.sub > 0).sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
 console.log('articles:', H.ch.length, 'sub-articles:', subs.length, 'labs:', Object.keys(H.labs).length, 'diagrams:', H.mmd.length, 'terms:', H.terms.length);

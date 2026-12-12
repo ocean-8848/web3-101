@@ -1,5 +1,56 @@
-/* ---------- M03 阶段测验 ---------- */
+/* ---------- M03 Web3 大前端 本章总结与阶段测验 ---------- */
 (() => {
+chapterSummary('m07', {
+  core: [
+    ['技术栈与连接钱包', [
+      ['DApp 分五层：UI、钱包连接、链交互、数据索引、可选后端。前端永远不碰私钥：前端构造交易，钱包签名。新项目统一用 viem + wagmi + TanStack Query；只有用到状态、事件或钱包的组件才写 <code>use client</code>。', 'm07-1'],
+      ['<code>NEXT_PUBLIC_</code> 开头的环境变量会打进浏览器 JS，人人可见。RPC Key 要设“允许的来源域名”或走后端代理；RPC 要配置 fallback。', 'm07-1'],
+      ['EIP-1193 是一个 <code>request</code> 方法加 <code>accountsChanged</code>、<code>chainChanged</code>、<code>disconnect</code> 三个事件。错误码 4001 是用户拒绝，4902 是未知链，-32002 是请求已在等待。EIP-6963 解决多个扩展钱包冲突，手机钱包仍靠 WalletConnect。用户随时能切链，每次发交易前都要确认 chainId。', 'm07-2']
+    ]],
+    ['读链、单位与写链', [
+      ['view / pure 函数走 <code>eth_call</code>，不花 Gas。<code>useReadContracts</code> 用 Multicall3 合并请求。刷新靠三件套：staleTime、refetchInterval、交易确认后 invalidate。历史、列表、统计交给索引服务，不从创世区块 <code>getLogs</code>。', 'm07-3'],
+      ['金额只用 bigint：输入用 <code>parseUnits</code>，显示用 <code>formatUnits</code>。decimals 从合约读取，以 (chainId, address) 为键缓存。余额和“至少收到”向下截断，支付向上；先乘后除，滑点和费率用基点。', 'm07-4'],
+      ['写流程五步：参数校验 → <code>simulateContract</code> → <code>writeContract</code> → 等回执且 status 为 success → invalidate 刷新。txHash 只代表已广播。默认精确授权；Permit 只适用于实现了 EIP-2612 的代币。', 'm07-5']
+    ]],
+    ['签名、交易体验与安全', [
+      ['SIWE 登录：后端发 nonce → 钱包签名 → 后端验签并作废 nonce → httpOnly 会话 Cookie。验签用 <code>publicClient.verifyMessage</code>，它支持 ERC-1271 合约钱包。Permit、Permit2、挂单签名能让他人转走资产，前端要把 spender、amount、deadline 翻译成人话。', 'm07-6'],
+      ['每个交易状态都要有文案、按钮状态和出口；一个 Toast 原地更新整笔进度。加速和取消都是同 nonce 替换，用 <code>onReplaced</code> 区分 repriced、cancelled、replaced。Gas 费同时显示预计值和最高值；跨链等长时任务写入 localStorage 和后端，重开页面后恢复追踪。', 'm07-7'],
+      ['前端威胁有五个入口：依赖投毒、开发机/CI 入侵、托管文件被替换、DNS 劫持、恶意脚本。防护：精确版本 + lockfile + <code>npm ci</code>、外部脚本加 SRI、严格 CSP、地址硬编码并完整比对、线上产物哈希监控。', 'm07-8']
+    ]],
+    ['工程化与实战', [
+      ['当前状态走 RPC，历史走索引服务，价格和静态配置走 CDN 缓存的 REST，统一由 TanStack Query 缓存。测试分三层：vitest 单元、mock 连接器组件测试、Playwright + anvil 分叉主网 E2E。告警看 revert 率和模拟失败率，不看拒签数。', 'm07-9'],
+      ['DEX 兑换前端：前端直连 RPC 报价和兑换，后端只做代币列表、聚合器代理、历史记录。按钮状态由报价、余额、授权三份数据派生。地址只在一个文件里硬编码；提交前重新报价，minOut 按基点算并写进交易。', ['m07-10', 'm07-50']],
+      ['移动端原生 App 没有注入的 provider，要跨 App 跳转，切后台会断连。用 Universal Links / App Links 唤起钱包，回到前台主动重连 WalletConnect；密钥存进 Keychain / Secure Enclave 或 StrongBox。', 'm07-60']
+    ]]
+  ],
+  mistakes: [
+    ['读合约也要付 Gas。', 'view / pure 函数通过 <code>eth_call</code> 在节点本地执行，不上链，不花 Gas。', 'm07-3'],
+    ['WalletConnect 的中继服务器能看到交易内容。', '消息端到端加密，中继只转发密文。但加密不能证明对方网站可信。', 'm07-2'],
+    ['模拟成功，上链就一定成功。', '从模拟到打包之间，价格、余额、他人的交易都会改变链上状态，交易仍可能 revert。模拟的价值是在签名前拦住大部分必然失败的交易。', 'm07-5'],
+    ['签名不花 Gas，所以签名没有风险。', 'Permit、Permit2、NFT 挂单签名可以被他人提交上链，转走你的资产。钱包里甚至不会出现一笔你发出的交易。', 'm07-6'],
+    ['签过的 Permit 可以在钱包里撤销。', '签名无法撤销。只能等 deadline 过期，或发链上交易消耗 nonce、把授权改为 0。', 'm07-6'],
+    ['SIWE 登录成功，就说明这个用户是管理员。', 'SIWE 只证明对方控制这个地址。权限要另外按地址查询。', 'm07-6'],
+    ['合约审计过、用了多签，前端就无所谓。', '前端被篡改后，用户会把钱签给攻击者，合约完全按规则执行。2025 年 Bybit 事件中，所有签名人看到的是同一个被篡改的界面。大额操作要用独立渠道核对原始交易数据。', 'm07-8'],
+    ['滑点设大一点，交易更容易成功。', '滑点越大，夹子攻击能拿走的价值越多。默认 0.5%，超过 5% 要强警告。', 'm07-50']
+  ],
+  pitfalls: [
+    { t: '刷新页面，钱包按钮闪一下“未连接”', sym: '每次刷新，按钮先显示“连接钱包”再变成地址；控制台出现 Hydration 警告。', cause: '服务器不知道钱包状态，渲染了“未连接”；浏览器恢复连接后渲染“已连接”，两次结果不一致。reconnecting 阶段也被当成了未连接。', fix: 'wagmi 配置 <code>ssr: true</code> + <code>cookieStorage</code>；把 reconnecting 当加载态显示骨架屏。', ref: ['m07-1', 'm07-2'] },
+    { t: '用户点“最大”，交易却余额不足', sym: '界面显示余额 1.24，用户点“最大”后交易失败。', cause: '余额被四舍五入向上显示，实际只有 1.2345。', fix: '余额和“至少收到”一律向下截断，支付向上；用快照测试锁住舍入方向。', ref: 'm07-4' },
+    { t: '同一个 USDC，在某条链上显示错了 10<sup>12</sup> 倍', sym: '一条链上金额正常，换到另一条链，同名代币的余额大得离谱。', cause: '代码把“USDC 是 6 位”写死，而这条链上的桥接版本是 18 位。', fix: '代币配置以 (chainId, address) 为键，decimals 从合约读取后缓存，<code>staleTime: Infinity</code>。', ref: 'm07-4' },
+    { t: '页面上线后 RPC 请求量暴涨', sym: '每出一个新区块，RPC 就收到几十个请求，很快被限流或账单超标。', cause: '每个组件都用 <code>useBlockNumber({ watch: true })</code> 驱动刷新，一个新区块让 50 个查询同时失效。', fix: '高频刷新只给价格等关键数据；余额用 staleTime + 交易确认后 invalidate；代币元数据只读一次。', ref: 'm07-3' },
+    { t: '切链后，余额先显示另一条链的数值', sym: '从 Base 切到 Arbitrum，余额区域短暂显示 Base 上的数字。', cause: '自定义查询的 queryKey 没有包含 chainId，两条链共用一份缓存。', fix: 'queryKey 包含所有影响结果的变量：chainId、地址、合约、参数；组件测试里切换 mock 账户和链，检查数据刷新。', ref: 'm07-9' },
+    { t: '给 USDT 改授权额度时 approve 直接 revert', sym: '用户已有一笔非 0 授权，再次授权新金额时交易失败。', cause: 'USDT 等少数代币要求先把授权改为 0，才能改成新值。', fix: '授权前读取当前 allowance；非 0 时先授权为 0，再授权目标金额；授权确认后重新读取 allowance。', ref: 'm07-5' },
+    { t: '合约 revert 了，界面只能显示“未知错误”', sym: '错误提示里拿不到错误名，无法告诉用户是余额不足还是滑点超限。', cause: '前端 ABI 里没有合约的自定义 error 定义，viem 无法解码 revert 数据。', fix: '把 error 定义放进 ABI（<code>as const</code> 或 @wagmi/cli 生成）；用 <code>BaseError.walk</code> 找到 <code>ContractFunctionRevertedError</code>，按 errorName 翻译。', ref: 'm07-5' },
+    { t: 'iOS 上签完名切回 DApp，一直转圈', sym: '用户跳到钱包 App 签名，回到 DApp 后收不到签名结果。', cause: 'DApp 切到后台后被 iOS 挂起，WalletConnect 的 WebSocket 断开。', fix: '监听 AppState，回到 active 时立即重连 Relay，拉取离线暂存的响应。', ref: 'm07-60' }
+  ],
+  cando: [
+    '用 Next.js + wagmi 从零搭一个 DApp，接入扩展钱包和 WalletConnect，刷新不闪烁，切链切账户后数据正确。',
+    '实现一次 approve + 兑换的完整写流程：模拟、发送、等回执、刷新，并把 4001、revert、自定义错误分别翻译成用户能懂的文案。',
+    '实现 SIWE 登录（后端发放并作废 nonce、支持 ERC-1271 验签），并能逐字段读懂一条 EIP-712 签名请求、指出其中的风险。',
+    '给一个 DApp 列出前端安全清单（lockfile、SRI、CSP、地址硬编码、产物哈希监控），并搭出单元、组件、anvil E2E 三层测试。'
+  ]
+});
+
 stageQuiz('m07', [
   { q: '报价 amountOut = 3,000,000,000n（USDC 6 位，即 3,000 USDC），滑点设为 50 基点。minOut 是多少？', o: ['2,850,000,000n', '2,985,000,000n', '2,999,850,000n', '3,015,000,000n'], a: 1, why: 'minOut = amountOut × (10,000 − 50) / 10,000 = 2,985,000,000n，即 2,985 USDC。2,850,000,000n 是按 5% 算的；minOut 是下限，不能比报价高。', ref: 'm07-50' },
   { q: '用户连点三次“连接钱包”，第二次起收到错误码 -32002。前端应该怎么做？', o: ['当作用户拒绝，安静恢复按钮', '改用 wallet_addEthereumChain 添加网络', '弹出红色错误并上报 Sentry', '提示“请打开钱包处理待确认请求”，不再重复发起'], a: 3, why: '-32002 表示已有相同请求在等待。4001 才是用户拒绝；wallet_addEthereumChain 对应的是 4902 未知链。', ref: 'm07-2' },
