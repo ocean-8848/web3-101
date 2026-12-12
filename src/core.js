@@ -8,16 +8,16 @@ let CUR = null; // chapter id while chapter files load (for terms)
 /* Ids are the displayed numbers: module mNN is MNN, article mNN-K is MNN.K, mNN-sum / mNN-quiz close the module.
    To insert an article, give it the next number and shift the ones after it (update links with the same id map). */
 /* old ids that are no longer pages: the hash is redirected */
-const ALIAS = {'m01-50': 'm01-10', 'm02-50': 'm02-6', 'm02-62': 'm02-10', 'm02-66': 'm02-11', 'm02-67': 'm02-12', 'm02-69': 'm02-13', 'm07-8': 'm03-8', 'm07-9': 'm03-9', 'm07-10': 'm03-10', 'm07-50': 'm03-11', 'm07-60': 'm03-12', 'm05-50': 'm04-9', 'm05-69': 'm04-11', 'm05-72': 'm04-12', 'm05-73': 'm04-13', 'm05-74': 'm04-14', 'm02-63': 'm05-4', 'm02-64': 'm05-5', 'm02-60': 'm05-6', 'm02-61': 'm05-7', 'm02-65': 'm05-8', 'm02-68': 'm05-10', 'm02-70': 'm05-11', 'm05-60': 'm06-1', 'm05-61': 'm06-2', 'm05-62': 'm06-3', 'm05-63': 'm06-4', 'm05-75': 'm06-5', 'm05-12': 'm06-7', 'm05-70': 'm06-8', 'm05-64': 'm06-9', 'm05-65': 'm06-10', 'm05-68': 'm06-11', 'm05-71': 'm06-13', 'm03-50': 'm08-11', 'm03-60': 'm08-12', 'm03-70': 'm15-1', 'm04-70': 'm09-1', 'm04-50': 'm09-12', 'm04-80': 'm15-2', 'm04-71': 'm10-1', 'm04-72': 'm10-2', 'm04-73': 'm10-3', 'm04-74': 'm10-4', 'm04-75': 'm10-5', 'm04-76': 'm10-6', 'm04-77': 'm10-7', 'm04-78': 'm10-8', 'm04-79': 'm15-3', 'm08-50': 'm11-12', 'm08-60': 'm11-13', 'm08-61': 'm11-14', 'm08-70': 'm15-4', 'm05-66': 'm12-4', 'm05-67': 'm12-5', 'm11-70': 'm15-5', 'm06-60': 'm13-8', 'm06-50': 'm13-10', 'm06-70': 'm15-6', 'm09-70': 'm15-7'};
+const ALIAS = {'m17-2': 'm19', 'm17-3': 'm18', 'm17-4': 'm20', 'm17-5': 'm24', 'm17-6': 'm25', 'm17-7': 'm21', 'm17-8': 'm22', 'm17-9': 'm23', 'm01-50': 'm01-10', 'm02-50': 'm02-6', 'm02-62': 'm02-10', 'm02-66': 'm02-11', 'm02-67': 'm02-12', 'm02-69': 'm02-13', 'm07-8': 'm03-8', 'm07-9': 'm03-9', 'm07-10': 'm03-10', 'm07-50': 'm03-11', 'm07-60': 'm03-12', 'm05-50': 'm04-9', 'm05-69': 'm04-11', 'm05-72': 'm04-12', 'm05-73': 'm04-13', 'm05-74': 'm04-14', 'm02-63': 'm05-4', 'm02-64': 'm05-5', 'm02-60': 'm05-6', 'm02-61': 'm05-7', 'm02-65': 'm05-8', 'm02-68': 'm05-10', 'm02-70': 'm05-11', 'm05-60': 'm06-1', 'm05-61': 'm06-2', 'm05-62': 'm06-3', 'm05-63': 'm06-4', 'm05-75': 'm06-5', 'm05-12': 'm06-7', 'm05-70': 'm06-8', 'm05-64': 'm06-9', 'm05-65': 'm06-10', 'm05-68': 'm06-11', 'm05-71': 'm06-13', 'm03-50': 'm08-11', 'm03-60': 'm08-12', 'm03-70': 'm15-1', 'm04-70': 'm09-1', 'm04-50': 'm09-12', 'm04-80': 'm15-2', 'm04-71': 'm10-1', 'm04-72': 'm10-2', 'm04-73': 'm10-3', 'm04-74': 'm10-4', 'm04-75': 'm10-5', 'm04-76': 'm10-6', 'm04-77': 'm10-7', 'm04-78': 'm10-8', 'm04-79': 'm15-3', 'm08-50': 'm11-12', 'm08-60': 'm11-13', 'm08-61': 'm11-14', 'm08-70': 'm15-4', 'm05-66': 'm12-4', 'm05-67': 'm12-5', 'm11-70': 'm15-5', 'm06-60': 'm13-8', 'm06-50': 'm13-10', 'm06-70': 'm15-6', 'm09-70': 'm15-7'};
 /* parts of the book, by displayed module number */
-const BOOK_PARTS = [{ name: '第一部分 · 公共基础', from: 0, to: 7 }, { name: '第二部分 · 应用领域', from: 8, to: 14 }, { name: '第三部分 · 工程实践', from: 15, to: 16 }, { name: '第四部分 · 求职面试', from: 17, to: 17 }];
+const BOOK_PARTS = [{ name: '第一部分 · 公共基础', from: 0, to: 7 }, { name: '第二部分 · 应用领域', from: 8, to: 14 }, { name: '第三部分 · 工程实践', from: 15, to: 16 }, { name: '第四部分 · 求职面试', from: 17, to: 25 }];
 const isFoundation = c => c.modNo <= 7;
-/* pages that close a module (summary, stage quiz) are not articles; interview pages (M17) are question banks */
+/* pages that close a module (summary, stage quiz) are not articles; interview pages (M17–M25) are question banks and role guides */
 const isAux = c => c.kind === 'stage' || c.kind === 'summary';
 /* pages that count as reading: articles and stage quizzes, not summaries or interview banks */
 const isReading = c => !!(c.mod && c.sub > 0 && c.kind !== 'summary' && c.kind !== 'interview');
-/* pages that count toward progress: everything in a module except summaries, and nothing from M17 */
-const isCounted = c => !!(c.mod && c.kind !== 'summary' && c.mod !== 'm17');
+/* pages that count toward progress: everything in a module except summaries, and nothing from part 4 (M17–M25) */
+const isCounted = c => !!(c.mod && c.kind !== 'summary' && c.modNo < 17);
 /* section headings inside a module: shown before the given article in the nav and in the overview cards */
 const PART = { 'm09-1': '开篇：CEX 与 DEX 总对照', 'm09-2': '中心化交易所',
   'm04-1': '以太坊与扩容', 'm04-10': '链上数据与自动化', 'm04-12': '深入基础设施',
@@ -317,26 +317,115 @@ ${d.pitfalls.map((p, i) => `<div class="pit"><div class="pit-h"><span class="mon
 <p><a class="btn primary" href="#${mod}-quiz">去做 ${code} 阶段测验 →</a></p>`;
   } });
 }
-/* interview question bank page (M17). list items: { g: role name from JOB_DOMAINS (M17.1: a topic like '1. 密码学与账户'), sub?: topic inside the role, q, lv: 初|中|高, type: 八股|系统设计|手写代码|场景排障, pts: [...], fu: [...], trap, ref } */
+/* ---------- 求职面试（M17–M25） ----------
+   question items: { g?: group, sub?: topic inside the group, q, lv: 初|中|高, type: 八股|系统设计|手写代码|场景排障, pts: [...], fu: [...], trap, ref }
+   interviewPage: a question bank (M17.1 通用题; g is a topic like '1. 密码学与账户').
+   domainPage:    the overview of a domain module (M18–M25): roles, how to pick one, and 5–8 questions every role in the domain gets.
+   roleGuide:     one role in a domain (M19.2 …): portrait and JD, rounds, study plan, questions, a worked hands-on task, resume, mock interview, checklist. */
 const IQ_LV = ['初', '中', '高'], IQ_TYPE = ['八股', '手写代码', '场景排障', '系统设计'];
+const IQ_HOW = '<li>先只看题目，自己出声答 1–2 分钟，再点开对照要点。</li><li>要点是“必须说到的点”，不是标准答案。用自己的话、结合自己的项目说出来。</li><li>答不上来，按“复习”链接回原文。追问是面试官最常接的下一句，也要准备。</li>';
+const iqStats = list => { const cnt = (k, v) => list.filter(x => x[k] === v).length; return `${list.length} 题 · 难度 ${IQ_LV.map(l => `${l} ${cnt('lv', l)}`).join(' / ')} · ${IQ_TYPE.map(t => `${t} ${cnt('type', t)}`).filter(s => !/ 0$/.test(s)).join(' / ')}`; };
+/* question cards; a new h3 whenever sub changes. o.n: running counter shared across calls, o.h: heading tag for sub */
+function iqCards(list, o = { n: 0 }) {
+  let sub = '';
+  return list.map(x => {
+    const h = x.sub && x.sub !== sub ? `<${o.h || 'h3'}>${x.sub}</${o.h || 'h3'}>` : ''; sub = x.sub || sub;
+    return h + `<details class="ex iq"><summary><span class="mono">Q${++o.n}</span> ${x.q}<span class="iqt"><span class="iqlv iqlv-${IQ_LV.indexOf(x.lv)}">${x.lv}</span><span>${x.type}</span></span></summary><div class="ex-a"><div class="iqk">答题要点</div><ol>${x.pts.map(p => `<li>${p}</li>`).join('')}</ol><div class="iqk">常见追问</div><ul>${x.fu.map(p => `<li>${p}</li>`).join('')}</ul><div class="iqk">最容易答错</div><p>${x.trap}</p>${refLinks(x.ref) ? `<div class="pit-src">复习：${refLinks(x.ref)}</div>` : ''}</div></details>`;
+  }).join('');
+}
+const IQ_NOTE = '<p class="muted small">题目按公开招聘要求、面经和本手册内容整理，是高频题型，不是任何公司的真实原题。</p>';
+const extA = (t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+const chLink = id => H.byId[id] ? `<a href="#${id}">${H.byId[id].code} ${H.byId[id].nav || ''}</a>` : '';
+const chLinks = ids => [].concat(ids || []).map(chLink).filter(Boolean).join('、');
 function interviewPage(def) {
   const list = def.list;
   addCh({ id: def.id, kind: 'interview', track: def.track, nav: def.nav, title: def.title, desc: def.desc, iq: list, html: () => {
-    const cnt = (k, v) => list.filter(x => x[k] === v).length;
-    const groups = [...new Set(list.map(x => x.g || ''))];
-    let n = 0;
-    const item = x => `<details class="ex iq"><summary><span class="mono">Q${++n}</span> ${x.q}<span class="iqt"><span class="iqlv iqlv-${IQ_LV.indexOf(x.lv)}">${x.lv}</span><span>${x.type}</span></span></summary><div class="ex-a"><div class="iqk">答题要点</div><ol>${x.pts.map(p => `<li>${p}</li>`).join('')}</ol><div class="iqk">常见追问</div><ul>${x.fu.map(p => `<li>${p}</li>`).join('')}</ul><div class="iqk">最容易答错</div><p>${x.trap}</p>${refLinks(x.ref) ? `<div class="pit-src">复习：${refLinks(x.ref)}</div>` : ''}</div></details>`;
+    const groups = [...new Set(list.map(x => x.g || ''))], o = { n: 0 };
     return `<h1>${def.title}</h1>
-<div class="meta"><div class="k">怎么用</div><ol><li>先只看题目，自己出声答 1–2 分钟，再点开对照要点。</li><li>要点是“必须说到的点”，不是标准答案。用自己的话、结合自己的项目说出来。</li><li>答不上来，按“复习”链接回原文。追问是面试官最常接的下一句，也要准备。</li></ol>
-<div>本篇 ${list.length} 题 · 难度 ${IQ_LV.map(l => `${l} ${cnt('lv', l)}`).join(' / ')} · ${IQ_TYPE.map(t => `${t} ${cnt('type', t)}`).join(' / ')}</div></div>
+<div class="meta"><div class="k">怎么用</div><ol>${IQ_HOW}</ol><div>本篇 ${iqStats(list)}</div></div>
 ${def.intro || ''}
-${groups.map((g, gi) => {
-  const r = roleOf(g);
-  let sub = '';
-  const body = list.filter(x => (x.g || '') === g).map(x => { const h = x.sub && x.sub !== sub ? `<h3>${x.sub}</h3>` : ''; sub = x.sub || sub; return h + item(x); }).join('');
-  return (r ? `<h2>${gi + 1}. ${g}</h2><p class="small muted">${r.en} · ${r.what}招聘量：${r.freq}。<a href="#roles">任职要求</a></p>` : g ? `<h2>${g}</h2>` : '') + body;
-}).join('')}
-<p class="muted small">本篇题目是按岗位要求和本手册内容整理的高频题型，不代表任何公司的真实题目。</p>`;
+${groups.map(g => (g ? `<h2>${g}</h2>` : '') + iqCards(list.filter(x => (x.g || '') === g), o)).join('')}
+${IQ_NOTE}`;
+  } });
+}
+const domOf = id => JOB_DOMAINS.find(d => d.id === id);
+/* a domain's overview is its module page; a role's guide is r.id */
+const domHref = d => d.mod;
+const roleHref = r => r.id;
+function domainPage(def) {
+  const d = domOf(def.dom), list = def.common || [];
+  addCh({ id: d.mod, kind: 'interview', dom: d.id, track: d.tracks, nav: d.name, title: `${d.mod.toUpperCase()} ${d.name}：岗位与面试指导`, iq: list, html: () => {
+    const trName = id => (TRACKS.find(t => t.id === id) || {}).name || '';
+    return `<h1>${d.mod.toUpperCase()} ${d.name}：岗位与面试指导</h1>
+${meta(['看懂这个领域有哪些技术岗位、各自做什么、招聘量多少。', '按自己的背景选一个岗位，进入它的面试指导。', `答出本领域所有岗位都会问的 ${list.length} 道题。`], `前置：${chLinks(d.learn)}；所有岗位的基础题见 ${chLink('m17-1')}`)}
+${def.intro || ''}
+<h2>1. 这个领域在做什么</h2>
+<p>${d.what}</p>
+<p>典型雇主：${d.who}。</p>
+${def.what || ''}
+<h2>2. 有哪些岗位，怎么选</h2>
+${tbl(['岗位', '做什么', '招聘量', '核心技能', '学习路线'], d.roles.map(r => [`<a href="#${roleHref(r)}">${r.id ? H.byId[r.id] ? H.byId[r.id].code + ' ' : '' : ''}${r.n}</a><div class="small muted">${r.en}</div>`, r.what, r.freq, r.req[0], trName(r.tr)]))}
+${def.pick || ''}
+<h2>3. 本领域都会问</h2>
+<p>不管申请这个领域的哪个岗位，下面这些题都可能出现：面试官要确认你懂这类公司的业务和“钱不能错”的基本功。先答通这些，再进岗位篇。</p>
+<div class="meta"><div class="k">怎么用</div><ol>${IQ_HOW}</ol><div>本节 ${iqStats(list)}</div></div>
+${iqCards(list)}
+<h2>4. 怎么用这个模块</h2>
+${steps([`先刷 ${chLink('m17-1')}：所有岗位都会问的基础题。`, '再答通上一节的本领域通用题。', '进入你的岗位篇：先看岗位画像和面试流程，按两周或四周路线备考，最后做实操题和模拟面试。', `想换岗位或比较领域，看 <a href="#roles">岗位能力地图</a>。`])}
+${IQ_NOTE}`;
+  } });
+}
+const MOCK_WHO = { '面': ['mock-q', '面试官'], '好': ['mock-good', '✓ 好回答'], '差': ['mock-bad', '✗ 差回答'] };
+function roleGuide(def) {
+  const list = def.list;
+  addCh({ id: def.id, kind: 'interview', role: def.role, rg: def, track: [(roleOf(def.role) || {}).tr], nav: def.nav, title: def.title, desc: def.desc, iq: list, html: () => {
+    const r = roleOf(def.role), d = r.dom, trName = (TRACKS.find(t => t.id === r.tr) || {}).name || '';
+    const ans = h => typeof h.ans === 'function' ? h.ans() : h.ans;
+    return `<h1>${def.title}</h1>
+<div class="meta"><div class="k">这一篇帮你</div><ol><li>看懂这个岗位招什么人、JD 里每句话面试时怎么考。</li><li>知道面试有几轮、每轮在哪里刷人，按两周或四周路线备考。</li><li>刷 ${list.length} 道高频题，练一道完整的实操题和一轮模拟面试，面试前逐项自检。</li></ol>
+<div>领域：<a href="#${d.mod}">${d.mod.toUpperCase()} ${d.name}</a> · 招聘量：${r.freq} · 学习路线：${trName} · 本篇 ${iqStats(list)}</div></div>
+<h2>1. 岗位画像</h2>
+<p><strong>${r.n}</strong>（${r.en}）：${r.what}</p>
+${tbl(['要求', '内容'], [['必备', `<ul>${r.req.map(x => `<li>${x}</li>`).join('')}</ul>`], ['加分', r.plus.join('；')], ['学完应该能', `<ul>${r.can.map(x => `<li>${x}</li>`).join('')}</ul>`]])}
+<h3>JD 怎么读</h3>
+<p>招聘要求里的每一句，面试时都会变成具体的问题。左边是 JD 的常见写法，中间是面试官实际会怎么考，右边是你能拿出来的证明。</p>
+${tbl(['JD 里常见的写法', '面试实际怎么考', '你拿什么证明'], def.jd)}
+<h2>2. 面试流程</h2>
+${tbl(['轮次', '形式与时长', '考什么', '常见刷人点'], def.rounds)}
+${def.roundsNote || ''}
+<h2>3. 备考路线</h2>
+<p>两条路线二选一：已经有相关工作经验、只差补齐 Web3 部分的，用两周版；转行或基础薄弱的，用四周版。每一步都对应本手册的文章。</p>
+<h3>两周冲刺版</h3>
+${tbl(['时间', '做什么', '读哪几篇'], def.plan.w2.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
+<h3>四周扎实版</h3>
+${tbl(['时间', '做什么', '读哪几篇'], def.plan.w4.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
+<h2>4. 高频题</h2>
+<div class="meta"><div class="k">怎么用</div><ol>${IQ_HOW}<li>本篇之外，还要刷 ${chLink('m17-1')} 和 <a href="#${d.mod}">${d.mod.toUpperCase()} 总览</a>里的本领域通用题。</li></ol><div>本篇 ${iqStats(list)}</div></div>
+${iqCards(list)}
+<h2>5. 实操题示范</h2>
+<p>笔试、在线编程或现场白板最常考的形式。先按建议用时自己做一遍，再看参考解，最后按评分点给自己打分。</p>
+${def.hands.map((h, i) => `<h3>${i + 1}. ${h.t}</h3><p class="small muted">建议用时：${h.time}</p>${h.prompt}<details class="ex"><summary>参考解与讲解</summary><div class="ex-a">${ans(h)}</div></details><div class="iqk">评分点</div><ul>${h.rubric.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}
+<h2>6. 作品与简历</h2>
+${tbl(['作品', '向面试官证明什么', '在本手册哪里做'], def.proj.best.map(([a, b, ids]) => [a, b, chLinks(ids) || '—']))}
+<h3>简历怎么写</h3>
+${def.proj.resume}
+<h3>简历常见雷</h3>
+<ul>${def.proj.avoid.map(x => `<li>${x}</li>`).join('')}</ul>
+<h2>7. 模拟面试</h2>
+<p class="small muted">${def.mock.scene}。先遮住回答，自己接每一句，再对照好回答和差回答的点评。</p>
+<div class="mock">${def.mock.turns.map(([w, s, c]) => { const [cls, lb] = MOCK_WHO[w]; return `<div class="mock-t ${cls}"><div class="mock-w">${lb}</div><div class="mock-s">${s}${c ? `<div class="mock-c">点评：${c}</div>` : ''}</div></div>`; }).join('')}</div>
+<h2>8. 反问、危险信号与面试前自检</h2>
+<h3>反问面试官</h3>
+<ul>${def.ask.map(x => `<li>${x}</li>`).join('')}</ul>
+<h3>危险信号</h3>
+<ul>${def.red.map(x => `<li>${x}</li>`).join('')}</ul>
+${call('warn', '<p><strong>求职防骗</strong>：收到要求克隆、运行代码的笔试，先通过公司官网或官方账号核实岗位；在一次性的虚拟机或容器里运行，不要在装有钱包、私钥或公司凭证的电脑上运行。</p>')}
+<h3>面试前自检</h3>
+<p class="muted small">每一项都能做到再去面。勾选状态只保存在你的浏览器里。</p>
+<ul class="ck">${def.check.map((t, i) => { const k = def.id + ':' + i; return `<li><label><input type="checkbox" data-ck="${k}"${CK.has(k) ? ' checked' : ''}> <span>${t}</span></label></li>`; }).join('')}</ul>
+<h2>来源</h2>
+<p class="small muted">面经与流程：${def.sources.map(([t, u]) => extA(t, u)).join('、')}。招聘信息样例：${r.src.map(([t, u]) => extA(t, u)).join('、')}。招聘页随时会下线，流程因公司和职级而异。</p>
+${IQ_NOTE}`;
   } });
 }
 
@@ -401,7 +490,7 @@ function levelOf(c) {
   if (!c.mod || !c.sub) return '';
   if (c.kind === 'stage') return '测验';
   if (c.kind === 'summary') return '总结';
-  if (c.kind === 'interview') return '题库';
+  if (c.kind === 'interview') return c.role ? '面试指导' : '题库';
   if (/实战/.test(c.title)) return '实战';
   return (c.sub <= (ENTRY_UPTO[c.mod] || 0) || c.id === 'm11-6' || c.id === 'm10-1') ? '入门' : '进阶';
 }
@@ -429,249 +518,257 @@ const TRACKS = [
   { id: 'protocol', name: '协议与密码学', who: '研究共识、比特币、Solana、零知识证明与跨链互操作', must: ['m00-*', 'm01-1..5', 'm02-1..5', 'm04-1..5', 'm04-11', 'm06-1..6', 'm06-8..10', 'm06-12..13', 'm07-*', 'm16-1', 'm16-5'] },
   { id: 'security', name: '安全', who: '做合约审计、交易所与协议安全、链上监控与应急响应', must: ['m00-*', 'm01-1..5', 'm02-1..5', 'm02-7..13', 'm03-6', 'm03-8', 'm04-7', 'm04-11', 'm05-2..3', 'm05-5', 'm06-12', 'm07-1..3', 'm08-1..5', 'm10-6', 'm12-5', 'm13-5', 'm16-*', 'm15-1', 'm15-5', 'm15-6'] }
 ];
-/* Web3 技术岗位地图：应用领域 → 岗位。M17 总览、岗位能力地图和各领域题库都读这一份。
+/* Web3 技术岗位地图：应用领域 → 岗位。M17 总览、领域总览（M18–M25）、岗位面试指导和岗位能力地图都读这一份。
    依据 2025–2026 年各公司招聘页与招聘报告整理（见每个岗位的 src）。
-   role.n 就是题库里题目的 g 字段；role.tr 是对应的学习路线；freq 是该领域内的相对招聘量。 */
+   role.id 是岗位篇 id，role.n 是 roleGuide 的 role 字段；role.tr 是对应的学习路线；freq 是该领域内的相对招聘量。 */
 const JOB_DOMAINS = [
-  { id: 'cex', name: '中心化交易所', bank: 'm17-2', tracks: ['cex', 'backend', 'data'], who: 'Binance、OKX、Bybit、Bitget、Gate、Coinbase、Kraken',
+  { id: 'wallet', name: '钱包与托管', mod: 'm18', learn: ['m08', 'm01'], tracks: ['backend', 'frontend', 'protocol'], who: 'MetaMask、Phantom、OKX Wallet、Binance Wallet、imToken、OneKey、Safe、Fireblocks、Fordefi、Cobo、BitGo、Copper',
+    what: '帮用户或机构保管私钥、签名和发交易；分自托管钱包（插件、App、硬件）和机构托管 / 钱包即服务两类。稳定币支付公司（Stripe/Bridge、Circle、Paxos）的收付款后端也用同一套技能。',
+    roles: [
+      { id: 'm18-1', n: '钱包客户端工程师', en: 'Wallet Engineer (Extension / Mobile)', tr: 'frontend', freq: '中',
+        what: '做浏览器插件钱包、手机钱包或桌面钱包：账户与多链派生、DApp 连接、签名确认页的交易解析与风险提示、本地密钥加密与发版安全。',
+        req: ['TypeScript、React / React Native，浏览器插件（Manifest V3）或跨端开发', '懂助记词与 HD 派生、签名类型（personal_sign、EIP-712）和 EIP-1193 / EIP-6963', '3–5 年以上前端或移动端经验（资深岗常写 5 年）'],
+        plus: ['viem / ethers / @solana/web3.js 等 SDK', '交易模拟与钓鱼签名识别', '账户抽象（ERC-4337、EIP-7702）、Passkey 与嵌入式钱包', 'iOS / Android 原生安全存储'],
+        test: '常问插件钱包的进程隔离与 vault 加密、MV3 后台被回收后的状态恢复、签名前怎么给用户解释交易与授权签名，以及发版被投毒时怎么止损。',
+        can: ['说清 BIP-39/32/44 的派生路径和多链差异', '实现 EIP-1193 provider 与 EIP-6963 多钱包发现', '解析交易与 Permit / Permit2 签名并给出风险提示', '按 nonce 归组跟踪加速和取消的交易'],
+        mods: ['m08', 'm03', 'm02'], proj: ['m03-6', 'm08-2', 'm08-8', 'm15-1'],
+        src: [['Phantom 前端（插件与 Web）', 'https://jobs.ashbyhq.com/phantom/e7b83c02-55c2-4037-9209-93deb3b7492c'], ['OKX 移动端 Web3', 'https://job-boards.greenhouse.io/okx/jobs/7777043003']] },
+      { id: 'm18-2', n: '钱包后端与链接入工程师', en: 'Wallet Backend / Chain Integration Engineer', tr: 'backend', freq: '多',
+        what: '为钱包 App 或钱包服务商做后端：多链 RPC 接入与索引、资产与交易历史聚合、交易构建与模拟、Gas 估算、交易状态跟踪和风险提示。',
+        req: ['Go、Java 或 Node.js（TypeScript）后端，MySQL / PostgreSQL、Redis、Kafka', '多链 RPC 集成与区块、交易解析（EVM 为主，加 Solana、Tron 或 BTC）', '高并发与高可用：缓存、限流、重试、降级和监控'],
+        plus: ['交易模拟与风险提示、EIP-712 签名解析', '账户抽象（ERC-4337、EIP-7702）与 Gas 代付', 'WalletConnect、Swap 和跨链接入'],
+        test: '常问首页资产和历史怎么在多链上快速又一致地查出来、RPC 上游不可靠怎么办，以及交易模拟、卡单和余额对不上时怎么查。',
+        can: ['设计带块号钉住和缓存的多供应商 RPC 网关', '从模拟日志算出资产变化并标出危险授权', '用 eth_feeHistory 给出费用建议，并跟踪交易的 dropped 与 replaced'],
+        mods: ['m08', 'm01', 'm04', 'm06'], proj: ['m04-9', 'm01-8', 'm08-11', 'm15-1'],
+        src: [['OKX Wallet', 'https://job-boards.greenhouse.io/okx/jobs/7821268003'], ['imToken', 'https://careers.token.im/en/senior-backend-engineer'], ['Phantom 数据平台', 'https://jobs.solana.com/companies/phantom/jobs/56846426-backend-engineer-data-platform']] },
+      { id: 'm18-3', n: 'MPC 与密钥管理工程师', en: 'Cryptography Engineer (MPC/TSS) · Applied Cryptographer · Key Management Engineer', tr: 'protocol', freq: '少',
+        what: '实现门限签名的密钥生成、签名、刷新与重分片，把分片节点放进 HSM / TEE 等独立信任域，并设计签名服务的策略校验和密钥全生命周期（备份、恢复、演练），保证机构托管的私钥不被单点拿到、也不被单点滥用。',
+        req: ['门限签名（TSS）与 MPC：GG18/GG20、CGGMP21、DKLs23、FROST 中至少一种，支持 secp256k1 ECDSA 和 Ed25519', 'Rust 为主（部分团队 Go 或 C++），写过安全敏感的生产代码或密码学库；会写测试向量和模糊测试', '密钥全生命周期：生成仪式、备份恢复、刷新、重分片；把审批、白名单、限额绑定到签名会话', '研究型岗位（Cryptographer）常要求密码学博士或论文；工程型岗位多为本科以上加 3–5 年经验'],
+        plus: ['AWS Nitro Enclaves、SGX、SEV 等 TEE 与 KMS 集成，HSM 使用经验', 'MPC 下的 HD 派生与多链签名格式（EVM、Taproot、Solana）', '配合第三方密码学审计，或在 MPC 开源库上有贡献、公开过漏洞', '后量子与格基门限方案（NIST 2026 年 1 月发布门限方案征集）'],
+        test: '常问门限 ECDSA 比私钥分片强在哪、难在哪，DKG 与刷新怎么做到地址不变，签名服务每个节点签前验什么，以及密钥全生命周期怎么设计；编码题常是实现 Shamir / Feldman 或门限 Schnorr，部分公司加一轮找协议实现漏洞。',
+        can: ['推导 Shamir 插值、DKG 与刷新，实现带 Feldman 校验的教学版', '比较多签、MPC、HSM、TEE，设计跨信任域的节点部署', '设计签名服务的节点内策略校验、审批与限额', '排查门限签名上链被拒（low-s、v、签名哈希、Taproot tweak）'],
+        mods: ['m08', 'm07'], proj: ['m08-5', 'm08-10', 'm15-1'],
+        src: [['RedotPay Rust Cryptography Engineer（已关闭）', 'https://jobs.accel.com/companies/redotpay-2/jobs/91525530-rust-cryptography-engineer'], ['Fordefi Backend Security Engineer（MPC 钱包密钥管理）', 'https://web.fordefi.com/careers/backend-security-engineer'], ['Copper Senior Cryptography Engineer（已关闭）', 'https://jobs.dawncapital.com/companies/copper-2-99dce678-1341-4f2c-bd75-bfeae6af3000/jobs/36692412-senior-cryptography-engineer']] }
+    ] },
+  { id: 'cex', name: '中心化交易所', mod: 'm19', learn: ['m09', 'm12'], tracks: ['cex', 'backend', 'data', 'security'], who: 'Binance、OKX、Bybit、Bitget、Gate、Coinbase、Kraken',
     what: '撮合用户交易、托管用户资产，对稳定性、资金安全和合规要求最高；国内 Web3 工程师最大的雇主之一。',
     roles: [
-      { n: '钱包与充提后端工程师', en: 'Blockchain Engineer (Wallet) · 公链接入工程师', tr: 'backend', freq: '多',
-        what: '接入新链和新代币，做充值扫块、入账、归集、提币签名与广播、对账。',
-        req: ['Java（Spring）或 Go，熟悉高并发、幂等、消息队列和分布式锁', 'MySQL、Redis、Kafka', '懂 EVM、Tron、BTC、Solana 的交易结构，会处理重组和对账', '3–5 年以上后端经验'],
-        plus: ['MPC、多签、硬件签名', 'ERC-4337 / EIP-7702', '地址风险检测'],
-        test: '常问卡单、重复入账、重组、nonce 管理和对账差异这类线上问题。',
-        can: ['用 go-ethereum 读块、订阅日志、处理重组', '设计不重不漏的入账流程和 Nonce 管理', '说清冷、温、热钱包分层和提币风控'],
+      { id: 'm19-1', n: '钱包与充提后端工程师', en: 'Blockchain Engineer (Wallet) · 公链接入工程师 · Backend Crypto Engineer', tr: 'backend', freq: '多',
+        what: '接入新链和新代币，做充值扫块、入账、归集、提币签名与广播、热钱包调度和对账。',
+        req: ['Java（Spring）或 Go 为主，部分团队用 TypeScript 或 Rust；熟悉高并发、幂等、消息队列和分布式锁', 'MySQL、Redis、Kafka', '懂 EVM、Tron、BTC、Solana 的交易结构，会处理重组、卡单和对账', '3–5 年以上后端经验，资深岗 5 年以上'],
+        plus: ['MPC、多签、硬件签名', 'ERC-4337 / EIP-7702', '地址风险检测', '日常使用 AI 编程工具并能审查它的输出（2025–2026 年的 JD 里越来越常见）'],
+        test: '常问卡单、重复入账、重组、nonce 管理和对账差异这类线上问题，再加一道提币系统设计。',
+        can: ['用 go-ethereum 读块、订阅日志、处理重组', '设计不重不漏的入账流程和 Nonce 管理', '说清热钱包水位、归集和提币风控'],
         mods: ['m01', 'm08', 'm09'], proj: ['m01-9', 'm08-10', 'm15-1'],
-        src: [['OKX Wallet', 'https://job-boards.greenhouse.io/okx/jobs/7821268003'], ['Binance Wallet', 'https://jobs.lever.co/binance/b20adcce-7e6a-4d8b-b178-f55c521fe097'], ['Kraken', 'https://jobs.blockchaincapital.com/companies/kraken/jobs/83806712']] },
-      { n: '撮合与交易系统工程师', en: 'Trading Engine / Matching Engine Engineer', tr: 'cex', freq: '中',
-        what: '做订单簿与撮合、账本与清算、永续合约的保证金与强平、行情推送。',
-        req: ['C++ 或 Rust（部分团队用 Java）', '低延迟技术：无锁队列、零拷贝、线程绑核，会调 P99/P999 延迟', '懂订单类型、双分录账本和永续合约机制', '有订单簿交易所核心经验者优先'],
-        plus: ['证券、期货或高频交易系统背景'],
-        test: '常要求手写订单簿撮合循环，并讲单线程撮合、宕机恢复和主备切换。',
-        can: ['实现价格时间优先的撮合引擎', '设计双分录账本并保证对账为零', '算出逐仓仓位的强平价，说清 ADL'],
+        src: [['Bybit 新链充提接入（Java）', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947352101'], ['Binance Wallet', 'https://jobs.lever.co/binance/b20adcce-7e6a-4d8b-b178-f55c521fe097'], ['OKX Wallet 后端（Web3 钱包，职责相近）', 'https://job-boards.greenhouse.io/okx/jobs/7821268003']] },
+      { id: 'm19-2', n: '撮合与交易系统工程师', en: 'Trading Engine / Matching Engine Engineer', tr: 'cex', freq: '中',
+        what: '做订单簿与撮合、定序与恢复、账本与清算、永续合约的保证金与强平，以及低延迟行情推送。',
+        req: ['C++、Java 或 Rust（大交易所以 Java 和 C++ 居多，新交易所和永续 DEX 常用 Rust）', '低延迟技术：无锁队列、缓存行、线程绑核、内核旁路，会量化和排查 P99/P999 延迟', '懂订单类型、双分录账本和永续合约机制', '有订单簿交易所核心经验者优先'],
+        plus: ['证券、期货或高频交易系统背景', 'Aeron、SBE 等低延迟消息与序列化'],
+        test: '常要求手写订单簿撮合循环，并讲单线程撮合、确定性回放、宕机恢复和主备切换。',
+        can: ['实现价格时间优先的撮合引擎', '量化并排查 P99/P999 延迟抖动', '算出逐仓仓位的强平价，说清 ADL'],
         mods: ['m09', 'm11'], proj: ['m09-11', 'm09-12', 'm15-2'],
-        src: [['Binance C++/Rust', 'https://jobs.lever.co/binance/2a331cff-ca19-4f14-9afb-d3d65b3b616f'], ['Gate', 'https://jobs.lever.co/gate/f65d185c-6274-4b31-ad7a-9479392ed84c']] },
-      { n: '风控与反洗钱工程师', en: 'Risk Control / AML Engineer', tr: 'data', freq: '中',
-        what: '做交易与充提风控、反洗钱规则、关联账户识别和链上资金追踪。',
-        req: ['3 年以上风控模型或策略经验', 'Flink、Kafka 实时计算；图数据库与社区发现算法', '懂 KYC、KYT、制裁筛查和旅行规则'],
-        plus: ['机器学习异常检测', 'Chainalysis、Elliptic 等工具'],
-        test: '常让你设计一条风控规则或筛查流程，并说出误报和漏报怎么处理。',
+        src: [['OKX Matching Engine', 'https://job-boards.greenhouse.io/okx/jobs/6543530003'], ['V2EX Rust 交易系统', 'https://www.v2ex.com/t/1160883']] },
+      { id: 'm19-3', n: '风控与反洗钱工程师', en: 'Risk Control / AML / Compliance Engineer', tr: 'data', freq: '中',
+        what: '做充提与交易风控、反洗钱与制裁筛查、实时决策引擎、关联账户识别和链上资金追踪。招聘分两类：偏工程的风控与合规开发，偏策略的风控分析与运营。',
+        req: ['工程方向：Java 或 Go，Flink、Kafka 实时计算，规则或决策引擎；状态机、幂等、不可篡改的审计日志', '策略方向：SQL、Python，能设计规则、调阈值、处理案件；3 年以上风控策略经验', '懂 KYC、KYT、制裁筛查和旅行规则'],
+        plus: ['机器学习异常检测、图算法', 'Chainalysis、TRM、Elliptic 等链上追踪工具', 'CAMS 证书', '用 LLM 做名单消歧、分析员辅助'],
+        test: '常让你设计一条监控规则或一个合规引擎，说出误报和漏报怎么处理；策略岗常有 SQL 笔试。',
         can: ['设计充提筛查和规则引擎', '说清 KYT 的直接暴露和间接暴露', '建立案件管理与审计日志'],
         mods: ['m12', 'm09'], proj: ['m12-8', 'm15-5'],
-        src: [['Gate 风控', 'https://jobs.lever.co/gate/be2f5d6a-fd48-48db-89a9-1dd63cdfa3b8'], ['Bybit', 'https://weworkremotely.com/remote-jobs/bybit-blockchain-risk-control-lead']] },
-      { n: '交易运维与 SRE', en: 'SRE / DevOps · 交易运维 · 节点运维', tr: 'backend', freq: '中',
-        what: '保障交易、行情和钱包系统 7×24 小时可用：部署、监控、节点同步、故障处理与复盘。',
-        req: ['Linux、Kubernetes、Terraform、Prometheus/Grafana', 'Go、Python 或 Shell', '3–5 年以上运维经验，能值班处理线上事故'],
-        plus: ['以太坊或 Cosmos 验证者运维', 'SOC 2、PCI-DSS 等合规经验'],
-        test: '常问一次线上事故的处理过程：怎么止血、怎么定位、怎么写复盘。',
-        can: ['搭建有监控和告警的多链节点集群', '处理节点不同步和 RPC 限流', '按流程写一份事故复盘'],
+        src: [['OKX Compliance Engineering', 'https://job-boards.greenhouse.io/okx/jobs/7736920003'], ['Bybit 风控运营工程师', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5019114101'], ['Binance Risk Specialist', 'https://jobs.lever.co/binance/0de37732-ab17-4b6d-8507-58039706abda']] },
+      { id: 'm19-4', n: '交易运维与 SRE', en: 'SRE / DevOps · 交易运维 · 节点运维', tr: 'backend', freq: '中',
+        what: '保障交易、行情和钱包系统 7×24 小时可用：发布、监控告警、节点与容量、故障处理、复盘和混沌演练。',
+        req: ['Linux、Kubernetes、Terraform、Prometheus/Grafana', 'Go、Python 或 Shell', '3–5 年以上运维经验，资深岗 5–8 年以上；能 7×24 值班处理线上事故'],
+        plus: ['以太坊或 Cosmos 节点、验证者运维', '混沌工程与故障演练', 'Vault、Consul、Nomad 等'],
+        test: '常问一次线上事故的处理过程：怎么止血、怎么定位、怎么写复盘；现场排查题和命令行题也常见。',
+        can: ['搭建有监控和告警的多链节点集群', '用 SLO 和燃烧率告警治理告警噪音', '按流程写一份事故复盘'],
         mods: ['m04', 'm09'], proj: ['m04-8'],
-        src: [['Bybit DevOps', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4948647101'], ['猎聘 交易运维', 'https://www.liepin.com/a/75928807.shtml']] }
+        src: [['Bybit Senior Principal SRE', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4948647101'], ['Kraken Sr. SRE', 'https://jobs.dcg.co/companies/kraken/jobs/68054689-sr-site-reliability-engineer-cie'], ['V2EX 节点运维', 'https://www.v2ex.com/t/1210793']] },
+      { id: 'm19-5', n: '交易所安全工程师', en: 'Security Engineer (AppSec / Cloud / Red Team / Wallet Security)', tr: 'security', freq: '中',
+        what: '保护交易所的资金和用户数据：审计业务代码、加固账户与 API、守住签名与密钥系统、管好云和办公网、做红蓝对抗和应急响应。招聘按方向细分，很少直接叫“交易所安全工程师”。',
+        req: ['Java 或 Go 代码审计，精通 OWASP Top 10 和业务逻辑漏洞的原理、利用与修复', '渗透测试或红队经验；熟悉云 IAM、AK/SK 与零信任', '能按资金影响给风险排序，推动研发修复', '3–5 年以上安全经验，资深岗 6 年以上'],
+        plus: ['HSM、MPC、多签与签名策略', '移动端逆向与加固', 'AI 应用与 Agent 的红队测试', '漏洞赏金记录或 CTF'],
+        test: '常现场审一段提币或划转接口代码，并问凭证泄露、员工中招、热钱包异常这类应急场景先做什么。',
+        can: ['在交易所业务代码里找出并发超扣、越权、精度类漏洞并给出修复', '说清业务机器失守时签名服务怎么独立兜底', '按止血、定位、恢复、复盘处理一次凭证泄露'],
+        mods: ['m09', 'm08', 'm02', 'm13'], proj: ['m15-2', 'm08-10'],
+        src: [['Bybit AppSec', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4941261101'], ['Binance AppSec Architect', 'https://job-boards.eu.greenhouse.io/binance/jobs/5002487101'], ['Coinbase Blockchain Security', 'https://www.coinbase.com/careers/positions/8448640?gh_jid=8448640'], ['OKX Mobile Security', 'https://job-boards.greenhouse.io/okx/jobs/7795766003']] }
     ] },
-  { id: 'wallet', name: '钱包与托管', bank: 'm17-3', tracks: ['backend', 'frontend', 'protocol'], who: 'MetaMask、OKX Wallet、Binance Wallet、OneKey、Safe、Fireblocks、Cobo、BitGo',
-    what: '帮用户或机构保管私钥、签名和发交易；分自托管钱包（插件、App、硬件）和机构托管两类。',
+  { id: 'defi', name: 'DeFi 协议与 DApp', mod: 'm20', learn: ['m05', 'm10', 'm02'], tracks: ['contract', 'frontend', 'backend'], who: 'Uniswap、Aave、Morpho、1inch、ether.fi、Ethena、Pendle、Hyperliquid 生态、Jupiter、Kamino',
+    what: '用合约实现兑换、借贷、稳定币、收益等金融产品，再配上前端、索引和清算等链下服务。',
     roles: [
-      { n: '钱包客户端工程师', en: 'Wallet Engineer (Extension / Mobile)', tr: 'frontend', freq: '中',
-        what: '做浏览器插件钱包、手机钱包或桌面钱包：账户管理、DApp 连接、交易解析与风险提示。',
-        req: ['TypeScript、React / React Native，浏览器插件开发', '懂助记词、HD 派生、签名类型和 EIP-1193', '5 年左右前端或客户端经验（资深岗）'],
-        plus: ['viem 等 SDK 开发', '账户抽象、Passkey 钱包'],
-        test: '常问插件钱包的进程隔离、私钥怎么加密保存，以及签名前怎么给用户解释交易。',
-        can: ['说清 BIP-39/32/44 的派生路径', '实现 EIP-6963 多钱包发现', '给一笔交易做模拟并提示风险'],
-        mods: ['m08', 'm03'], proj: ['m15-1', 'm03-10'],
-        src: [['MetaMask', 'https://builtin.com/job/senior-software-engineer-metamask-growth/7860172'], ['OneKey 前端', 'https://onekeyhq.atlassian.net/wiki/spaces/OC/pages/127172723/Front-End+Engineer']] },
-      { n: '钱包后端与链接入工程师', en: 'Wallet Backend / Chain Integration Engineer', tr: 'backend', freq: '多',
-        what: '为托管钱包或钱包 App 做多链接入、地址派生、交易构造、nonce 与 Gas 管理、索引与对账。',
-        req: ['Go、Java 或 Rust 后端', '熟悉多条链的交易模型（EVM、UTXO、Solana、Tron）', '幂等、重试、限流和监控'],
-        plus: ['WalletConnect、账户抽象', 'DeFi、兑换和跨链接入'],
-        test: '常问一笔交易卡住、nonce 跳号或余额对不上时怎么查。',
-        can: ['实现多实例共用热钱包时的 nonce 分配', '设计归集策略', '接入一条非 EVM 链的充提'],
-        mods: ['m08', 'm01', 'm06'], proj: ['m08-10', 'm08-11', 'm15-1'],
-        src: [['Kraken L1/EVM', 'https://jobs.blockchaincapital.com/companies/kraken/jobs/83806712'], ['OKX Wallet', 'https://job-boards.greenhouse.io/okx/jobs/7821268003']] },
-      { n: 'MPC 与密钥管理工程师', en: 'Applied Cryptographer (TSS/MPC) · Key Management Engineer', tr: 'protocol', freq: '少',
-        what: '实现门限签名、密钥生成与轮换、HSM 接入，保证机构托管的私钥不被单点拿到。',
-        req: ['门限签名（TSS）、MPC、ECDSA/EdDSA', 'C/C++ 或 Rust，加 Python', '5 年左右经验，常要求硕士或博士'],
-        plus: ['零知识证明', 'FIPS 140 认证 HSM'],
-        test: '常问门限 ECDSA 比私钥分片强在哪、难在哪，以及密钥全生命周期怎么设计。',
-        can: ['比较多签、MPC 和 Shamir 分片', '设计签名服务的审批与限额', '说清 DKG 和密钥刷新'],
-        mods: ['m08', 'm07'], proj: ['m08-10', 'm15-1'],
-        src: [['BitGo Cryptographer', 'https://web3.career/cryptographer-tss-mpc-bitgo/49082'], ['Fireblocks', 'https://job-boards.greenhouse.io/fireblocks/jobs/4666670006']] }
+      { id: 'm20-1', n: '智能合约工程师（EVM）', en: 'Smart Contract Engineer · Solidity 开发 · Protocol Engineer', tr: 'contract', freq: '多',
+        what: '设计、编写、测试和部署协议合约，维护升级、权限与部署流程，配合审计和安全事件响应。',
+        req: ['Solidity 与 EVM 原理（存储布局、调用语义、Gas）', 'Foundry：单元、模糊、不变量和 fork 测试', '可升级架构、多签与时间锁，Gas 优化', '资深岗常要 4 年以上 Solidity 生产经验，并有主网部署复杂合约系统的经历'],
+        plus: ['DeFi 金库份额 / NAV 记账、借贷清算、预言机接入经验', 'Yul / 内联汇编，形式化验证（Certora、Halmos）', '第二门合约语言（Rust 或 Move）'],
+        test: '常见流程是初筛、经理面、Solidity 现场编码或读代码、take-home（附测试）和协议设计深挖；要结合自己的项目讲设计取舍、测试策略和安全考虑。',
+        can: ['用 Solidity 写出带权限、可暂停、可升级的合约', '用 Foundry 写单元、模糊和不变量测试，并用不变量证明偿付能力', '写可重复执行的部署脚本，完成升级演练和部署后检查', '读懂 AMM、借贷、金库的核心公式'],
+        mods: ['m02', 'm05', 'm16'], proj: ['m05-9', 'm16-2', 'm16-3'],
+        src: [['Uniswap Labs', 'https://jobs.a16z.com/jobs/uniswap-protocol/9a047e27-54dd-44df-9c0c-4ca6bc2d57bf--senior-smart-contract-engineer'], ['Aave Labs', 'https://jobs.eu.lever.co/aavelabs/a3f47e26-ab0a-403d-8e59-ca2d7e5b4fe7'], ['Morpho', 'https://jobs.a16z.com/jobs/morpho-labs/4d0d5b42-caca-47cc-8131-12cccd5691a5--senior-protocol-engineer'], ['V2EX 招聘帖', 'https://v2ex.com/t/1155249']] },
+      { id: 'm20-2', n: 'Solana 与 Move 合约工程师', en: 'Solana Program Engineer · Move Engineer', tr: 'contract', freq: '中',
+        what: '在 Solana（Rust）或 Sui、Aptos（Move）上写协议程序：设计账户或对象布局、写指令与测试、做 CU 优化、管理升级与迁移。Solana 岗位明显多于 Move 岗位。',
+        req: ['Rust，用 Anchor 或原生写过并上线 Solana 程序（常见要求 1–2 年以上）', 'SVM 运行时：账户模型、PDA 与 CPI、租金、交易大小与 CU 限制、ALT', 'SPL Token、Token-2022 与 ATA', '测试与安全：攻击用例、不变量、模糊测试，能配合审计', 'Move 方向：能力系统、Sui 对象模型或 Aptos 资源模型、包升级'],
+        plus: ['Pinocchio 等零拷贝底层框架、CU 优化经验', 'Jupiter、Kamino、Orca、Meteora 等 Solana DeFi 协议经验', '跨链消息（Wormhole、LayerZero）与 Solidity 基础', '开源 Solana 程序或工具贡献'],
+        test: '常问账户模型与 EVM 的差异、账户约束漏写会被怎样攻击、Token-2022 扩展对记账的影响；常见 take-home 是写一个 Anchor 金库或托管程序并附测试；Move 方向问能力、热土豆和包升级。',
+        can: ['用 Anchor 写一个带 PDA 金库的程序，并为每条约束写失败用例', '说清 Solana 特有的漏洞类别和对应修法', '设计程序升级时的账户迁移方案', '说清 Move 如何防止资产复制，写出热土豆闪电贷'],
+        mods: ['m06', 'm02', 'm05'], proj: ['m06-7', 'm06-8', 'm06-9'],
+        src: [['Solana Foundation：Solana Program Engineer', 'https://jobs.solana.com/companies/solana-foundation-2/jobs/55766630-solana-program-engineer'], ['Mysten Labs：Senior Security Engineer, DeFi（Move 加分）', 'https://jobs.a16z.com/jobs/mysten-labs/cd2d17ec-46a7-4f25-a5fe-aa9c51ff11b1--senior-security-engineer-defi'], ['M0：Senior Solana Engineer（已关闭）', 'https://jobs.earlybird.com/companies/m0/jobs/80052100-senior-solana-engineer']] },
+      { id: 'm20-3', n: 'DApp 前端工程师', en: 'Web3 Frontend Engineer', tr: 'frontend', freq: '中',
+        what: '做 DApp 界面：连接钱包、读写合约、签名登录、交易状态和多链体验，并守住前端被篡改这条资金风险。',
+        req: ['React / Next.js、TypeScript，有上线过的产品', 'wagmi + viem（部分岗位仍写 ethers.js、web3.js）', '钱包集成与签名标准：EIP-1193、EIP-6963、WalletConnect、EIP-712', '处理拒签、切链、加速、回滚等交易状态', '前端安全：依赖与发布安全、签名前解释', '3 年以上前端经验'],
+        plus: ['账户抽象：EIP-5792 批量调用、EIP-7702、ERC-1271 验签', 'RainbowKit / Reown AppKit、嵌入式钱包', 'The Graph 等索引方案', 'Solana 前端（@solana/web3.js、钱包适配器）', 'E2E 测试与 CI/CD'],
+        test: '常考精度与 bigint 手写、完整写入流程、交易状态与替换、SIWE 与合约钱包验签、前端防篡改；不少团队用 2–3 小时的 take-home 代替现场编码。',
+        can: ['用 wagmi + viem 连接钱包并读写合约', '正确处理单位精度和交易的每个状态', '实现 SIWE 与 EIP-712 签名，支持合约钱包验签', '讲清前端被篡改的风险和分层防护'],
+        mods: ['m03', 'm08', 'm14'], proj: ['m03-10', 'm03-11', 'm14-7', 'm15-7'],
+        src: [['ether.fi：Senior Frontend Engineer', 'https://jobs.ashbyhq.com/ether.fi/655bb667-020e-49ae-bc37-427dcf2b9916'], ['Uniswap Labs：Senior Frontend Infrastructure Engineer', 'https://jobs.ashbyhq.com/uniswap/c9fe612e-7c29-47a4-b2a3-2a9d1185f5ef'], ['V2EX 招聘帖', 'https://v2ex.com/t/1155249']] },
+      { id: 'm20-4', n: 'DeFi 后端工程师', en: 'DeFi / Backend Engineer', tr: 'backend', freq: '中',
+        what: '做协议索引器与数据 API、报价与路由、清算和 keeper 等自动化服务，给前端和用户提供准确的链上金融数据。',
+        req: ['TypeScript / Node、Go、Rust 或 Python 之一，有生产后端经验', '懂 EVM 交易、事件、交易模拟，能处理重组和幂等', '懂 AMM、借贷和清算机制，金额全程用大整数'],
+        plus: ['低延迟报价路由（p99 延迟、拆单优化）', 'The Graph、Ponder 等索引方案，PostgreSQL 与 GraphQL', '跨链与账户抽象'],
+        test: '常见带回家作业是写一个小索引器；面试问聚合器报价、清算机器人设计、交易回滚和余额对不上的排查。',
+        can: ['写一个能处理重组、可从头重放的索引器', '实现多池报价与拆单路由，并在返回前模拟', '算出一次清算扣除滑点、闪电贷费和 Gas 后的净利'],
+        mods: ['m10', 'm05', 'm01', 'm04'], proj: ['m10-7', 'm10-8', 'm15-3', 'm01-8'],
+        src: [['1inch：Senior Software Engineer, Smart Order Router', 'https://jobs.lever.co/1inch/6d94cd07-e9e6-4230-a107-25fe4f3a5c9b'], ['Morpho：Staff Backend Engineer', 'https://morpho.org/jobs/ashby-staff-backend-engineer-d420c03b-280a-4339-8f5f-2881de30eb0b'], ['V2EX：香港 DeFi 项目招后端', 'https://v2ex.com/t/1170936']] }
     ] },
-  { id: 'defi', name: 'DeFi 协议与 DApp', bank: 'm17-4', tracks: ['contract', 'frontend', 'backend'], who: 'Uniswap、Aave、Morpho、Ethena、Pendle、Hyperliquid 生态、Jupiter',
-    what: '用合约实现借贷、兑换、稳定币、收益等金融产品，再配上前端和链下服务。',
+  { id: 'trading', name: '交易与量化', mod: 'm21', learn: ['m11', 'm10'], tracks: ['cex', 'data'], who: 'GSR、Jump Crypto、Wintermute、Amber、Keyrock、Flowdesk、Flashbots、Jito，以及 Kalshi、Polymarket、Deribit 等交易所与预测市场的自营交易和交易系统团队',
+    what: '站在交易场所外面做市、套利、期权交易和链上交易执行，赚价差、资金费和 MEV；交易所和永续 DEX 内部的撮合清算属于场内岗位，见 M19。',
     roles: [
-      { n: '智能合约工程师（EVM）', en: 'Smart Contract Engineer · Solidity 开发 · Protocol Engineer', tr: 'contract', freq: '多',
-        what: '设计、编写、测试和部署协议合约，维护升级与权限，配合审计。',
-        req: ['Solidity 与 EVM 原理', 'Foundry：单元、模糊、不变量和 fork 测试', '可升级架构与 Gas 优化', '3–4 年以上，有主网部署经历'],
-        plus: ['Yul、形式化验证', '预言机与清算经验', '第二门合约语言（Rust 或 Move）'],
-        test: '常要求手写一段合约或测试，并结合自己的项目讲设计取舍和安全考虑。',
-        can: ['用 Solidity 写出带权限、可暂停、可升级的合约', '用 Foundry 写单元、模糊和不变量测试', '读懂 AMM、借贷、稳定币的核心公式'],
-        mods: ['m02', 'm05'], proj: ['m05-9', 'm16-2'],
-        src: [['Uniswap', 'https://jobs.a16z.com/jobs/uniswap-protocol/9a047e27-54dd-44df-9c0c-4ca6bc2d57bf--senior-smart-contract-engineer'], ['Silo', 'https://cryptojobslist.com/jobs/senior-smart-contract-engineer-at-silo-finance'], ['V2EX 招聘帖', 'https://v2ex.com/t/1155249']] },
-      { n: 'Solana 与 Move 合约工程师', en: 'Solana Program Engineer · Move Engineer', tr: 'contract', freq: '中',
-        what: '在 Solana（Rust）或 Sui、Aptos（Move）上写协议程序。',
-        req: ['Solana：Rust、Anchor、PDA 与 CPI、SPL Token 与 Token-2022', 'Move：资源模型与对象模型', '资深岗 5 年以上'],
-        plus: ['Pinocchio 等底层框架', 'Solana 生态项目经验'],
-        test: '常问账户模型差异，以及账户约束漏写会被怎样攻击。',
-        can: ['用 Anchor 写一个带 PDA 金库的程序', '说清 Move 如何防止资产复制'],
-        mods: ['m06'], proj: ['m06-7'],
-        src: [['Solana Foundation', 'https://jobs.solana.com/companies/solana-foundation-2/jobs/55766630-solana-program-engineer'], ['Chainlink Move', 'https://builtin.com/job/senior-smart-contract-engineer-aptossui-move/4289737']] },
-      { n: 'DApp 前端工程师', en: 'Web3 Frontend Engineer', tr: 'frontend', freq: '中',
-        what: '做 DApp 界面：连接钱包、读写合约、签名登录、交易状态和多链体验。',
-        req: ['React / Next.js、TypeScript', 'wagmi + viem（不少岗位仍写 ethers.js）', '处理拒签、切链、回滚等交易状态', '2–3 年以上'],
-        plus: ['RainbowKit / Reown', '账户抽象', 'The Graph'],
-        test: '常问精度换算、交易状态设计和前端钓鱼防护。',
-        can: ['用 wagmi + viem 连接钱包并读写合约', '正确处理单位精度和交易的每个状态', '实现 SIWE 与 EIP-712 签名'],
-        mods: ['m03', 'm14'], proj: ['m03-10', 'm14-7', 'm15-7'],
-        src: [['V2EX 招聘帖', 'https://v2ex.com/t/1155249'], ['Built In', 'https://builtin.com/job/senior-web3-frontend-engineer-lead/9760952']] },
-      { n: 'DeFi 后端工程师', en: 'DeFi / Backend Engineer', tr: 'backend', freq: '中',
-        what: '做索引器、报价与路由、清算与结算服务、对外 API。',
-        req: ['Go、Python 或 TypeScript', '懂 EVM 交易与事件', '懂 AMM、借贷和清算机制'],
-        plus: ['账户抽象、跨链桥', 'The Graph 等索引方案'],
-        test: '常问聚合器报价、滑点和交易回滚的排查。',
-        can: ['实现多池报价与拆单路由', '设计一个可重放的索引器'],
-        mods: ['m10', 'm05', 'm01'], proj: ['m10-7', 'm10-8', 'm15-3'],
-        src: [['Aave', 'https://jobs.eu.lever.co/aavelabs/496c7c45-38f0-4679-aada-0faf3b5c36c2'], ['Ethena', 'https://jobs.lever.co/ethenalabs/20c83119-f9b1-4405-a815-a17501b6e7c8']] }
+      { id: 'm21-1', n: '量化开发与做市工程师', en: 'Quant Developer / Researcher · Market Making Engineer', tr: 'cex', freq: '中',
+        what: '为做市、套利和期权交易写行情接入、报价与下单、回测和风控系统，管理库存与跨所对冲；交易所、预测市场的自营交易团队也招这类人。',
+        req: ['Rust 为主（部分团队 C++），研究侧用 Python；有的团队面试和作业全程用 Rust', '懂限价订单簿与市场微观结构：maker / taker、队列位置、逆向选择、markout', '交易所连接：REST、WebSocket、FIX，订单状态机、限频与断线处理', '研究岗常要求数学、计算机或量化相关学位，并考概率统计'],
+        plus: ['做市、高频或自营交易经验', '期权定价、Greeks 与波动率曲面', 'DeFi 连接：RPC、链上 DEX、RFQ 与意图交易', '加密货币经验（不少公司写明非必需）'],
+        test: '常见流程是初筛、在线测评或 take-home、技术面和系统设计终面；常考概率与期望、做市盈亏、回测陷阱、本地订单簿与报价器代码、跨所做市与风控设计。',
+        can: ['说清做市的盈亏结构，推导逆向选择的打平点', '维护本地订单簿并给出带库存偏斜和保护的报价', '拆解做市 PnL 和 markout，识别回测里的成交假设与前视偏差', '算资金费套利和期现套利的净年化'],
+        mods: ['m11', 'm09', 'm10'], proj: ['m11-14', 'm15-2', 'm15-4'],
+        src: [['GSR Quant Developer', 'https://job-boards.eu.greenhouse.io/gsrmarkets/jobs/4978886101'], ['Keyrock Rust Engineer - Trading Systems', 'https://jobs.ashbyhq.com/Keyrock/7329eacf-83d2-419c-b519-8288659bf71b'], ['Kalshi Trading Systems Engineer', 'https://jobs.ashbyhq.com/kalshi/2f849e14-a1b8-4fae-b983-67a29407dde0']] },
+      { id: 'm21-2', n: 'MEV 与区块构建工程师', en: 'MEV Engineer · Block Builder · Searcher', tr: 'cex', freq: '少',
+        what: '写套利和清算机器人，做区块构建、bundle 合并与出价、私有订单流和中继对接等 MEV 基础设施；研究工程岗还要做 MEV 分类与归因。',
+        req: ['生产级 Rust（部分团队用 Go 或 C++），写过延迟敏感的网络服务，会用火焰图和 perf 调优', '理解 MEV 供应链与 PBS：搜索者、构建者、中继、提议者、时机博弈', '熟悉 EVM 执行与 Gas 计量，能用 revm 一类执行器做本地模拟', '构建者与基础设施岗常要求 3 年以上区块链或 MEV 经验，并能承担 on-call'],
+        plus: ['跑过套利、清算或构建者等实盘系统', '开源贡献（rbuilder、reth、mev-boost 相关项目）', 'Solana 方向：Jito bundle、Yellowstone gRPC、优先费', 'HFT 或低延迟交易背景', '研究工程岗：SQL / ClickHouse 做 MEV 数据分析'],
+        test: '常考 slot 时序与 MEV-Boost 流程、现场算三明治和最优套利投入量、设计构建者或套利机器人、排查 bundle 不上链；小团队常有带回家作业或付费试工。',
+        can: ['说清 PBS 和 MEV-Boost 的流程与信任假设', '用整数实现 getAmountOut 并求两池套利的最优投入量', '设计一个原子套利机器人或简化构建者，讲清冲突、出价和失败路径'],
+        mods: ['m04', 'm10', 'm05', 'm06'], proj: ['m15-3', 'm04-7'],
+        src: [['Arad Tech 区块构建者', 'https://careers-page.com/arad-tech-sourcing/job/93R95756'], ['Temporal MEV 研究工程', 'https://web3.career/senior-mev-research-engineer-temporal/153616']] }
     ] },
-  { id: 'chain', name: '公链与基础设施', bank: 'm17-5', tracks: ['protocol', 'backend'], who: 'Ethereum Foundation、OP Labs、Offchain Labs、Solana/Anza、Sui、Monad、Succinct、Alchemy、LayerZero、Wormhole',
-    what: '做链本身（客户端、共识、L2、ZK）和所有应用都依赖的基础设施（节点、RPC、跨链）。',
+  { id: 'data', name: '数据与研究', mod: 'm22', learn: ['m12', 'm04'], tracks: ['data'], who: 'Dune、Allium、Nansen、Token Terminal、Chainalysis、TRM、Elliptic、Messari，以及加密基金与交易所的数据和研究团队',
+    what: '用链上数据回答业务、合规和投资问题：建数据和指标、追踪资金与归因、研究协议与代币。',
     roles: [
-      { n: '公链核心与客户端工程师', en: 'Protocol / Core / Client Engineer · 公链开发', tr: 'protocol', freq: '中',
-        what: '开发执行层和共识层客户端、P2P 网络、状态存储、L2 节点与排序器。',
-        req: ['Go、Rust 或 C++，并发与分布式系统', 'EVM 与共识原理（PoS、BFT）', 'P2P 网络（libp2p、Kademlia）与 MPT 状态存储', '通常 5 年以上'],
-        plus: ['以太坊协议规范测试', '性能调优'],
-        test: '常问共识与最终性、分叉处理和状态存储的取舍。',
-        can: ['说清 PoS 的最终性和罚没条件', '比较乐观与 ZK Rollup 的安全前提'],
-        mods: ['m04', 'm06'], proj: ['m04-12'],
-        src: [['Offchain Labs Rust', 'https://jobs.lever.co/offchainlabs/163e72c9-cf90-406a-9311-6ee1d743ae84'], ['Prysm Go', 'https://jobs.lever.co/offchainlabs/79d116bb-eedd-4d25-9eeb-0fe8432ecff6'], ['Ethereum Foundation', 'https://jobs.lever.co/ethereumfoundation']] },
-      { n: 'ZK 与密码学工程师', en: 'ZK Engineer · Cryptography Engineer · ZK Circuits Engineer', tr: 'protocol', freq: '少',
-        what: '实现证明系统、zkVM 和电路，或做隐私协议。',
-        req: ['Rust', '证明系统：STARK/FRI、PLONK、Halo2', '研究岗常要求博士'],
-        plus: ['Circom、Noir、Cairo'],
-        test: '常问证明系统的取舍和电路约束写法。',
-        can: ['写出一个 Circom 电路并在链上验证', '比较 SNARK、STARK、MPC、FHE、TEE 的取舍'],
-        mods: ['m07'], proj: ['m07-7'],
-        src: [['Succinct', 'https://builtin.com/job/senior-cryptography-engineer/4468865'], ['Linea', 'https://www.themuse.com/jobs/consensys/core-zk-engineer-linea']] },
-      { n: '跨链与互操作工程师', en: 'Interoperability / Bridge Engineer', tr: 'protocol', freq: '少',
-        what: '做跨链消息协议、桥合约和多链集成。',
-        req: ['在 EVM、Solana、Move 等多条链上写合约', 'Go、Rust 或 TypeScript', '安全优先，能分析信任模型'],
-        plus: ['IBC、轻客户端'],
-        test: '常问跨链桥的验证模型和历史被盗事故。',
-        can: ['评估一座跨链桥的信任模型', '设计一次跨链存款的失败处理'],
-        mods: ['m06'], proj: ['m06-13'],
-        src: [['LayerZero', 'https://job-boards.greenhouse.io/layerzerolabs/jobs/5554608004'], ['Wormhole', 'https://builtin.com/job/full-stack-blockchain-engineer/6275180']] },
-      { n: '节点与 RPC 基础设施工程师', en: 'Infrastructure / SRE (Node & RPC)', tr: 'backend', freq: '中',
-        what: '运维多链节点和验证者，做 RPC 网关、快照、监控与扩容。',
-        req: ['5 年以上 Linux / DevOps', 'Kubernetes、Terraform、AWS、Prometheus/Grafana', '节点或 RPC 运维经验'],
-        plus: ['验证者运维、DVT'],
-        test: '常问节点不同步、RPC 限流和验证者被罚没时怎么处理。',
-        can: ['搭建有监控的 RPC 网关', '说清验证者运维的防罚没措施'],
-        mods: ['m04'], proj: ['m04-8', 'm04-9'],
-        src: [['Alchemy', 'https://job-boards.greenhouse.io/alchemy/jobs/4599359005']] }
+      { id: 'm22-1', n: '链上数据分析与数据工程', en: 'Onchain Data Analyst · Analytics / Data Engineer', tr: 'data', freq: '多',
+        what: '解码合约事件，建数据模型和看板，定义指标口径并过滤刷量，搭实时与离线数据管道。',
+        req: ['2 年以上生产级 SQL（DuneSQL、BigQuery 或 Snowflake），熟练使用窗口函数', '懂协议收入来源（手续费、借款利息、质押奖励），能区分 Fees 与 Revenue', '能读合约，从日志和内部调用解释资金流向', '数据质量负责到底：口径文档、去重、精度、对账', '数据工程岗：dbt / Airflow，Kafka、Flink 或 Spark，ClickHouse 等列式仓库，处理重组与幂等'],
+        plus: ['Python、Go', 'Dune、Allium、Flipside、Nansen 等数据平台', '多链数据（Solana、比特币）', 'LLM 与 Text2SQL、RAG（2026 年交易所 JD 常见）', '公开的 Dune 看板或 Spellbook 贡献'],
+        test: '分析岗常见：初筛 → 带回家分析一个真实协议并讲解 → 现场 SQL；数据工程岗多为在线编码 + 管道系统设计 + 项目深挖。',
+        can: ['用 DuneSQL 从原始日志解码事件，写出日活、首跳去重成交量、留存、集中度查询', '拆解一个协议的 Fees、Supply-side fees 与 Revenue，并和外部数据源对账', '识别刷量、女巫、重复计数和精度错误', '设计带重组回滚、幂等写入和回填的链上数据管道与 dbt 增量模型'],
+        mods: ['m12', 'm04', 'm05', 'm01'], proj: ['m12-4', 'm01-8'],
+        src: [['Token Terminal 链上分析工程师', 'https://tokenterminal.com/careers/onchain-analytics-engineer'], ['OKX 链上数据工程', 'https://job-boards.greenhouse.io/okx/jobs/7990958003'], ['Allium 链上数据建模', 'https://jobs.ashbyhq.com/allium/6ad02951-721e-48a6-8a95-95a9139393a9']] },
+      { id: 'm22-2', n: '链上取证与合规分析师', en: 'Blockchain Investigator · AML / KYT Analyst', tr: 'data', freq: '中',
+        what: '追踪被盗和可疑资金，做地址聚类与归因，处理调查案件和执法调证请求，撰写调查报告与可疑报告，支持冻结与追回。',
+        req: ['熟练使用 Chainalysis Reactor、TRM、Elliptic 中至少一种', '能跨 UTXO、账户模型、跨链桥和混币器追踪资金', 'AML / CFT、制裁与可疑报告要求', '多数岗位要求 3–5 年调查或 AML 经验，报告写作能力强'],
+        plus: ['SQL、Python、Dune', 'OSINT、执法或政府调查背景', 'CRC、CAMS 等认证', '会用 AI 工具加速调查，并能识别它的错误'],
+        test: '常见流程是招聘方初筛、用人经理深挖、技能面，终面做一个追踪案例（case study）并答辩；部分公司单独评估 AI 使用能力。',
+        can: ['用地址聚类和标签追踪一笔被盗资金，并给每一跳标置信度', '写出事实与推断分开、可复核的调查报告', '说清可疑交易上报、制裁暴露和旅行规则的要求'],
+        mods: ['m12', 'm06'], proj: ['m12-5', 'm15-5'],
+        src: [['TRM Labs 调查员', 'https://www.trmlabs.com/careers/2ea1ad50-1bd6-4132-b76a-620c8a0d6835'], ['TRM Labs 情报分析', 'https://www.trmlabs.com/careers/45d1bb73-86bf-4018-9f55-fd6752f47625'], ['OKX 特别调查', 'https://job-boards.greenhouse.io/okx/jobs/8221876003']] },
+      { id: 'm22-3', n: '行业研究员', en: 'Research Analyst · Tokenomics Analyst', tr: 'data', freq: '中',
+        what: '研究协议机制、代币经济和市场事件，写研报、尽调备忘录和投资观点。',
+        req: ['DeFi 机制与代币经济：供应、解锁、价值捕获', '会用 Dune、DefiLlama、Token Terminal、Nansen 取数，能读懂口径', '基础 SQL 或 Python', '写作能力强，能写长文研报和一页备忘录；海外与香港岗位要求英文'],
+        plus: ['估值与财务建模（倍数、情景分析，部分基金岗要 DCF、IRR）', '投行、卖方研究、PE 或咨询背景', '能读合约权限：代理、时间锁、多签'],
+        test: '常见流程是初筛、研究面（市场观点、代币与链上指标），再加 3–7 天的带回家研究作业和讲解追问，最后是合伙人面。',
+        can: ['现场算 FDV、P/F、P/S 和激励后的 earnings，并说清口径', '读懂解锁表并量化解锁压力', '按固定框架写出一页可复查的研究备忘录'],
+        mods: ['m05', 'm12'], proj: ['m05-8', 'm05-6', 'm12-4'],
+        src: [['Binance 项目研究与尽调', 'https://jobs.lever.co/binance/780971fe-05d4-4af7-8fc0-ce6de70fce5b'], ['Pantera 投资分析师', 'https://jobs.theblockchainassociation.org/companies/pantera-capital-2/jobs/87964074-investment-analyst-liquid-strategies'], ['hermeneutic 链上研究员', 'https://apply.workable.com/hermeneutic/jobs/view/5BE8F57D1E']] }
     ] },
-  { id: 'security', name: 'Web3 安全', bank: 'm17-6', tracks: ['security', 'contract'], who: 'OpenZeppelin、Trail of Bits、Spearbit/Cantina、Zellic、OtterSec、CertiK、慢雾、BlockSec，以及交易所、钱包和协议的安全团队',
-    what: '找出会丢钱的缺陷，在出事前拦住，出事后止损和追踪。审计公司和甲方安全团队都在招。',
+  { id: 'ai', name: 'Web3 + AI', mod: 'm23', learn: ['m13'], tracks: ['agent'], who: 'TRM Labs、Trust Wallet、CoinMarketCap、Coinbase（x402 与 Agent 支付）、Eigen Labs、Chaos Labs；AI × Crypto 协议方向另有 Bittensor 子网团队、可验证推理与去中心化算力项目（岗位少，偏研究）',
+    what: '让 AI 代理安全地读链、写链和付款（模型提议、代码授权），以及做 AI × Crypto 协议（可验证推理、Agent 身份与信誉、去中心化算力）；2026 年上半年已有过半的 Web3 招聘要求 AI 技能。',
     roles: [
-      { n: '合约审计与安全研究员', en: 'Security Researcher · Smart Contract Auditor', tr: 'security', freq: '多',
-        what: '逐行审查合约，写 PoC 和审计报告，跟客户讨论修复；也有人以审计比赛和漏洞赏金为主业。',
-        req: ['Solidity 与 EVM，熟悉重入、权限、预言机与价格操纵等漏洞类型', '懂 AMM、借贷、金库、跨链桥', '用 Foundry 写 PoC，报告写得清楚', '公开的审计记录或比赛成绩'],
-        plus: ['Slither、Echidna、Halmos、Certora', 'Rust、Move、Solana', '博客或开源工具'],
-        test: '很少考算法题，常见的是限时审计作业或 Foundry 小挑战，再加讲解自己找到过的漏洞。',
-        can: ['按威胁模型逐个检查权限、外部调用、价格来源', '把漏洞写成 PoC 测试并给出修复', '用工具辅助审查并判断误报'],
-        mods: ['m02', 'm05'], proj: ['m02-10', 'm16-4'],
-        src: [['OtterSec', 'https://osec.io/careers/security-researcher'], ['Spearbit 晋升规则', 'https://docs.cantina.security/for-security-researchers/researcher-resources/spearbit-promotion.md'], ['Trail of Bits 经验分享', 'https://blog.trailofbits.com/2025/07/23/inside-ethcc8-becoming-a-smart-contract-auditor/']] },
-      { n: '甲方区块链安全工程师', en: 'Blockchain Security Engineer (in-house) · Protocol Security', tr: 'security', freq: '中',
-        what: '在交易所、钱包或协议团队里，做上线前审查、威胁建模、安全工具和应急响应。',
-        req: ['Solidity，加 Python、Go、Rust 或 Java 之一', '应用安全与基础密码学', '3 年以上（资深 4 年以上）'],
-        plus: ['CTF、漏洞赏金或 CVE 记录', '形式化验证'],
-        test: '常问一次上线审查怎么做、权限怎么分层、出事后前一小时做什么。',
-        can: ['为一个协议写威胁模型和上线清单', '组织一次应急响应', '说清多签运营和前端供应链的风险'],
-        mods: ['m02', 'm03', 'm08'], proj: ['m16-4'],
-        src: [['Coinbase', 'https://www.themuse.com/jobs/coinbase/senior-blockchain-security-engineer-c83b52'], ['OKX', 'https://web3.career/senior-security-engineer-web3-okx/53965'], ['OneKey', 'https://onekeyhq.atlassian.net/wiki/x/lYBfEg']] },
-      { n: '钱包与密钥安全工程师', en: 'Wallet & Key Management Security Engineer', tr: 'security', freq: '少',
-        what: '保护私钥的整个生命周期：生成、备份、轮换、签名，以及冷、温、热钱包架构。',
-        req: ['MPC 或门限签名、HSM 实操', '移动端和客户端安全（逆向工具 IDA、Ghidra、Frida）', '多为资深岗，5–10 年'],
-        plus: ['FIPS 140 合规'],
-        test: '常问签名链路上哪里会被替换内容、怎么做到所见即所签。',
-        can: ['说清盲签风险和交易解析', '设计签名审批与限额'],
-        mods: ['m08'], proj: ['m08-10', 'm15-1'],
-        src: [['Binance 安全岗', 'https://jobs.lever.co/binance/31a86987-81b3-4719-9d93-fc80bd5584a5'], ['Dfns', 'https://jobs.techstars.com/companies/dfns-2-4e956051-1133-42b4-a43c-f9ef0eb69c7e/jobs/88256120-principal-security-engineer']] },
-      { n: '链上监控与应急响应', en: 'Threat Researcher · Incident Response · On-chain Investigator', tr: 'security', freq: '中',
-        what: '写实时检测规则，解析攻击交易，出事后止损、追踪资金、写复盘。',
-        req: ['能读交易调用轨迹（trace）并还原攻击步骤', '跨 BTC、EVM、TRON、Solana 追踪资金', '应急响应岗常要求 5 年以上'],
-        plus: ['Forta、Phalcon、MistTrack 等工具'],
-        test: '常给一笔真实攻击交易，让你讲攻击路径和处置步骤。',
-        can: ['还原一笔攻击交易', '用地址聚类和标签追踪一笔被盗资金'],
-        mods: ['m12', 'm02'], proj: ['m12-5'],
-        src: [['TRM 应急响应', 'https://job-boards.greenhouse.io/trmlabs/jobs/5621946004']] },
-      { n: 'ZK 与协议安全研究员', en: 'Protocol Security / ZK Circuit Security Researcher', tr: 'security', freq: '少',
-        what: '审计 ZK 电路、客户端、共识和跨链桥，岗位少、门槛高。',
-        req: ['Circom、Halo2 等约束系统，椭圆曲线', 'Rust；客户端安全还要读 Go、Java 等', '常要求硕士或博士'],
-        plus: ['自己写过电路或客户端模糊测试工具'],
-        test: '常问欠约束电路和跨链消息验证的漏洞。',
-        can: ['找出一个欠约束的 Circom 电路', '分析一座跨链桥的攻击面'],
-        mods: ['m07', 'm06'], proj: ['m07-7'],
-        src: [['以太坊基金会 协议安全', 'https://notes.ethereum.org/@fredrik/protocol-security-job-zk']] }
+      { id: 'm23-1', n: 'AI Agent 工程师', en: 'AI Agent Engineer · Agentic AI Engineer', tr: 'agent', freq: '多',
+        what: '做 Agent 运行时与编排、工具与 MCP、读链写链和支付，以及评测、可靠性和可观测性。',
+        req: ['3–4 年以上后端或系统经验，1–2 年以上生产级 LLM / Agent 经验（工具调用、RAG、结构化输出、有状态 Agent）', 'Python 为主，部分团队要 Go 或 TypeScript', '评测体系（evals）与发布检查；超时、重试、状态管理、链路追踪与审计'],
+        plus: ['MCP、Agent 框架（LangGraph 等）、A2A，做过 SDK 或 CLI', '加密原生知识：DEX、永续、跨链风险，能读 Solidity；自托管钱包与链上交易', '链上支付（x402）、权限控制与人工审批流程'],
+        test: '先深挖你上线过的 LLM 功能和效果数据，再考现场编码（Python 或 Go）、Agent 系统设计和评测方法；写链岗位必问怎么控制最坏损失。',
+        can: ['把链上能力做成最小权限的工具（MCP）', '用确定性策略引擎、模拟和链上限额拦截危险交易', '设计 Agent 支付流程与预算闸门', '用评测集和影子模式证明 Agent 可以上线'],
+        mods: ['m13', 'm08'], proj: ['m13-9', 'm15-6', 'm13-2'],
+        src: [['TRM Labs', 'https://trmlabs.com/careers/ae3a0f96-50a8-480c-ba63-8ef989fbc3c9'], ['Trust Wallet', 'https://4dayweek.io/job/lead-ai-engineer-llm-and-agents-at-trust-wallet-da11f4f9'], ['CoinMarketCap', 'https://jobs.bnbchain.org/companies/coinmarketcap-2/jobs/51271472-developer-engineer-ai']] }
     ] },
-  { id: 'trading', name: '交易与量化', bank: 'm17-7', tracks: ['cex', 'data'], who: 'GSR、Jump Crypto、Wintermute、Amber、Flashbots、Jito、交易所量化团队',
-    what: '做市、套利和链上交易执行，赚价差、资金费和 MEV。',
+  { id: 'chain', name: '公链与基础设施', mod: 'm24', learn: ['m04', 'm06', 'm07'], tracks: ['protocol', 'backend'], who: 'Ethereum Foundation 与各客户端团队（Geth、Reth/Paradigm、Lighthouse、Prysm/Offchain Labs）、OP Labs、Solana/Anza、Sui、Monad、Succinct、StarkWare、Chainlink Labs、LayerZero、Wormhole、Alchemy、QuickNode、Helius、Conduit，以及 Figment、Kiln 这类质押服务商',
+    what: '做链本身（客户端、共识、L2 节点与排序器、ZK 证明）和所有应用都依赖的基础设施（节点与 RPC、验证者与质押运维、跨链消息与桥）。',
     roles: [
-      { n: '量化开发与做市工程师', en: 'Quant Developer / Researcher · Market Making Engineer', tr: 'cex', freq: '中',
-        what: '开发做市和套利策略、回测系统、低延迟交易执行，管理库存与对冲。',
-        req: ['Python，加 C++ 或 Rust', '市场微观结构、概率统计', '研究岗常要求数学、计算机或量化相关学位'],
-        plus: ['期权定价与波动率曲面', '加密货币经验（不少公司写明非必需）'],
-        test: '常考概率统计题、回测陷阱和低延迟系统设计。',
-        can: ['说清做市商的收益和库存风险', '算资金费套利的收益', '识别回测里的前视偏差'],
-        mods: ['m11', 'm09'], proj: ['m11-14'],
-        src: [['Jump Crypto', 'https://jobs.theblockchainassociation.org/companies/jump-crypto/jobs/53240352-quantitative-researcher'], ['GSR', 'https://job-boards.eu.greenhouse.io/gsrmarkets/jobs/4873187101']] },
-      { n: 'MEV 与区块构建工程师', en: 'MEV Engineer · Block Builder · Searcher', tr: 'cex', freq: '少',
-        what: '写套利和清算机器人，做区块构建、交易打包和私有交易通道。',
-        req: ['Rust（部分用 Go），低延迟系统 4 年以上', '理解 MEV 供应链：搜索者、构建者、中继、提议者', '能做交易模拟'],
-        plus: ['机制设计', '跑过交易或 MEV 机器人'],
-        test: '常问三明治攻击原理、bundle 模拟和构建者竞价。',
-        can: ['说清 PBS 和 MEV-Boost 的流程', '设计一个原子套利机器人'],
-        mods: ['m04', 'm10'], proj: ['m15-3'],
-        src: [['Flashbots', 'https://jobs.paradigm.xyz/companies/flashbots/jobs/49022811-protocol-engineer'], ['Jito', 'https://jobs.lever.co/jito.wtf/ec0d0c71-3a1d-4bdb-adad-1241b77c1f4a']] }
+      { id: 'm24-1', n: '公链核心与客户端工程师', en: 'Protocol / Core / Client Engineer · 公链开发', tr: 'protocol', freq: '中',
+        what: '开发执行层和共识层客户端（或自研公链的节点）：区块导入、共识与分叉选择、P2P 网络、状态存储与同步，以及 L2 节点与排序器。',
+        req: ['Go 或 Rust 系统编程（不少新岗位写明 Rust 优先），并发与性能分析', 'EVM 与执行层内部：交易执行、Gas 计量、状态访问', '共识与分叉选择（PoS、BFT、LMD-GHOST）', 'P2P 网络（libp2p、devp2p、Kademlia）与 MPT 状态存储', '能读懂并实现 EIP 与协议规范；年限从 2–3 年到 5 年以上不等'],
+        plus: ['给以太坊客户端（Geth、Reth、Lighthouse、Prysm 等）合入过 PR，或参加过以太坊协议学者计划（EPF）', 'OP Stack、Arbitrum 等 L2 节点与排序器经验', '性能调优（火焰图、内存与锁竞争分析）'],
+        test: '常问共识与最终性、分叉选择、区块导入与 Engine API、状态存储与同步的取舍，以及升级后客户端分叉的排障。',
+        can: ['手写 LMD-GHOST 分叉选择并解释提议者加成', '说清 PoS 的最终性、罚没条件与不活跃泄漏', '说出执行层与共识层通过 Engine API 怎么分工', '比较乐观与 ZK Rollup 的安全前提'],
+        mods: ['m04', 'm01', 'm06'], proj: ['m04-3', 'm04-12'],
+        src: [['Ritual Core Protocol Engineer', 'https://job-boards.greenhouse.io/ritual/jobs/4614221007'], ['BNB Chain Core Developer', 'https://jobs.bnbchain.org/companies/bnb-chain/jobs/84546177-blockchain-core-developer'], ['Conduit Reth Engineer', 'https://builtin.com/job/reth-engineer/7213388']] },
+      { id: 'm24-2', n: 'ZK 与密码学工程师', en: 'ZK Engineer · Cryptography Engineer · ZK Circuits Engineer', tr: 'protocol', freq: '少',
+        what: '实现证明系统、zkVM 和电路，优化证明器性能（含 GPU 加速），或做隐私协议。',
+        req: ['Rust（部分团队用 C++、Go 或 CUDA）', '证明系统：PLONK 系、STARK/FRI、多项式承诺（KZG、FRI）与查找参数', '有限域、多项式与纠错码的工程实现；能做性能剖析'],
+        plus: ['Circom、Noir、Halo2、Plonky3 等框架', 'GPU（CUDA）证明器优化', '开源 ZK 库贡献或密码学论文；研究型岗位常要求硕博'],
+        test: '常问证明系统和承诺方案的取舍、电路约束成本、证明器性能瓶颈；多有带讲解的 take-home 或作品深挖。',
+        can: ['写出一个 Circom 电路并在链上验证', '比较 SNARK、STARK、MPC、FHE、TEE 的取舍', '用 Rust 实现 NTT 并说清证明器的主要开销'],
+        mods: ['m07'], proj: ['m07-7', 'm07-3', 'm07-2'],
+        src: [['Axiom：ZK Proof Engineer', 'https://www.jobsincrypto.xyz/jobs/axiom_zk-proof-engineer_d5d651ec'], ['Snarkify：Senior Software Engineer - CUDA', 'https://builtin.com/job/senior-software-engineer-cuda/4715535']] },
+      { id: 'm24-3', n: '跨链与互操作工程师', en: 'Interoperability / Bridge Engineer · Cross-chain Protocol Engineer', tr: 'protocol', freq: '少',
+        what: '做跨链消息协议、桥合约、多链代币发行和中继 / 执行服务，负责验证配置、限额、监控和事故响应。',
+        req: ['生产级 Solidity，能在多条 EVM 链上部署、验证和维护合约', 'Go 或 Rust（链下验证节点、中继器），TypeScript 常作加分', '能分析桥的信任模型，懂最终性、重组、消息幂等与失败重试', '至少熟悉一条非 EVM 链（Solana、Sui / Aptos 或 Cosmos）'],
+        plus: ['IBC、轻客户端或 ZK 轻客户端', '意图 / Solver 与 ERC-7683、Circle CCTP、OFT / NTT / xERC20 这类多链代币标准', '威胁建模、配合外部审计和漏洞赏金'],
+        test: '常见流程是初筛、经理面、现场编码（算法或写接收合约）、组件设计或 take-home、系统设计和高管面；常问验证模型、历史桥事故、重复入账与消息积压排障。',
+        can: ['评估一座跨链桥的信任模型和最大损失', '写出带三道检查、失败重试和限额的接收合约', '设计一次跨链存款的失败处理和退款路径', '处理目标链供应量与源链锁仓不一致的事故'],
+        mods: ['m06', 'm02', 'm01'], proj: ['m06-12', 'm06-13', 'm06-10'],
+        src: [['Wormhole Labs', 'https://jobs.ashbyhq.com/wormholelabs/1f13ccfb-be18-46e7-9b9f-52f7f343c4d9'], ['Mintlayer', 'https://freehire.me/jobs/interoperability-engineer-mintlayer-egpwtdnh'], ['Chainlink Labs CCIP 面试指南', 'https://chainlinklabs.com/candidate-guide/senior-software-engineer-ccip']] },
+      { id: 'm24-4', n: '节点与 RPC 基础设施工程师', en: 'Infrastructure / SRE (Node & RPC)', tr: 'backend', freq: '中',
+        what: '在 RPC 服务商、质押与基础设施公司运维多链节点和验证者，开发多上游 RPC 网关、快照与扩容流水线、限流计费和监控。',
+        req: ['3–5 年以上 Linux / DevOps / SRE 或后端经验，能独立排查生产故障', 'Kubernetes、Terraform / Ansible，运维有状态服务；部分公司要求裸金属经验', '用 Go（部分团队 Go + Rust）写高吞吐服务和运维工具', 'Prometheus / Grafana / Datadog、SLO 与 7×24 值班', '理解节点架构与 JSON-RPC：执行层 + 共识层、全节点与归档节点、重组与区块标签'],
+        plus: ['验证者运维：远程签名、防罚没、DVT', 'Solana、Cosmos 或 Rollup 排序器等多链节点经验', '给客户端提过 PR，或做过多租户限流与计费'],
+        test: '常考节点追不上链头、客户端分叉、某个客户拖慢整个节点池怎么排查，多上游网关与节点平台的系统设计；动手环节常是写小工具、评审 Terraform / Helm 或修脚本。',
+        can: ['搭建有健康检查、方法路由和监控的多上游 RPC 网关', '讲清重组对缓存和订阅的影响，以及参考高度怎么定', '用计算单位做多租户限流和隔离', '说清验证者运维的防罚没措施'],
+        mods: ['m04', 'm01', 'm06'], proj: ['m04-8', 'm04-9', 'm04-6', 'm04-13'],
+        src: [['QuickNode：Senior Software Engineer - Go（RPC Platform）', 'https://jobs.ashbyhq.com/quicknode/f5d45c23-66d6-47bf-950c-d1ee1b3965da'], ['Helius：Senior Platform Engineer, Infrastructure', 'https://jobs.ashbyhq.com/helius/ef6939bf-2f91-44fb-ae32-df9ba9272dc3'], ['QuickNode：Senior Software Engineer - Go & Rust, Blockchain Infrastructure', 'https://jobs.ashbyhq.com/quicknode/b81545ab-8cb3-44d2-b98b-b29a8d4c15ea']] }
     ] },
-  { id: 'data', name: '数据与研究', bank: 'm17-8', tracks: ['data'], who: 'Dune、Nansen、Token Terminal、Chainalysis、TRM、Messari、交易所数据团队',
-    what: '用链上数据回答业务、合规和投资问题。',
+  { id: 'security', name: 'Web3 安全', mod: 'm25', learn: ['m02', 'm05'], tracks: ['security', 'contract'], who: 'OpenZeppelin、Trail of Bits、Spearbit/Cantina、Zellic、OtterSec、Sherlock、zkSecurity、Asymmetric Research、CertiK、慢雾、BlockSec，监控与调查方向的 Hypernative、Chainalysis（Hexagate）、TRM Labs，以及交易所、钱包和协议的安全团队',
+    what: '找出会丢钱的缺陷，在出事前拦住，出事后止损和追踪；范围从合约代码延伸到私钥、签名流程和前端供应链。审计公司、安全公司和项目方安全团队都在招；交易所安全见 M19。',
     roles: [
-      { n: '链上数据分析与数据工程', en: 'Onchain Data Analyst · Analytics / Data Engineer', tr: 'data', freq: '多',
-        what: '解码合约事件，建数据模型和看板，定义指标口径，搭实时与离线数据管道。',
-        req: ['2 年以上生产级 SQL', '懂协议收入来源（手续费、借款利息、质押奖励）', '能读合约以解释事件', '数据工程岗：Flink、Spark、Kafka、ClickHouse'],
-        plus: ['Python、dbt', 'Dune、Flipside、Nansen'],
-        test: '常见的是带回家分析一个真实协议并讲解，再加现场 SQL。',
-        can: ['用 Dune SQL 写出活跃用户、交易量、留存查询', '识别刷量、重复计算和精度错误'],
-        mods: ['m12', 'm04'], proj: ['m12-4'],
-        src: [['Token Terminal', 'https://tokenterminal.com/careers/blockchain-data-analyst'], ['Kraken 链上数据', 'https://www.workingnomads.com/jobs/data-analyst-onchain-kraken'], ['OKX 大数据', 'https://jobs.theblockchainassociation.org/companies/okx/jobs/85378453-staff-senior-staff-web3-big-data-engineer']] },
-      { n: '链上取证与合规分析师', en: 'Blockchain Investigator · AML / KYT Analyst', tr: 'data', freq: '中',
-        what: '追踪资金流向，做地址聚类和风险评估，支持合规与执法调查。',
-        req: ['Chainalysis、Elliptic 等工具', '交易监控规则与 FATF 要求', '3–5 年以上，报告写作能力'],
-        plus: ['Python、图数据库'],
-        test: '常给一组地址或一次被盗事件，让你讲追踪思路和证据强弱。',
-        can: ['用地址聚类和标签追踪一笔被盗资金', '说清旅行规则和可疑交易上报'],
-        mods: ['m12'], proj: ['m12-5'],
-        src: [['香港 链上调查岗', 'https://www.hkengage.gov.hk/zh-CN/jobs/7189355']] },
-      { n: '行业研究员', en: 'Research Analyst · Tokenomics Analyst', tr: 'data', freq: '中',
-        what: '研究协议机制和代币经济，写研报和尽调备忘录。',
-        req: ['DeFi 与代币经济知识', '写作能力强', '会用 Dune、Token Terminal 等取证'],
-        plus: ['估值模型', '市场微观结构'],
-        test: '常要求提交一篇研究样稿或现场分析一个项目。',
-        can: ['读懂代币经济与释放计划对价格的影响', '按固定框架写出一份协议研究备忘录'],
-        mods: ['m05'], proj: ['m05-8'],
-        src: [['Messari', 'https://jobs.theblockchainassociation.org/companies/messari/jobs/25570411-research-analyst-tokenomics']] }
-    ] },
-  { id: 'ai', name: 'Web3 + AI', bank: 'm17-9', tracks: ['agent'], who: 'TRM Labs、Amber、Eigen Labs、Trust Wallet、Chaos Labs、CoinMarketCap',
-    what: '让 AI 代理安全地读链、写链和付款；2026 年上半年已有过半的 Web3 招聘要求 AI 技能。',
-    roles: [
-      { n: 'AI Agent 工程师', en: 'AI Agent Engineer · Agentic AI Engineer', tr: 'agent', freq: '中',
-        what: '做 Agent 编排、工具与 MCP、读链写链、支付，以及评测和可观测性。',
-        req: ['3 年左右生产级 LLM 应用经验，Python', '评测体系（evals）、重试与状态管理', '部分岗位要求 2 年以上区块链经验'],
-        plus: ['MCP、Agent 间协议', '链上支付（x402）'],
-        test: '常看你上线过的 LLM 功能和效果数据，再问 Agent 写链时怎么控制风险。',
-        can: ['把链上能力做成最小权限的工具（MCP）', '用确定性策略引擎和模拟拦截危险交易', '设计 Agent 支付流程'],
-        mods: ['m13', 'm08'], proj: ['m13-9', 'm15-6'],
-        src: [['TRM Labs', 'https://cryptojobslist.com/jobs/ai-agent-engineer-san-francisco-at-trm-labs'], ['Amber', 'https://jobs.paradigm.xyz/companies/amber-group-2/jobs/44582175-ai-agent-engineer'], ['Trust Wallet', 'https://4dayweek.io/job/lead-ai-engineer-llm-and-agents-at-trust-wallet-da11f4f9']] }
+      { id: 'm25-1', n: '合约审计与安全研究员', en: 'Security Researcher · Smart Contract Auditor', tr: 'security', freq: '多',
+        what: '逐行审查合约，写可复现的 PoC 和审计报告，跟客户讨论修复和定级；也有人以审计竞赛和漏洞赏金为主业。2026 年起，审计公司普遍要求把 AI 当成日常协作工具。',
+        req: ['Solidity 与 EVM，熟悉重入、权限与初始化、预言机与价格操纵、舍入与精度等漏洞类型', '懂 AMM、借贷与清算、ERC-4626 金库，最好也懂跨链桥', '用 Foundry 写 PoC 和不变量测试，报告写得清楚，英文读写流利', '公开的审计记录、竞赛或漏洞赏金成绩'],
+        plus: ['Echidna、Medusa、Halmos、Certora 等模糊测试与形式化验证工具', 'Move、Rust / Solana、Cairo 或 ZK 电路', '会搭自己的审计辅助脚本或 AI 工作流', 'Web2 安全（渗透、应用安全）经验', '博客、公开报告或开源工具'],
+        test: '很少考算法题。常见的是投递前的链上小挑战、2 小时到几天的审计作业（交报告和 PoC），终面先讲作业再现场读代码，深挖你最好的一个发现。',
+        can: ['按威胁模型和不变量逐个检查权限、外部调用、记账与舍入、价格来源', '把漏洞写成一条命令能跑的 PoC 测试，并给出修复和定级理由', '用工具和 AI 辅助审查，并逐条判断误报'],
+        mods: ['m02', 'm05', 'm04'], proj: ['m02-10', 'm16-2', 'm16-4'],
+        src: [['OpenZeppelin（2026）', 'https://remotive.com/remote/jobs/all-others/blockchain-security-researcher-6061078'], ['OtterSec', 'https://osec.io/careers/security-researcher'], ['Trail of Bits 招聘流程', 'https://blog.trailofbits.com/2022/06/28/the-trail-of-bits-hiring-process/'], ['Cantina 竞赛规则', 'https://docs.cantina.security/researchers/participation/competitions.md']] },
+      { id: 'm25-2', n: '项目方安全工程师', en: 'Protocol Security Engineer · In-house Blockchain Security', tr: 'security', freq: '中',
+        what: '在协议或项目团队内部，对合约从设计到运营全程负责：上线前审查、权限与多签运营、集成尽调、前端与供应链安全、链上监控和应急响应。',
+        req: ['Solidity 与 EVM，能读合约源码、原始 calldata 和交易 trace；DeFi 常见失效模式（预言机、闪电贷、舍入、桥）', 'Python、TypeScript、Go 或 Rust 之一，能写分析和监控工具', '威胁建模、架构评审、多签与时间锁运营', '3 年以上安全或合约安全经验（资深 5 年以上）'],
+        plus: ['不变量测试、模糊测试、形式化验证（Certora、Halmos）', '漏洞赏金、审计竞赛或 CVE 记录', '主持过应急响应或演练', '用大模型做审查和监控工具'],
+        test: '常给一个协议设计、升级提案或多签交易让你审，再问上线清单怎么写、权限怎么分层、集成怎么尽调、出事后前 30 分钟做什么；部分团队有 2–8 小时的带回家作业。',
+        can: ['为一个协议写威胁模型、权限表和上线清单', '核验一笔多签交易能不能签', '为新集成或新抵押资产做尽调并定额度', '把不变量同时写成测试和线上监控', '组织一次应急响应并写复盘'],
+        mods: ['m02', 'm03', 'm05', 'm08', 'm16'], proj: ['m16-4', 'm02-12'],
+        src: [['Mysten Labs', 'https://jobs.electriccapital.com/companies/mysten-labs/jobs/94786746-senior-security-engineer-defi'], ['BNY', 'https://freehire.me/jobs/blockchain-security-engineer-smart-contract-bny-xrf67o32'], ['Morpho', 'https://jobs.ashbyhq.com/morpho/ed97697e-2dd2-4b9e-b8b4-1a3d9c288db9']] },
+      { id: 'm25-3', n: '钱包与密钥安全工程师', en: 'Wallet & Key Management Security Engineer', tr: 'security', freq: '少',
+        what: '保护私钥的整个生命周期和每一次签名：审计钱包客户端与密钥系统，识别钓鱼签名，评估 MPC 与硬件钱包，出事时应急止损。',
+        req: ['密钥全生命周期与冷、温、热钱包架构；MPC / TSS、链上多签权限和 HSM 实操', '能审查 TypeScript / JavaScript、Rust 等钱包代码，写漏洞 PoC', 'Web、移动端和浏览器插件安全；懂交易模拟与签名流程', '资深岗多要求 5–10 年安全经验，也有交易所钱包团队招 1–3 年经验'],
+        plus: ['FIPS 140-2/3、SOC 2 / ISO 27001', 'TEE（AWS Nitro Enclaves、SGX）', '硬件钱包侧信道与故障注入', '漏洞赏金、CTF 或公开的钱包漏洞披露'],
+        test: '常给一段钱包代码限时审计，或让你设计签名前的风险检测；追问盲签、随机数事故和 MPC 的已知漏洞。',
+        can: ['说清盲签风险，把签名翻译成人能读懂的内容', '审计助记词生成与本地加密存储', '列出 MPC 实现的审计要点', '处置客户端被投毒、助记词外泄的应急'],
+        mods: ['m08', 'm03', 'm02'], proj: ['m08-10', 'm15-1', 'm03-12', 'm08-5'],
+        src: [['Coins.ph 钱包安全岗', 'https://jobs.lever.co/coins/8dbde7d6-b2e1-46f3-bd98-b7da70a97ffe'], ['Phantom 产品安全岗', 'https://jobs.ashbyhq.com/phantom/7a9e300a-14bd-489f-aad8-7d1360941e80'], ['币安 Web3 钱包安全岗', 'https://jobs.lever.co/binance/4db16bfd-a8af-4ac9-b4d2-2f055a199785']] },
+      { id: 'm25-4', n: '链上监控与应急响应', en: 'Threat Researcher · Detection Engineer · Incident Response · On-chain Investigator', tr: 'security', freq: '中',
+        what: '把攻击模式写成实时检测规则，出事时主持止血和协作冻结，再追踪资金、写复盘。',
+        req: ['能读交易调用轨迹（trace）还原攻击步骤，并用 Foundry 复现', '把攻击假设写成检测规则，能评估误报和漏报', 'Python 或 Go 加 SQL；跨 EVM、BTC、TRON、Solana 追踪资金', '高级岗常要求 3–5 年以上安全或调查经验，并参加 on-call 轮值'],
+        plus: ['Hypernative、Hexagate、Phalcon、Tenderly 等监控与分析工具；MetaSleuth、MistTrack 等追踪工具', 'Web2 安全运营背景（EDR、SIEM）', '担任过事件指挥（Incident Commander）'],
+        test: '常给一笔真实攻击交易，让你讲攻击路径，再追问怎么写检测规则、出事后前 30 分钟怎么处置。',
+        can: ['还原一笔攻击交易并在 fork 上复现', '为一个协议写一组检测规则并在历史事件上回测', '主持一次应急桌面演练', '用地址聚类和跨链衔接追踪一笔被盗资金'],
+        mods: ['m02', 'm12', 'm16'], proj: ['m12-5', 'm16-4', 'm02-12'],
+        src: [['Coinbase 链上调查岗', 'https://www.coinbase.com/careers/positions/8051513'], ['Asymmetric Research 应急响应岗（已关闭）', 'https://jobs.jumpcrypto.com/companies/wormhole-2/jobs/86396908-security-engineer-incident-response'], ['Chainalysis Hexagate 检测工程岗（已关闭）', 'https://jobs.techstars.com/companies/chainalysis/jobs/70527955-blockchain-security-software-engineer-hexagate']] },
+      { id: 'm25-5', n: 'ZK 与协议安全研究员', en: 'Protocol Security / ZK Circuit Security Researcher', tr: 'security', freq: '少',
+        what: '审计 ZK 电路、证明系统实现和 zkVM，审以太坊等公链客户端和跨链消息验证，写模糊测试工具，做负责任披露。岗位少、门槛高，审计公司（OpenZeppelin、Nethermind、zkSecurity）和基金会、公链团队都在招。',
+        req: ['至少一种 ZK DSL（Circom、Halo2、Noir、Cairo、Plonky2），能审约束系统', '熟悉 Groth16、PLONK、STARK 的取舍，了解递归与 zkVM；理解 BN254、BLS12-381 等椭圆曲线', 'Rust 流利；协议岗还要读 Go、Java、C#、Nim 写的客户端', '部分岗位写本科或硕士学历，但更看重公开审计报告、漏洞赏金或竞赛记录'],
+        plus: ['写过电路、证明器或客户端的模糊测试工具', 'ZK Hack 谜题、Cantina / Code4rena 的 zkVM 或电路竞赛成绩', '能审 Solidity 验证合约和跨链桥', '公开的安全研究文章或 CVE'],
+        test: '常给一段电路限时找欠约束，追问域溢出、比特别名、Fiat–Shamir 和 zkVM 的信任边界；协议岗问客户端共识事故和差分模糊测试。审计公司多用公开挑战题（如 zkSecurity）、2 小时内的带回家作业或最长约 10 天的付费试审。',
+        can: ['找出一个欠约束的 Circom 电路，并写出篡改见证的 PoC', '画出 zkVM 应用从客户程序到链上放款的信任边界', '分析一座跨链桥的攻击面'],
+        mods: ['m07', 'm04', 'm06', 'm02'], proj: ['m07-7', 'm07-3'],
+        src: [['以太坊基金会 ZK 协议安全', 'https://notes.ethereum.org/@fredrik/protocol-security-job-zk'], ['OpenZeppelin ZK 电路安全', 'https://web3.career/zk-circuit-security-researcher-openzeppelin/82206'], ['CertiK 公链安全评估', 'https://jobs.lever.co/certik/13f095de-5cff-4ed7-a0b2-7ea0f81e485d']] }
     ] }
 ];
 const JOB_SOURCES = [['深潮 TechFlow：2025 Web3 招聘年终回顾', 'https://techflowpost.substack.com/p/web3-2025'], ['CoinGecko：2026 上半年加密招聘趋势', 'https://www.coingecko.com/learn/crypto-hiring-trends-h1-2026'], ['web3.career', 'https://web3.career/']];

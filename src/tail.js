@@ -30,26 +30,19 @@ addCh({ id: 'roles', code: 'ROLE', group: 'tools', nav: '岗位能力地图', ti
   const L = id => H.byId[id] ? `<a href="#${id}">${H.byId[id].code}${H.byId[id].sub ? ' ' + (H.byId[id].nav || '') : ''}</a>` : '';
   const Ls = ids => ids.map(L).filter(Boolean).join('、');
   const trName = id => (TRACKS.find(t => t.id === id) || {}).name || '';
-  const EXT = { '合约审计与安全研究员': '深入内容见姊妹手册 <a href="https://claude.ai/artifact/AuMf2iv5HSYVzvQiBEE6pA" target="_blank" rel="noopener noreferrer">《Web3 安全手册》</a>。' };
-  const src = r => r.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('、');
-  const role = r => `<h3>${r.n}</h3><p class="small muted">${r.en} · 招聘量：${r.freq}</p><p>${r.what}${EXT[r.n] ? ' ' + EXT[r.n] : ''}</p>
-${tbl(['要求', '内容'], [['必备', `<ul>${r.req.map(x => `<li>${x}</li>`).join('')}</ul>`], ['加分', r.plus.join('；')], ['面试怎么考', r.test], ['能力自检', `<ul>${r.can.map(x => `<li>${x}</li>`).join('')}</ul>`]])}
-<p class="small muted">在哪学：${Ls(r.mods)}；阶段测验：${r.mods.map(m => H.byId[m + '-quiz'] ? L(m + '-quiz') : '').filter(Boolean).join('、') || '—'}；作品：${Ls(r.proj)}；面试题：${Ls(['m17-1', r.dom.bank])}；招聘信息样例：${src(r)}</p>`;
   return `<h1>岗位能力地图</h1>
-<p>本页先按<strong>应用领域</strong>（在哪类公司、做哪类产品），再按<strong>岗位</strong>，把 Web3 常见技术岗位和本手册对应起来：每个岗位做什么、招聘要求里反复出现哪些技能、面试怎么考、在哪里学、用哪个项目证明。“具备初步实战能力”的标准是：<strong>读完必读模块、做完对应的阶段测验（首答正确率 ≥ 80%）、交付至少一个作品项目</strong>。</p>
-${call('info', `<p>任职要求依据 2025–2026 年各公司招聘页和招聘报告整理（每个岗位末尾附招聘信息样例；招聘页随时会下线），是学习规划用的参照，不是招聘标准。招聘量是同一领域内的相对多少。行业整体数据见 ${JOB_SOURCES.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('、')}。</p>`)}
+<p>本页先按<strong>应用领域</strong>（在哪类公司、做哪类产品），再按<strong>岗位</strong>，列出 Web3 常见技术岗位：招聘量、在本手册哪里学、对应哪条学习路线。点岗位名进入它的面试指导，那里有岗位画像与 JD 拆解、面试流程、备考路线、高频题、实操题和模拟面试。“具备初步实战能力”的标准是：<strong>读完必读模块、做完对应的阶段测验（首答正确率 ≥ 80%）、交付至少一个作品项目</strong>。</p>
+${call('info', `<p>任职要求依据 2025–2026 年各公司招聘页和招聘报告整理（每篇岗位面试指导末尾附招聘信息样例；招聘页随时会下线），是学习规划用的参照，不是招聘标准。招聘量是同一领域内的相对多少。行业整体数据见 ${JOB_SOURCES.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('、')}。</p>`)}
 <h2>总览</h2>
-${tbl(['应用领域', '岗位', '招聘量', '对应学习路线', '题库'], JOB_DOMAINS.flatMap(d => d.roles.map((r, i) => [i ? '' : `<strong>${d.name}</strong>`, `<a href="#roles" data-jump="${r.n}">${r.n}</a>`, r.freq, `<button type="button" class="btn" data-role-track="${r.tr}">${trName(r.tr)}</button>`, i ? '' : L(d.bank)])))}
-${JOB_DOMAINS.map(d => `<h2>${d.name}</h2><p>${d.what}典型雇主：${d.who}。</p>${d.roles.map(r => role(Object.assign({ dom: d }, r))).join('')}`).join('')}
+${tbl(['应用领域', '岗位', '招聘量', '在哪学', '对应学习路线'], JOB_DOMAINS.flatMap(d => d.roles.map((r, i) => [i ? '' : `<strong><a href="#${d.mod}">${d.mod.toUpperCase()} ${d.name}</a></strong>`, L(r.id), r.freq, Ls(r.mods), `<button type="button" class="btn" data-role-track="${r.tr}">${trName(r.tr)}</button>`])))}
 <h2>跨领域：Web3 产品经理</h2>
 <p>选赛道、定方案，平衡体验、安全与合规。本手册没有单独的题库，但下面几项能力是产品岗面试的高频话题：</p>
 <ul><li>说清主要应用赛道的商业模式和依赖的基础设施</li><li>判断一个功能会带来哪些合规义务</li><li>读懂代币经济、治理和激励设计</li><li>和工程团队一起写威胁模型与上线清单</li></ul>
-<p class="small muted">在哪学：${Ls(['m00', 'm05', 'm14', 'm12'])}；作品：${Ls(['m16-1'])}</p>
+<p class="small muted">在哪学：${Ls(['m00', 'm05', 'm14', 'm12'])}；作品：${Ls(['m16-1'])}；通用题：${Ls(['m17-1'])}</p>
 <h2>所有岗位的共同底座</h2>
 <ul><li>${Ls(['m00', 'm01'])}：信任模型、哈希、签名、交易与节点。</li><li>${Ls(['m00-6'])}：安全第一课。所有岗位都会接触私钥或资金。</li><li>${Ls(['m15'])}：在本地跑通你所选领域的 Demo，读懂它的测试。</li><li>${Ls(['m16'])}：用毕业项目把多个模块串起来，这是最有说服力的作品。</li></ul>`;
 }, after(view) {
   $$('[data-role-track]', view).forEach(b => b.addEventListener('click', () => { setTrack(b.dataset.roleTrack); b.textContent = '✓ 已切换'; }));
-  $$('[data-jump]', view).forEach(a => a.addEventListener('click', e => { e.preventDefault(); const h = $$('h3', view).find(x => x.textContent === a.dataset.jump); if (h) { h.style.scrollMarginTop = '72px'; h.scrollIntoView({ block: 'start' }); } }));
 } });
 
 /* home page table of contents, built from the registry */

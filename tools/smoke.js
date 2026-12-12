@@ -71,18 +71,7 @@ function checkSummary(c, problems) {
   if (!range((d.cando || []).length, 3, 5)) P('cando has ' + (d.cando || []).length + ' (3-5)');
   if (!H.byId[c.mod + '-quiz']) P('module has no stage quiz');
 }
-function checkInterview(c, problems) {
-  const L = c.iq || [], P = m => problems.push(c.id + ': interview ' + m), general = c.track === 'all';
-  if (!c.track || !(general || [].concat(c.track).every(id => TRACKS.some(t => t.id === id)))) P('unknown track ' + c.track);
-  const dom = JOB_DOMAINS.find(d => d.bank === c.id);
-  if (!general && !dom) P('no JOB_DOMAINS entry');
-  if (dom) {
-    if (String(dom.tracks) !== String([].concat(c.track))) P('track should be ' + dom.tracks);
-    for (const x of L) if (!dom.roles.some(r => r.n === x.g)) P('group ' + x.g + ' is not a role of ' + dom.name);
-    for (const r of dom.roles) if (L.filter(x => x.g === r.n).length < (dom.roles.length === 1 ? 20 : 3)) P('role ' + r.n + ' has too few questions');
-  }
-  const min = general ? 30 : 22, max = general ? 36 : 30;
-  if (!range(L.length, min, max)) P(L.length + ' questions (' + min + '-' + max + ')');
+function checkQs(L, P) {
   L.forEach((x, i) => {
     const Q = m => P('Q' + (i + 1) + ' ' + m);
     if (!x.q) Q('no question');
@@ -93,9 +82,42 @@ function checkInterview(c, problems) {
     if (!x.trap) Q('no trap');
     if (!okRef(x.ref)) Q('bad ref ' + x.ref);
   });
+  const qs = new Set(); for (const x of L) { if (qs.has(x.q)) P('duplicate question ' + x.q.slice(0, 20)); qs.add(x.q); }
+}
+const ROLE_QS = { '多': [18, 20], '中': [12, 15], '少': [10, 12] };
+function checkInterview(c, problems) {
+  const L = c.iq || [], P = m => problems.push(c.id + ': interview ' + m), general = c.track === 'all';
+  if (!c.track || !(general || [].concat(c.track).every(id => TRACKS.some(t => t.id === id)))) P('unknown track ' + c.track);
+  checkQs(L, P);
   const share = lv => L.filter(x => x.lv === lv).length / (L.length || 1);
+  if (c.dom) {
+    const d = JOB_DOMAINS.find(x => x.id === c.dom);
+    if (!d || d.mod !== c.id) return P('no JOB_DOMAINS entry with mod ' + c.id);
+    if (!range(L.length, 5, 8)) P(L.length + ' common questions (5-8)');
+    return;
+  }
+  if (c.role) {
+    const r = roleOf(c.role), g = c.rg;
+    if (!r) return P('unknown role ' + c.role);
+    if (r.id !== c.id || r.dom.mod !== c.mod) P('role ' + r.n + ' should have id ' + c.id + ' in domain ' + c.mod);
+    const [lo, hi] = ROLE_QS[r.freq]; if (!range(L.length, lo, hi)) P(L.length + ' questions (' + lo + '-' + hi + ' for freq ' + r.freq + ')');
+    if (share('初') < 0.15 || share('中') < 0.25 || share('高') < 0.15) P('level mix: need some of each level');
+    if (L.filter(x => x.type === '系统设计' || x.type === '场景排障').length < 3) P('needs at least 3 system-design or troubleshooting questions');
+    const rows = (k, v, lo, hi, w) => { if (!Array.isArray(v) || !range(v.length, lo, hi)) P(k + ' needs ' + lo + '-' + hi + ' items'); else if (w) v.forEach((x, i) => { if (!Array.isArray(x) || x.length !== w || x.some(y => y === '' || y == null)) P(k + ' row ' + (i + 1) + ' needs ' + w + ' cells'); }); };
+    rows('jd', g.jd, 5, 8, 3); rows('rounds', g.rounds, 4, 6, 4);
+    rows('plan.w2', g.plan && g.plan.w2, 4, 6, 3); rows('plan.w4', g.plan && g.plan.w4, 4, 6, 3);
+    for (const w of ['w2', 'w4']) for (const x of (g.plan && g.plan[w]) || []) if (!okRef(x[2])) P('plan.' + w + ' bad ids ' + x[2]);
+    rows('hands', g.hands, 1, 2); for (const h of g.hands || []) if (!h.t || !h.time || !h.prompt || !h.ans || !(h.rubric || []).length) P('hands needs t, time, prompt, ans, rubric');
+    rows('proj.best', g.proj && g.proj.best, 2, 4, 3); for (const x of (g.proj && g.proj.best) || []) if (!okRef(x[2])) P('proj bad ids ' + x[2]);
+    if (!g.proj || !g.proj.resume) P('no resume example'); rows('proj.avoid', g.proj && g.proj.avoid, 3, 5);
+    rows('mock.turns', g.mock && g.mock.turns, 8, 16); for (const t of (g.mock && g.mock.turns) || []) { if (!['面', '好', '差'].includes(t[0])) P('mock who ' + t[0]); if (t[0] !== '面' && !t[2]) P('mock answer needs a comment'); }
+    if (!g.mock || !g.mock.scene || !g.mock.turns.some(t => t[0] === '好') || !g.mock.turns.some(t => t[0] === '差')) P('mock needs a scene and both good and bad answers');
+    rows('ask', g.ask, 4, 6); rows('red', g.red, 3, 5); rows('check', g.check, 6, 10); rows('sources', g.sources, 4, 8, 2);
+    return;
+  }
+  if (!general) return P('a question bank must be the general bank (track all)');
+  if (!range(L.length, 30, 36)) P(L.length + ' questions (30-36)');
   if (share('初') < 0.25 || share('中') < 0.25 || share('高') < 0.12) P('level mix should be about 4:4:2');
-  if (!general) for (const t of ['系统设计', '场景排障']) if (L.filter(x => x.type === t).length < 3) P('needs at least 3 ' + t + ' questions');
 }
 const problems = [];
 const ids = new Set(H.ch.map(c => c.id));
@@ -115,10 +137,13 @@ for (const c of H.ch) {
     c._kb = (html.length / 1024).toFixed(1);
   }
 }
-for (const m of H.ch.filter(c => c.mod && c.sub === 0 && c.mod !== 'm17')) if (!H.byId[m.mod + '-sum']) problems.push(m.mod + ': module has no chapter summary');
+for (const m of H.ch.filter(c => c.mod && c.sub === 0 && c.modNo < 17)) if (!H.byId[m.mod + '-sum']) problems.push(m.mod + ': module has no chapter summary');
 for (const t of TRACKS) if (!H.ch.some(c => c.kind === 'interview' && [].concat(c.track).includes(t.id))) problems.push('track ' + t.id + ': no interview bank');
 for (const d of JOB_DOMAINS) {
-  if (!H.byId[d.bank]) problems.push('domain ' + d.id + ': no bank ' + d.bank);
+  const m = H.byId[d.mod];
+  if (!m || m.dom !== d.id) problems.push('domain ' + d.id + ': no overview page ' + d.mod);
+  for (const x of d.learn || []) if (!H.byId[x] || H.byId[x].sub) problems.push('domain ' + d.id + ': unknown course module ' + x);
+  for (const r of d.roles) if (!r.id || !H.byId[r.id] || H.byId[r.id].role !== r.n) problems.push('domain ' + d.id + ': role ' + r.n + ' has no guide page');
   for (const r of d.roles) {
     const P = m => problems.push('role ' + r.n + ': ' + m);
     if (!TRACKS.some(t => t.id === r.tr)) P('unknown track ' + r.tr);

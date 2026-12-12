@@ -677,7 +677,7 @@ ${tbl(['环节', '常用工具 / 平台', '产出'], [
   ['静态分析', 'Slither、Aderyn、Solhint', '检测器告警列表（需人工过滤误报）'],
   ['模糊与不变量测试', 'Foundry fuzz / invariant、Echidna、Medusa', '违反不变量的最小复现序列'],
   ['形式化验证', 'Certora、Halmos、Kontrol', '对关键性质的数学证明或反例'],
-  ['人工审计', '专业审计公司；竞赛平台 Code4rena、Sherlock、Cantina', '分级报告与修复建议'],
+  ['人工审计', '专业审计公司；竞赛平台 Sherlock、Cantina（Code4rena 已于 2026 年 5 月宣布停运）', '分级报告与修复建议'],
   ['漏洞赏金', 'Immunefi 等平台', '上线后持续接收白帽报告；常见做法是 Critical 赏金按受影响资金比例设定并设上限']
 ])}
 <h3>6.3 事件应急：暂停、多签、时间锁</h3>

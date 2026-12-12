@@ -503,7 +503,7 @@ ${tbl(['资源类型', '例子', '怎么用'], [
   ['官方文档', 'ethereum.org 开发者文档、Solidity 文档、go-ethereum 文档、viem 文档、Foundry Book', '遇到问题先查官方文档'],
   ['标准提案', 'EIP 仓库（eips.ethereum.org）', '读懂 ERC-20、EIP-1559、EIP-712、EIP-4337 原文'],
   ['安全练习', 'Ethernaut、Damn Vulnerable DeFi', '每周做 1–2 关，写出攻击合约'],
-  ['审计与竞赛', 'Code4rena、Sherlock、Cantina 的公开报告；OpenZeppelin、Trail of Bits 等审计公司的公开报告', '每周读 1 份报告，整理漏洞模式'],
+  ['审计与竞赛', 'Sherlock、Cantina 的公开报告，以及 Code4rena 的历史报告（平台 2026 年 5 月宣布停运）；OpenZeppelin、Trail of Bits 等审计公司的公开报告', '每周读 1 份报告，整理漏洞模式'],
   ['事件复盘', 'rekt.news、项目官方事故报告', '每次大事件后复现攻击原理'],
   ['数据平台', 'Dune、DefiLlama、L2BEAT、Etherscan', '用数据验证你的判断'],
   ['研究论坛', 'ethresear.ch、Ethereum Magicians、各协议治理论坛', '跟踪协议升级和机制设计讨论'],
