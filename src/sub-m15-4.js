@@ -1,8 +1,8 @@
-/* ---------- M11 合规、风控与链上数据（11/11）：M11.15 ---------- */
+/* ---------- M15 应用实现 Demo（4/7）：M15.4 ---------- */
 (() => {
-CUR = 'm11-15';
-addCh({ id: 'm11-15', nav: '动手：预测市场 Demo', title: 'M11.15 动手：可运行 Demo——二元预测市场合约（Solidity + Foundry）', desc: '在本机跑通拆分、撮合、结算与赎回，用模糊和不变量测试守住偿付能力', html: `
-<h1>M11.15 动手：可运行 Demo——二元预测市场合约（Solidity + Foundry）</h1>
+CUR = 'm15-4';
+addCh({ id: 'm15-4', nav: '二元预测市场', title: 'M15.4 二元预测市场（Solidity + Foundry）', desc: '在本机跑通拆分、撮合、结算与赎回，用模糊和不变量测试守住偿付能力', html: `
+<h1>M15.4 二元预测市场（Solidity + Foundry）</h1>
 ${meta(['在本机用 Foundry 编译、测试并在 anvil 上跑通一个二元预测市场：split、merge、撮合、提议、挑战期、finalize、redeem。', '读懂约 300 行合约的每个关键函数，并能说出它对应 M11.11 / M11.12 设计里的哪个部件。', '理解单元、负面、模糊、不变量四类测试各自证明了什么，并会用“改坏代码看测试报错”的方法验证测试有效。'], '<a href="#m11-11">M11.11 实战·设计</a>、<a href="#m11-12">M11.12 实战·实现</a>、<a href="#m02-4">M02.4 开发工具链：Foundry</a>')}
 ${beginner(`<p><strong>Foundry</strong>：Solidity 开发工具箱。<code>forge</code> 编译和测试合约，<code>anvil</code> 在本机启动一条测试链，<code>cast</code> 在命令行读写链上数据。</p>
 <p><strong>anvil</strong>：本地测试链，默认地址 <code>http://127.0.0.1:8545</code>，chain id 是 31337。它自带 10 个有测试 ETH 的账户，私钥公开，只能用于本地。</p>
@@ -32,7 +32,7 @@ ${art('一图看懂：1 tUSDC 进合约，换出 1 YES + 1 NO；结算后按结�
   ['key', '结算前，合约里的抵押品必须等于完整集合数加上挂单托管和保证金，测试就是在守这个等式。'],
   ['risk', '如果 YES 和 NO 能单独铸造，或者赎回多付一分，合约就会欠钱，最后赎回的人拿不到钱。'],
   ['limit', '本图只画了一个市场；生产系统用一个合约管理很多市场，用 marketId 区分。']
-], '交易者把 1 tUSDC 存入 BinaryMarket 合约，合约铸出 1 YES 和 1 NO。结算后，YES 赢时 YES 兑 1；NO 赢时 NO 兑 1；无效时两者各兑 0.5。', 'm11-15')}
+], '交易者把 1 tUSDC 存入 BinaryMarket 合约，合约铸出 1 YES 和 1 NO。结算后，YES 赢时 YES 兑 1；NO 赢时 NO 兑 1；无效时两者各兑 0.5。', 'm15-4')}
 
 <h2>2. Demo 做了什么，和设计文章怎么对应</h2>
 <p>代码在仓库的 <a href="https://github.com/ocean-8848/web3-101/tree/main/examples/m11-prediction-market" target="_blank" rel="noopener noreferrer">examples/m11-prediction-market</a>。<a href="#m11-11">M11.11 设计篇</a>有四个合约、一个撮合服务和一个前端；本 Demo 只保留<strong>链上核心</strong>，压缩成一个 <code>BinaryMarket</code> 合约，让你能在 10 分钟内跑通整个生命周期。</p>
@@ -65,7 +65,7 @@ ${art('代码结构图：谁调用谁', 660, 344, [
   ['flow', 'demo.sh 依次调用 Demo.s.sol 的三个入口；两个测试文件直接部署 TestUSDC 和 BinaryMarket 并调用它们。'],
   ['key', 'BinaryMarket.sol 是唯一的业务合约，所有资金规则都在这一个文件里。'],
   ['limit', 'BinaryMarket 只通过 IERC20 接口转账，所以换成真实 USDC 不用改业务代码，但要重新评估冻结和授权风险。']
-], '左边是驱动：demo.sh 调用 Demo.s.sol，两个测试文件调用合约；右边是 src 目录：BinaryMarket.sol 包含全部业务函数，通过 IERC20 接口调用 TestUSDC。', 'm11-15')}
+], '左边是驱动：demo.sh 调用 Demo.s.sol，两个测试文件调用合约；右边是 src 目录：BinaryMarket.sol 包含全部业务函数，通过 IERC20 接口调用 TestUSDC。', 'm15-4')}
 
 <h2>3. 先跑起来</h2>
 ${steps([

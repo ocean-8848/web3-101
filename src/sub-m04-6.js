@@ -1,4 +1,4 @@
-/* ---------- M04 中心化交易所（CEX）（6/7）：M04.12–13 ---------- */
+/* ---------- M04 以太坊、扩容与链上基础设施（6/7）：M04.12–13 ---------- */
 (() => {
 CUR = 'm04-12';
 addCh({ id: 'm04-12', nav: '应用链与 Rollup 部署实务', title: 'M04.12 应用链与模块化 Rollup 部署实务：OP Stack、Orbit、DA 选型与排序器经济', desc: '何时发独立应用链、OP Stack/Arbitrum Orbit/ZK Stack 与 RaaS 选型、DA 层成本对比、自定义 Gas 币与排序器收支模型', html: `

@@ -1,4 +1,4 @@
-/* ---------- M06 Agent & Web3（9/9）：M06.13 ---------- */
+/* ---------- M06 多链生态与跨链互操作（9/9）：M06.13 ---------- */
 (() => {
 CUR = 'm06-13';
 addCh({ id: 'm06-13', nav: '跨链意图与链抽象', title: 'M06.13 跨链意图与链抽象：ERC-7683、CCTP、Solver 与 L2 互操作', desc: '从传统跨链桥到跨链意图网络、ERC-7683 订单标准、Circle CCTP 原生稳定币跨链、Across/Relay 垫资机制与 Superchain/AggLayer 互操作', html: `

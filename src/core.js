@@ -8,16 +8,16 @@ let CUR = null; // chapter id while chapter files load (for terms)
 /* Ids are the displayed numbers: module mNN is MNN, article mNN-K is MNN.K, mNN-sum / mNN-quiz close the module.
    To insert an article, give it the next number and shift the ones after it (update links with the same id map). */
 /* old ids that are no longer pages: the hash is redirected */
-const ALIAS = {'m01-50': 'm01-10', 'm02-50': 'm02-6', 'm02-62': 'm02-10', 'm02-66': 'm02-11', 'm02-67': 'm02-12', 'm02-69': 'm02-13', 'm07-8': 'm03-8', 'm07-9': 'm03-9', 'm07-10': 'm03-10', 'm07-50': 'm03-11', 'm07-60': 'm03-12', 'm05-50': 'm04-9', 'm05-69': 'm04-11', 'm05-72': 'm04-12', 'm05-73': 'm04-13', 'm05-74': 'm04-14', 'm02-63': 'm05-4', 'm02-64': 'm05-5', 'm02-60': 'm05-6', 'm02-61': 'm05-7', 'm02-65': 'm05-8', 'm02-68': 'm05-10', 'm02-70': 'm05-11', 'm05-60': 'm06-1', 'm05-61': 'm06-2', 'm05-62': 'm06-3', 'm05-63': 'm06-4', 'm05-75': 'm06-5', 'm05-12': 'm06-7', 'm05-70': 'm06-8', 'm05-64': 'm06-9', 'm05-65': 'm06-10', 'm05-68': 'm06-11', 'm05-71': 'm06-13', 'm03-50': 'm08-11', 'm03-60': 'm08-12', 'm03-70': 'm08-13', 'm04-70': 'm09-1', 'm04-50': 'm09-12', 'm04-80': 'm09-13', 'm04-71': 'm10-1', 'm04-72': 'm10-2', 'm04-73': 'm10-3', 'm04-74': 'm10-4', 'm04-75': 'm10-5', 'm04-76': 'm10-6', 'm04-77': 'm10-7', 'm04-78': 'm10-8', 'm04-79': 'm10-9', 'm08-50': 'm11-12', 'm08-60': 'm11-13', 'm08-61': 'm11-14', 'm08-70': 'm11-15', 'm05-66': 'm12-4', 'm05-67': 'm12-5', 'm11-70': 'm12-9', 'm06-60': 'm13-8', 'm06-50': 'm13-10', 'm06-70': 'm13-11', 'm09-70': 'm14-9'};
+const ALIAS = {'m01-50': 'm01-10', 'm02-50': 'm02-6', 'm02-62': 'm02-10', 'm02-66': 'm02-11', 'm02-67': 'm02-12', 'm02-69': 'm02-13', 'm07-8': 'm03-8', 'm07-9': 'm03-9', 'm07-10': 'm03-10', 'm07-50': 'm03-11', 'm07-60': 'm03-12', 'm05-50': 'm04-9', 'm05-69': 'm04-11', 'm05-72': 'm04-12', 'm05-73': 'm04-13', 'm05-74': 'm04-14', 'm02-63': 'm05-4', 'm02-64': 'm05-5', 'm02-60': 'm05-6', 'm02-61': 'm05-7', 'm02-65': 'm05-8', 'm02-68': 'm05-10', 'm02-70': 'm05-11', 'm05-60': 'm06-1', 'm05-61': 'm06-2', 'm05-62': 'm06-3', 'm05-63': 'm06-4', 'm05-75': 'm06-5', 'm05-12': 'm06-7', 'm05-70': 'm06-8', 'm05-64': 'm06-9', 'm05-65': 'm06-10', 'm05-68': 'm06-11', 'm05-71': 'm06-13', 'm03-50': 'm08-11', 'm03-60': 'm08-12', 'm03-70': 'm15-1', 'm04-70': 'm09-1', 'm04-50': 'm09-12', 'm04-80': 'm15-2', 'm04-71': 'm10-1', 'm04-72': 'm10-2', 'm04-73': 'm10-3', 'm04-74': 'm10-4', 'm04-75': 'm10-5', 'm04-76': 'm10-6', 'm04-77': 'm10-7', 'm04-78': 'm10-8', 'm04-79': 'm15-3', 'm08-50': 'm11-12', 'm08-60': 'm11-13', 'm08-61': 'm11-14', 'm08-70': 'm15-4', 'm05-66': 'm12-4', 'm05-67': 'm12-5', 'm11-70': 'm15-5', 'm06-60': 'm13-8', 'm06-50': 'm13-10', 'm06-70': 'm15-6', 'm09-70': 'm15-7'};
 /* parts of the book, by displayed module number */
-const BOOK_PARTS = [{ name: '第一部分 · 公共基础', from: 0, to: 7 }, { name: '第二部分 · 应用领域', from: 8, to: 14 }, { name: '第三部分 · 毕业项目', from: 15, to: 15 }, { name: '第四部分 · 求职面试', from: 16, to: 16 }];
+const BOOK_PARTS = [{ name: '第一部分 · 公共基础', from: 0, to: 7 }, { name: '第二部分 · 应用领域', from: 8, to: 14 }, { name: '第三部分 · 工程实践', from: 15, to: 16 }, { name: '第四部分 · 求职面试', from: 17, to: 17 }];
 const isFoundation = c => c.modNo <= 7;
-/* pages that close a module (summary, stage quiz) are not articles; interview pages (M16) are question banks */
+/* pages that close a module (summary, stage quiz) are not articles; interview pages (M17) are question banks */
 const isAux = c => c.kind === 'stage' || c.kind === 'summary';
 /* pages that count as reading: articles and stage quizzes, not summaries or interview banks */
 const isReading = c => !!(c.mod && c.sub > 0 && c.kind !== 'summary' && c.kind !== 'interview');
-/* pages that count toward progress: everything in a module except summaries, and nothing from M16 */
-const isCounted = c => !!(c.mod && c.kind !== 'summary' && c.mod !== 'm16');
+/* pages that count toward progress: everything in a module except summaries, and nothing from M17 */
+const isCounted = c => !!(c.mod && c.kind !== 'summary' && c.mod !== 'm17');
 /* section headings inside a module: shown before the given article in the nav and in the overview cards */
 const PART = { 'm09-1': '开篇：CEX 与 DEX 总对照', 'm09-2': '中心化交易所',
   'm04-1': '以太坊与扩容', 'm04-10': '链上数据与自动化', 'm04-12': '深入基础设施',
@@ -317,7 +317,7 @@ ${d.pitfalls.map((p, i) => `<div class="pit"><div class="pit-h"><span class="mon
 <p><a class="btn primary" href="#${mod}-quiz">去做 ${code} 阶段测验 →</a></p>`;
   } });
 }
-/* interview question bank page (M16). list items: { g: role name from JOB_DOMAINS (M16.1: a topic like '1. 密码学与账户'), sub?: topic inside the role, q, lv: 初|中|高, type: 八股|系统设计|手写代码|场景排障, pts: [...], fu: [...], trap, ref } */
+/* interview question bank page (M17). list items: { g: role name from JOB_DOMAINS (M17.1: a topic like '1. 密码学与账户'), sub?: topic inside the role, q, lv: 初|中|高, type: 八股|系统设计|手写代码|场景排障, pts: [...], fu: [...], trap, ref } */
 const IQ_LV = ['初', '中', '高'], IQ_TYPE = ['八股', '手写代码', '场景排障', '系统设计'];
 function interviewPage(def) {
   const list = def.list;
@@ -396,7 +396,7 @@ function lineChart(o) {
 /* ---------- learning aids: level, reading time, tracks, reading-order graph ---------- */
 /* level: entry articles per displayed module (sub <= n); titles with 实战 are projects */
 /* keyed by internal module id: articles with displayed number <= n are entry level */
-const ENTRY_UPTO = { m00: 99, m01: 5, m02: 6, m03: 4, m04: 2, m06: 2, m07: 1, m12: 1, m05: 2, m08: 2, m09: 3, m11: 1, m13: 1, m14: 2, m15: 0 };
+const ENTRY_UPTO = { m00: 99, m01: 5, m02: 6, m03: 4, m04: 2, m06: 2, m07: 1, m12: 1, m05: 2, m08: 2, m09: 3, m11: 1, m13: 1, m14: 2, m15: 0, m16: 0 };
 function levelOf(c) {
   if (!c.mod || !c.sub) return '';
   if (c.kind === 'stage') return '测验';
@@ -420,20 +420,20 @@ function minutesOf(c) {
 }
 /* tracks: internal ids. 'm02-*' = whole module, 'm01-1..5' = internal article numbers 1 to 5 */
 const TRACKS = [
-  { id: 'contract', name: '合约开发', who: '想写、测、审智能合约', must: ['m00-*', 'm01-1..5', 'm02-*', 'm03-1..6', 'm04-2', 'm04-5', 'm04-7', 'm04-11', 'm05-*', 'm06-12..13', 'm07-1..3', 'm09-1', 'm10-1..2', 'm10-4', 'm14-1', 'm14-4', 'm15-*'] },
-  { id: 'backend', name: '后端与钱包', who: 'Go/Rust/TS 后端，做索引、充提、签名与出入金服务', must: ['m00-*', 'm01-*', 'm02-1..5', 'm02-8', 'm02-12', 'm04-1..2', 'm04-6', 'm04-8..10', 'm06-1..2', 'm06-5', 'm06-8', 'm06-11', 'm08-1..7', 'm08-9..13', 'm12-1..2', 'm12-5', 'm14-8', 'm15-*'] },
-  { id: 'cex', name: '交易所', who: '做 CEX 撮合与账本、期权做市，或 DEX 报价与路由', must: ['m00-*', 'm01-*', 'm02-1', 'm02-5', 'm04-6..7', 'm05-2', 'm06-1', 'm06-8', 'm06-11', 'm08-1..7', 'm08-9', 'm09-*', 'm10-*', 'm11-6..9', 'm11-13..14', 'm12-1..3', 'm12-5', 'm12-8', 'm14-8', 'm15-*'] },
-  { id: 'frontend', name: '前端', who: '做 DApp 界面、嵌入式钱包连接、链抽象交易体验', must: ['m00-*', 'm01-1..5', 'm02-1..8', 'm03-*', 'm05-2', 'm06-13', 'm08-12', 'm09-1', 'm10-1..2', 'm14-*', 'm15-*'] },
-  { id: 'agent', name: 'Agent', who: '让 AI 代理安全地读写链', must: ['m00-*', 'm01-1..5', 'm02-1..5', 'm02-8', 'm03-1..6', 'm06-13', 'm08-1..3', 'm08-8', 'm08-12', 'm13-*', 'm14-4', 'm15-*'] },
-  { id: 'data', name: '研究与数据', who: '做链上数据分析、资金追踪、风控与行业研究', must: ['m00-*', 'm01-1..5', 'm02-1', 'm02-5', 'm04-1..2', 'm04-7', 'm04-10', 'm05-1..4', 'm05-6', 'm05-8', 'm05-10', 'm06-1', 'm06-12', 'm09-1', 'm10-1', 'm11-13..14', 'm12-*', 'm15-1', 'm15-5'] },
-  { id: 'protocol', name: '协议与密码学', who: '研究共识、比特币、Solana、零知识证明与跨链互操作', must: ['m00-*', 'm01-1..5', 'm02-1..5', 'm04-1..5', 'm04-11', 'm06-1..6', 'm06-8..10', 'm06-12..13', 'm07-*', 'm15-1', 'm15-5'] },
-  { id: 'security', name: '安全', who: '做合约审计、交易所与协议安全、链上监控与应急响应', must: ['m00-*', 'm01-1..5', 'm02-1..5', 'm02-7..13', 'm03-6', 'm03-8', 'm04-7', 'm04-11', 'm05-2..3', 'm05-5', 'm06-12', 'm07-1..3', 'm08-1..5', 'm10-6', 'm12-5', 'm13-5', 'm15-*'] }
+  { id: 'contract', name: '合约开发', who: '想写、测、审智能合约', must: ['m00-*', 'm01-1..5', 'm02-*', 'm03-1..6', 'm04-2', 'm04-5', 'm04-7', 'm04-11', 'm05-*', 'm06-12..13', 'm07-1..3', 'm09-1', 'm10-1..2', 'm10-4', 'm14-1', 'm14-4', 'm16-*', 'm15-3', 'm15-4', 'm15-7'] },
+  { id: 'backend', name: '后端与钱包', who: 'Go/Rust/TS 后端，做索引、充提、签名与出入金服务', must: ['m00-*', 'm01-*', 'm02-1..5', 'm02-8', 'm02-12', 'm04-1..2', 'm04-6', 'm04-8..10', 'm06-1..2', 'm06-5', 'm06-8', 'm06-11', 'm08-1..7', 'm08-9..13', 'm12-1..2', 'm12-5', 'm14-8', 'm16-*', 'm15-1', 'm15-2', 'm15-5'] },
+  { id: 'cex', name: '交易所', who: '做 CEX 撮合与账本、期权做市，或 DEX 报价与路由', must: ['m00-*', 'm01-*', 'm02-1', 'm02-5', 'm04-6..7', 'm05-2', 'm06-1', 'm06-8', 'm06-11', 'm08-1..7', 'm08-9', 'm09-*', 'm10-*', 'm11-6..9', 'm11-13..14', 'm12-1..3', 'm12-5', 'm12-8', 'm14-8', 'm16-*', 'm15-2', 'm15-3', 'm15-4'] },
+  { id: 'frontend', name: '前端', who: '做 DApp 界面、嵌入式钱包连接、链抽象交易体验', must: ['m00-*', 'm01-1..5', 'm02-1..8', 'm03-*', 'm05-2', 'm06-13', 'm08-12', 'm09-1', 'm10-1..2', 'm14-*', 'm16-*'] },
+  { id: 'agent', name: 'Agent', who: '让 AI 代理安全地读写链', must: ['m00-*', 'm01-1..5', 'm02-1..5', 'm02-8', 'm03-1..6', 'm06-13', 'm08-1..3', 'm08-8', 'm08-12', 'm13-*', 'm14-4', 'm16-*', 'm15-6'] },
+  { id: 'data', name: '研究与数据', who: '做链上数据分析、资金追踪、风控与行业研究', must: ['m00-*', 'm01-1..5', 'm02-1', 'm02-5', 'm04-1..2', 'm04-7', 'm04-10', 'm05-1..4', 'm05-6', 'm05-8', 'm05-10', 'm06-1', 'm06-12', 'm09-1', 'm10-1', 'm11-13..14', 'm12-*', 'm16-1', 'm16-5', 'm15-5'] },
+  { id: 'protocol', name: '协议与密码学', who: '研究共识、比特币、Solana、零知识证明与跨链互操作', must: ['m00-*', 'm01-1..5', 'm02-1..5', 'm04-1..5', 'm04-11', 'm06-1..6', 'm06-8..10', 'm06-12..13', 'm07-*', 'm16-1', 'm16-5'] },
+  { id: 'security', name: '安全', who: '做合约审计、交易所与协议安全、链上监控与应急响应', must: ['m00-*', 'm01-1..5', 'm02-1..5', 'm02-7..13', 'm03-6', 'm03-8', 'm04-7', 'm04-11', 'm05-2..3', 'm05-5', 'm06-12', 'm07-1..3', 'm08-1..5', 'm10-6', 'm12-5', 'm13-5', 'm16-*', 'm15-1', 'm15-5', 'm15-6'] }
 ];
-/* Web3 技术岗位地图：应用领域 → 岗位。M16 总览、岗位能力地图和各领域题库都读这一份。
+/* Web3 技术岗位地图：应用领域 → 岗位。M17 总览、岗位能力地图和各领域题库都读这一份。
    依据 2025–2026 年各公司招聘页与招聘报告整理（见每个岗位的 src）。
    role.n 就是题库里题目的 g 字段；role.tr 是对应的学习路线；freq 是该领域内的相对招聘量。 */
 const JOB_DOMAINS = [
-  { id: 'cex', name: '中心化交易所', bank: 'm16-2', tracks: ['cex', 'backend', 'data'], who: 'Binance、OKX、Bybit、Bitget、Gate、Coinbase、Kraken',
+  { id: 'cex', name: '中心化交易所', bank: 'm17-2', tracks: ['cex', 'backend', 'data'], who: 'Binance、OKX、Bybit、Bitget、Gate、Coinbase、Kraken',
     what: '撮合用户交易、托管用户资产，对稳定性、资金安全和合规要求最高；国内 Web3 工程师最大的雇主之一。',
     roles: [
       { n: '钱包与充提后端工程师', en: 'Blockchain Engineer (Wallet) · 公链接入工程师', tr: 'backend', freq: '多',
@@ -442,7 +442,7 @@ const JOB_DOMAINS = [
         plus: ['MPC、多签、硬件签名', 'ERC-4337 / EIP-7702', '地址风险检测'],
         test: '常问卡单、重复入账、重组、nonce 管理和对账差异这类线上问题。',
         can: ['用 go-ethereum 读块、订阅日志、处理重组', '设计不重不漏的入账流程和 Nonce 管理', '说清冷、温、热钱包分层和提币风控'],
-        mods: ['m01', 'm08', 'm09'], proj: ['m01-9', 'm08-10'],
+        mods: ['m01', 'm08', 'm09'], proj: ['m01-9', 'm08-10', 'm15-1'],
         src: [['OKX Wallet', 'https://job-boards.greenhouse.io/okx/jobs/7821268003'], ['Binance Wallet', 'https://jobs.lever.co/binance/b20adcce-7e6a-4d8b-b178-f55c521fe097'], ['Kraken', 'https://jobs.blockchaincapital.com/companies/kraken/jobs/83806712']] },
       { n: '撮合与交易系统工程师', en: 'Trading Engine / Matching Engine Engineer', tr: 'cex', freq: '中',
         what: '做订单簿与撮合、账本与清算、永续合约的保证金与强平、行情推送。',
@@ -450,7 +450,7 @@ const JOB_DOMAINS = [
         plus: ['证券、期货或高频交易系统背景'],
         test: '常要求手写订单簿撮合循环，并讲单线程撮合、宕机恢复和主备切换。',
         can: ['实现价格时间优先的撮合引擎', '设计双分录账本并保证对账为零', '算出逐仓仓位的强平价，说清 ADL'],
-        mods: ['m09', 'm11'], proj: ['m09-11', 'm09-12'],
+        mods: ['m09', 'm11'], proj: ['m09-11', 'm09-12', 'm15-2'],
         src: [['Binance C++/Rust', 'https://jobs.lever.co/binance/2a331cff-ca19-4f14-9afb-d3d65b3b616f'], ['Gate', 'https://jobs.lever.co/gate/f65d185c-6274-4b31-ad7a-9479392ed84c']] },
       { n: '风控与反洗钱工程师', en: 'Risk Control / AML Engineer', tr: 'data', freq: '中',
         what: '做交易与充提风控、反洗钱规则、关联账户识别和链上资金追踪。',
@@ -458,7 +458,7 @@ const JOB_DOMAINS = [
         plus: ['机器学习异常检测', 'Chainalysis、Elliptic 等工具'],
         test: '常让你设计一条风控规则或筛查流程，并说出误报和漏报怎么处理。',
         can: ['设计充提筛查和规则引擎', '说清 KYT 的直接暴露和间接暴露', '建立案件管理与审计日志'],
-        mods: ['m12', 'm09'], proj: ['m12-8'],
+        mods: ['m12', 'm09'], proj: ['m12-8', 'm15-5'],
         src: [['Gate 风控', 'https://jobs.lever.co/gate/be2f5d6a-fd48-48db-89a9-1dd63cdfa3b8'], ['Bybit', 'https://weworkremotely.com/remote-jobs/bybit-blockchain-risk-control-lead']] },
       { n: '交易运维与 SRE', en: 'SRE / DevOps · 交易运维 · 节点运维', tr: 'backend', freq: '中',
         what: '保障交易、行情和钱包系统 7×24 小时可用：部署、监控、节点同步、故障处理与复盘。',
@@ -469,7 +469,7 @@ const JOB_DOMAINS = [
         mods: ['m04', 'm09'], proj: ['m04-8'],
         src: [['Bybit DevOps', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4948647101'], ['猎聘 交易运维', 'https://www.liepin.com/a/75928807.shtml']] }
     ] },
-  { id: 'wallet', name: '钱包与托管', bank: 'm16-3', tracks: ['backend', 'frontend', 'protocol'], who: 'MetaMask、OKX Wallet、Binance Wallet、OneKey、Safe、Fireblocks、Cobo、BitGo',
+  { id: 'wallet', name: '钱包与托管', bank: 'm17-3', tracks: ['backend', 'frontend', 'protocol'], who: 'MetaMask、OKX Wallet、Binance Wallet、OneKey、Safe、Fireblocks、Cobo、BitGo',
     what: '帮用户或机构保管私钥、签名和发交易；分自托管钱包（插件、App、硬件）和机构托管两类。',
     roles: [
       { n: '钱包客户端工程师', en: 'Wallet Engineer (Extension / Mobile)', tr: 'frontend', freq: '中',
@@ -478,7 +478,7 @@ const JOB_DOMAINS = [
         plus: ['viem 等 SDK 开发', '账户抽象、Passkey 钱包'],
         test: '常问插件钱包的进程隔离、私钥怎么加密保存，以及签名前怎么给用户解释交易。',
         can: ['说清 BIP-39/32/44 的派生路径', '实现 EIP-6963 多钱包发现', '给一笔交易做模拟并提示风险'],
-        mods: ['m08', 'm03'], proj: ['m08-13', 'm03-10'],
+        mods: ['m08', 'm03'], proj: ['m15-1', 'm03-10'],
         src: [['MetaMask', 'https://builtin.com/job/senior-software-engineer-metamask-growth/7860172'], ['OneKey 前端', 'https://onekeyhq.atlassian.net/wiki/spaces/OC/pages/127172723/Front-End+Engineer']] },
       { n: '钱包后端与链接入工程师', en: 'Wallet Backend / Chain Integration Engineer', tr: 'backend', freq: '多',
         what: '为托管钱包或钱包 App 做多链接入、地址派生、交易构造、nonce 与 Gas 管理、索引与对账。',
@@ -486,7 +486,7 @@ const JOB_DOMAINS = [
         plus: ['WalletConnect、账户抽象', 'DeFi、兑换和跨链接入'],
         test: '常问一笔交易卡住、nonce 跳号或余额对不上时怎么查。',
         can: ['实现多实例共用热钱包时的 nonce 分配', '设计归集策略', '接入一条非 EVM 链的充提'],
-        mods: ['m08', 'm01', 'm06'], proj: ['m08-10', 'm08-11'],
+        mods: ['m08', 'm01', 'm06'], proj: ['m08-10', 'm08-11', 'm15-1'],
         src: [['Kraken L1/EVM', 'https://jobs.blockchaincapital.com/companies/kraken/jobs/83806712'], ['OKX Wallet', 'https://job-boards.greenhouse.io/okx/jobs/7821268003']] },
       { n: 'MPC 与密钥管理工程师', en: 'Applied Cryptographer (TSS/MPC) · Key Management Engineer', tr: 'protocol', freq: '少',
         what: '实现门限签名、密钥生成与轮换、HSM 接入，保证机构托管的私钥不被单点拿到。',
@@ -494,10 +494,10 @@ const JOB_DOMAINS = [
         plus: ['零知识证明', 'FIPS 140 认证 HSM'],
         test: '常问门限 ECDSA 比私钥分片强在哪、难在哪，以及密钥全生命周期怎么设计。',
         can: ['比较多签、MPC 和 Shamir 分片', '设计签名服务的审批与限额', '说清 DKG 和密钥刷新'],
-        mods: ['m08', 'm07'], proj: ['m08-10'],
+        mods: ['m08', 'm07'], proj: ['m08-10', 'm15-1'],
         src: [['BitGo Cryptographer', 'https://web3.career/cryptographer-tss-mpc-bitgo/49082'], ['Fireblocks', 'https://job-boards.greenhouse.io/fireblocks/jobs/4666670006']] }
     ] },
-  { id: 'defi', name: 'DeFi 协议与 DApp', bank: 'm16-4', tracks: ['contract', 'frontend', 'backend'], who: 'Uniswap、Aave、Morpho、Ethena、Pendle、Hyperliquid 生态、Jupiter',
+  { id: 'defi', name: 'DeFi 协议与 DApp', bank: 'm17-4', tracks: ['contract', 'frontend', 'backend'], who: 'Uniswap、Aave、Morpho、Ethena、Pendle、Hyperliquid 生态、Jupiter',
     what: '用合约实现借贷、兑换、稳定币、收益等金融产品，再配上前端和链下服务。',
     roles: [
       { n: '智能合约工程师（EVM）', en: 'Smart Contract Engineer · Solidity 开发 · Protocol Engineer', tr: 'contract', freq: '多',
@@ -506,7 +506,7 @@ const JOB_DOMAINS = [
         plus: ['Yul、形式化验证', '预言机与清算经验', '第二门合约语言（Rust 或 Move）'],
         test: '常要求手写一段合约或测试，并结合自己的项目讲设计取舍和安全考虑。',
         can: ['用 Solidity 写出带权限、可暂停、可升级的合约', '用 Foundry 写单元、模糊和不变量测试', '读懂 AMM、借贷、稳定币的核心公式'],
-        mods: ['m02', 'm05'], proj: ['m05-9', 'm15-2'],
+        mods: ['m02', 'm05'], proj: ['m05-9', 'm16-2'],
         src: [['Uniswap', 'https://jobs.a16z.com/jobs/uniswap-protocol/9a047e27-54dd-44df-9c0c-4ca6bc2d57bf--senior-smart-contract-engineer'], ['Silo', 'https://cryptojobslist.com/jobs/senior-smart-contract-engineer-at-silo-finance'], ['V2EX 招聘帖', 'https://v2ex.com/t/1155249']] },
       { n: 'Solana 与 Move 合约工程师', en: 'Solana Program Engineer · Move Engineer', tr: 'contract', freq: '中',
         what: '在 Solana（Rust）或 Sui、Aptos（Move）上写协议程序。',
@@ -522,7 +522,7 @@ const JOB_DOMAINS = [
         plus: ['RainbowKit / Reown', '账户抽象', 'The Graph'],
         test: '常问精度换算、交易状态设计和前端钓鱼防护。',
         can: ['用 wagmi + viem 连接钱包并读写合约', '正确处理单位精度和交易的每个状态', '实现 SIWE 与 EIP-712 签名'],
-        mods: ['m03', 'm14'], proj: ['m03-10', 'm14-7'],
+        mods: ['m03', 'm14'], proj: ['m03-10', 'm14-7', 'm15-7'],
         src: [['V2EX 招聘帖', 'https://v2ex.com/t/1155249'], ['Built In', 'https://builtin.com/job/senior-web3-frontend-engineer-lead/9760952']] },
       { n: 'DeFi 后端工程师', en: 'DeFi / Backend Engineer', tr: 'backend', freq: '中',
         what: '做索引器、报价与路由、清算与结算服务、对外 API。',
@@ -530,10 +530,10 @@ const JOB_DOMAINS = [
         plus: ['账户抽象、跨链桥', 'The Graph 等索引方案'],
         test: '常问聚合器报价、滑点和交易回滚的排查。',
         can: ['实现多池报价与拆单路由', '设计一个可重放的索引器'],
-        mods: ['m10', 'm05', 'm01'], proj: ['m10-7', 'm10-8'],
+        mods: ['m10', 'm05', 'm01'], proj: ['m10-7', 'm10-8', 'm15-3'],
         src: [['Aave', 'https://jobs.eu.lever.co/aavelabs/496c7c45-38f0-4679-aada-0faf3b5c36c2'], ['Ethena', 'https://jobs.lever.co/ethenalabs/20c83119-f9b1-4405-a815-a17501b6e7c8']] }
     ] },
-  { id: 'chain', name: '公链与基础设施', bank: 'm16-5', tracks: ['protocol', 'backend'], who: 'Ethereum Foundation、OP Labs、Offchain Labs、Solana/Anza、Sui、Monad、Succinct、Alchemy、LayerZero、Wormhole',
+  { id: 'chain', name: '公链与基础设施', bank: 'm17-5', tracks: ['protocol', 'backend'], who: 'Ethereum Foundation、OP Labs、Offchain Labs、Solana/Anza、Sui、Monad、Succinct、Alchemy、LayerZero、Wormhole',
     what: '做链本身（客户端、共识、L2、ZK）和所有应用都依赖的基础设施（节点、RPC、跨链）。',
     roles: [
       { n: '公链核心与客户端工程师', en: 'Protocol / Core / Client Engineer · 公链开发', tr: 'protocol', freq: '中',
@@ -569,7 +569,7 @@ const JOB_DOMAINS = [
         mods: ['m04'], proj: ['m04-8', 'm04-9'],
         src: [['Alchemy', 'https://job-boards.greenhouse.io/alchemy/jobs/4599359005']] }
     ] },
-  { id: 'security', name: 'Web3 安全', bank: 'm16-6', tracks: ['security', 'contract'], who: 'OpenZeppelin、Trail of Bits、Spearbit/Cantina、Zellic、OtterSec、CertiK、慢雾、BlockSec，以及交易所、钱包和协议的安全团队',
+  { id: 'security', name: 'Web3 安全', bank: 'm17-6', tracks: ['security', 'contract'], who: 'OpenZeppelin、Trail of Bits、Spearbit/Cantina、Zellic、OtterSec、CertiK、慢雾、BlockSec，以及交易所、钱包和协议的安全团队',
     what: '找出会丢钱的缺陷，在出事前拦住，出事后止损和追踪。审计公司和甲方安全团队都在招。',
     roles: [
       { n: '合约审计与安全研究员', en: 'Security Researcher · Smart Contract Auditor', tr: 'security', freq: '多',
@@ -578,7 +578,7 @@ const JOB_DOMAINS = [
         plus: ['Slither、Echidna、Halmos、Certora', 'Rust、Move、Solana', '博客或开源工具'],
         test: '很少考算法题，常见的是限时审计作业或 Foundry 小挑战，再加讲解自己找到过的漏洞。',
         can: ['按威胁模型逐个检查权限、外部调用、价格来源', '把漏洞写成 PoC 测试并给出修复', '用工具辅助审查并判断误报'],
-        mods: ['m02', 'm05'], proj: ['m02-10', 'm15-4'],
+        mods: ['m02', 'm05'], proj: ['m02-10', 'm16-4'],
         src: [['OtterSec', 'https://osec.io/careers/security-researcher'], ['Spearbit 晋升规则', 'https://docs.cantina.security/for-security-researchers/researcher-resources/spearbit-promotion.md'], ['Trail of Bits 经验分享', 'https://blog.trailofbits.com/2025/07/23/inside-ethcc8-becoming-a-smart-contract-auditor/']] },
       { n: '甲方区块链安全工程师', en: 'Blockchain Security Engineer (in-house) · Protocol Security', tr: 'security', freq: '中',
         what: '在交易所、钱包或协议团队里，做上线前审查、威胁建模、安全工具和应急响应。',
@@ -586,7 +586,7 @@ const JOB_DOMAINS = [
         plus: ['CTF、漏洞赏金或 CVE 记录', '形式化验证'],
         test: '常问一次上线审查怎么做、权限怎么分层、出事后前一小时做什么。',
         can: ['为一个协议写威胁模型和上线清单', '组织一次应急响应', '说清多签运营和前端供应链的风险'],
-        mods: ['m02', 'm03', 'm08'], proj: ['m15-4'],
+        mods: ['m02', 'm03', 'm08'], proj: ['m16-4'],
         src: [['Coinbase', 'https://www.themuse.com/jobs/coinbase/senior-blockchain-security-engineer-c83b52'], ['OKX', 'https://web3.career/senior-security-engineer-web3-okx/53965'], ['OneKey', 'https://onekeyhq.atlassian.net/wiki/x/lYBfEg']] },
       { n: '钱包与密钥安全工程师', en: 'Wallet & Key Management Security Engineer', tr: 'security', freq: '少',
         what: '保护私钥的整个生命周期：生成、备份、轮换、签名，以及冷、温、热钱包架构。',
@@ -594,7 +594,7 @@ const JOB_DOMAINS = [
         plus: ['FIPS 140 合规'],
         test: '常问签名链路上哪里会被替换内容、怎么做到所见即所签。',
         can: ['说清盲签风险和交易解析', '设计签名审批与限额'],
-        mods: ['m08'], proj: ['m08-10'],
+        mods: ['m08'], proj: ['m08-10', 'm15-1'],
         src: [['Binance 安全岗', 'https://jobs.lever.co/binance/31a86987-81b3-4719-9d93-fc80bd5584a5'], ['Dfns', 'https://jobs.techstars.com/companies/dfns-2-4e956051-1133-42b4-a43c-f9ef0eb69c7e/jobs/88256120-principal-security-engineer']] },
       { n: '链上监控与应急响应', en: 'Threat Researcher · Incident Response · On-chain Investigator', tr: 'security', freq: '中',
         what: '写实时检测规则，解析攻击交易，出事后止损、追踪资金、写复盘。',
@@ -613,7 +613,7 @@ const JOB_DOMAINS = [
         mods: ['m07', 'm06'], proj: ['m07-7'],
         src: [['以太坊基金会 协议安全', 'https://notes.ethereum.org/@fredrik/protocol-security-job-zk']] }
     ] },
-  { id: 'trading', name: '交易与量化', bank: 'm16-7', tracks: ['cex', 'data'], who: 'GSR、Jump Crypto、Wintermute、Amber、Flashbots、Jito、交易所量化团队',
+  { id: 'trading', name: '交易与量化', bank: 'm17-7', tracks: ['cex', 'data'], who: 'GSR、Jump Crypto、Wintermute、Amber、Flashbots、Jito、交易所量化团队',
     what: '做市、套利和链上交易执行，赚价差、资金费和 MEV。',
     roles: [
       { n: '量化开发与做市工程师', en: 'Quant Developer / Researcher · Market Making Engineer', tr: 'cex', freq: '中',
@@ -630,10 +630,10 @@ const JOB_DOMAINS = [
         plus: ['机制设计', '跑过交易或 MEV 机器人'],
         test: '常问三明治攻击原理、bundle 模拟和构建者竞价。',
         can: ['说清 PBS 和 MEV-Boost 的流程', '设计一个原子套利机器人'],
-        mods: ['m04', 'm10'], proj: ['m10-9'],
+        mods: ['m04', 'm10'], proj: ['m15-3'],
         src: [['Flashbots', 'https://jobs.paradigm.xyz/companies/flashbots/jobs/49022811-protocol-engineer'], ['Jito', 'https://jobs.lever.co/jito.wtf/ec0d0c71-3a1d-4bdb-adad-1241b77c1f4a']] }
     ] },
-  { id: 'data', name: '数据与研究', bank: 'm16-8', tracks: ['data'], who: 'Dune、Nansen、Token Terminal、Chainalysis、TRM、Messari、交易所数据团队',
+  { id: 'data', name: '数据与研究', bank: 'm17-8', tracks: ['data'], who: 'Dune、Nansen、Token Terminal、Chainalysis、TRM、Messari、交易所数据团队',
     what: '用链上数据回答业务、合规和投资问题。',
     roles: [
       { n: '链上数据分析与数据工程', en: 'Onchain Data Analyst · Analytics / Data Engineer', tr: 'data', freq: '多',
@@ -661,7 +661,7 @@ const JOB_DOMAINS = [
         mods: ['m05'], proj: ['m05-8'],
         src: [['Messari', 'https://jobs.theblockchainassociation.org/companies/messari/jobs/25570411-research-analyst-tokenomics']] }
     ] },
-  { id: 'ai', name: 'Web3 + AI', bank: 'm16-9', tracks: ['agent'], who: 'TRM Labs、Amber、Eigen Labs、Trust Wallet、Chaos Labs、CoinMarketCap',
+  { id: 'ai', name: 'Web3 + AI', bank: 'm17-9', tracks: ['agent'], who: 'TRM Labs、Amber、Eigen Labs、Trust Wallet、Chaos Labs、CoinMarketCap',
     what: '让 AI 代理安全地读链、写链和付款；2026 年上半年已有过半的 Web3 招聘要求 AI 技能。',
     roles: [
       { n: 'AI Agent 工程师', en: 'AI Agent Engineer · Agentic AI Engineer', tr: 'agent', freq: '中',
@@ -670,7 +670,7 @@ const JOB_DOMAINS = [
         plus: ['MCP、Agent 间协议', '链上支付（x402）'],
         test: '常看你上线过的 LLM 功能和效果数据，再问 Agent 写链时怎么控制风险。',
         can: ['把链上能力做成最小权限的工具（MCP）', '用确定性策略引擎和模拟拦截危险交易', '设计 Agent 支付流程'],
-        mods: ['m13', 'm08'], proj: ['m13-9'],
+        mods: ['m13', 'm08'], proj: ['m13-9', 'm15-6'],
         src: [['TRM Labs', 'https://cryptojobslist.com/jobs/ai-agent-engineer-san-francisco-at-trm-labs'], ['Amber', 'https://jobs.paradigm.xyz/companies/amber-group-2/jobs/44582175-ai-agent-engineer'], ['Trust Wallet', 'https://4dayweek.io/job/lead-ai-engineer-llm-and-agents-at-trust-wallet-da11f4f9']] }
     ] }
 ];
@@ -714,12 +714,13 @@ function tagsHtml(c) {
   return `<div class="tags">${reqHtml(c)}<span class="lvl lvl-${lv}">${lv}</span><span>阅读约 ${minutesOf(c)} 分钟（不含动手）</span>${musts.length ? `<span>方向路线必读：${musts.join(' · ')}</span>` : ''}</div>`;
 }
 /* required / optional badge: only the foundation part has optional articles; domain modules are picked by interest */
-function reqOf(c) { if (!c.mod || !c.sub || isAux(c)) return ''; if (c.kind === 'interview') return 'job'; return !isFoundation(c) ? 'domain' : OPTIONAL[c.id] ? 'opt' : 'req'; }
+function reqOf(c) { if (!c.mod || !c.sub || isAux(c)) return ''; if (c.kind === 'interview') return 'job'; if (c.modNo >= 15) return 'practice'; return !isFoundation(c) ? 'domain' : OPTIONAL[c.id] ? 'opt' : 'req'; }
 function reqHtml(c) {
   const r = reqOf(c);
   if (r === 'req') return '<span class="req req-must" title="公共基础：所有方向都要学">必修</span>';
   if (r === 'opt') return `<span class="req req-opt" title="按需学习">选修 · 适用：${OPTIONAL[c.id]}</span>`;
   if (r === 'domain') return '<span class="req req-dom" title="应用领域：按你的方向选择">应用领域</span>';
+  if (r === 'practice') return '<span class="req req-dom" title="工程实践：跑通应用 Demo，再做综合毕业项目">工程实践</span>';
   if (r === 'job') return '<span class="req req-dom" title="求职面试：按方向选题">求职面试</span>';
   return '';
 }

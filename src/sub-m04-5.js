@@ -1,4 +1,4 @@
-/* ---------- M04 中心化交易所（CEX）（5/7）：M04.11 ---------- */
+/* ---------- M04 以太坊、扩容与链上基础设施（5/7）：M04.11 ---------- */
 (() => {
 CUR = 'm04-11';
 addCh({ id: 'm04-11', nav: '预言机与链下自动化', title: 'M04.11 预言机与链下自动化工程：Push/Pull、VRF、OEV 与 Keeper', desc: 'Chainlink 推模式与 Pyth/RedStone 拉模式对比、L2 排序器宕机检测、VRF、OEV 与去中心化 Keeper 架构', html: `

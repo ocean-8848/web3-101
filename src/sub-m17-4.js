@@ -1,7 +1,7 @@
-/* ---------- M16 求职面试（4/9）：M16.4 ---------- */
+/* ---------- M17 求职面试（4/9）：M17.4 ---------- */
 (() => {
-CUR = 'm16-4';
-interviewPage({ id: 'm16-4', track: ['contract', 'frontend', 'backend'], nav: 'DeFi 与 DApp 面试题', title: 'M16.4 DeFi 协议与 DApp：高频面试题', desc: 'EVM 与 Solana/Move 合约、DApp 前端、DeFi 后端',
+CUR = 'm17-4';
+interviewPage({ id: 'm17-4', track: ['contract', 'frontend', 'backend'], nav: 'DeFi 与 DApp 面试题', title: 'M17.4 DeFi 协议与 DApp：高频面试题', desc: 'EVM 与 Solana/Move 合约、DApp 前端、DeFi 后端',
   intro: '<p>DeFi 团队主要招四类人：EVM 合约工程师、Solana 与 Move 合约工程师、DApp 前端工程师和 DeFi 后端工程师。合约岗常要求手写合约或测试，并讲设计取舍和安全；前端岗问精度、交易状态和签名；后端岗问报价、路由、清算和回滚排查。本页按岗位分组，岗位内再按小主题排列。</p>',
   list: [
   { g: '智能合约工程师（EVM）', sub: 'Solidity 与 EVM', q: 'storage、memory、calldata 有什么区别？在函数里修改一个 memory 结构体，链上状态会变吗？', lv: '初', type: '八股',
@@ -35,7 +35,7 @@ interviewPage({ id: 'm16-4', track: ['contract', 'frontend', 'backend'], nav: 'D
   { g: '智能合约工程师（EVM）', sub: '测试与 Gas', q: '为一个 ETH 金库写不变量测试：Handler、幽灵变量和不变量怎么组织？', lv: '中', type: '手写代码',
     pts: ['Handler 合约封装随机动作（deposit、withdraw），用 <code>bound</code> 把金额限制在合理范围，并在多个固定 actor 之间切换调用者。', '幽灵变量（ghost）在测试侧记账：每次成功存入加到 ghostDeposited，成功取出加到 ghostWithdrawn。', 'setUp 里 <code>targetContract(address(handler))</code>，只让模糊器随机调用 Handler，而不是直接调被测合约。', '不变量一：合约 ETH 余额 ≥ 所有 actor 的 balanceOf 之和（偿付能力）。不变量二：合约余额 == ghostDeposited − ghostWithdrawn（记账对得上）。', '<code>fail_on_revert</code> 先关；Handler 把无效输入过滤干净后再考虑打开。'],
     fu: ['不变量测试和模糊测试的区别是什么？', '调大 depth 和 runs 分别影响什么？'],
-    trap: '直接把被测合约设为目标，结果大部分随机调用都 revert，测试看似通过，实际几乎没覆盖有效路径。', ref: ['m02-4', 'm15-3'] },
+    trap: '直接把被测合约设为目标，结果大部分随机调用都 revert，测试看似通过，实际几乎没覆盖有效路径。', ref: ['m02-4', 'm16-3'] },
   { g: '智能合约工程师（EVM）', sub: '测试与 Gas', q: '说出几个关键操作的 Gas 成本，并解释存储槽打包和“缓存存储变量”为什么省 Gas。', lv: '中', type: '八股',
     pts: ['EIP-2929：冷 SLOAD 2,100，热 SLOAD 100。SSTORE 从 0 改成非 0 是 20,000，非 0 改非 0 是 2,900，冷访问再加 2,100。', 'EIP-3529：清零存储退款 4,800，退款总额不超过 gasUsed 的 1/5。', '打包：状态变量按声明顺序放进 32 字节槽，相邻的小类型可以共用一个槽；constant 和 immutable 不占槽。', '算一算（示例）：循环 100 次读同一个状态变量，约 2,100 + 99 × 100 = 12,000 Gas；先读到局部变量再循环，约 2,100 + 100 × 3 ≈ 2,400 Gas。', '先用 <code>forge test --gas-report</code> 和 <code>forge snapshot</code> 找热点，再优化。'],
     fu: ['单独一个 uint8 局部变量比 uint256 省 Gas 吗？', 'EIP-1153 瞬态存储适合用在哪里？（重入锁、同一笔交易内的临时记账。）'],
@@ -47,7 +47,7 @@ interviewPage({ id: 'm16-4', track: ['contract', 'frontend', 'backend'], nav: 'D
   { g: '智能合约工程师（EVM）', sub: '协议设计', q: '设计一个 ERC-4626 收益金库：用户存 USDC，策略去生息，团队收业绩费。', lv: '高', type: '系统设计',
     pts: ['架构：前端、API 与索引器、keeper 与监控、金库、策略、治理权限六层；只有金库和策略托管资金。份额价格 = totalAssets ÷ totalSupply，不引入预言机。', '记账与一致性：虚拟份额 offset 加部署时的种子存款防通胀攻击；业绩费以给国库铸份额的方式收取，不转 USDC；所有取整对金库有利。', '权限：守护者能暂停新存款和策略操作，保留取出；改费率、上限、策略走多签加时间锁；keeper 只有 harvest 和 rebalance，不能转出资金。', '故障处理：harvest 发现亏损超限时“记录亏损并暂停”，然后正常返回，不能 revert（revert 会撤销 pause）；上线初期设存款上限。', '监控：份额价格单次下跌超过阈值告警、harvest 亏损、暂停与权限事件、时间锁排队事件、keeper 健康。测试按威胁模型编号写单元、模糊和不变量测试。'],
     fu: ['为什么不把预言机价格写进 totalAssets？', '前端显示的份额价格从 API 读，还是从合约读？'],
-    trap: '亏损分支写成 <code>revert LossTooHigh()</code>。交易回滚会把同一笔交易里的暂停一起撤销，熔断失效。', ref: ['m15-2', 'm15-3', 'm15-4', 'm05-5'] },
+    trap: '亏损分支写成 <code>revert LossTooHigh()</code>。交易回滚会把同一笔交易里的暂停一起撤销，熔断失效。', ref: ['m16-2', 'm16-3', 'm16-4', 'm05-5'] },
   { g: '智能合约工程师（EVM）', sub: '协议设计', q: '设计一个质押挖矿合约：用户质押代币，按时间和份额线性获得奖励，Gas 要是常数级。', lv: '高', type: '系统设计',
     pts: ['核心是累加器：rewardPerToken = 已存值 + (min(now, periodFinish) − lastUpdateTime) × rewardRate × 1e18 ÷ totalSupply；用户应得 = 余额 × (rewardPerToken − 个人快照) ÷ 1e18 + 已结算未领取。', '一致性：updateReward 修饰器必须覆盖所有改变份额和领奖的函数（stake、withdraw、getReward、notifyRewardAmount），漏一个就算错账。', 'notifyRewardAmount：先转入奖励再通知；校验余额能覆盖整个周期的发放（还要扣掉已欠用户未领的部分）；周期未结束时把剩余奖励滚入新周期。', '安全：SafeERC20、nonReentrant、CEI；暂停只停质押和领奖，不冻本金；奖励代币和质押代币最好不同，救援函数禁止取走这两种代币。', '监控与测试：奖励池余额是否覆盖欠款、暂停与权限事件；不变量“已发奖励 ≤ 已注入奖励”。算一算（示例）：rewardRate = 1 个/秒，totalSupply = 1,000，过 100 秒累加器加 0.1；质押 100 的用户得 10 个。'],
     fu: ['totalSupply 为 0 的那段时间，奖励去哪了？', '为什么要先转币再调用 notifyRewardAmount？'],
@@ -107,7 +107,7 @@ interviewPage({ id: 'm16-4', track: ['contract', 'frontend', 'backend'], nav: 'D
   { g: 'DeFi 后端工程师', sub: '报价与路由', q: 'DEX 聚合器怎么给一笔兑换报价和选路由？什么时候值得拆单？', lv: '中', type: '八股',
     pts: ['报价是带条件的承诺：预计输出、最小输出、路线、Gas、区块号、截止时间。', '池子状态：Multicall 快照 + 按区块消费 Sync、Swap、Mint、Burn 事件 + 重组回滚；所有 eth_call 固定在同一个区块号。', '在代币图上搜跳数 ≤ 3 的路径（中间经枢纽币）。深池子的两跳可能胜过浅池子的直连。', '最优拆单让各池的边际价格相等，实践中用贪心小块分配逼近；按扣掉 Gas 后的净输出选方案。', '算一算（示例）：两池同价、深度 2 : 1，卖 100 tETH：全给深池得 271,983.27 tUSD，按 2 : 1 拆单得 280,458.84，扣 Gas 后净多 8,469.57。'],
     fu: ['为什么 V3 池报价常用 eth_call 调 QuoterV2，而不在服务里重写 tick 数学？'],
-    trap: '说“拆得越细越好”或“跳数越少输出越多”。每多一个池子都多付 Gas，要比较净输出。', ref: ['m10-2', 'm10-9'] },
+    trap: '说“拆得越细越好”或“跳数越少输出越多”。每多一个池子都多付 Gas，要比较净输出。', ref: ['m10-2', 'm15-3'] },
   { g: 'DeFi 后端工程师', sub: '报价与路由', q: '线上聚合器出现大量兑换交易回滚，原因是实际输出低于 minAmountOut。你怎么查、怎么修？', lv: '中', type: '场景排障',
     pts: ['先看 head lag：索引器是否落后于链头。报价基于旧区块，成交时池子早变了。这是第一优先级告警。', '查快照一致性：是否用 latest 分别读多个池子；是否所有 eth_call 都固定在快照区块号；重组后快照有没有切回共同祖先。', '查代币：转账收费、rebase 代币让到账少于公式计算，要按代币标记排除或模拟买卖检测。', '查计算：链下是否用了浮点数；应该用大整数并照抄合约的舍入方向。', '修复：/swap-tx 返回前以用户身份做整笔 eth_call 模拟，偏差超限就拒绝并重新报价。'],
     fu: ['为什么取日志要按区块哈希，而不是按区块号？'],

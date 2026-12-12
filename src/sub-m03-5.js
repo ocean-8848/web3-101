@@ -1,4 +1,4 @@
-/* ---------- M03 钱包（5/5）：M03.12 ---------- */
+/* ---------- M03 Web3 大前端（5/5）：M03.12 ---------- */
 (() => {
 CUR = 'm03-12';
 addCh({ id: 'm03-12', nav: 'Web3 移动端原生开发', title: 'M03.12 Web3 移动端原生开发：WalletConnect v2、MWA、安全存储与商店合规', desc: 'iOS/Android/React Native 原生接链方案、WalletConnect v2 深度链接与会话保活、Solana MWA、Keychain/Keystore 与商店审核红线', html: `

@@ -1,8 +1,8 @@
-/* ---------- M13 DeFi 协议（6/6）：M13.11 ---------- */
+/* ---------- M15 应用实现 Demo（6/7）：M15.6 ---------- */
 (() => {
-CUR = 'm13-11';
-addCh({ id: 'm13-11', nav: '动手：策略交易 Agent Demo', title: 'M13.11 动手：可运行 Demo——带策略引擎的交易 Agent（TypeScript）', desc: '在 anvil 上跑通 Agent 循环、策略引擎、签名器与审计日志，亲眼看注入被拦下', html: `
-<h1>M13.11 动手：可运行 Demo——带策略引擎的交易 Agent（TypeScript）</h1>
+CUR = 'm15-6';
+addCh({ id: 'm15-6', nav: '策略交易 Agent', title: 'M15.6 带策略引擎的交易 Agent（TypeScript + viem）', desc: '在 anvil 上跑通 Agent 循环、策略引擎、签名器与审计日志，亲眼看注入被拦下', html: `
+<h1>M15.6 带策略引擎的交易 Agent（TypeScript + viem）</h1>
 ${meta(['在本地 anvil 链上运行一个完整的“规划 → 工具 → 策略 → 签名 → 审计”闭环，并读懂每个文件的职责。', '能解释策略引擎的 9 条规则、每日额度怎样记账，以及为什么签名器只认一次性的放行票据。', '能复现提示注入场景，在审计日志里找到拦截记录，并用离线测试证明每条规则的边界。'], '前置：<a href="#m13-9">M13.9 实战·设计</a>、<a href="#m13-10">M13.10 实战·实现</a>；建议先读 <a href="#m13-5">M13.5 Agent 安全</a>', ['agent', 'tooluse'])}
 ${beginner(`<p><strong>anvil</strong>：Foundry 工具包里的本地以太坊节点。启动后自带 10 个有钱的测试账户，chain id 是 31337，出块瞬间完成，关掉就清零。</p>
 <p><strong>viem</strong>：一个 TypeScript 以太坊库。本 Demo 用它读余额、在本地用私钥签交易、广播交易。</p>
@@ -12,7 +12,7 @@ ${beginner(`<p><strong>anvil</strong>：Foundry 工具包里的本地以太坊�
 <p><strong>JSONL</strong>：每行一个 JSON 对象的文本格式。适合只追加的日志，用 <code>grep</code> 就能查。</p>`)}
 
 <h2>1. 一句话理解</h2>
-${one('前两篇讲的是“企业级系统应该长什么样”；这一篇给你一个 <strong>能在笔记本上真跑</strong> 的小版本：Agent 只能提议，策略引擎按 9 条规则判定，签名器只签被放行的交易，每个决定都写进带哈希链的 JSONL 审计日志。')}
+${one('<a href="#m13-9">M13.9</a> 和 <a href="#m13-10">M13.10</a> 讲的是“企业级系统应该长什么样”；这一篇给你一个 <strong>能在笔记本上真跑</strong> 的小版本：Agent 只能提议，策略引擎按 9 条规则判定，签名器只签被放行的交易，每个决定都写进带哈希链的 JSONL 审计日志。')}
 ${call('analogy', `<p>把它想成银行柜台：客户经理（规划器）听客户说话，填一张交易单（意图）；风控专员（策略引擎）对照规章逐条审单，盖“通过”章时同时开一张一次性取号条（票据）；柜员（签名器）只认取号条，而且要核对单子和取号条完全一致才办理；监控录像（审计日志）把每一步录下来。</p>
 <p><strong>类比的局限</strong>：真实柜员会凭经验觉得“这单很怪”；本 Demo 的签名器只会机械核对，策略引擎也只执行写下来的规则。没写的规则不会生效，所以策略采用“默认拒绝”。</p>`)}
 ${art('一图看懂：Agent 只能提议，花钱必须穿过策略引擎这道门', 660, 330, [
@@ -38,7 +38,7 @@ ${art('一图看懂：Agent 只能提议，花钱必须穿过策略引擎这道�
   ['key', '策略引擎是通往签名器的唯一入口；签名器自己把意图编码成交易，不接受外部传入的 calldata。'],
   ['risk', '注入指令藏在工具结果里，会影响规划器，但影响不到策略规则和签名器。'],
   ['limit', '本 Demo 的签名器和策略引擎在同一个进程里，生产系统要拆成独立服务（见第 9 节）。']
-], '左侧不可信区里有规划器和可能带注入的工具结果；中间是策略引擎；右侧签名区有签名器和 anvil 链；底部是审计日志，三个区都向它写记录。', 'm13-11')}
+], '左侧不可信区里有规划器和可能带注入的工具结果；中间是策略引擎；右侧签名区有签名器和 anvil 链；底部是审计日志，三个区都向它写记录。', 'm15-6')}
 
 <h2>2. Demo 与设计篇的对应关系</h2>
 <p>源码在 <a href="https://github.com/ocean-8848/web3-101/tree/main/examples/m13-policy-agent" target="_blank" rel="noopener noreferrer">examples/m13-policy-agent</a>。它把 <a href="#m13-9">M13.9</a> 的架构压缩成一个 Node.js 进程，保留了最关键的信任边界：<strong>模型提议、代码授权</strong>。</p>
@@ -79,7 +79,7 @@ ${art('代码结构：每个文件只管一件事', 660, 356, [
   ['key', 'tools.ts 不直接调用 signer.ts 签任意数据，它把意图交给 policy.ts，拿到票据后才能请 signer.ts 执行。'],
   ['risk', '只有 signer.ts 持有私钥；chain.ts 只能读链和广播已经签好的交易。'],
   ['limit', '图中省略了 contracts.ts（合约 ABI 和字节码），它只在部署和编码 calldata 时用到。']
-], '代码结构图：main.ts 组装；planners 给 agent.ts 提供下一步；agent.ts 调用 tools.ts；tools.ts 把意图交给 policy.ts；policy.ts 读取配置并发票据给 signer.ts；signer.ts 通过 chain.ts 广播；各文件向 audit.ts 写日志。', 'm13-11')}
+], '代码结构图：main.ts 组装；planners 给 agent.ts 提供下一步；agent.ts 调用 tools.ts；tools.ts 把意图交给 policy.ts；policy.ts 读取配置并发票据给 signer.ts；signer.ts 通过 chain.ts 广播；各文件向 audit.ts 写日志。', 'm15-6')}
 <p>下面这张时序图跟踪一次 <code>send_eth</code> 调用。注意两个分支：拒绝时链上什么都不发生；放行时签名器还要再向策略引擎核对一次票据。</p>
 ${mm('一次 send_eth 调用：从规划器到链上', `
 sequenceDiagram

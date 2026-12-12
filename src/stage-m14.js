@@ -6,7 +6,7 @@ chapterSummary('m14', {
       ['ENS 用 namehash、注册表和解析器把名字解析成地址；应用通过 Universal Resolver 和 viem、ethers 一类库解析，链下名字走 CCIP-Read（EIP-3668）。显示主名称前必须双向校验：反向得到候选名字，正向解析回原地址才显示。', 'm14-1'],
       ['EAS 只有 SchemaRegistry 和 EAS 两个核心合约。合约要读的凭证用链上证明，只给人或后端看的用链下证明（EIP-712 签名）；schema 绑定的 resolver 在签发时同步执行，返回 false 整条凭证被拒，用它限制签发方。', ['m14-1', 'm14-7']],
       ['验证凭证要查五项：schema UID、接收人、签发方、撤销时间、过期时间。撤销只写入 <code>revocationTime</code>，原数据永远在链上，所以个人数据默认留在链下，链上只放加盐哈希。', ['m14-7', 'm14-1']],
-      ['灵魂绑定徽章（ERC-5192）：<code>locked()</code> 返回 true，声明接口 ID <code>0xb45a3c0e</code>，锁定后转让回滚；本 Demo 把授权函数也一并回滚。撤销靠回调让徽章立即销毁；过期没有回调，分数立即不计，徽章要等有人调用 <code>burnInvalid</code>。', ['m14-9', 'm14-1']]
+      ['灵魂绑定徽章（ERC-5192）：<code>locked()</code> 返回 true，声明接口 ID <code>0xb45a3c0e</code>，锁定后转让回滚；本 Demo 把授权函数也一并回滚。撤销靠回调让徽章立即销毁；过期没有回调，分数立即不计，徽章要等有人调用 <code>burnInvalid</code>。', ['m14-7', 'm14-1']]
     ]],
     ['社交与存储', [
       ['全部上链太贵，链上社交用混合架构。Farcaster 只把账户、应用密钥、存储租金放在 OP Mainnet，消息存在 Snapchain 并按额度裁剪；Lens 用专用 L2（ZKsync 技术栈 + Avail），合约能直接读社交关系。', 'm14-2'],
@@ -41,7 +41,7 @@ chapterSummary('m14', {
     { t: '用户已 approve，RWA 代币仍存不进借贷池', sym: '存入交易回滚，报错 <code>NotVerified</code>。', cause: 'ERC-3643 检查收款方身份，借贷池合约地址没有在身份注册表登记。', fix: '集成前让发行方审查并登记池子地址，在分叉环境用真实代币做一次存入和取出；同时监听冻结和强制转账事件，每天对账。', ref: 'm14-4' },
     { t: '钱到了收款合约，订单逻辑却没执行', sym: '链上能看到稳定币转入收款合约，但合约里的订单状态没有更新。', cause: '攻击者从内存池抢先提交了 <code>transferWithAuthorization</code>，钱直接转到合约，绕过了合约的处理逻辑。', fix: '收款方是合约时用 <code>receiveWithAuthorization</code>，它要求调用者就是收款方；后端提交前再校验收款方等于发票地址。', ref: 'm14-4' },
     { t: 'NFT 元数据能打开，图片却 404', sym: '几个月后，市场上的 NFT 只剩名字，图片加载失败。', cause: 'JSON 的 image 写成某个 HTTPS 网关地址，或只 pin 了 JSON 没 pin 媒体，或只 pin 在项目方自己的一个节点上。', fix: '一律写 <code>ipfs://</code> 或 <code>ar://</code>；目录 CID 和媒体 CID 都在多个固定服务上 pin，并定时抽查；baseURI 铸造完成后放弃修改权限或交给多签和时间锁。', ref: 'm14-3' },
-    { t: '部署脚本里的领取交易在链上全部失败', sym: '<code>forge script</code> 模拟通过，广播后后续的 claim 交易报 <code>SchemaNotAccepted</code>。', cause: 'uid 的计算含 <code>block.timestamp</code>。脚本先在本地模拟再上链，两次区块时间不同，模拟算出的 uid 在链上不存在。', fix: 'uid 只用递增序号等确定性输入计算，不含时间戳。', ref: 'm14-9' }
+    { t: '部署脚本里的领取交易在链上全部失败', sym: '<code>forge script</code> 模拟通过，广播后后续的 claim 交易报 <code>SchemaNotAccepted</code>。', cause: 'uid 的计算含 <code>block.timestamp</code>。脚本先在本地模拟再上链，两次区块时间不同，模拟算出的 uid 在链上不存在。', fix: 'uid 只用递增序号等确定性输入计算，不含时间戳。', ref: 'm14-7' }
   ],
   cando: [
     '写出带双向校验的 ENS <code>displayName</code> 函数，并设计一个用 resolver 限制签发方的 EAS schema，按五项验证一条凭证。',

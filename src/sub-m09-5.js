@@ -1,4 +1,4 @@
-/* ---------- M09 更多应用赛道（5/6）：M09.11–12 ---------- */
+/* ---------- M09 中心化交易所（CEX）（5/5）：M09.11–12 ---------- */
 (() => {
 CUR = 'm09-11';
 addCh({ id: 'm09-11', nav: '实战·设计：迷你 CEX', title: 'M09.11 实战·设计：迷你 CEX（撮合 + 账本 + 充提）', desc: '项目目标、需求拆解、系统架构、技术选型、数据模型与接口设计', html: `
@@ -865,6 +865,7 @@ ${tryit(`<p>用两天时间完成一个“最小闭环”，验证你能把本�
 <li>写一个脚本随机发 1 万个请求，结束后断言：每种资产用户 + 平台 = 累计充值；所有挂单冻结额之和 = 账本 frozen 之和。</li>
 <li>预期结果：断言通过。然后把单进程拆成 order、matching、ledger 三个服务，中间加 Kafka，重复同样的断言。</li></ol>`)}
 
+${call('info', '<p><strong>可运行版本：</strong>本项目的最小可运行实现见 <a href="#m15-2">M15.2 迷你 CEX</a>，代码在 <a href="https://github.com/ocean-8848/web3-101/tree/main/examples/m09-mini-cex" target="_blank" rel="noopener noreferrer">examples/m09-mini-cex</a>，默认连本地 anvil，也可以连测试网。</p>')}
 ${mistakes([
   ['先把功能做完，账本的幂等和不变量以后再补。', '账本错误会污染所有历史数据，事后无法修复。幂等、借贷平衡和不变量测试必须从第一周开始。'],
   ['用 Kafka offset 作为撮合恢复点就够了。', 'offset 提交和订单簿状态不是原子的。恢复点应保存在快照里（订单簿 + 已处理 offset + seq），offset 提交只是加速。'],

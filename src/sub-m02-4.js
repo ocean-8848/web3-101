@@ -265,7 +265,7 @@ function usdValue(address token, uint256 amount, uint256 price, uint8 priceDecim
 uint256 sharesOut = Math.mulDiv(assets, totalShares, totalAssets, Math.Rounding.Floor);
 uint256 sharesIn  = Math.mulDiv(assets, totalShares, totalAssets, Math.Rounding.Ceil);
 `)}
-${call('deep', `<p>ERC-4626 金库的“首位存款人通胀攻击”就是精度问题：攻击者先存 1 wei 拿到 1 份额，再直接转入大量资产“捐赠”给金库，让每份额极贵；下一位存款人的份额被向下取整成 0。OpenZeppelin v5 的 ERC4626 用“虚拟份额与虚拟资产偏移（decimals offset）”缓解这个问题；在自己的金库里复现并防御它，见 <a href="#m15-2">M15.2 设计：收益金库</a> 第 5 节。</p>`)}
+${call('deep', `<p>ERC-4626 金库的“首位存款人通胀攻击”就是精度问题：攻击者先存 1 wei 拿到 1 份额，再直接转入大量资产“捐赠”给金库，让每份额极贵；下一位存款人的份额被向下取整成 0。OpenZeppelin v5 的 ERC4626 用“虚拟份额与虚拟资产偏移（decimals offset）”缓解这个问题；在自己的金库里复现并防御它，见 <a href="#m16-2">M16.2 设计：收益金库</a> 第 5 节。</p>`)}
 
 <h2>6. 不安全的外部调用与拒绝服务</h2>
 <h3>6.1 不检查返回值</h3>

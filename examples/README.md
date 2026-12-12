@@ -2,19 +2,19 @@
 
 本目录放与《Web3 101 学习站》配套的可运行工程。每个工程都能在本机离线运行（测试不依赖网络，链上部分默认连本地 anvil），也可以通过环境变量连测试网。
 
-## 第二部分 · 应用领域：每个模块一个 Demo
+## 应用领域 Demo：每个应用模块一个（讲解见 M15 应用实现 Demo）
 
-每个 Demo 都有一篇配套文章，逐个文件讲解代码，放在对应模块的最后一篇。
+每个 Demo 都有一篇配套文章，逐个文件讲解代码，集中在第三部分 · 工程实践的 M15 应用实现 Demo（M15.1–M15.7）。
 
-| 目录 | 模块与配套文章 | 技术栈 | 快速运行 |
+| 目录 | 来源模块 · 讲解文章 | 技术栈 | 快速运行 |
 |---|---|---|---|
-| `m08-custody-wallet/` | M08 钱包 · M08.13 | TypeScript + viem | 见目录内 README |
-| `m09-mini-cex/` | M09 中心化交易所 · M09.13 | Go（仅标准库） | `cd m09-mini-cex && go test ./...` |
-| `m10-dex-router/` | M10 去中心化交易所 · M10.9 | Solidity + Foundry，Go | 见目录内 README |
-| `m11-prediction-market/` | M11 预测市场与衍生品 · M11.15 | Solidity + Foundry | 见目录内 README |
-| `m12-compliance-engine/` | M12 合规、风控与链上数据 · M12.9 | Go（仅标准库） | `cd m12-compliance-engine && go test ./...` |
-| `m13-policy-agent/` | M13 Agent & Web3 · M13.11 | TypeScript + viem | 见目录内 README |
-| `m14-credential-badge/` | M14 更多应用赛道 · M14.9 | Solidity + Foundry | 见目录内 README |
+| `m08-custody-wallet/` | M08 钱包 · M15.1 | TypeScript + viem | 见目录内 README |
+| `m09-mini-cex/` | M09 中心化交易所 · M15.2 | Go（仅标准库） | `cd m09-mini-cex && go test ./...` |
+| `m10-dex-router/` | M10 去中心化交易所 · M15.3 | Solidity + Foundry，Go | 见目录内 README |
+| `m11-prediction-market/` | M11 预测市场与衍生品 · M15.4 | Solidity + Foundry | 见目录内 README |
+| `m12-compliance-engine/` | M12 合规、风控与链上数据 · M15.5 | Go（仅标准库） | `cd m12-compliance-engine && go test ./...` |
+| `m13-policy-agent/` | M13 Agent & Web3 · M15.6 | TypeScript + viem | 见目录内 README |
+| `m14-credential-badge/` | M14 更多应用赛道 · M15.7 | Solidity + Foundry | 见目录内 README |
 
 Foundry 工程第一次运行前先装依赖：`forge install foundry-rs/forge-std --no-git`（各目录 README 写了完整步骤）。
 
@@ -22,7 +22,7 @@ Foundry 工程第一次运行前先装依赖：`forge install foundry-rs/forge-s
 
 | 目录 | 对应模块 | 技术栈 | 快速运行 |
 |---|---|---|---|
-| `foundry-vault/` | M02 智能合约开发 · M05 DeFi 协议 · M15 毕业项目 | Solidity + Foundry | `cd foundry-vault && forge test -vv` |
+| `foundry-vault/` | M02 智能合约开发 · M05 DeFi 协议 · M16 综合毕业项目 | Solidity + Foundry | `cd foundry-vault && forge test -vv` |
 | `go-deposit-indexer/` | M01 区块链基础 & Go 后端（M01.8–M01.10） | Go + `go-ethereum` | `cd go-deposit-indexer && go run main.go` |
 | `circom-preimage/` | M07 零知识证明与隐私计算（M07.3） | Circom 2 + snarkjs | `cd circom-preimage && circom preimage.circom --r1cs --wasm` |
 

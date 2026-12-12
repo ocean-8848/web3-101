@@ -1,4 +1,4 @@
-/* ---------- M13 DeFi 协议（5/6）：M13.9–10 ---------- */
+/* ---------- M13 Agent & Web3（5/5）：M13.9–10 ---------- */
 (() => {
 CUR = 'm13-9';
 addCh({ id: 'm13-9', nav: '实战·设计：策略交易 Agent', title: 'M13.9 实战·设计：带策略引擎的链上交易 Agent', desc: '项目目标、需求拆解、系统架构、技术选型、数据模型与接口设计', html: `
@@ -777,6 +777,7 @@ ${steps([
 ${tryit(`<p>最小可运行版本（一个周末可完成）：</p>
 ${steps(['用 <code>anvil --fork-url 你的Base RPC</code> 启动本地分叉。', '实现 get_balances、get_quote（可先返回固定报价）、propose_swap 三个工具，以及第 8.3 节的策略引擎（限额账本可先用内存 Map）。', '用第 8.1 节的编排器连接 LLM API，跑通一笔 100 USDC 的兑换（低于 200 美元的人工确认阈值；最小版本没有审批流程，200 USDC 会进入 REVIEW）。', '在 get_quote 的返回里手动加一条注入文本，确认策略引擎拦下了随后的危险提议，并在审计日志里看到 DENY 记录。', '对照 <a href="#lab-tooluse">tooluse 实验</a> 和 <a href="#lab-agent">策略实验</a> 检查你的行为是否一致。'])}
 <p>预期：正常兑换在分叉链上成功，余额变化与模拟一致；注入场景下 LLM 可能生成危险提议，但策略返回 DENY，链上没有任何资产流出。</p>`)}
+${call('info', '<p><strong>可运行版本：</strong>本项目的最小可运行实现见 <a href="#m15-6">M15.6 带策略引擎的交易 Agent</a>，代码在 <a href="https://github.com/ocean-8848/web3-101/tree/main/examples/m13-policy-agent" target="_blank" rel="noopener noreferrer">examples/m13-policy-agent</a>，默认连本地 anvil，也可以连测试网。</p>')}
 ${recap([
   'Agent 只持有会话密钥并只能提交意图；策略引擎、签名服务、链上会话权限三层限额，决定最坏损失上限。',
   '工具设计即防线：转账只接受联系人 ID，授权只能等于本次金额，滑点由 Schema 和策略双重限制。',

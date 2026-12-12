@@ -1,8 +1,8 @@
-/* ---------- M09 更多应用赛道（6/6）：M09.13 ---------- */
+/* ---------- M15 应用实现 Demo（2/7）：M15.2 ---------- */
 (() => {
-CUR = 'm09-13';
-addCh({ id: 'm09-13', nav: '动手：迷你 CEX Demo', title: 'M09.13 动手：可运行 Demo——迷你 CEX（Go 标准库版）', desc: '在本机跑通撮合、双分录账本、充提与对账，逐段读懂真实代码', html: `
-<h1>M09.13 动手：可运行 Demo——迷你 CEX（Go 标准库版）</h1>
+CUR = 'm15-2';
+addCh({ id: 'm15-2', nav: '迷你 CEX', title: 'M15.2 迷你 CEX（Go 标准库）', desc: '在本机跑通撮合、双分录账本、充提与对账，逐段读懂真实代码', html: `
+<h1>M15.2 迷你 CEX（Go 标准库）</h1>
 ${meta(['在本机运行迷你 CEX：用 curl 完成充值、下单成交、撤单、提币审批和对账。', '读懂撮合、账本、结算、充提四段核心代码，并能手算一笔带手续费的部分成交。', '说出每个测试证明了什么，以及这个 Demo 和生产系统还差哪些部分。'], '<a href="#m09-11">M09.11 实战·设计</a>、<a href="#m09-12">M09.12 实战·实现</a>')}
 ${beginner(`<p><b>最小单位（Base Unit）</b>：把金额换成整数来存。BTC 的最小单位是“聪”（0.00000001 BTC），USDT 在本 Demo 里的最小单位是 0.000001 USDT。整数没有浮点误差。</p>
 <p><b>tick 和 lot</b>：tick 是价格的最小变动单位，lot 是数量的最小单位。交易所规定价格和数量必须是它们的整数倍。</p>
@@ -31,7 +31,7 @@ ${art('一图看懂：一笔买单的钱，先冻结，成交时一次记账分�
   ['key', '冻结额按 alice 自己的限价 60,100 计算；成交价是 bob 的挂单价 60,000，多冻结的 2 USDT 在同一笔记账里退回。'],
   ['risk', '如果先撮合再冻结，alice 可能用同一笔钱同时下两张单，账本会出现负数。'],
   ['limit', '图里只画了 USDT 一侧；同一笔记账里还有 BTC 一侧：bob 冻结的 0.02 BTC 分给 alice 和手续费账户。']
-], 'alice 可用 USDT 先移到冻结桶，成交时一次记账把冻结的 1,202 USDT 分给 bob、手续费账户和 alice 自己的退款', 'm09-13')}
+], 'alice 可用 USDT 先移到冻结桶，成交时一次记账把冻结的 1,202 USDT 分给 bob、手续费账户和 alice 自己的退款', 'm15-2')}
 
 <h2>2. Demo 做了什么：和设计篇的对应</h2>
 <p>代码在仓库的 <a href="https://github.com/ocean-8848/web3-101/tree/main/examples/m09-mini-cex" target="_blank" rel="noopener noreferrer">examples/m09-mini-cex</a>。它只依赖 Go 标准库（<code>go.mod</code> 写 <code>go 1.22</code>），不需要数据库、Kafka、Docker，也不需要区块链节点。</p>
@@ -69,7 +69,7 @@ ${art('代码结构图：5 个包，只有 ledger 改余额', 660, 360, [
   ['flow', 'httpapi 只做参数解析和错误码映射；业务逻辑在 exchange 和 wallet 里。'],
   ['key', 'exchange 和 wallet 都只能通过 ledger.Post 改余额，和设计篇“只有 ledger 写余额表”一致。'],
   ['limit', 'matching 包完全不知道余额。它能单独测试，也能在以后拆成独立的撮合服务。']
-], 'httpapi 调用 exchange 和 wallet；exchange 调用 matching 撮合并调用 ledger 记账；wallet 调用 ledger 记账', 'm09-13')}
+], 'httpapi 调用 exchange 和 wallet；exchange 调用 matching 撮合并调用 ledger 记账；wallet 调用 ledger 记账', 'm15-2')}
 ${tbl(['文件', '行数', '职责'], [
   ['<code>main.go</code>', '45', '读环境变量 <code>ADDR</code>、<code>CONFIRMATIONS</code>，组装组件，启动 HTTP 服务'],
   ['<code>internal/matching/book.go</code>', '228', '订单簿、撮合、撤单、深度、市价买单成本估算'],

@@ -1,4 +1,4 @@
-/* ---------- M08 预测市场与衍生品（5/7）：M08.10–11 ---------- */
+/* ---------- M08 钱包（5/6）：M08.10–11 ---------- */
 (() => {
 CUR = 'm08-10';
 addCh({ id: 'm08-10', nav: '★ 实战·设计：托管钱包服务', title: 'M08.10 实战·设计：企业级多链托管钱包服务', desc: '项目目标、需求拆解、系统架构、技术选型、数据模型与接口设计', html: `
@@ -887,7 +887,7 @@ ${tbl(['周', '目标', '交付物', '验收'], [
 <li><strong>账户抽象</strong>：用 ERC-4337 或 EIP-7702 实现批量提币与 Gas 代付（见 <a href="#m08-8">M08.8</a>）。</li>
 <li><strong>储备金证明</strong>：基于对账数据生成默克尔树负债证明（见 <a href="#m09-9">M09.9</a>）。</li>
 </ul>
-<p><strong>下一步：毕业项目</strong>。把钱包、合约、前后端和运维串成一个完整作品，见 <a href="#m15">M15 综合毕业项目</a>。</p>
+<p><strong>下一步：毕业项目</strong>。把钱包、合约、前后端和运维串成一个完整作品，见 <a href="#m16">M16 综合毕业项目</a>。</p>
 ${tbl(['面试常问', '回答要点'], [
   ['如何保证不重复打款？', '幂等键唯一约束；状态机条件更新；先落库 raw 再广播；同 nonce 签名记录；替换后监听所有 tx_hash'],
   ['nonce 卡住怎么办？', '区分低费用、空洞、被丢弃；加速 / 取消 / 填洞 / 重播；多地址并行降低影响'],
@@ -899,6 +899,7 @@ ${tbl(['面试常问', '回答要点'], [
 
 ${tryit(`<p>最小可运行练习（1 天）：① 启动 <code>anvil</code>（Foundry 自带本地链），它会打印 10 个测试账户。② 用 M08.2 的代码从 Anvil 默认助记词（<code>test test test test test test test test test test test junk</code>）派生 m/44′/60′/0′/0/0，确认地址等于 Anvil 打印的第一个账户 <code>0xf39F…2266</code>。③ 用本文 DDL 建表，写一个只含 RECEIVED → APPROVED → SIGNED → BROADCAST → CONFIRMED 的简化 worker，用本地私钥签名，完成一笔提币并在 <code>chain_tx</code> 中看到 raw_tx 与 tx_hash。④ 执行 <code>cast rpc evm_snapshot</code>、发一笔充值、<code>cast rpc evm_revert</code>，再 <code>cast rpc anvil_mine 3</code> 多挖几块，让新链比旧链长（回滚后链头低于扫描游标，<code>step()</code> 会直接返回，不多挖就比不出父哈希不符），验证你的扫描器能发现重组。</p>`)}
 
+${call('info', '<p><strong>可运行版本：</strong>本项目的最小可运行实现见 <a href="#m15-1">M15.1 托管钱包</a>，代码在 <a href="https://github.com/ocean-8848/web3-101/tree/main/examples/m08-custody-wallet" target="_blank" rel="noopener noreferrer">examples/m08-custody-wallet</a>，默认连本地 anvil，也可以连测试网。</p>')}
 ${mistakes([
   ['先把多链都接上，再补安全', '先把一条链做到生产级（幂等、签名域、对账、故障注入），再按适配器接口扩展。安全设计无法事后补齐。'],
   ['签名服务只要放在内网就安全', '内网不等于可信。签名域必须独立解码交易、独立校验审批与限额，并假设调用方已被攻破。'],

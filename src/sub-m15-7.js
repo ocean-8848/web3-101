@@ -1,9 +1,9 @@
-/* ---------- M14 多链生态与跨链互操作（5/5）：M14.9 ---------- */
+/* ---------- M15 应用实现 Demo（7/7）：M15.7 ---------- */
 (() => {
 const REPO = 'https://github.com/ocean-8848/web3-101/tree/main/examples/m14-credential-badge';
-CUR = 'm14-9';
-addCh({ id: 'm14-9', nav: '动手：凭证徽章 Demo', title: 'M14.9 动手：可运行 Demo——链上凭证与灵魂绑定徽章（Solidity + Foundry）', desc: '本地跑通凭证登记、徽章领取、撤销级联、过期与声誉分，读懂 25 个测试', html: `
-<h1>M14.9 动手：可运行 Demo——链上凭证与灵魂绑定徽章（Solidity + Foundry）</h1>
+CUR = 'm15-7';
+addCh({ id: 'm15-7', nav: '凭证与徽章', title: 'M15.7 链上凭证与灵魂绑定徽章（Solidity + Foundry）', desc: '本地跑通凭证登记、徽章领取、撤销级联、过期与声誉分，读懂 25 个测试', html: `
+<h1>M15.7 链上凭证与灵魂绑定徽章（Solidity + Foundry）</h1>
 ${meta(['在本地用 Foundry 跑通“登记 schema → 授权签发方 → 签发凭证 → 领取徽章 → 过期 / 撤销 → 声誉分变化”的完整流程。', '读懂两份合约的关键代码：签发方授权、有效性判断、撤销回调、灵魂绑定、EIP-712 链下签名。', '说清 25 个测试各自证明了什么，以及这个 Demo 和 M14.7 生产方案之间还差什么。'], '前置：<a href="#m14-7">M14.7 ★ 实战：链上凭证与声誉 DApp</a>、<a href="#m02-4">M02.4 开发工具链</a>')}
 ${beginner(`<p><strong>凭证（Attestation）</strong>：签发方对接收人做的一条链上声明，例如“0x7099… 完成了 sol-101 课程，成绩 92”。本 Demo 里它是注册表合约中的一条记录，用 32 字节的 <code>uid</code> 标识。</p>
 <p><strong>Schema</strong>：凭证的数据格式，例如 <code>string courseId,uint8 score</code>。登记后得到 <code>schemaId</code>。</p>
@@ -33,7 +33,7 @@ ${art('一图看懂：凭证在登记处，徽章跟着凭证走，分数只数�
   ['key', '注册表是唯一的事实来源：徽章合约每次领取和每次算分都回头问 isValid。'],
   ['risk', '红色箭头是撤销回调：签发方撤销凭证时，注册表同步调用徽章合约销毁徽章。'],
   ['limit', '过期不会触发任何回调，过期徽章要靠 burnInvalid 清理；分数在过期那一刻就已经不计入。']
-], '签发方直接签发或通过 EIP-712 签名签发凭证到 AttestationRegistry；SoulboundBadge 查询凭证有效后给持有人铸徽章；撤销时注册表回调徽章合约销毁徽章；持有人声誉分是有效徽章权重之和。', 'm14-9')}
+], '签发方直接签发或通过 EIP-712 签名签发凭证到 AttestationRegistry；SoulboundBadge 查询凭证有效后给持有人铸徽章；撤销时注册表回调徽章合约销毁徽章；持有人声誉分是有效徽章权重之和。', 'm15-7')}
 ${recall('<p>为什么用凭证而不是直接发 NFT、EAS 的 schema 和 Resolver 是什么，见 <a href="#m14-1">M14.1 链上身份</a> 和 <a href="#m14-7">M14.7</a>。Foundry 的测试、作弊码和脚本见 <a href="#m02-4">M02.4 开发工具链</a>。EIP-712 签名的原理见 <a href="#m03-6">M03.6 签名与登录</a> 和 <a href="#lab-eip712">EIP-712 实验</a>。本篇只讲“这份代码怎么跑、怎么读”。</p>')}
 
 <h2>2. Demo 和 M14.7 的对应关系</h2>
@@ -67,7 +67,7 @@ ${art('代码结构：两份合约互相调用，测试和脚本只调用公开�
   ['flow', '徽章合约在 claim、burnInvalid、reputationOf 里读注册表；注册表只在 revoke 时回调一次。'],
   ['key', '注册表只认识 IRevocationHook 接口，换一个徽章合约或别的回调合约都不用改注册表。'],
   ['limit', '测试和脚本都是从外部调用公开函数，和真实用户的路径一致；没有前端和链下服务。']
-], '链上两个合约 AttestationRegistry 与 SoulboundBadge：徽章合约读注册表判断有效性，注册表撤销时回调徽章合约；测试文件和部署脚本都调用这两个合约。', 'm14-9')}
+], '链上两个合约 AttestationRegistry 与 SoulboundBadge：徽章合约读注册表判断有效性，注册表撤销时回调徽章合约；测试文件和部署脚本都调用这两个合约。', 'm15-7')}
 <p>目录结构：<code>src/</code> 两份合约、<code>test/CredentialBadge.t.sol</code>（25 个测试）、<code>script/Deploy.s.sol</code>（部署 + 签发 + 领取），外加 <code>foundry.toml</code>、<code>remappings.txt</code>、<code>.env.example</code>。完整文件见 <a href="${REPO}" target="_blank" rel="noopener">仓库目录</a>。</p>
 <p>Demo 不依赖 OpenZeppelin，只依赖测试库 forge-std。徽章合约手写了 ERC-721 接口的一个子集，这样每一行都能看到“转让为什么会失败”。</p>
 

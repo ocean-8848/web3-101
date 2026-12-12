@@ -1,4 +1,4 @@
-/* ---------- M14 多链生态与跨链互操作（2/5）：M14.4–7 ---------- */
+/* ---------- M14 更多应用赛道（2/4）：M14.4–7 ---------- */
 (() => {
 CUR = 'm14-4';
 addCh({ id: 'm14-4', nav: 'RWA 与链上支付', title: 'M14.4 RWA 与链上支付：代币化国债、许可型代币与稳定币收款', desc: '现实资产怎样变成链上代币，谁能持有；商户怎样用稳定币收款和跨境结算', html: `
@@ -1009,6 +1009,7 @@ ${steps([
   '进阶：用 Foundry 部署本篇的 CredBadge 和 CredResolver，重新注册一条带 Resolver 的 schema，用一个未登记的地址签发，预期交易失败。'
 ])}`)}
 
+${call('info', '<p><strong>可运行版本：</strong>本项目的最小可运行实现见 <a href="#m15-7">M15.7 链上凭证与灵魂绑定徽章</a>，代码在 <a href="https://github.com/ocean-8848/web3-101/tree/main/examples/m14-credential-badge" target="_blank" rel="noopener noreferrer">examples/m14-credential-badge</a>，默认连本地 anvil，也可以连测试网。</p>')}
 ${mistakes([
   ['凭证存在就说明可信。', '任何人都能用任意 schema 签发凭证。必须检查 schema UID、接收人、签发方、撤销时间和过期时间。'],
   ['撤销凭证会从链上删除它。', '撤销只是写入 revocationTime，原始数据仍在历史里。个人信息从一开始就不能上链。'],

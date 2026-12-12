@@ -1,4 +1,4 @@
-/* ---------- M08 预测市场与衍生品（6/7）：M08.12 ---------- */
+/* ---------- M08 钱包（6/6）：M08.12 ---------- */
 (() => {
 CUR = 'm08-12';
 addCh({ id: 'm08-12', nav: '嵌入式钱包与 Passkey', title: 'M08.12 嵌入式钱包与 Passkey：WebAuthn、RIP-7212 与无助记词体验', desc: 'Privy/Turnkey 嵌入式钱包的 Shamir 分片与 TEE 架构、Passkey/WebAuthn 与 RIP-7212 P-256 链上验签、账号恢复与托管边界', html: `

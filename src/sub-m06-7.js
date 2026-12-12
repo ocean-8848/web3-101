@@ -1,4 +1,4 @@
-/* ---------- M06 Agent & Web3（7/9）：M06.11 ---------- */
+/* ---------- M06 多链生态与跨链互操作（7/9）：M06.11 ---------- */
 (() => {
 CUR = 'm06-11';
 addCh({ id: 'm06-11', nav: 'Tron 与 TON', title: 'M06.11 Tron 与 TON：USDT 的主战场与 Telegram 生态', desc: 'Tron 的 Bandwidth/Energy 资源模型，TON 的异步消息与 Jetton，以及充值监听的坑', html: `

@@ -1,9 +1,9 @@
-/* ---------- M10 零知识证明与隐私计算（5/5）：M10.9 ---------- */
+/* ---------- M15 应用实现 Demo（3/7）：M15.3 ---------- */
 (() => {
 const REPO = 'https://github.com/ocean-8848/web3-101/tree/main/examples/m10-dex-router';
-CUR = 'm10-9';
-addCh({ id: 'm10-9', nav: '动手：池与拆单路由', title: 'M10.9 动手：可运行 Demo——AMM 池与拆单路由（Solidity + Go）', desc: '两个恒定乘积池上链，Go 路由器读储备算最优拆单，本地 anvil 跑通', html: `
-<h1>M10.9 动手：可运行 Demo——AMM 池与拆单路由（Solidity + Go）</h1>
+CUR = 'm15-3';
+addCh({ id: 'm15-3', nav: 'AMM 池与拆单路由', title: 'M15.3 AMM 池与拆单路由（Solidity + Go）', desc: '两个恒定乘积池上链，Go 路由器读储备算最优拆单，本地 anvil 跑通', html: `
+<h1>M15.3 AMM 池与拆单路由（Solidity + Go）</h1>
 ${meta(['在本地 anvil 上部署两个同交易对、不同深度的恒定乘积池，并用 Foundry 测试证明滑点保护、截止时间、重入锁和“k 不减”。', '读懂一个只用 Go 标准库的路由器：手工编码 eth_call、在同一区块读储备、用三分搜索求最优拆单、按净输出选方案。', '亲手算出“全给一个池子”和“按 2 : 1 拆单”的差距，并说清这个 Demo 和生产级聚合器还差什么。'], '前置：<a href="#m10-7">M10.7 实战·设计</a>、<a href="#m10-8">M10.8 实战·实现</a>、<a href="#m05-2">M05.2 AMM 深入</a>', ['route'])}
 ${beginner(`<p><strong>Foundry</strong>：一套 Solidity 开发工具。<code>forge</code> 编译、测试、运行部署脚本；<code>anvil</code> 在本机启动一条私有测试链；<code>cast</code> 在命令行里发交易、读合约。</p>
 <p><strong>anvil 默认账户</strong>：anvil 启动时自带 10 个有余额的账户，私钥是公开的。它们只能用在本地链（chain id 31337），放到任何公开网络都会被立刻盗空。</p>
@@ -36,7 +36,7 @@ ${art('一图看懂：两个池子在链上，路由器在链下只读，拆单�
   ['key', 'BestSplit 是核心：在 0 到 100 tETH 之间找“给 A 多少”使两池总输出最大，再扣掉每次兑换的 gas 比较。'],
   ['risk', '报价在区块 #3 上算出，交易在之后的区块执行；如果有人先成交，minAmountOut 让交易回滚而不是少给钱。'],
   ['limit', '只有一个交易对、两个池子、一跳。多跳路径和 V3 池子见 M10.8。']
-], '左侧链上区域有两个池子：池 A 有 1000 tETH 和 300 万 tUSD，池 B 有一半。右侧链下 Go 路由器在同一区块读取两池储备，用三分搜索找最优拆单，输出每一腿的最少收到数量。卖 100 tETH 时拆单比全给池 A 多换约 8470 tUSD。', 'm10-9')}
+], '左侧链上区域有两个池子：池 A 有 1000 tETH 和 300 万 tUSD，池 B 有一半。右侧链下 Go 路由器在同一区块读取两池储备，用三分搜索找最优拆单，输出每一腿的最少收到数量。卖 100 tETH 时拆单比全给池 A 多换约 8470 tUSD。', 'm15-3')}
 ${recall(`<p>x·y=k 的公式和 0.3% 手续费的推导见 <a href="#m05-2">M05.2 AMM 深入</a>；为什么拆单能多换、为什么要“扣 gas 比净输出”见 <a href="#m10-2">M10.2 报价与路由</a> 第 5、6 节；完整的聚合器架构（索引器、快照、多跳、/swap-tx 模拟）见 <a href="#m10-7">M10.7</a> 和 <a href="#m10-8">M10.8</a>。本篇不重复这些推导，只带你把最小版本跑起来、读懂每一行。</p>`)}
 ${call('info', `<p>完整代码在仓库的 <a href="${REPO}" target="_blank" rel="noopener"><code>examples/m10-dex-router</code></a>。下文的代码片段都是从这些文件里原样摘出来的，命令输出是在全新 anvil 上真实运行的结果。</p>`)}
 
@@ -74,7 +74,7 @@ ${art('一图看懂：两个工程，合约管钱，路由器只算账', 660, 33
   ['key', 'amm.go 的整数公式必须和 MiniPair 的 _amountOut 逐位相同，否则报价和成交对不上。'],
   ['risk', '资金只在 MiniPair 里流动。路由器没有私钥，最坏情况是报错，不会丢钱。'],
   ['limit', '没有路由合约：拆单的两腿是两笔独立交易，第二笔可能在第一笔之后失败。']
-], '上方是 contracts 工程：部署脚本创建 MiniPair 池子，池子调用 TestToken 转账。下方是 router 工程：rpc.go 用 eth_call 读池子，main.go 调用 split.go，split.go 调用 amm.go。两边的测试使用同一个数核对公式。', 'm10-9')}
+], '上方是 contracts 工程：部署脚本创建 MiniPair 池子，池子调用 TestToken 转账。下方是 router 工程：rpc.go 用 eth_call 读池子，main.go 调用 split.go，split.go 调用 amm.go。两边的测试使用同一个数核对公式。', 'm15-3')}
 <p>目录树见 <a href="${REPO}" target="_blank" rel="noopener">仓库</a>：<code>contracts/</code> 是 Foundry 工程，<code>router/</code> 是只用标准库的 Go 工程（go 1.22），<code>.env.example</code> 列出 RPC_URL、池子地址和留空的测试网私钥。</p>
 
 <h2>4. 跑起来：从测试到端到端报价</h2>

@@ -1,4 +1,4 @@
-/* ---------- M06 Agent & Web3（5/9）：M06.8 ---------- */
+/* ---------- M06 多链生态与跨链互操作（5/9）：M06.8 ---------- */
 (() => {
 CUR = 'm06-8';
 addCh({ id: 'm06-8', nav: 'Solana 生产级工程', title: 'M06.8 Solana 生产级工程：CU、优先费、ALT、Token-2022 与 Jito MEV', desc: '计算单元与优先费策略、地址查找表 ALT、Token-2022 扩展、Jito Bundles、Yellowstone gRPC 索引与多语言后端对照', html: `

@@ -115,7 +115,7 @@ for (const c of H.ch) {
     c._kb = (html.length / 1024).toFixed(1);
   }
 }
-for (const m of H.ch.filter(c => c.mod && c.sub === 0 && c.mod !== 'm16')) if (!H.byId[m.mod + '-sum']) problems.push(m.mod + ': module has no chapter summary');
+for (const m of H.ch.filter(c => c.mod && c.sub === 0 && c.mod !== 'm17')) if (!H.byId[m.mod + '-sum']) problems.push(m.mod + ': module has no chapter summary');
 for (const t of TRACKS) if (!H.ch.some(c => c.kind === 'interview' && [].concat(c.track).includes(t.id))) problems.push('track ' + t.id + ': no interview bank');
 for (const d of JOB_DOMAINS) {
   if (!H.byId[d.bank]) problems.push('domain ' + d.id + ': no bank ' + d.bank);

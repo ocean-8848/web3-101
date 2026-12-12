@@ -1,8 +1,8 @@
-/* ---------- M12 综合毕业项目（4/4）：M12.9 ---------- */
+/* ---------- M15 应用实现 Demo（5/7）：M15.5 ---------- */
 (() => {
-CUR = 'm12-9';
-addCh({ id: 'm12-9', nav: '动手：合规引擎 Demo', title: 'M12.9 动手：可运行 Demo——合规引擎（Go）', desc: '跑通一个 Go 小引擎：KYT 污点追溯评分、旅行规则、地域限制与哈希链审计', html: `
-<h1>M12.9 动手：可运行 Demo——合规引擎（Go）</h1>
+CUR = 'm15-5';
+addCh({ id: 'm15-5', nav: '合规引擎', title: 'M15.5 合规引擎（Go）', desc: '跑通一个 Go 小引擎：KYT 污点追溯评分、旅行规则、地域限制与哈希链审计', html: `
+<h1>M15.5 合规引擎（Go）</h1>
 ${meta(['在本地跑通合规引擎 Demo：用命令行和 curl 筛查地址，读懂返回的决定、原因和证据路径。', '用 haircut 口径手算一条 2 跳路径的暴露和风险分，并说清环和跳数上限怎么处理。', '读懂“最严格者胜”的规则合成、旅行规则门槛和哈希链审计日志，并列出它和生产系统的差距。'], '前置：<a href="#m12-8">M12.8 ★ 实战：合规引擎</a>、<a href="#m12-5">M12.5 链上取证与资金追踪</a>', ['trace'])}
 ${beginner(`<p><strong>转账图（transfer graph）</strong>：把每个地址当作一个点，把每笔转账当作一条从付款地址指向收款地址的箭头。KYT 评分就是在这张图上往回找钱的来源。</p>
 <p><strong>污点（taint）与 haircut 口径</strong>：一个地址收到的钱里，有多少比例来自风险来源。haircut（按比例稀释）口径是：脏钱和干净钱混在一起后，再转出去的每一块钱都按同样比例带着“污点”。</p>
@@ -32,7 +32,7 @@ ${art('一图看懂：一个请求，三类检查，最严格者胜，先记账�
   ['key', '合成规则只有一条：取最严格的动作。一条 BLOCK 能压过任何数量的 ALLOW。'],
   ['risk', '审计日志写失败时引擎直接报错，不返回决定；调用方要把报错当成“不放行”。'],
   ['limit', 'KYT 分数完全取决于标签数据；Demo 的标签是虚构的几条，只用来演示算法。']
-], '左边是一个筛查请求，分成三路：地域限制、KYT 评分、旅行规则。三路的结果汇到右边的“最严格者胜”框，合成 ALLOW、REVIEW 或 BLOCK，再写入审计日志 JSONL。底部示例：b0b00001 得 27 分，结果 REVIEW。', 'm12-9')}
+], '左边是一个筛查请求，分成三路：地域限制、KYT 评分、旅行规则。三路的结果汇到右边的“最严格者胜”框，合成 ALLOW、REVIEW 或 BLOCK，再写入审计日志 JSONL。底部示例：b0b00001 得 27 分，结果 REVIEW。', 'm15-5')}
 
 <h2>2. 这个 Demo 实现了 M12.8 的哪些部分</h2>
 ${recall('<p>完整的合规引擎设计（架构、数据模型、接口、威胁模型、里程碑）在 <a href="#m12-8">M12.8 ★ 实战：合规引擎</a>；KYC、AML 与制裁筛查的业务背景在 <a href="#m12-2">M12.2</a>；旅行规则的字段和协议在 <a href="#m12-3">M12.3</a>；污点口径（poison、haircut、FIFO）和资金追踪方法在 <a href="#m12-5">M12.5 链上取证与资金追踪</a>。本篇不重复这些内容，只讲代码。</p>')}
@@ -70,9 +70,9 @@ ${art('代码结构图：只有 engine 认识所有规则，其他包互不依�
   ['flow', '命令行和 HTTP 是两个入口，都调用同一个 engine.Screen；ingest 子命令用 ethlogs 把链上 Transfer 写成转账文件。'],
   ['key', 'kyt、policy、audit 三个包互相不知道对方存在；engine 是唯一把它们组合起来的地方，所以换评分算法不用动旅行规则。'],
   ['limit', '图是包级依赖关系；函数名和文件名以仓库代码为准。']
-], '左列是入口：可选的 ethlogs、命令行 cmd/compliance、HTTP 的 api。中间上方是 fixtures 数据文件，下方是核心 engine.Screen。右列是 kyt 评分、policy 旅行规则与地域、audit 审计日志，都由 engine 调用。', 'm12-9')}
+], '左列是入口：可选的 ethlogs、命令行 cmd/compliance、HTTP 的 api。中间上方是 fixtures 数据文件，下方是核心 engine.Screen。右列是 kyt 评分、policy 旅行规则与地域、audit 审计日志，都由 engine 调用。', 'm15-5')}
 ${code('TEXT', `
-m15-compliance-engine/
+m16-compliance-engine/
 ├── cmd/compliance/main.go   # screen / serve / ingest / verify
 ├── internal/
 │   ├── kyt/      # 转账图 + 污点评分

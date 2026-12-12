@@ -1,4 +1,4 @@
-/* ---------- M05 以太坊、扩容与链上基础设施（6/8）：M05.9 ---------- */
+/* ---------- M05 DeFi 协议（6/8）：M05.9 ---------- */
 (() => {
 CUR = 'm05-9';
 addCh({ id: 'm05-9', nav: '实战：质押挖矿协议', title: 'M05.9 实战：质押挖矿协议（合约 + Foundry 测试 + 审计清单）', desc: '从需求到部署的企业级质押奖励合约：rewardPerToken 算法、完整实现、测试、监控与里程碑', html: `
@@ -513,7 +513,7 @@ ${tbl(['周', '交付物', '完成标准'], [
 ])}
 
 <h2>11. 扩展方向与作品集要点</h2>
-<p><strong>扩展</strong>：① 锁仓期与提前退出罚金（veToken 模型）；② 多奖励代币（并行多个累加器）；③ 奖励加速（质押治理代币提升倍率，Curve gauge）；④ 可升级版本（UUPS + 存储命名空间，见 <a href="#m02-9">M02.9</a>）；⑤ 跨链奖励分发（把合约扩展成带前后端和监控的完整收益金库，见 <a href="#m15-3">M15.3 实现：合约与前后端</a>）。<strong>作品集要点</strong>：在 README 讲清 rewardPerToken 推导、贴 gas-report 和不变量测试输出、画本篇的架构图、写一页威胁模型。面试常问：为什么 updateReward 要在余额变更前调用？totalSupply 为 0 时累加器为何冻结？周期中途续期如何处理剩余奖励？暂停为何不冻结本金？</p>
+<p><strong>扩展</strong>：① 锁仓期与提前退出罚金（veToken 模型）；② 多奖励代币（并行多个累加器）；③ 奖励加速（质押治理代币提升倍率，Curve gauge）；④ 可升级版本（UUPS + 存储命名空间，见 <a href="#m02-9">M02.9</a>）；⑤ 跨链奖励分发（把合约扩展成带前后端和监控的完整收益金库，见 <a href="#m16-3">M16.3 实现：合约与前后端</a>）。<strong>作品集要点</strong>：在 README 讲清 rewardPerToken 推导、贴 gas-report 和不变量测试输出、画本篇的架构图、写一页威胁模型。面试常问：为什么 updateReward 要在余额变更前调用？totalSupply 为 0 时累加器为何冻结？周期中途续期如何处理剩余奖励？暂停为何不冻结本金？</p>
 ${tryit(`<p>把本项目跑起来：</p>
 <ol><li><code>forge init staking && cd staking</code>，<code>forge install OpenZeppelin/openzeppelin-contracts</code>。</li>
 <li>把本篇 <code>StakingRewards</code> 放进 <code>src/</code>，测试放进 <code>test/</code>，补一个最简 <code>MockERC20</code>。</li>
