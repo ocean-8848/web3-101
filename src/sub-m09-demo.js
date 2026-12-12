@@ -69,17 +69,7 @@ ${art('代码结构：两份合约互相调用，测试和脚本只调用公开�
   ['key', '注册表只认识 IRevocationHook 接口，换一个徽章合约或别的回调合约都不用改注册表。'],
   ['limit', '测试和脚本都是从外部调用公开函数，和真实用户的路径一致；没有前端和链下服务。']
 ], '链上两个合约 AttestationRegistry 与 SoulboundBadge：徽章合约读注册表判断有效性，注册表撤销时回调徽章合约；测试文件和部署脚本都调用这两个合约。', 'm09-70')}
-${code('BASH', `
-m14-credential-badge/
-├── foundry.toml               # solc 0.8.24，模糊测试 512 轮
-├── remappings.txt             # forge-std/=lib/forge-std/src/
-├── .env.example               # RPC_URL / PRIVATE_KEY / RECIPIENT（复制为 .env，不要提交）
-├── src/
-│   ├── AttestationRegistry.sol   # 凭证登记处：schema、签发方、签发、撤销、EIP-712
-│   └── SoulboundBadge.sol        # 灵魂绑定徽章（ERC-721 子集 + ERC-5192）+ 声誉分
-├── test/CredentialBadge.t.sol    # 25 个测试
-└── script/Deploy.s.sol           # 部署 + 登记 schema + 签发 + 领取
-`)}
+<p>目录结构：<code>src/</code> 两份合约、<code>test/CredentialBadge.t.sol</code>（25 个测试）、<code>script/Deploy.s.sol</code>（部署 + 签发 + 领取），外加 <code>foundry.toml</code>、<code>remappings.txt</code>、<code>.env.example</code>。完整文件见 <a href="${REPO}" target="_blank" rel="noopener">仓库目录</a>。</p>
 <p>Demo 不依赖 OpenZeppelin，只依赖测试库 forge-std。徽章合约手写了 ERC-721 接口的一个子集，这样每一行都能看到“转让为什么会失败”。</p>
 
 <h2>4. 一次完整流程：从签发到撤销</h2>
@@ -137,21 +127,13 @@ ${code('BASH', `
 cd examples/m14-credential-badge
 forge install foundry-rs/forge-std --no-git
 forge test
-# Ran 25 tests for test/CredentialBadge.t.sol:CredentialBadgeTest
-# [PASS] testFuzz_ExpiryBoundary(uint32,uint32) (runs: 512, ...)
-# ...
+…
 # Suite result: ok. 25 passed; 0 failed; 0 skipped
 
-# 终端 A
-anvil
-# 终端 B：不填 PRIVATE_KEY 时，脚本只在 chain id 31337 上使用 anvil 默认账户 #0
+anvil  # 终端 A；下面在终端 B
 forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
-#   registry       0x5FbDB2315678afecb367f032d93F642f64180aa3
-#   badge          0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
-#   recipient      0x70997970C51812dc3A010C7d01b50e0d17dc79C8
-#   token ids      1 2
+…
 #   reputation     15
-# ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
 `)}
 <p>在全新的 anvil 上，部署者 nonce 从 0 开始，所以两个合约地址每次都一样。脚本签发了两条凭证：课程凭证（权重 10，永不过期）和贡献凭证（权重 5，1 小时后过期），并替接收人领取了两枚徽章。两条凭证的 uid 打印在日志的 <code>course uid</code> 和 <code>contrib uid</code> 下面。</p>
 ${code('BASH', `
@@ -159,60 +141,40 @@ RPC=http://127.0.0.1:8545
 REG=0x5FbDB2315678afecb367f032d93F642f64180aa3
 BADGE=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
 ALICE=0x70997970C51812dc3A010C7d01b50e0d17dc79C8
-ALICE_KEY=0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d   # anvil 账户 #1，公开测试私钥
-ISSUER_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80  # anvil 账户 #0，公开测试私钥
-COURSE_UID=0x...   # 换成日志里的 course uid
+ALICE_KEY=0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
+ISSUER_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+COURSE_UID=0x...  # 日志里的 course uid
+export ETH_RPC_URL=$RPC
 
-cast call $BADGE "balanceOf(address)(uint256)" $ALICE --rpc-url $RPC          # 2
-cast call $BADGE "locked(uint256)(bool)" 1 --rpc-url $RPC                     # true
-cast call $BADGE "supportsInterface(bytes4)(bool)" 0xb45a3c0e --rpc-url $RPC  # true
-cast call $BADGE "reputationOf(address)(uint256)" $ALICE --rpc-url $RPC       # 15
-
-# 持有人自己转让：估算 Gas 时就失败，错误名 Soulbound
-cast send $BADGE "transferFrom(address,address,uint256)" $ALICE 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC 1 --private-key $ALICE_KEY --rpc-url $RPC
-
-# 快进 1 小时：贡献凭证过期
-cast rpc evm_increaseTime 3601 --rpc-url $RPC && cast rpc evm_mine --rpc-url $RPC
-cast call $BADGE "reputationOf(address)(uint256)" $ALICE --rpc-url $RPC       # 10
-
-# 签发方撤销课程凭证：徽章 1 被同步销毁
-cast send $REG "revoke(bytes32)" $COURSE_UID --private-key $ISSUER_KEY --rpc-url $RPC
-cast call $BADGE "reputationOf(address)(uint256)" $ALICE --rpc-url $RPC       # 0
-cast call $BADGE "balanceOf(address)(uint256)" $ALICE --rpc-url $RPC          # 1（过期徽章 2 还没清理）
-
-# 任何人都能清理过期徽章
-cast send $BADGE "burnInvalid(uint256)" 2 --private-key $ALICE_KEY --rpc-url $RPC
-cast call $BADGE "balanceOf(address)(uint256)" $ALICE --rpc-url $RPC          # 0
+cast call $BADGE "balanceOf(address)(uint256)" $ALICE  # 2
+cast call $BADGE "locked(uint256)(bool)" 1  # true
+cast call $BADGE "supportsInterface(bytes4)(bool)" 0xb45a3c0e  # true
+cast call $BADGE "reputationOf(address)(uint256)" $ALICE  # 15
+cast send $BADGE "transferFrom(address,address,uint256)" $ALICE 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC 1 --private-key $ALICE_KEY  # 失败：Soulbound
+cast rpc evm_increaseTime 3601 && cast rpc evm_mine  # 贡献凭证过期
+cast call $BADGE "reputationOf(address)(uint256)" $ALICE  # 10
+cast send $REG "revoke(bytes32)" $COURSE_UID --private-key $ISSUER_KEY  # 徽章 1 同步销毁
+cast call $BADGE "reputationOf(address)(uint256)" $ALICE  # 0
+cast call $BADGE "balanceOf(address)(uint256)" $ALICE  # 1（过期徽章 2 未清理）
+cast send $BADGE "burnInvalid(uint256)" 2 --private-key $ALICE_KEY  # 任何人都能清理
+cast call $BADGE "balanceOf(address)(uint256)" $ALICE  # 0
 `)}
 ${call('warn', '<p>上面两把私钥是 anvil 内置的<strong>公开测试私钥</strong>，全世界都知道。往这些地址的主网或测试网账户里转钱，会被机器人立刻转走。部署脚本只在 chain id 31337 上使用默认私钥；在别的链上没有 <code>PRIVATE_KEY</code> 环境变量时，会以 <code>PRIVATE_KEY is required outside anvil</code> 失败。</p>')}
-${code('SOLIDITY', `
-        uint256 pk = vm.envOr("PRIVATE_KEY", uint256(0));
-        if (pk == 0) {
-            require(block.chainid == 31337, "PRIVATE_KEY is required outside anvil");
-            pk = ANVIL_KEY_0;
-        }
-        address deployer = vm.addr(pk); // 演示里同一个地址兼任管理员和签发方
-        address recipient = vm.envOr("RECIPIENT", ANVIL_ACCOUNT_1);
-`)}
+<p>这段私钥选择逻辑在 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m14-credential-badge/script/Deploy.s.sol" target="_blank" rel="noopener">script/Deploy.s.sol</a> 开头（<code>vm.envOr("PRIVATE_KEY", …)</code> 加 <code>block.chainid == 31337</code> 检查）。</p>
 <p>测试网（可选）：新建一个只装测试币的钱包，<code>cp .env.example .env</code> 填入 <code>PRIVATE_KEY</code> 和 <code>RPC_URL</code>，执行 <code>source .env</code> 后把 <code>--rpc-url</code> 换成 <code>$RPC_URL</code>。<code>.env</code> 已被仓库忽略，不要提交。</p>
 
 <h2>6. 关键代码导读</h2>
 <h3>6.1 签发：四道检查，然后写入</h3>
 ${code('SOLIDITY', `
     function _attest(address issuer, address recipient, bytes32 schemaId, bytes calldata data, uint64 expiry)
-        internal
-        returns (bytes32 uid)
-    {
+    // …省略 3 行
         if (_schemas[schemaId].owner == address(0)) revert UnknownSchema();
         if (!isIssuer[schemaId][issuer]) revert NotIssuer(); // 核心规则：只有被授权的签发方能签
         if (recipient == address(0)) revert ZeroRecipient();
         if (expiry != 0 && expiry <= block.timestamp) revert BadExpiry(); // 不能签一条已经过期的凭证
-
-        // uid 不含 block.timestamp：forge script 先模拟、后上链，两次时间不同，含时间会让脚本里算出的 uid 对不上
+    // …省略 2 行
         uid = keccak256(abi.encode(schemaId, issuer, recipient, expiry, data, ++_count));
-        _attestations[uid] = Attestation(schemaId, issuer, recipient, uint64(block.timestamp), expiry, 0, data);
-        emit Attested(uid, schemaId, recipient, issuer, expiry);
-    }
+    // …省略 3 行：写入存储、emit Attested
 `)}
 <p>读这段代码时注意三点：</p>
 ${steps([
@@ -223,19 +185,12 @@ ${steps([
 <h3>6.2 撤销和有效性</h3>
 ${code('SOLIDITY', `
     function revoke(bytes32 uid) external {
-        Attestation storage a = _attestations[uid];
-        if (a.issuer == address(0)) revert UnknownAttestation();
-        if (a.issuer != msg.sender) revert NotOriginalIssuer();
-        Schema storage sc = _schemas[a.schemaId];
-        if (!sc.revocable) revert Irrevocable();
-        if (a.revokedAt != 0) revert AlreadyRevoked();
-
+        // …省略 7 行：存在、原签发方、可撤销、未撤销（AlreadyRevoked）四项检查
         a.revokedAt = uint64(block.timestamp); // 先改状态，再调用外部合约
-        emit Revoked(uid, a.schemaId, a.recipient, msg.sender);
+        // …省略 1 行：emit Revoked
         if (sc.resolver != address(0)) IRevocationHook(sc.resolver).onRevoke(uid);
     }
-
-    /// @notice 有效 = 存在 + 未撤销 + 未过期
+    // …省略 4 行
     function isValid(bytes32 uid) public view returns (bool) {
         Attestation storage a = _attestations[uid];
         return a.issuer != address(0) && a.revokedAt == 0 && (a.expiry == 0 || a.expiry > block.timestamp);
@@ -253,34 +208,18 @@ ${code('SOLIDITY', `
         if (!registry.isValid(uid)) revert InvalidAttestation(); // 已撤销或已过期
         if (tokenOfAttestation[uid] != 0) revert AlreadyClaimed(); // 一条凭证只换一枚徽章
         if (hasBadgeOfSchema[a.recipient][a.schemaId]) revert DuplicateBadge(); // 防止刷分
-
-        tokenId = _nextId++;
-        _owners[tokenId] = a.recipient;
-        _balances[a.recipient]++;
-        attestationOf[tokenId] = uid;
-        tokenOfAttestation[uid] = tokenId;
-        weightOf[tokenId] = weight;
-        hasBadgeOfSchema[a.recipient][a.schemaId] = true;
-        _indexInOwner[tokenId] = _tokensOf[a.recipient].length;
-        _tokensOf[a.recipient].push(tokenId);
-
-        // 直接写存储、不回调接收方（不用 _safeMint），避免铸造过程被重入
-        emit Transfer(address(0), a.recipient, tokenId);
-        emit Locked(tokenId);
-    }
+        // …省略 15 行：铸造给 a.recipient（直接写存储、不回调），emit 事件
 `)}
 <p>第一道检查 <code>weight == 0</code> 很关键。任何人都能在注册表登记一个“看起来一样”的 schema 并自己当签发方。徽章合约只对管理员通过 <code>setSchemaWeight</code> 接受的 schemaId 发徽章，而 <code>setSchemaWeight</code> 又要求这个 schema 由管理员本人登记、撤销回调指向本合约。所以“谁能签出有效徽章”最终由管理员的签发方名单决定。徽章永远铸给 <code>a.recipient</code>，不是 <code>msg.sender</code>。</p>
 
 <h3>6.4 撤销级联与过期清理</h3>
 ${code('SOLIDITY', `
-    /// @notice 注册表在凭证被撤销时回调这里（撤销级联）
     function onRevoke(bytes32 uid) external {
         if (msg.sender != address(registry)) revert NotRegistry();
         uint256 tokenId = tokenOfAttestation[uid];
         if (tokenId != 0) _burn(tokenId);
     }
-
-    /// @notice 凭证过期不会触发回调；任何人都可以清理已失效凭证对应的徽章
+    // …省略 2 行
     function burnInvalid(uint256 tokenId) external {
         if (_owners[tokenId] == address(0)) revert NonexistentToken();
         if (registry.isValid(attestationOf[tokenId])) revert StillValid();
@@ -297,29 +236,16 @@ ${code('SOLIDITY', `
             if (registry.isValid(attestationOf[list[i]])) score += weightOf[list[i]];
         }
     }
-
-    function transferFrom(address, address, uint256) external pure {
-        revert Soulbound();
-    }
-
-    function supportsInterface(bytes4 interfaceId) external pure returns (bool) {
-        return interfaceId == 0x01ffc9a7 // ERC-165
-            || interfaceId == 0x80ac58cd // ERC-721
-            || interfaceId == 0xb45a3c0e; // ERC-5192
-    }
+    // …（转让 / 授权函数只有一行 revert Soulbound()，见 SoulboundBadge.sol 第 210–228 行）
 `)}
-<p><code>approve</code>、<code>setApprovalForAll</code>、两个 <code>safeTransferFrom</code> 也都直接 <code>revert Soulbound()</code>；<code>getApproved</code> 永远返回零地址，<code>isApprovedForAll</code> 永远返回 false。合约声明支持 ERC-721，就必须实现 ERC-721 的全部 9 个函数，所以这些函数不能省略，只能“实现成回滚”。合约没有 <code>tokenURI</code>，所以不声明 ERC721Metadata（<code>0x5b5e139f</code>）。</p>
+<p><code>transferFrom</code>、<code>approve</code>、<code>setApprovalForAll</code>、两个 <code>safeTransferFrom</code> 都直接 <code>revert Soulbound()</code>；<code>getApproved</code> 永远返回零地址，<code>isApprovedForAll</code> 永远返回 false。合约声明支持 ERC-721，就必须实现 ERC-721 的全部 9 个函数，所以这些函数不能省略，只能“实现成回滚”。合约没有 <code>tokenURI</code>，所以不声明 ERC721Metadata（<code>0x5b5e139f</code>）。</p>
 
 <h3>6.6 EIP-712：签发方链下签名，持有人自己上链</h3>
 ${code('SOLIDITY', `
     function attestBySig(AttestRequest calldata req, address issuer, uint8 v, bytes32 r, bytes32 s)
-        external
-        returns (bytes32 uid)
-    {
-        if (block.timestamp > req.deadline) revert SignatureExpired();
+    // …省略 4 行（含 deadline 检查）
         bytes32 digest = hashAttestRequest(req, nonces[issuer]);
-        // 只接受低位 s，拒绝可延展签名；ecrecover 失败返回 0 地址
-        if (uint256(s) > 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0) revert BadSignature();
+    // …省略 2 行：低位 s 检查
         address signer = ecrecover(digest, v, r, s);
         if (signer == address(0) || signer != issuer) revert BadSignature();
         nonces[issuer]++; // 用过即作废：同一个签名不能提交第二次
@@ -336,22 +262,7 @@ ${steps([
   '签发方撤销课程凭证：注册表写入 revokedAt，再回调 <code>onRevoke</code>，徽章 1 被销毁。声誉分 = 0（徽章 1 已不在列表里）+ 0（徽章 2 已过期）= <strong>0</strong>。',
   '此时 <code>tokensOf(alice)</code> 只剩 1 个元素（过期的徽章 2）。任何人调用 <code>burnInvalid(2)</code> 后，余额变为 0。'
 ])}
-${code('SOLIDITY', `
-    function test_ReputationAfterExpiryAndRevoke() public {
-        // 算一算：课程 10 分（永不过期）+ 贡献 5 分（30 天后过期）
-        bytes32 c = _attest(alice, course, 0);
-        bytes32 k = _attest(alice, contrib, uint64(block.timestamp + 30 days));
-        badge.claim(c);
-        badge.claim(k);
-        assertEq(badge.reputationOf(alice), 15);
-        vm.warp(block.timestamp + 31 days);
-        assertEq(badge.reputationOf(alice), 10); // 贡献凭证过期
-        vm.prank(issuer);
-        reg.revoke(c);
-        assertEq(badge.reputationOf(alice), 0); // 课程凭证被撤销，徽章已销毁
-        assertEq(badge.tokensOf(alice).length, 1); // 只剩那枚过期但未清理的贡献徽章
-    }
-`)}
+<p>对应测试见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m14-credential-badge/test/CredentialBadge.t.sol" target="_blank" rel="noopener">test/CredentialBadge.t.sol</a> 里的 <code>test_ReputationAfterExpiryAndRevoke</code>：断言依次是 15、10、0，最后 <code>tokensOf(alice).length</code> 为 1。</p>
 ${call('deep', '<p><code>reputationOf</code> 是循环，成本随徽章数线性增长。示例：每次循环约有一次跨合约 <code>isValid</code> 调用和几次存储读取，徽章到几百枚时，一次链上调用的 Gas 可能达到数十万到上百万。view 函数被链下调用时不花钱，但如果别的合约要在交易里读它，就要设上限。生产方案（M14.7 第 12 节）是链下计算分数，定期把 Merkle 根上链。</p>')}
 
 <h2>8. 测试：25 个用例各自证明什么</h2>
@@ -365,22 +276,7 @@ ${tbl(['分组', '测试名（节选）', '证明了什么'], [
   ['EIP-712', '<code>test_ClaimWithIssuerSignature</code>、<code>test_SignatureTamperExpiryAndNonIssuer</code>', '<code>vm.sign</code> 签名后领取成功；重放、改接收人、过期、非签发方签名都被拒'],
   ['模糊测试', '<code>testFuzz_ExpiryBoundary</code>、<code>testFuzz_NonIssuerAlwaysRejected</code>、<code>testFuzz_NeverTransferable</code>', '各 512 组随机输入：有效 ⇔ 经过时间 < 有效期；任意地址都签不了；转给任意地址都失败']
 ])}
-${code('SOLIDITY', `
-    function test_ClaimWithIssuerSignature() public {
-        AttestationRegistry.AttestRequest memory r = _req(alice, 0, block.timestamp + 1 hours);
-        (uint8 v, bytes32 rr, bytes32 s) = _sign(issuerKey, r, reg.nonces(issuer));
-
-        vm.prank(alice); // 学员自己提交、自己付 Gas
-        uint256 id = badge.claimWithSig(r, issuer, v, rr, s);
-        assertEq(badge.ownerOf(id), alice);
-        assertEq(reg.getAttestation(badge.attestationOf(id)).issuer, issuer); // 链上记录的签发方是 issuer
-        assertEq(reg.nonces(issuer), 1);
-
-        // 同一个签名再交一次：nonce 已变，恢复出的地址对不上
-        vm.expectRevert(AttestationRegistry.BadSignature.selector);
-        badge.claimWithSig(r, issuer, v, rr, s);
-    }
-`)}
+<p>完整测试见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m14-credential-badge/test/CredentialBadge.t.sol" target="_blank" rel="noopener">test/CredentialBadge.t.sol</a> 里的 <code>test_ClaimWithIssuerSignature</code>：alice 用签发方签名调用 <code>claimWithSig</code> 领到徽章，<code>reg.nonces(issuer)</code> 变为 1；同一个签名再提交一次，<code>vm.expectRevert</code> 断言它以 <code>BadSignature</code> 回滚。</p>
 <p>测试里的签发方由 <code>makeAddrAndKey("issuer")</code> 生成，同时拿到地址和私钥；<code>_sign</code> 先调用注册表的 <code>hashAttestRequest</code> 得到 EIP-712 摘要，再用 <code>vm.sign(私钥, 摘要)</code> 得到 v、r、s。重放失败的原因是 nonce 已经从 0 变成 1：合约按新 nonce 算出另一个摘要，<code>ecrecover</code> 恢复出的地址就不再是签发方。</p>
 
 ${tryit(`<p>按顺序完成下面四个练习，每个都写了预期结果。</p>

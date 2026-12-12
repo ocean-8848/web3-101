@@ -73,17 +73,16 @@ ${art('代码结构图：只有 engine 认识所有规则，其他包互不依�
 ], '左列是入口：可选的 ethlogs、命令行 cmd/compliance、HTTP 的 api。中间上方是 fixtures 数据文件，下方是核心 engine.Screen。右列是 kyt 评分、policy 旅行规则与地域、audit 审计日志，都由 engine 调用。', 'm11-70')}
 ${code('TEXT', `
 m12-compliance-engine/
-├── go.mod                      # go 1.22，无第三方依赖
-├── cmd/compliance/main.go      # 命令行：screen / serve / ingest / verify
+├── cmd/compliance/main.go   # screen / serve / ingest / verify
 ├── internal/
-│   ├── kyt/                    # 转账图 + 污点追溯评分（graph.go、score.go）
-│   ├── policy/                 # 旅行规则 + 地域限制
-│   ├── engine/                 # 合成决定，最严格者胜，写审计
-│   ├── audit/                  # 只追加 JSONL + 哈希链 + 校验
-│   ├── api/                    # HTTP：POST /screen、GET /healthz
-│   └── ethlogs/                # eth_getLogs 拉 ERC-20 Transfer（net/http）
-├── fixtures/                   # 虚构标签、转账、策略、示例请求
-└── scripts/anvil-demo.sh       # 在本地 anvil 上制造 Transfer 事件
+│   ├── kyt/      # 转账图 + 污点评分
+│   ├── policy/   # 旅行规则 + 地域
+│   ├── engine/   # 最严格者胜，写审计
+│   ├── audit/    # JSONL 哈希链
+│   ├── api/      # POST /screen
+│   └── ethlogs/  # eth_getLogs
+├── fixtures/     # 虚构数据与策略
+└── scripts/anvil-demo.sh
 `)}
 ${mm('一次 POST /screen 的调用链', `
 sequenceDiagram
@@ -117,22 +116,12 @@ ${code('JSON', `
   "kyt": {
     "max_hops": 4,
     "hop_decay": 0.7,
-    "severity": {
-      "sanctioned": 100,
-      "scam": 90,
-      "mixer": 80,
-      "gambling": 30,
-      "exchange": 0
-    }
+    "severity": { "sanctioned": 100, "scam": 90, "mixer": 80, "gambling": 30, "exchange": 0 }
   },
   "review_score": 25,
   "block_score": 60,
   "travel_rule_threshold_usd": 1000,
-  "blocked_countries": [
-    "KP",
-    "IR",
-    "CU"
-  ]
+  "blocked_countries": ["KP", "IR", "CU"]
 }
 `)}
 
@@ -149,69 +138,34 @@ ${code('BASH', `
 go vet ./...
 go test ./...
 # ok  .../internal/api      0.111s
-# ok  .../internal/audit    0.110s
-# ok  .../internal/engine   0.044s
-# ok  .../internal/ethlogs  0.060s
-# ok  .../internal/kyt      0.080s
-# ok  .../internal/policy   0.072s
+…（另外 5 个包同样是 ok）
 
 go build -o compliance ./cmd/compliance
 ./compliance screen -direction withdrawal \\
   -address 0x00000000000000000000000000000000b0b00001 -amount 500 -country SG
 `)}
-<p>下面是这条命令的真实输出（完整 JSON）。注意 <code>evidence</code> 里的路径：钱从混币器出发，经过 <code>11110001</code>，到达目标地址。</p>
+<p>下面是这条命令真实输出的节选。注意 <code>evidence</code> 里的路径：钱从混币器出发，经过 <code>11110001</code>，到达目标地址。</p>
 ${code('JSON', `
 {
-  "request": {
-    "direction": "withdrawal",
-    "address": "0x00000000000000000000000000000000b0b00001",
-    "amount_usd": 500,
-    "country": "SG"
-  },
   "action": "REVIEW",
   "reasons": [
-    {
-      "code": "KYT_SCORE_REVIEW",
-      "action": "REVIEW",
-      "detail": "风险分 27 >= 审核线 25"
-    }
+    { "code": "KYT_SCORE_REVIEW", "action": "REVIEW", "detail": "风险分 27 >= 审核线 25" }
   ],
   "kyt": {
-    "address": "0x00000000000000000000000000000000b0b00001",
     "score": 27,
-    "direct_hit": false,
-    "exposure": {
-      "mixer": 0.48
-    },
     "evidence": [
       {
-        "category": "mixer",
-        "source": "DemoMixer（虚构混币器）",
         "path": [
           "0x00000000000000000000000000000000f00d0001",
           "0x0000000000000000000000000000000011110001",
           "0x00000000000000000000000000000000b0b00001"
         ],
-        "hops": 2,
-        "exposure": 0.48,
-        "points": 26.88
+        "hops": 2, "exposure": 0.48, "points": 26.88
       }
     ],
-    "cutoff": false,
-    "cycles_skipped": 0
+    …
   },
-  "travel_rule": {
-    "required": false,
-    "missing": []
-  },
-  "geo": {
-    "blocked": [],
-    "unknown": false
-  },
-  "policy_version": "demo-2026-12",
-  "decided_at": "2026-12-12T13:55:05.817109Z",
-  "audit_seq": 1,
-  "audit_hash": "65396bfb7742d8c99be9a7c6ea7e65194e3c8352b790f37b261a155194dc86a1"
+  …
 }
 `)}
 <p>fixtures 里准备了 6 个场景。下表是逐个运行 <code>screen</code> 的真实结果：</p>
@@ -229,7 +183,7 @@ ${tbl(['目标地址后缀', '请求', '场景', '决定 · 分数 · 命中规�
 <p>启动 HTTP 服务，在另一个终端用 curl 调用。这个请求故意只带发起人信息：</p>
 ${code('BASH', `
 ./compliance serve -listen 127.0.0.1:8080
-# 合规引擎已启动：http://127.0.0.1:8080 （POST /screen，GET /healthz），审计日志：audit.jsonl
+# 合规引擎已启动：http://127.0.0.1:8080 …
 
 curl -s localhost:8080/healthz
 # { "status": "ok" }
@@ -248,9 +202,7 @@ ${code('JSON', `
     { "code": "TRAVEL_RULE_MISSING", "action": "BLOCK",
       "detail": "金额 2500.00 >= 门槛 1000.00，缺少：beneficiary.name, beneficiary.account" }
   ],
-  "kyt": { "score": 25, "exposure": { "scam": 0.4 }, "cycles_skipped": 1, ... },
-  "audit_seq": 1,
-  "audit_hash": "4c01c6b2357addde5578904b50be8767eba5a2f1f9a75e1d5488f5dfa5e5cde2"
+  "kyt": { "score": 25, …
 `)}
 <p>这是节选。两条规则命中：KYT 建议 REVIEW，旅行规则建议 BLOCK；最终取 BLOCK。错误请求的返回：</p>
 ${code('BASH', `
@@ -265,22 +217,18 @@ curl -s -o /dev/null -w '%{http_code}\\n' localhost:8080/screen   # 用 GET 调�
 <h2>5. KYT 评分：沿转账图往回追</h2>
 <p>先看数据长什么样。标签和转账是两种结构体；Go 结构体标签（反引号里的 <code>json:"…"</code>）决定 JSON 字段名：</p>
 ${code('GO', `
-// Label 是一条地址标签：这个地址属于谁、属于哪一类。
-// 本仓库 fixtures 里的标签全部是虚构的，不对应任何真实地址或实体。
+// …（internal/kyt/graph.go，省略 2 行注释）
 type Label struct {
 	Address  string \`json:"address"\`
 	Category string \`json:"category"\` // sanctioned / mixer / scam / gambling / exchange ……
 	Name     string \`json:"name"\`
 }
-
-// Transfer 是一笔转账（一条边）：From 把 Amount 转给 To。
-// Amount 只用来算比例，所以单位不重要；fixtures 里用“美元（示例）”。
+// …省略 3 行注释
 type Transfer struct {
 	From   string  \`json:"from"\`
 	To     string  \`json:"to"\`
 	Amount float64 \`json:"amount"\`
-	TxHash string  \`json:"tx_hash,omitempty"\`
-	Block  uint64  \`json:"block,omitempty"\`
+	// …省略 2 行：可选的 TxHash、Block
 }
 `)}
 <p>建图时，<code>NewGraph</code> 按<strong>收款地址</strong>建索引：<code>in[X]</code> 是所有转给 X 的转账，<code>inTotal[X]</code> 是它们的金额之和。这样从目标地址出发，可以直接找到“谁给它转过钱”。地址统一转成小写，避免 EIP-55 大小写校验和造成漏匹配。</p>
@@ -295,46 +243,27 @@ flowchart LR
   ['key', '交易所带标签，是终点，严重度 0，不加分；混币器带标签，是终点，按比例加分。'],
   ['limit', '图里没有时间：如果 11110001 是在转给 b0b00001 之后才收到混币器的钱，haircut 口径仍然会算上，这是 Demo 的简化。']
 ])}
-<p>核心是一个深度优先的递归函数 <code>walk</code>。下面是原样摘录：</p>
+<p>核心是一个深度优先的递归函数 <code>walk</code>。下面是节选，省略的部分用注释标出：</p>
 ${code('GO', `
-	// 情况 2：深度优先往回追。onPath 记录当前路径上的地址，用来识别环。
-	onPath := map[string]bool{target: true}
-	visits := 0
-	var total float64
-	var walk func(node string, path []string, share float64, hop int)
+	// …（internal/kyt/score.go）省略 5 行：声明 onPath、visits、total、walk
 	walk = func(node string, path []string, share float64, hop int) {
 		inTotal := g.inTotal[node]
 		for _, t := range g.in[node] {
-			if visits++; visits > maxVisits {
-				res.Cutoff = true
-				return
-			}
+			// …省略 4 行：超过 maxVisits 就标记 Cutoff 并返回
 			s := share * t.Amount / inTotal // haircut：按金额比例继承
 			src := t.From
 			p := append([]string{src}, path...) // 新切片：路径从来源指向目标
-
 			if l, ok := g.labels[src]; ok { // 来源有标签：记证据，停止追溯
-				sev := cfg.Severity[l.Category]
-				if sev <= 0 {
-					continue // 干净的已知实体（如交易所），不加分
-				}
+				// …省略 4 行：sev 取类别严重度，sev <= 0（如交易所）直接 continue
 				pts := sev * s * math.Pow(cfg.HopDecay, float64(hop-1))
-				total += pts
-				res.Exposure[l.Category] += s
-				res.Evidence = append(res.Evidence, Evidence{Category: l.Category, Source: l.Name,
-					Path: p, Hops: hop, Exposure: round(s, 4), Points: round(pts, 2)})
+				// …省略 4 行：累加 total、Exposure，追加 Evidence
 				continue
 			}
 			if onPath[src] { // 环：这条钱已经在当前路径上算过，跳过
 				res.CyclesSkipped++
 				continue
 			}
-			if hop >= cfg.MaxHops { // 到达跳数上限：记下“还有没追完的钱”
-				if g.inTotal[src] > 0 {
-					res.Cutoff = true
-				}
-				continue
-			}
+			// …省略 6 行：hop >= cfg.MaxHops 时不展开，来源还有流入就标记 Cutoff
 			onPath[src] = true
 			walk(src, p, s, hop+1)
 			delete(onPath, src)
@@ -386,16 +315,7 @@ func (tr TravelRule) Check(amountUSD float64, orig, benef *Party) TravelResult {
 		return res
 	}
 	res.Required = true
-	need := func(prefix string, p *Party) {
-		if p == nil || strings.TrimSpace(p.Name) == "" {
-			res.Missing = append(res.Missing, prefix+".name")
-		}
-		if p == nil || strings.TrimSpace(p.Account) == "" {
-			res.Missing = append(res.Missing, prefix+".account")
-		}
-	}
-	need("originator", orig)
-	need("beneficiary", benef)
+	// …省略 10 行：检查双方的 name、account，为空（含只有空格）就记入 Missing
 	return res
 }
 `)}
@@ -403,11 +323,7 @@ func (tr TravelRule) Check(amountUSD float64, orig, benef *Party) TravelResult {
 ${code('GO', `
 // Screen 评估一次请求：所有规则都跑一遍，最严格者胜；写审计日志成功后才返回决定。
 func (e *Engine) Screen(req Request) (Decision, audit.Record, error) {
-	if err := req.Validate(); err != nil {
-		return Decision{}, audit.Record{}, err
-	}
-	req.Address = kyt.Normalize(req.Address)
-	d := Decision{Request: req, Reasons: []Reason{}, PolicyVersion: e.cfg.Version, DecidedAt: e.Now().UTC()}
+	// …省略 5 行：Validate 校验请求、地址转小写、初始化 Decision
 	hit := func(code string, a Action, detail string) {
 		d.Reasons = append(d.Reasons, Reason{Code: code, Action: a, Detail: detail})
 		if a > d.Action {
@@ -415,39 +331,7 @@ func (e *Engine) Screen(req Request) (Decision, audit.Record, error) {
 		}
 	}
 
-	// 1) 地域限制
-	d.Geo = e.geo.Check(req.Country, req.IPCountry)
-	if len(d.Geo.Blocked) > 0 {
-		hit("GEO_BLOCKED", Block, "命中受限地区："+strings.Join(d.Geo.Blocked, ", "))
-	}
-	if d.Geo.Unknown {
-		hit("GEO_UNKNOWN", Review, "缺少客户居住国，无法判断地域限制")
-	}
-
-	// 2) KYT 评分
-	d.KYT = e.graph.Score(req.Address, e.cfg.KYT)
-	switch {
-	case d.KYT.DirectHit:
-		hit("KYT_DIRECT_HIT", Block, "地址本身带风险标签："+d.KYT.Evidence[0].Source)
-	case d.KYT.Score >= e.cfg.BlockScore:
-		hit("KYT_SCORE_BLOCK", Block, fmt.Sprintf("风险分 %d >= 拦截线 %d", d.KYT.Score, e.cfg.BlockScore))
-	case d.KYT.Score >= e.cfg.ReviewScore:
-		hit("KYT_SCORE_REVIEW", Review, fmt.Sprintf("风险分 %d >= 审核线 %d", d.KYT.Score, e.cfg.ReviewScore))
-	}
-	if x := d.KYT.Exposure["sanctioned"]; x > 0 && !d.KYT.DirectHit {
-		// 制裁暴露不论多小都要人看：分数会被稀释，但“和制裁对象有资金往来”本身就是事实
-		hit("KYT_SANCTIONED_EXPOSURE", Review, fmt.Sprintf("间接制裁暴露 %.2f%%", x*100))
-	}
-	if d.KYT.Cutoff {
-		hit("KYT_TRACE_CUTOFF", Allow, fmt.Sprintf("追到 %d 跳上限，上游还有资金未追溯（仅提示）", e.cfg.KYT.MaxHops))
-	}
-
-	// 3) 旅行规则
-	d.TravelRule = e.tr.Check(req.AmountUSD, req.Originator, req.Beneficiary)
-	if len(d.TravelRule.Missing) > 0 {
-		hit("TRAVEL_RULE_MISSING", Block, fmt.Sprintf("金额 %.2f >= 门槛 %.2f，缺少：%s",
-			req.AmountUSD, e.cfg.TravelRuleThresholdUSD, strings.Join(d.TravelRule.Missing, ", ")))
-	}
+	// …省略 34 行：1) 地域 2) KYT 3) 旅行规则，每条命中都调用 hit（规则见下表）
 
 	// 4) 先落审计日志，再返回。写不进去就报错：没有记录的决定不能生效。
 	rec, err := e.log.Append(d)
@@ -473,52 +357,16 @@ ${call('warn', '<p><strong>不要“短路返回”。</strong>如果代码写�
 ${code('GO', `
 // hashOf = sha256(prev_hash | seq | body)
 func hashOf(prev string, seq int64, body []byte) string {
-	h := sha256.New()
-	h.Write([]byte(prev))
-	h.Write([]byte("|" + strconv.FormatInt(seq, 10) + "|"))
-	h.Write(body)
-	return hex.EncodeToString(h.Sum(nil))
+	// …省略 5 行：依次写入 prev、"|seq|"、body，返回十六进制 sha256
 }
-
-// Log 是一个打开的审计日志文件。并发安全。
-type Log struct {
-	mu   sync.Mutex
-	f    *os.File
-	seq  int64
-	last string
-}
-
-// Open 打开（或创建）日志文件。已有内容会先完整校验一遍，再接着往后写。
-func Open(path string) (*Log, error) {
-	n, last, err := scan(path)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return nil, err
-	}
-	// O_APPEND：操作系统保证每次写都追加到文件末尾，程序没有“改中间某行”的路径
+// …省略 16 行：Log 结构体（含互斥锁 mu）；Open 先 scan 校验已有内容
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
-	if err != nil {
-		return nil, err
-	}
-	return &Log{f: f, seq: n, last: last}, nil
-}
-
-// Append 把 v 序列化后追加一行，并落盘（fsync）。返回写入的记录。
-func (l *Log) Append(v any) (Record, error) {
-	body, err := json.Marshal(v)
-	if err != nil {
-		return Record{}, err
-	}
+// …省略 12 行：Append 先把 v 序列化成 body
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	r := Record{Seq: l.seq + 1, PrevHash: l.last, Body: body}
 	r.Hash = hashOf(r.PrevHash, r.Seq, body)
-	line, err := json.Marshal(r)
-	if err != nil {
-		return Record{}, err
-	}
-	if _, err := l.f.Write(append(line, '\\n')); err != nil {
-		return Record{}, err
-	}
+	// …省略 7 行：r 序列化成一行，追加写入
 	if err := l.f.Sync(); err != nil {
 		return Record{}, err
 	}
@@ -545,60 +393,26 @@ ${code('BASH', `
 ${call('info', '<p>哈希链只能<strong>发现</strong>篡改，不能<strong>阻止</strong>篡改。能写文件的人可以把第 3 行之后的哈希全部重算一遍。所以 <a href="#m11-6">M12.8</a> 要求把最新哈希定期锚定到外部的 WORM（一次写入、多次读取）存储：只要锚点对不上，重算也会被发现。</p>')}
 
 <h2>8. 可选：从链上拉 Transfer 事件</h2>
-<p><code>ingest</code> 子命令读取环境变量 <code>RPC_URL</code>（默认 <code>http://127.0.0.1:8545</code>，即本地 anvil），用 <code>eth_getLogs</code> 按 <code>Transfer(address,address,uint256)</code> 的 topic 拉事件，每次最多查 2000 个区块。JSON-RPC 的基础见 <a href="#m01-5">M01.5 节点与 JSON-RPC</a>，ERC-20 事件见 <a href="#m02-5">M02.5</a>。解析一条日志的代码：</p>
-${code('GO', `
-// parse 把一条日志转成转账。ERC-721 的 Transfer 有 4 个 topic（tokenId 也被索引），这里跳过。
-func parse(l rpcLog, scale *big.Float) (kyt.Transfer, bool) {
-	if l.Removed || len(l.Topics) != 3 || !strings.EqualFold(l.Topics[0], TransferTopic) {
-		return kyt.Transfer{}, false
-	}
-	raw, ok := new(big.Int).SetString(strings.TrimPrefix(l.Data, "0x"), 16)
-	if !ok {
-		return kyt.Transfer{}, false
-	}
-	amt, _ := new(big.Float).Quo(new(big.Float).SetInt(raw), scale).Float64()
-	blk, _ := strconv.ParseUint(strings.TrimPrefix(l.BlockNumber, "0x"), 16, 64)
-	return kyt.Transfer{From: topicAddr(l.Topics[1]), To: topicAddr(l.Topics[2]), Amount: amt,
-		TxHash: l.TxHash, Block: blk}, true
-}
-
-// topicAddr：地址在 topic 里左侧补零到 32 字节，取最后 20 字节（40 个十六进制字符）。
-func topicAddr(t string) string {
-	t = strings.TrimPrefix(strings.ToLower(t), "0x")
-	if len(t) < 40 {
-		return "0x" + t
-	}
-	return "0x" + t[len(t)-40:]
-}
-`)}
+<p><code>ingest</code> 子命令读取环境变量 <code>RPC_URL</code>（默认 <code>http://127.0.0.1:8545</code>，即本地 anvil），用 <code>eth_getLogs</code> 按 <code>Transfer(address,address,uint256)</code> 的 topic 拉事件，每次最多查 2000 个区块。JSON-RPC 的基础见 <a href="#m01-5">M01.5 节点与 JSON-RPC</a>，ERC-20 事件见 <a href="#m02-5">M02.5</a>。解析一条日志的代码（取 topic 后 20 字节作地址、按精度换算金额、跳过 ERC-721）见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m12-compliance-engine/internal/ethlogs/ethlogs.go" target="_blank" rel="noopener">internal/ethlogs/ethlogs.go</a>。</p>
 <p><code>scripts/anvil-demo.sh</code> 在 anvil 上部署 4 段很短的字节码，每段只在构造函数里执行一次 <code>LOG3</code>，发出一条和 fixtures 相同的 Transfer 事件，不需要编译 Solidity。真实运行结果（这次 anvil 跑在 18545 端口）：</p>
 ${code('BASH', `
-anvil --port 18545                       # 终端 1
-export RPC_URL=http://127.0.0.1:18545    # 终端 2
+anvil --port 18545   # 终端 1
+export RPC_URL=http://127.0.0.1:18545
 sh scripts/anvil-demo.sh
 # Transfer f00d0001 -> 11110001 : 600
-# Transfer ec000001 -> 11110001 : 400
-# Transfer 11110001 -> b0b00001 : 800
-# Transfer ec000001 -> b0b00001 : 200
+…（共 4 笔，与 fixtures 相同）
 
 ./compliance ingest -from 0 -to latest -decimals 18 -out data/transfers.json
-# 从 http://127.0.0.1:18545 拉取区块 0–4：4 笔 Transfer，已写入 data/transfers.json
+# …4 笔 Transfer，已写入 data/transfers.json
 
 ./compliance screen -transfers data/transfers.json -audit data/audit-rpc.jsonl \\
   -address 0x00000000000000000000000000000000b0b00001 -amount 500 -country SG
-# 结果：REVIEW，27 分，证据路径分数 26.88（与 fixtures 相同）
+# REVIEW，27 分（与 fixtures 相同）
 `)}
 ${call('warn', '<p>连测试网时，把 <code>RPC_URL</code> 设成你自己的节点地址，用 <code>-token</code> 限定合约、用 <code>-from</code> 限定小范围区块。<strong>不要把带 API 密钥的 RPC 地址写进代码或提交到仓库。</strong>标签文件仍是虚构的，对真实链上数据打分没有意义，这一步只演示数据通路。</p>')}
 
 <h2>9. 测试证明了什么</h2>
-<p>所有测试离线运行，没有网络依赖（<code>ethlogs</code> 用 <code>httptest</code> 起一个假的 JSON-RPC 节点）。评分测试是表驱动的，每一行写清输入和期望，例如 2 跳衰减这一行：</p>
-${code('GO', `
-		{name: "2 跳衰减：80 × 0.6 × 0.8 × 0.7 = 26.88", target: "b0b00001", cfg: cfg,
-			transfers: []Transfer{
-				tr("f00d0001", "11110001", 600), tr("ec000001", "11110001", 400),
-				tr("11110001", "b0b00001", 800), tr("ec000001", "b0b00001", 200)},
-			score: 27, points: 26.88, hops: 2},
-`)}
+<p>所有测试离线运行，没有网络依赖（<code>ethlogs</code> 用 <code>httptest</code> 起一个假的 JSON-RPC 节点）。评分测试是表驱动的，每一行写清输入和期望（例如 2 跳衰减那一行就是上面“算一算”的 26.88），见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m12-compliance-engine/internal/kyt/score_test.go" target="_blank" rel="noopener">internal/kyt/score_test.go</a>。</p>
 ${tbl(['测试', '证明了什么'], [
   ['<code>TestScore</code>：直接命中', '目标自己带制裁标签时，不追溯，直接 100 分，<code>hops = 0</code>'],
   ['<code>TestScore</code>：1 跳比例', '一半来自诈骗、一半来自交易所 → 90 × 0.5 = 45 分；交易所不加分'],

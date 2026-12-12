@@ -114,34 +114,25 @@ git clone https://github.com/ocean-8848/web3-101.git
 cd web3-101/examples/m09-mini-cex
 go vet ./...
 go test ./...
-# ?   	github.com/ocean-8848/web3-101/examples/m09-mini-cex	[no test files]
-# ok  	github.com/ocean-8848/web3-101/examples/m09-mini-cex/internal/exchange	0.654s
-# ok  	github.com/ocean-8848/web3-101/examples/m09-mini-cex/internal/httpapi	0.022s
-# ok  	github.com/ocean-8848/web3-101/examples/m09-mini-cex/internal/ledger	0.337s
-# ok  	github.com/ocean-8848/web3-101/examples/m09-mini-cex/internal/matching	0.016s
-# ok  	github.com/ocean-8848/web3-101/examples/m09-mini-cex/internal/wallet	0.011s
+# …（5 个带测试的包全部 ok）
 
 go run .
 # 2026/12/12 17:55:39 mini-cex listening on http://127.0.0.1:8080 (BTC/USDT, deposits need 3 confirmations)
 `)}
 <p>服务默认监听 <code>127.0.0.1:8080</code>，充值需要 3 个确认。可以用环境变量改：<code>ADDR=127.0.0.1:9090 CONFIRMATIONS=12 go run .</code>。</p>
-<p>在另一个终端里按顺序执行下面的命令。注释里是真实输出。</p>
+<p>在另一个终端里按顺序执行下面的命令。<code>#</code> 开头的注释是真实输出（只保留了关键几行，其余用 … 表示）。</p>
 ${code('BASH', `
 B=http://127.0.0.1:8080
 
-# 1. 充值：1 个确认时只记录，不入账
+# 1. 充值：1 个确认时只记录（confirming）
 curl -s -X POST $B/deposits -d '{"txId":"0xa1:0","user":"alice","asset":"USDT","amount":10000000000,"confirmations":1}'
-# {"txId":"0xa1:0","user":"alice","asset":"USDT","amount":10000000000,"confirmations":1,"status":"confirming"}
 
-# 2. 同一笔充值确认数到 3：入账 10,000 USDT；再给 bob 充 1 BTC
+# 2. 确认数到 3 才入账（credited）；再给 bob 充 1 BTC
 curl -s -X POST $B/deposits -d '{"txId":"0xa1:0","user":"alice","asset":"USDT","amount":10000000000,"confirmations":3}'
-# {"txId":"0xa1:0","user":"alice","asset":"USDT","amount":10000000000,"confirmations":3,"status":"credited"}
 curl -s -X POST $B/deposits -d '{"txId":"0xb1:0","user":"bob","asset":"BTC","amount":100000000,"confirmations":3}'
-# {"txId":"0xb1:0","user":"bob","asset":"BTC","amount":100000000,"confirmations":3,"status":"credited"}
 
 # 3. bob 挂卖 0.05 BTC @ 60,000：冻结 5,000,000 聪
 curl -s -X POST $B/orders -d '{"user":"bob","side":"sell","type":"limit","price":6000000,"qty":500}'
-# {"id":1,"user":"bob","side":"sell","type":"limit","price":6000000,"qty":500,"filled":0,"frozenAsset":"BTC","frozen":5000000,"status":"new"}
 
 # 4. alice 限价 60,100 买 0.02 BTC：按 bob 的价格 60,000 成交
 curl -s -X POST $B/orders -d '{"user":"alice","side":"buy","type":"limit","price":6010000,"qty":200}'
@@ -149,31 +140,24 @@ curl -s -X POST $B/orders -d '{"user":"alice","side":"buy","type":"limit","price
 
 # 5. 看深度、成交和余额
 curl -s "$B/depth?levels=5"
-# {"asks":[{"price":6000000,"qty":300}],"bids":[]}
 curl -s $B/trades
-# [{"seq":1,"price":6000000,"qty":200,"takerSide":"buy","buyFee":2000,"sellFee":960000}]
 curl -s "$B/balances?user=alice"
-# {"balances":[{"asset":"BTC","available":1998000,"frozen":0},{"asset":"USDT","available":8800000000,"frozen":0}],"user":"alice"}
 curl -s "$B/balances?user=bob"
-# {"balances":[{"asset":"BTC","available":95000000,"frozen":3000000},{"asset":"USDT","available":1199040000,"frozen":0}],"user":"bob"}
 curl -s "$B/balances?user=fee"
-# {"balances":[{"asset":"BTC","available":2000,"frozen":0},{"asset":"USDT","available":960000,"frozen":0}],"user":"fee"}
+# …（余额与第 6 节手算一致）
 
 # 6. bob 撤掉剩余 0.03 BTC
 curl -s -X DELETE "$B/orders/1?user=bob"
-# {"id":1,"user":"bob","side":"sell","type":"limit","price":6000000,"qty":500,"filled":200,"frozenAsset":"BTC","frozen":0,"status":"canceled"}
 
 # 7. 提币：申请（冻结）→ 审批通过 → 重复审批被拒绝
 curl -s -X POST $B/withdrawals -d '{"user":"alice","asset":"BTC","amount":1000000,"address":"0x00000000000000000000000000000000000000aa"}'
-# {"id":1,"user":"alice","asset":"BTC","amount":1000000,"address":"0x00000000000000000000000000000000000000aa","status":"pending_review"}
 curl -s -X POST $B/withdrawals/1/approve
-# {"id":1,"user":"alice","asset":"BTC","amount":1000000,"address":"0x00000000000000000000000000000000000000aa","status":"done"}
 curl -s -X POST $B/withdrawals/1/approve
 # {"error":"withdrawal is not pending review"}
 
 # 8. 对账
 curl -s $B/reconcile
-# {"assets":[{"asset":"BTC","ledgerTotal":99000000,"deposited":100000000,"withdrawn":1000000,"diff":0,"ok":true},{"asset":"USDT","ledgerTotal":10000000000,"deposited":10000000000,"withdrawn":0,"diff":0,"ok":true}],"ledgerVerify":"ok"}
+# …（每种资产 "diff":0，"ledgerVerify":"ok"）
 `)}
 ${call('info', '<p>服务把数据放在内存里。停止进程后，全部余额和订单都会消失。重新启动后，从第 1 步重新执行即可得到同样的输出。</p>')}
 
@@ -183,11 +167,7 @@ ${call('info', '<p>服务把数据放在内存里。停止进程后，全部余�
 ${code('GO', `
 // Submit 撮合一张新订单（taker），剩余部分按规则挂单或取消。
 func (b *Book) Submit(o *Order) Result {
-	var res Result
-	opp := &b.asks // 买单去吃卖盘
-	if o.Side == Sell {
-		opp = &b.bids // 卖单去吃买盘
-	}
+	// …省略 5 行：声明 res，opp 指向对手盘（买单吃 asks，卖单吃 bids）
 	for o.Qty > 0 && len(*opp) > 0 {
 		best := (*opp)[0] // 价格优先：永远先看最优档
 		if !crosses(o, best.price) {
@@ -200,21 +180,7 @@ func (b *Book) Submit(o *Order) Result {
 			break
 		}
 		q := min(o.Qty, maker.Qty)
-		b.seq++
-		res.Trades = append(res.Trades, Trade{
-			Seq: b.seq, Price: best.price, Qty: q,
-			TakerID: o.ID, MakerID: maker.ID,
-			TakerUser: o.User, MakerUser: maker.User, TakerSide: o.Side,
-		})
-		o.Qty -= q
-		maker.Qty -= q
-		if maker.Qty == 0 { // maker 完全成交：出队；档位空了就删档
-			best.orders = best.orders[1:]
-			delete(b.index, maker.ID)
-			if len(best.orders) == 0 {
-				*opp = (*opp)[1:]
-			}
-		}
+		// …省略 15 行：按 best.price 记成交，双方减 q；maker 成交完出队，空档删除
 	}
 	res.Remaining = o.Qty
 	if o.Qty > 0 && !o.Market && !res.SelfTrade {
@@ -232,32 +198,19 @@ ${steps(['价格优先：循环每次都取 <code>(*opp)[0]</code>，也就是�
 ${code('GO', `
 // Post 原子地记一笔账：全部分录一起生效，或者一条都不生效。
 func (l *Ledger) Post(bizID string, lines ...Line) error {
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	// …省略 2 行：加锁
 	if l.seen[bizID] {
 		return fmt.Errorf("%w: %s", ErrDuplicate, bizID) // 幂等：重复请求不重复记账
 	}
-	kept := make([]Line, 0, len(lines))
-	for _, ln := range lines {
-		if ln.Amount != 0 { // 0 元分录（例如手续费舍入为 0）不记
-			kept = append(kept, ln)
-		}
-	}
+	// …省略 6 行：去掉 0 元分录（例如手续费舍入为 0），剩下的放进 kept
 	if err := checkBalanced(kept); err != nil {
 		return fmt.Errorf("%s: %w", bizID, err)
 	}
 	// 先在副本上算出新余额并检查，全部通过后才写回：不会只记一半
-	next := map[Account]int64{}
-	for _, ln := range kept {
-		cur, ok := next[ln.Account]
-		if !ok {
-			cur = l.bal[ln.Account]
-		}
-		next[ln.Account] = cur + ln.Amount
-	}
+	// …省略 8 行：把每条分录加到副本 next[账户] 上
 	for a, v := range next {
 		if v < 0 && a.Owner != External {
-			return fmt.Errorf("%w: %s %s %s needs %d more", ErrInsufficient, a.Owner, a.Asset, a.Bucket, -v)
+			// …省略 1 行：返回 ErrInsufficient
 		}
 	}
 	for a, v := range next {
@@ -267,26 +220,7 @@ func (l *Ledger) Post(bizID string, lines ...Line) error {
 	l.journal = append(l.journal, Txn{BizID: bizID, Lines: kept})
 	return nil
 }
-
-// checkBalanced 检查每种资产：借方合计 = 贷方合计。
-func checkBalanced(lines []Line) error {
-	debit, credit := map[string]int64{}, map[string]int64{}
-	for _, ln := range lines {
-		if ln.Amount > 0 {
-			credit[ln.Account.Asset] += ln.Amount
-		} else {
-			debit[ln.Account.Asset] += -ln.Amount
-		}
-	}
-	for _, m := range []map[string]int64{debit, credit} {
-		for asset := range m {
-			if debit[asset] != credit[asset] {
-				return fmt.Errorf("%w: %s debit %d != credit %d", ErrUnbalanced, asset, debit[asset], credit[asset])
-			}
-		}
-	}
-	return nil
-}
+// …checkBalanced（同文件，20 行）：按资产分别累加借方、贷方，任一资产不相等就返回 ErrUnbalanced
 `)}
 ${tbl(['检查', '代码位置', '防止什么'], [
   ['业务号去重', '<code>l.seen[bizID]</code>', '同一笔充值或成交被重复记账'],
@@ -300,53 +234,26 @@ ${call('info', '<p>充值和提币也走借贷平衡：钱的另一边记在特�
 ${code('GO', `
 // Place 下单。返回下单后的订单状态（可能已经部分或全部成交）。
 func (x *Exchange) Place(r PlaceRequest) (Order, error) {
-	side := map[string]matching.Side{"buy": matching.Buy, "sell": matching.Sell}[r.Side]
-	market := r.Type == "market"
-	if r.User == "" || side == 0 || (!market && r.Type != "limit") || r.Qty <= 0 || r.Qty > MaxQty || (!market && (r.Price <= 0 || r.Price > MaxPrice)) {
-		return Order{}, ErrBadRequest
-	}
-	if market {
-		r.Price = 0
-	}
-	x.mu.Lock()
-	defer x.mu.Unlock()
-	id := x.nextID + 1
-
+	// …省略 12 行：参数校验、加锁、分配订单号 id
 	// ① 计算并冻结：卖单冻结 BTC；限价买单按限价冻结 USDT；市价买单按当前卖盘算出精确成本冻结 USDT
 	asset, amt := Base, r.Qty*LotSize
 	if side == matching.Buy {
 		asset, amt = Quote, r.Price*r.Qty
-		if market {
-			amt, _ = x.book.MarketBuyCost(r.User, r.Qty)
-			if amt == 0 {
-				return Order{}, ErrNoLiquidity
-			}
-		}
+		// …省略 6 行：市价买单改用 x.book.MarketBuyCost 算成本，卖盘为空返回 ErrNoLiquidity
 	}
 	if err := x.led.Post(fmt.Sprintf("order-freeze:%d", id), ledger.Move(ledger.Avail(r.User, asset), ledger.Hold(r.User, asset), amt)...); err != nil {
 		return Order{}, err
 	}
-	x.nextID = id
-	o := &Order{ID: id, User: r.User, Side: r.Side, Type: r.Type, Price: r.Price, Qty: r.Qty,
-		FrozenAsset: asset, Frozen: amt, Status: StatusNew}
-	x.orders[id] = o
-
+	// …省略 5 行：保存订单 o，Frozen = amt，状态 new
 	// ② 撮合
-	res := x.book.Submit(&matching.Order{ID: id, User: r.User, Side: side, Price: r.Price, Qty: r.Qty, Market: market})
-
+	// …省略 1 行：res := x.book.Submit(...)，返回成交列表、剩余量、是否挂单
 	// ③ 逐笔结算。账本拒绝结算说明代码有 bug：宁可停，不可错
 	for _, t := range res.Trades {
 		if err := x.settle(t); err != nil {
 			panic(fmt.Sprintf("settle trade %d: %v", t.Seq, err))
 		}
 	}
-
-	// ④ 剩余部分没有挂单（市价单、自成交保护）：订单结束，解冻剩余
-	if !res.Rested && res.Remaining > 0 {
-		if err := x.release(o, fmt.Sprintf("order-release:%d", id)); err != nil {
-			panic(err)
-		}
-	}
+	// …省略 6 行：④ 剩余部分没挂单（市价单、自成交保护）时 x.release 解冻剩余
 	return *o, nil
 }
 `)}
@@ -361,19 +268,8 @@ ${tbl(['订单', '冻结资产', '冻结额'], [
 ${code('GO', `
 // settle 把一笔成交变成一笔记账：7 条分录，两种资产各自借贷平衡。
 func (x *Exchange) settle(t matching.Trade) error {
-	taker, maker := x.orders[t.TakerID], x.orders[t.MakerID]
-	buy, sell := taker, maker
-	if t.TakerSide == matching.Sell {
-		buy, sell = maker, taker
-	}
-	buyBps, sellBps := int64(TakerFeeBps), int64(MakerFeeBps)
-	if buy == maker {
-		buyBps, sellBps = MakerFeeBps, TakerFeeBps
-	}
-	base := t.Qty * LotSize        // 成交的 BTC（聪）
-	quote := t.Price * t.Qty       // 成交额 USDT（最小单位）
-	buyFee := fee(base, buyBps)    // 买方收到 BTC，手续费从 BTC 里扣
-	sellFee := fee(quote, sellBps) // 卖方收到 USDT，手续费从 USDT 里扣
+	// …省略 9 行：分出买卖双方订单 buy、sell 及各自费率
+	// …省略 4 行：算 base（BTC）、quote（USDT）、buyFee、sellFee
 	var refund int64               // 价格改善：限价买单按自己的限价冻结，成交价更低时差额退回
 	if buy.Type == "limit" {
 		refund = (buy.Price - t.Price) * t.Qty
@@ -390,17 +286,7 @@ func (x *Exchange) settle(t matching.Trade) error {
 	if err := x.led.Post(fmt.Sprintf("trade:%d", t.Seq), lines...); err != nil {
 		return err
 	}
-	buy.Frozen -= quote + refund
-	sell.Frozen -= base
-	for _, o := range []*Order{buy, sell} {
-		o.Filled += t.Qty
-		o.Status = StatusPartial
-		if o.Filled == o.Qty {
-			o.Status = StatusFilled
-		}
-	}
-	x.fills = append(x.fills, Fill{Seq: t.Seq, Price: t.Price, Qty: t.Qty, TakerSide: t.TakerSide.String(), BuyFee: buyFee, SellFee: sellFee})
-	return nil
+	// …省略 11 行：扣减双方订单 Frozen，更新 Filled 与状态，记录成交
 }
 `)}
 <p>对照 <a href="#m04-50">M09.12</a> 8.2 节的 <code>SettleLegs</code>：思路相同，这里多了一条“价格改善退回”分录。限价买单按自己的限价冻结，成交价更低时，差额在同一笔记账里退回可用。这样做之后，任何时刻订单的 <code>Frozen</code> 都等于“剩余数量 × 限价”，订单完全成交时冻结额正好归零。</p>
@@ -409,15 +295,10 @@ func (x *Exchange) settle(t matching.Trade) error {
 ${code('GO', `
 // ObserveDeposit 记录（或更新）一笔链上充值。可以对同一 txID 调用多次，确认数只增不减。
 func (w *Wallet) ObserveDeposit(txID, user, asset string, amount int64, confs int) (Deposit, error) {
-	if txID == "" || user == "" || asset == "" || amount <= 0 || confs < 0 {
-		return Deposit{}, ErrBadRequest
-	}
-	w.mu.Lock()
-	defer w.mu.Unlock()
+	// …省略 5 行：参数校验、加锁
 	d, ok := w.deposits[txID]
 	if !ok {
-		d = &Deposit{TxID: txID, User: user, Asset: asset, Amount: amount, Status: Confirming}
-		w.deposits[txID] = d
+		// …省略 2 行：新建记录，状态 Confirming
 	} else if d.User != user || d.Asset != asset || d.Amount != amount {
 		return *d, ErrMismatch // 同一笔链上交易，内容不能变
 	}
@@ -426,40 +307,9 @@ func (w *Wallet) ObserveDeposit(txID, user, asset string, amount int64, confs in
 	}
 	if d.Status == Confirming && d.Confirmations >= w.required {
 		// 入账：借 External（链上托管资产增加），贷用户可用余额。biz 用 txID 保证只入账一次
-		err := w.led.Post("deposit:"+txID, ledger.Move(ledger.Avail(ledger.External, asset), ledger.Avail(user, asset), amount)...)
-		if err != nil {
-			return *d, err
-		}
-		d.Status = Credited
-		w.deposited[asset] += amount
+		// …省略 6 行：Post 业务号 "deposit:"+txID，成功后状态改为 Credited
 	}
 	return *d, nil
-}
-
-func (w *Wallet) decide(id uint64, approve bool) (Withdrawal, error) {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	wd, ok := w.withdrawals[id]
-	if !ok {
-		return Withdrawal{}, ErrNotFound
-	}
-	if wd.Status != PendingReview {
-		return *wd, ErrNotPending // 状态机：只有待审批的单子能被决定一次
-	}
-	frozen := ledger.Hold(wd.User, wd.Asset)
-	if approve {
-		if err := w.led.Post(fmt.Sprintf("withdraw-done:%d", id), ledger.Move(frozen, ledger.Avail(ledger.External, wd.Asset), wd.Amount)...); err != nil {
-			return *wd, err
-		}
-		wd.Status = Done
-		w.withdrawn[wd.Asset] += wd.Amount
-	} else {
-		if err := w.led.Post(fmt.Sprintf("withdraw-refund:%d", id), ledger.Move(frozen, ledger.Avail(wd.User, wd.Asset), wd.Amount)...); err != nil {
-			return *wd, err
-		}
-		wd.Status = Rejected
-	}
-	return *wd, nil
 }
 `)}
 ${mm('提币状态机（Demo 版）', `
@@ -478,31 +328,21 @@ stateDiagram-v2
   ['limit', '生产系统在“通过”和“完成”之间还有风控、签名、广播、链上确认和失败退回，见 M09.11 的提币状态。'],
   ['risk', '审批接口在 Demo 里没有鉴权。生产环境必须只对管理员开放，并要求双人复核。']
 ])}
+<p>提币审批在同一文件的 <code>decide</code> 里：先检查 <code>wd.Status != PendingReview</code>，不是待审批就返回 <code>ErrNotPending</code>，见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m09-mini-cex/internal/wallet/wallet.go" target="_blank" rel="noopener noreferrer">internal/wallet/wallet.go</a>。</p>
 <p>充值的关键点有三个：确认数只增不减；同一个 <code>txId</code> 的用户、资产、金额不能变（防止伪造推送改金额）；入账用业务号 <code>deposit:txId</code>，即使确认数推送很多次，也只入账一次。</p>
 
 <h3>5.6 对账（Reconcile）</h3>
 ${code('GO', `
 // Reconcile 用两份独立的记录互相核对：账本余额 vs 钱包的充提累计。
 func (w *Wallet) Reconcile() []Report {
-	w.mu.Lock() // 持锁期间没有充提能改变合计；撮合只在账户之间移动，不改变合计
-	defer w.mu.Unlock()
-	total, _ := w.led.Totals()
-	assets := map[string]bool{}
-	for a := range total {
-		assets[a] = true
-	}
-	for a := range w.deposited {
-		assets[a] = true
-	}
-	out := []Report{}
+	// …省略 11 行：加锁，取账本各资产合计 total，收集出现过的全部资产
 	for a := range assets {
 		r := Report{Asset: a, LedgerTotal: total[a], Deposited: w.deposited[a], Withdrawn: w.withdrawn[a]}
 		r.Diff = r.LedgerTotal - (r.Deposited - r.Withdrawn)
 		r.OK = r.Diff == 0
 		out = append(out, r)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Asset < out[j].Asset })
-	return out
+	// …省略 2 行：按资产名排序后返回
 }
 `)}
 <p><code>GET /reconcile</code> 做两层检查：<code>ledger.Verify()</code> 从流水重算全部余额，检查每笔借贷平衡、每种资产全账本合计为 0；<code>Reconcile()</code> 用钱包自己记录的充提累计核对账本合计。两份记录由不同代码维护，任何一边出 bug，<code>diff</code> 都不为 0。</p>
@@ -519,20 +359,7 @@ ${steps([
   'bob BTC：可用 = 100,000,000 − 5,000,000 = 95,000,000；冻结 = 5,000,000 − 2,000,000 = 3,000,000（剩余 300 lot 的冻结）。',
   '检查借贷平衡。USDT：借 1,202,000,000 = 贷 2,000,000 + 1,199,040,000 + 960,000。BTC：借 2,000,000 = 贷 1,998,000 + 2,000。两边都相等。'
 ])}
-<p>测试 <code>TestPartialFillWithFees</code> 把上面每个账户的结果写成了断言：</p>
-${code('GO', `
-want := []struct {
-	owner, asset  string
-	avail, frozen int64
-}{
-	{"alice", Quote, 8_800_000_000, 0}, // 10,000 − 1,202 冻结 + 2 退回 = 8,800 USDT
-	{"alice", Base, 1_998_000, 0},      // 0.02 BTC − 0.00002 BTC 手续费
-	{"bob", Base, 95_000_000, 3_000_000},
-	{"bob", Quote, 1_199_040_000, 0}, // 1,200 USDT − 0.96 USDT 手续费
-	{ledger.Fee, Base, 2_000, 0},     // 2,000 聪
-	{ledger.Fee, Quote, 960_000, 0},  // 0.96 USDT
-}
-`)}
+<p>测试 <code>TestPartialFillWithFees</code> 把上面每个账户的结果写成了逐账户断言，见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m09-mini-cex/internal/exchange/exchange_test.go" target="_blank" rel="noopener noreferrer">internal/exchange/exchange_test.go</a>。</p>
 
 <h2>7. 测试：证明了什么</h2>
 ${tbl(['测试', '类型', '证明什么'], [
@@ -565,11 +392,8 @@ ${code('BASH', `
 # 看每个用例的名字和结果
 go test -v -run TestMatchingTable ./internal/matching
 # --- PASS: TestMatchingTable (0.00s)
-#     --- PASS: TestMatchingTable/部分成交：taker_吃掉_maker_的一部分，maker_剩余继续挂着 (0.00s)
-#     --- PASS: TestMatchingTable/价格优先：先吃更便宜的卖单，即使它后到 (0.00s)
-#     --- PASS: TestMatchingTable/时间优先：同价先到先成交 (0.00s)
 #     --- PASS: TestMatchingTable/自成交：撞到自己的挂单就停，taker_剩余取消，不挂单 (0.00s)
-#     ……
+# …
 
 # 让模糊测试持续生成输入 30 秒
 go test -fuzz=FuzzLedger -fuzztime=30s ./internal/ledger

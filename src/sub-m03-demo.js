@@ -145,34 +145,15 @@ RPC_URL=http://127.0.0.1:8555 npm run e2e
 <p>下面是一次真实运行的输出（新启动的 anvil；哈希每次不同）：</p>
 ${code('TEXT', `
 == 链 31337（本地 anvil）  RPC http://127.0.0.1:59450
-热钱包 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266  余额 10000 ETH
-冷钱包（白名单）0x70997970C51812dc3A010C7d01b50e0d17dc79C8
-
-== 1. 为用户派生充值地址
-用户 1  m/44'/60'/0'/0/11  0x71bE63f3384f5fb98995898A86B02Fb2426c5788
-用户 2  m/44'/60'/0'/0/12  0xFABB0ac9d68B0B445fB7357272Ff202C5651694a
-模拟充值 1 ETH → 用户 1，充值地址余额 1 ETH
-
+…
 == 2. 提币：正常、重复提交、超单笔限额、非白名单
 w-001 0.5 → 冷钱包：confirmed  nonce 0  maxFee 4 gwei  tip 2 gwei
    区块 2  baseFee 0.875175 gwei  成交单价 2.875175 gwei  gasUsed 21000  手续费 0.000060378675 ETH
-w-001 再次提交：同一条记录 true，链上交易数 1
-w-002 5 → 冷钱包：failed（超过单笔限额）
-w-003 0.1 → 陌生地址：failed（地址不在白名单: 0xFABB0ac9d68B0B445fB7357272Ff202C5651694a）
-
+…
 == 3. 卡单：关闭自动出块，交易停在交易池里
-w-004 0.8 已广播 nonce 1  0x98b37309d8c4a4baa82e65e575befc01ac792462202185fdf79d76ae60a5690d
-卡单检测：nonce 1 超时未上链 → 同 nonce 加速
-加速后 maxFee 4.50042 gwei  tip 2.4 gwei  新哈希 0x0bd2fa4c8524dc0029c94c4afe2e1ee3249c73812af7b069e9be8b4f7776882f
-w-004：confirmed，上链的是替换交易，原交易没有回执：true
-
-== 4. 每日限额：已用 1.3，再提 0.9 会超过 2
-w-005 0.9：failed（超过每日限额）
-
-== 5. 丢单：交易被节点从交易池删除（anvil_dropTransaction）
-w-006 0.7 nonce 2 已被丢弃；查回执：null
-w-006 重发后：confirmed  0x7a033716c5232c17331824a8e909b346af6e3676137db6e08ceeab64fb5998db
-
+…
+加速后 maxFee 4.50042 gwei  tip 2.4 gwei  新哈希 0x0bd2…
+…
 == 汇总
 w-001  confirmed nonce 0   尝试 1  requested → risk_checked → signed → broadcast → confirmed
 w-002  failed    nonce -   尝试 0  requested → failed
@@ -205,18 +186,13 @@ npm run e2e
 </ul>
 
 <h2>6. 逐个文件读代码</h2>
-<p>下面的代码片段直接复制自仓库文件，没有改写。建议在编辑器里打开同一个文件对照着读。</p>
+<p>下面的代码片段直接复制自仓库文件，没有改写；省略的部分用“…省略”注释标出。建议在编辑器里打开同一个文件对照着读。</p>
 
 <h3>6.1 hd.ts：一个助记词，无数个充值地址</h3>
 <p>派生路径的原理见 <a href="#m03-2">M08.2 助记词与 HD 钱包</a>。这里只需要知道：路径最后一段 <code>i</code> 不同，地址就不同；同样的助记词和同样的 <code>i</code>，永远得到同样的地址。</p>
 ${code('TYPESCRIPT', `
-// 派生 m/44'/60'/0'/0/{index} 的地址。生产系统里服务器只持有 xpub，这里为了演示直接用助记词。
-export function deriveAddress(mnemonic: string, index: number): Address {
-  pathOf(index); // 先校验 index
-  return mnemonicToAccount(mnemonic, { addressIndex: index }).address;
-}
-
-// 用户编号 → 充值地址。同一个用户永远得到同一个地址（幂等），不同用户地址不同。
+export const DEPOSIT_INDEX_BASE = 10;
+// …省略 13 行：pathOf、deriveAddress
 export function depositAddressOf(mnemonic: string, userNo: number): { index: number; path: string; address: Address } {
   const index = DEPOSIT_INDEX_BASE + userNo;
   return { index, path: pathOf(index), address: deriveAddress(mnemonic, index) };
@@ -227,7 +203,6 @@ export function depositAddressOf(mnemonic: string, userNo: number): { index: num
 <h3>6.2 policy.ts：三道风控检查</h3>
 <p>检查顺序是：金额 → 白名单 → 单笔限额 → 每日限额。前面三项只读不写；最后一项通过时才占用额度，所以被拒绝的提币不会白占额度。</p>
 ${code('TYPESCRIPT', `
-  // 检查顺序：金额合法 → 白名单 → 单笔限额 → 每日限额（最后一步才占用额度）
   check(id: string, to: Address, amount: bigint, now = new Date()): PolicyResult {
     if (amount <= 0n) return { ok: false, reason: '金额必须大于 0' };
     if (!this.allow.has(getAddress(to))) return { ok: false, reason: \`地址不在白名单: \${to}\` };
@@ -236,33 +211,11 @@ ${code('TYPESCRIPT', `
     return { ok: true };
   }
 `)}
-<p>每日额度按提币 id 记账。同一个 id 重复检查只扣一次；提币在广播前失败时，用 <code>release</code> 退回额度。这对应 M08.11 签名域里的 <code>ConsumeOnce</code>。</p>
-${code('TYPESCRIPT', `
-  // 额度够就占用并返回 true；同一 id 第二次调用直接返回 true
-  consume(id: string, amount: bigint, now: Date): boolean {
-    if (this.byId.has(id)) return true;
-    const day = DailyLimiter.dayOf(now);
-    const next = this.usedOn(day) + amount;
-    if (next > this.limit) return false;
-    this.used.set(day, next);
-    this.byId.set(id, { day, amount });
-    return true;
-  }
-
-  // 提币在广播前失败：退回额度。广播后失败不退（资金可能已经离开）。
-  release(id: string): void {
-    const r = this.byId.get(id);
-    if (!r) return;
-    this.used.set(r.day, this.usedOn(r.day) - r.amount);
-    this.byId.delete(id);
-  }
-`)}
+<p>每日额度按提币 id 记账。同一个 id 重复检查只扣一次；提币在广播前失败时，用 <code>release</code> 退回额度。这对应 M08.11 签名域里的 <code>ConsumeOnce</code>。计数器 <code>DailyLimiter</code> 的完整实现见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m08-custody-wallet/src/policy.ts">src/policy.ts</a>。</p>
 
 <h3>6.3 withdrawal.ts：状态机就是一张表</h3>
 <p>状态机的全部规则写在 <code>NEXT</code> 这张表里。<code>transition</code> 只做一件事：查表，不合法就抛错。这样任何代码路径都不能把提币推到错误的状态。</p>
 ${code('TYPESCRIPT', `
-export type Status = 'requested' | 'risk_checked' | 'signed' | 'broadcast' | 'confirmed' | 'failed';
-
 // 合法的状态转换。不在表里的转换一律抛错。broadcast → broadcast 表示“加速替换”。
 export const NEXT: Record<Status, Status[]> = {
   requested: ['risk_checked', 'failed'],
@@ -272,20 +225,7 @@ export const NEXT: Record<Status, Status[]> = {
   confirmed: [],
   failed: [],
 };
-
-export interface Withdrawal {
-  id: string;            // 业务方的 requestId，同时是幂等键
-  to: Address;
-  amount: bigint;        // wei
-  status: Status;
-  nonce?: number;
-  fees?: Fees;
-  raw?: Hex;             // 最近一次签好的交易（先保存，再广播）
-  hashes: Hash[];        // 同一 nonce 的所有尝试；任何一个上链都算这笔提币
-  reason?: string;
-  history: { from: Status | null; to: Status; note?: string }[];
-}
-
+// …省略 12 行：Withdrawal 记录的字段
 export function transition(w: Withdrawal, to: Status, note?: string): void {
   if (!NEXT[w.status].includes(to)) throw new Error(\`非法状态转换: \${w.status} → \${to}\`);
   w.history.push({ from: w.status, to, note });
@@ -296,32 +236,20 @@ export function transition(w: Withdrawal, to: Status, note?: string): void {
 
 <h3>6.4 签名与广播：先保存，再广播</h3>
 ${code('TYPESCRIPT', `
-  // 3. 分配 nonce、算费用、签名。签名失败就归还 nonce 和每日额度。
   async sign(w: Withdrawal): Promise<void> {
     const nonce = await this.nonces.allocate(this.chain.hotAddress);
     try {
-      const fees = suggestFees(await this.chain.baseFee(), this.tier);
-      const raw = await this.chain.sign({ to: w.to, value: w.amount, nonce, gas: ETH_TRANSFER_GAS, fees });
+      // …省略 2 行：算费用、签名得到 raw
       Object.assign(w, { nonce, fees, raw });
       w.hashes.push(keccak256(raw)); // 交易哈希 = keccak256(签好的交易字节)，广播前就能算出
       transition(w, 'signed', \`nonce \${nonce}\`);
     } catch (e) {
       if (!this.nonces.release(this.chain.hotAddress, nonce)) w.reason = \`nonce \${nonce} 留下空洞，需要填洞\`;
-      this.fail(w, \`签名失败: \${(e as Error).message}\`);
+      // …省略 1 行：进入 failed
     }
   }
 
-  // 4. 广播。失败时保持 signed，稍后用同一份 raw 重播（同一笔交易重复广播是安全的）
-  async broadcast(w: Withdrawal, now = Date.now()): Promise<void> {
-    try {
-      await this.chain.send(w.raw!);
-    } catch (e) {
-      w.reason = \`广播失败，稍后重播: \${(e as Error).message}\`;
-      return; // 保持 signed，下次用同一份 raw 再试
-    }
-    this.nonces.track({ address: this.chain.hotAddress, nonce: w.nonce!, hash: w.hashes.at(-1)!, fees: w.fees!, sentAt: now });
-    transition(w, 'broadcast', w.hashes.at(-1));
-  }
+  // …省略 11 行：broadcast。发送失败时保持 signed，下次用同一份 raw 重播
 `)}
 <p>读这段代码时注意三点：</p>
 ${steps([
@@ -333,7 +261,6 @@ ${steps([
 <h3>6.5 nonce.ts：本地分配，不每次问链</h3>
 <p>为什么不每次都用 <code>eth_getTransactionCount(pending)</code>？因为两个并发请求可能同时读到同一个值，签出两笔 nonce 相同的交易，其中一笔会被替换掉（详见 <a href="#m03-6">M08.6</a>）。Demo 只在第一次读链，之后在本地递增，并让同一地址的分配排队执行。</p>
 ${code('TYPESCRIPT', `
-  // 同一地址的分配串行执行：两个并发请求不会拿到同一个 nonce
   allocate(address: string): Promise<number> {
     const key = address.toLowerCase();
     const run = (this.queue.get(key) ?? Promise.resolve()).then(async () => {
@@ -345,53 +272,19 @@ ${code('TYPESCRIPT', `
     this.queue.set(key, run.catch(() => undefined));
     return run;
   }
-
-  // 签名或广播前失败，归还 nonce。只有最后一个能直接退回；中间的退回会留下空洞，返回 false，
-  // 调用方要用这个 nonce 发一笔“0 转账给自己”来填洞（见 M08.6）。
-  release(address: string, nonce: number): boolean {
-    const key = address.toLowerCase();
-    if (this.next.get(key) === nonce + 1) {
-      this.next.set(key, nonce);
-      return true;
-    }
-    return false;
-  }
 `)}
-<p>卡单检测只看两个条件：广播已经超过阈值时间；这个 nonce 还没被链上消耗（大于等于链上的 latest nonce）。被节点丢弃的交易和费用太低的交易，处理方法一样。</p>
-${code('TYPESCRIPT', `
-  // 卡单：广播超过 timeoutMs 仍未上链，且 nonce 还没被链上消耗（≥ 链上 latest nonce）。
-  // 交易被节点丢弃（dropped）和费用太低卡在池子里（stuck）处理方式相同：同 nonce、更高费用替换。
-  stuck(address: string, latestNonce: number, now: number, timeoutMs: number): InFlight[] {
-    return [...this.inflight.values()]
-      .filter((t) => t.address.toLowerCase() === address.toLowerCase())
-      .filter((t) => t.nonce >= latestNonce && now - t.sentAt >= timeoutMs)
-      .sort((a, b) => a.nonce - b.nonce); // 先处理最小的 nonce：它不上链，后面的都上不了
-  }
-`)}
+<p>卡单检测只看两个条件：广播已经超过阈值时间；这个 nonce 还没被链上消耗（大于等于链上的 latest nonce）。被节点丢弃的交易和费用太低的交易，处理方法一样。代码见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m08-custody-wallet/src/nonce.ts">src/nonce.ts</a> 的 <code>stuck</code>。</p>
 
 <h3>6.6 fees.ts：EIP-1559 的四个公式</h3>
 <p>EIP-1559 交易有两个费用字段：<code>maxFeePerGas</code>（每单位 gas 最多付多少）和 <code>maxPriorityFeePerGas</code>（给出块者的小费）。原理见 <a href="#m03-7">M08.7 Gas 策略</a> 和 <a href="#lab-eip1559">EIP-1559 实验</a>。</p>
 ${code('TYPESCRIPT', `
 // 经验公式：maxFee = 2 × baseFee + tip。
-// baseFee 每块最多涨 12.5%，2 倍大约能扛连续 6 个满块，交易不会因 baseFee 上涨而卡住。
+// …省略 1 行：2 倍约能扛连续 6 个满块
 export function suggestFees(baseFee: bigint, tier: Tier = 'standard'): Fees {
   const tip = TIP_BY_TIER[tier];
   return { maxFeePerGas: 2n * baseFee + tip, maxPriorityFeePerGas: tip };
 }
-
-// 实际成交单价：min(maxFee, baseFee + tip)。baseFee 部分被销毁，tip 给出块者。
-export function effectiveGasPrice(baseFee: bigint, f: Fees): bigint {
-  const p = baseFee + f.maxPriorityFeePerGas;
-  return p < f.maxFeePerGas ? p : f.maxFeePerGas;
-}
-
-// 签名前要准备的最大手续费：gasLimit × maxFee。热钱包余额必须 ≥ 金额 + 这个值。
-export function maxFeeCost(gasLimit: bigint, f: Fees): bigint {
-  return gasLimit * f.maxFeePerGas;
-}
-
-// 加速（同 nonce 替换）：tip 和 maxFee 都至少提高 bumpPct%（节点一般要求 ≥ 10%，这里默认 20%），
-// 同时 maxFee 不低于 2 × 当前 baseFee + 新 tip。向上取整，避免差 1 wei 被拒。
+// …省略 14 行：effectiveGasPrice = min(maxFee, baseFee + tip)；maxFeeCost = gasLimit × maxFee
 export function bumpFees(prev: Fees, currentBaseFee: bigint, bumpPct = 20n): Fees {
   const up = (x: bigint) => (x * (100n + bumpPct) + 99n) / 100n;
   const tip = up(prev.maxPriorityFeePerGas);
@@ -403,37 +296,8 @@ export function bumpFees(prev: Fees, currentBaseFee: bigint, bumpPct = 20n): Fee
 <p>全部金额用 <code>bigint</code>。JavaScript 的 <code>number</code> 只能精确表示到 2<sup>53</sup>，约 0.009 ETH 对应的 wei 数就超过了这个范围。</p>
 
 <h3>6.7 卡单加速与丢单重发</h3>
-<p><code>speedUp</code> 用同一个 nonce、更高的费用重新签名并广播，然后把新哈希追加到 <code>hashes</code>。旧交易和新交易只有一笔能上链，因为它们的 nonce 相同。</p>
-${code('TYPESCRIPT', `
-  // 加速：同一个 nonce、更高的费用，重新签名并广播。旧交易和新交易只有一笔会上链。
-  async speedUp(w: Withdrawal, now = Date.now()): Promise<void> {
-    if (w.status !== 'broadcast') throw new Error(\`只有 broadcast 状态可以加速，当前 \${w.status}\`);
-    const fees = bumpFees(w.fees!, await this.chain.baseFee());
-    const raw = await this.chain.sign({ to: w.to, value: w.amount, nonce: w.nonce!, gas: ETH_TRANSFER_GAS, fees });
-    await this.chain.send(raw);
-    Object.assign(w, { fees, raw });
-    w.hashes.push(keccak256(raw));
-    this.nonces.track({ address: this.chain.hotAddress, nonce: w.nonce!, hash: w.hashes.at(-1)!, fees, sentAt: now });
-    transition(w, 'broadcast', \`加速 \${w.hashes.at(-1)}\`);
-  }
-`)}
-<p>e2e 脚本用 anvil 的测试接口制造卡单：先关闭自动出块，交易就停在交易池里；加速后再手动出一个块。</p>
-${code('TYPESCRIPT', `
-  const test = createTestClient({ mode: 'anvil', transport: http(RPC_URL) });
-  await test.setAutomine(false);
-  try {
-    const w4 = await svc.submit('w-004', cfg.cold, E(0.8));
-    console.log(\`w-004 0.8 已广播 nonce \${w4.nonce}  \${w4.hashes[0]}\`);
-    const latest = await client.getTransactionCount({ address: cfg.hot.address, blockTag: 'latest' });
-    const stuck = nonces.stuck(cfg.hot.address, latest, Date.now() + 60_000, 30_000); // 假装过了 60 秒，超时阈值 30 秒
-    console.log(\`卡单检测：\${stuck.map((s) => \`nonce \${s.nonce}\`).join(', ')} 超时未上链 → 同 nonce 加速\`);
-    await svc.speedUp(w4);
-    console.log(\`加速后 maxFee \${formatGwei(w4.fees!.maxFeePerGas)} gwei  tip \${formatGwei(w4.fees!.maxPriorityFeePerGas)} gwei  新哈希 \${w4.hashes[1]}\`);
-    await test.mine({ blocks: 1 });
-    await settle(w4);
-    const oldGone = (await port.receipt(w4.hashes[0])) === null;
-    console.log(\`w-004：\${w4.status}，上链的是替换交易，原交易没有回执：\${oldGone}\`);
-`)}
+<p><code>speedUp</code> 用同一个 nonce、更高的费用重新签名并广播，然后把新哈希追加到 <code>hashes</code>（见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m08-custody-wallet/src/withdrawal.ts">src/withdrawal.ts</a>）。旧交易和新交易只有一笔能上链，因为它们的 nonce 相同。</p>
+<p>e2e 脚本用 anvil 的测试接口制造卡单：先 <code>setAutomine(false)</code> 关闭自动出块，交易就停在交易池里；用 <code>nonces.stuck</code> 发现超时后调用 <code>speedUp</code>，再 <code>mine</code> 手动出一个块。代码见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m08-custody-wallet/scripts/e2e.ts">scripts/e2e.ts</a>，调用顺序见下图。</p>
 ${mm('卡单加速：w-004 的调用顺序', `
 sequenceDiagram
   participant E as e2e 脚本
@@ -460,10 +324,8 @@ sequenceDiagram
 <h3>6.8 config.ts：公开钥匙只准用在本地链</h3>
 <p>anvil 的测试助记词 <code>test test … junk</code> 是全世界公开的。有人把它用在测试网甚至主网，转进去的钱几秒内就被机器人转走。<code>config.ts</code> 用地址来识别 anvil 的 10 个公开账户，不管你填的是助记词还是私钥。</p>
 ${code('TYPESCRIPT', `
-export function loadConfig(env: Record<string, string | undefined>, chainId: number): Config {
-  const isLocal = chainId === ANVIL_CHAIN_ID;
-  let mnemonic = env.MNEMONIC?.trim() || undefined;
-  const pk = env.PRIVATE_KEY?.trim() || undefined;
+const ANVIL_ADDRESSES = new Set(Array.from({ length: 10 }, (_, i) => deriveAddress(ANVIL_MNEMONIC, i)));
+// …省略 12 行：Config 类型；读取 MNEMONIC、PRIVATE_KEY
   if (!mnemonic && !pk) {
     if (!isLocal) throw new Error(\`chain id \${chainId} 不是本地 anvil：请设置 MNEMONIC 或 PRIVATE_KEY（只用测试网小额钱包）\`);
     mnemonic = ANVIL_MNEMONIC;
@@ -499,14 +361,7 @@ ${tbl(['测试文件', '证明了什么'], [
 <p>例如“加速”这条测试，它验证了不重复打款的关键：替换没赶上时，原交易上链也必须让提币完成。</p>
 ${code('TYPESCRIPT', `
 test('加速：nonce 不变，费用更高，两个哈希都记下；旧哈希上链也算完成', async () => {
-  const { svc, mined, sent } = setup();
-  const w = await svc.submit('w1', COLD, parseEther('0.5'));
-  const fee0 = w.fees!.maxFeePerGas;
-  await svc.speedUp(w);
-  assert.equal(w.nonce, 0);
-  assert.ok(w.fees!.maxFeePerGas > fee0);
-  assert.equal(w.hashes.length, 2);
-  assert.equal(sent.length, 2);
+  // …省略 8 行：提交、加速，断言 nonce 不变、费用变高、两个哈希
   mined.set(w.hashes[0], 'success'); // 替换没赶上，原交易先上链
   await svc.confirm(w);
   assert.equal(w.status, 'confirmed');

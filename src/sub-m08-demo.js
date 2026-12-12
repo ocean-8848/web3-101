@@ -87,31 +87,20 @@ anvil
 <p>作者本机运行 <code>forge test</code> 的结果（节选）：</p>
 ${code('BASH', `
 [PASS] invariant_CollateralBacksSets() (runs: 256, calls: 12800, reverts: 0)
-[PASS] invariant_EscrowMatchesOpenBids() (runs: 256, calls: 12800, reverts: 0)
-[PASS] invariant_SuppliesEqual() (runs: 256, calls: 12800, reverts: 0)
-[PASS] testFuzz_MatchConservesCollateral(uint256,uint256,uint256) (runs: 1000, μ: 389749, ~: 391793)
-[PASS] testFuzz_RedeemIsSolvent(uint256,uint256,uint256,uint8) (runs: 1000, μ: 232738, ~: 236160)
-[PASS] test_InvalidRedeemsHalf() (gas: 387314)
-[PASS] test_RevertWhen_RedeemBeforeFinalize() (gas: 405593)
+…
 Ran 2 test suites in 11.56s (23.11s CPU time): 27 tests passed, 0 failed, 0 skipped (27 total tests)
 `)}
 <p><code>./demo.sh 0</code> 在 anvil 上的真实输出（金额单位是最小单位，1,000,000 = 1 tUSDC）：</p>
 ${code('BASH', `
 == 阶段 1：部署与交易 ==
-  MARKET=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
-  after split/merge/match:
+…
     alice tUSDC / YES / NO : 868000000 170000000 70000000
     bob   tUSDC / YES / NO : 962000000 0 100000000
-    market collateral      : 170000000
-    YES supply / NO supply : 170000000 170000000
-== 阶段 2：提议结果 0 ==
-  proposed outcome: 0
+…
 == 阶段 3：finalize 与赎回 ==
-  final outcome: 0
-  after finalize/redeem:
     alice tUSDC / YES / NO : 1038000000 0 0
     bob   tUSDC / YES / NO : 962000000 0 0
-    market collateral      : 0
+…
 链上读一次：status=3（3 = Finalized）
 `)}
 ${mm('demo.sh 的三个阶段', `
@@ -138,87 +127,50 @@ sequenceDiagram
   ['limit', 'demo.sh 检查 chain id，只在 31337（anvil）上运行；测试网请按 README 手动分三步执行。']
 ])}
 ${call('warn', `<p>脚本只在 chain id 31337 时才会使用 anvil 的公开测试私钥。在其他链上，没有设置 <code>PRIVATE_KEY</code> 会直接报错。测试网部署请用只存少量测试币的新钱包，把私钥写在 <code>.env</code>（已被 .gitignore 忽略），<strong>永远不要提交私钥</strong>。</p>`)}
-<p class="muted small">摘自 <code>script/Demo.s.sol</code></p>
-${code('SOLIDITY', `
-    function _keys() internal view returns (uint256 aliceKey, uint256 bobKey) {
-        if (block.chainid == 31337) {
-            aliceKey = vm.envOr("PRIVATE_KEY", ANVIL_KEY_0);
-            bobKey = vm.envOr("BOB_PRIVATE_KEY", ANVIL_KEY_1);
-        } else {
-            // 测试网：必须显式提供私钥，绝不回退到公开的 anvil 私钥
-            aliceKey = vm.envUint("PRIVATE_KEY");
-            bobKey = vm.envOr("BOB_PRIVATE_KEY", aliceKey);
-        }
-    }
-`)}
+<p class="muted small">私钥选择逻辑见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m11-prediction-market/script/Demo.s.sol" target="_blank" rel="noopener noreferrer">script/Demo.s.sol</a> 的 <code>_keys()</code>。</p>
 
 <h2>4. 读代码：四组函数</h2>
 <h3>4.1 份额：split 与 merge</h3>
 <p>split 先收钱，再铸 YES 和 NO；merge 先销毁两种份额，再退钱。<code>whileTrading</code> 修饰器让 split 在截止后回滚；merge 没有这个限制，因为完整集合在任何时候都值 1。</p>
 <p class="muted small">摘自 <code>src/BinaryMarket.sol</code></p>
 ${code('SOLIDITY', `
-    /// @notice 存入 amount 抵押品，得到 amount YES + amount NO（一组完整集合）
     function split(uint256 amount) external whileTrading {
-        if (amount == 0) revert ZeroAmount();
         _pull(msg.sender, amount);                 // 1. 先收钱
         _mint(YES, msg.sender, amount);            // 2. 再铸 YES
         _mint(NO, msg.sender, amount);             // 3. 再铸 NO
-        emit Split(msg.sender, amount);
+        // …省略 1 行：emit
     }
-
-    /// @notice 销毁 amount YES + amount NO，取回 amount 抵押品。任何时候都允许：完整集合永远值 1
     function merge(uint256 amount) external {
-        if (amount == 0) revert ZeroAmount();
         _burn(YES, msg.sender, amount);            // 份额不足会回滚
         _burn(NO, msg.sender, amount);
         _push(msg.sender, amount);
-        emit Merge(msg.sender, amount);
+        // …省略 1 行：emit
     }
 `)}
 <h3>4.2 极简链上撮合：互补出价凑出完整集合</h3>
 <p>“买 YES”和“买 NO”看起来是两笔买单，没有卖方。为什么能成交？因为两人合计付 1，正好够合约铸一组完整集合：YES 给第一个人，NO 给第二个人。这就是 Polymarket 一类 CLOB 里的“铸造型撮合”（见 <a href="#m08-5">M11.5 Polymarket 架构</a>）。</p>
 <p class="muted small">摘自 <code>src/BinaryMarket.sol</code></p>
 ${code('SOLIDITY', `
-    /// @notice 挂一张买单：按 price 买 shares 份 outcome，先托管最多要付的抵押品
     function placeBid(uint8 outcome, uint256 price, uint256 shares) external whileTrading returns (uint256 id) {
-        if (outcome > NO) revert BadOutcome();
-        if (price == 0 || price >= ONE) revert BadPrice();
-        if (shares == 0) revert ZeroAmount();
+        // …省略 3 行：参数校验
         uint256 escrow = _ceilDiv(shares * price, ONE); // 向上取整：托管宁多勿少
         _pull(msg.sender, escrow);
         escrowTotal += escrow;
-        id = bids.length;
-        bids.push(Bid({maker: msg.sender, outcome: outcome, price: price, shares: shares, escrow: escrow, open: true}));
-        emit BidPlaced(id, msg.sender, outcome, price, shares);
+        // …省略 3 行：记录出价并 emit
     }
 `)}
 <p class="muted small">摘自 <code>src/BinaryMarket.sol</code></p>
 ${code('SOLIDITY', `
-    /// @notice 任何人都能撮合一张 YES 出价和一张 NO 出价（链上 keeper 角色）
-    /// @dev 成交价按 YES 出价：YES 付 shares×yesPrice，NO 付剩下的部分；
-    ///      两边合计正好 shares 抵押品，铸出 shares 组完整集合。NO 方多托管的部分退回（价格改善）。
     function matchBids(uint256 yesId, uint256 noId) external whileTrading {
-        Bid storage y = bids[yesId];
-        Bid storage n = bids[noId];
-        if (!y.open || !n.open) revert BidNotOpen();
-        if (y.outcome != YES || n.outcome != NO) revert BadOutcome();
-        if (y.shares != n.shares) revert SharesMismatch();
+        // …省略 5 行：取出两张出价并校验
         if (y.price + n.price < ONE) revert NotCrossed();
-
         uint256 s = y.shares;
         uint256 yesPay = (s * y.price) / ONE;      // 向下取整
         uint256 noPay = s - yesPay;                // 两边合计 = s，一分不多一分不少
-        uint256 yesRefund = y.escrow - yesPay;
-        uint256 noRefund = n.escrow - noPay;       // n.price ≥ ONE - y.price，所以不会下溢
-
-        y.open = false;
-        n.open = false;
-        escrowTotal -= y.escrow + n.escrow;
+        // …省略 6 行：算退款（托管 − 实付），关闭出价，扣 escrowTotal
         _mint(YES, y.maker, s);                    // 托管里的 s 抵押品转为完整集合的背书
         _mint(NO, n.maker, s);
-        if (yesRefund > 0) _push(y.maker, yesRefund);
-        if (noRefund > 0) _push(n.maker, noRefund);
-        emit Matched(yesId, noId, s, yesPay, noPay);
+        // …省略 3 行：退回多托管的部分，emit
     }
 `)}
 ${call('info', `<p>托管用<strong>向上取整</strong>，成交用<strong>向下取整</strong>，而且 NO 方支付的是 <code>s - yesPay</code> 而不是自己算一遍。这样两边合计永远正好等于 <code>s</code>，一个最小单位都不差。第 6 节的“改坏代码”练习会证明这一行有多重要。</p>`)}
@@ -245,41 +197,14 @@ stateDiagram-v2
 ])}
 <p class="muted small">摘自 <code>src/BinaryMarket.sol</code></p>
 ${code('SOLIDITY', `
-    /// @notice 截止后，resolver 提议结果：0 YES，1 NO，2 INVALID
-    function propose(uint8 outcome) external {
-        if (msg.sender != resolver) revert NotResolver();
-        if (status != Status.Open) revert BadStatus();
-        if (block.timestamp < deadline) revert TooEarly();
-        if (outcome > INVALID) revert BadOutcome();
-        status = Status.Proposed;
-        proposedOutcome = outcome;
-        proposedAt = uint64(block.timestamp);
-        emit Proposed(outcome, proposedAt);
-    }
-
-    /// @notice 挑战期内，任何人押 disputeBond 挑战提议，市场转入仲裁
-    function dispute() external {
-        if (status != Status.Proposed) revert BadStatus();
-        if (block.timestamp >= proposedAt + disputeWindow) revert WindowOver();
-        _pull(msg.sender, disputeBond);
-        bondHeld += disputeBond;
-        status = Status.Disputed;
-        disputer = msg.sender;
-        emit Disputed(msg.sender);
-    }
-
-    /// @notice 挑战期满且无人挑战：任何人都能调用，提议结果生效
+    // …省略 propose() 与 dispute()
     function finalize() external {
         if (status != Status.Proposed) revert BadStatus();
         if (block.timestamp < proposedAt + disputeWindow) revert TooEarly();
         _finalize(proposedOutcome);
     }
-
-    /// @notice 仲裁者裁决。改判 → 保证金退还挑战者；维持原判 → 保证金归提议者
     function arbitrate(uint8 outcome) external {
-        if (msg.sender != arbiter) revert NotArbiter();
-        if (status != Status.Disputed) revert BadStatus();
-        if (outcome > INVALID) revert BadOutcome();
+        // …省略 3 行：只有 arbiter、只在 Disputed 状态、outcome 合法
         address to = outcome != proposedOutcome ? disputer : resolver;
         uint256 bond = bondHeld;
         bondHeld = 0;
@@ -291,9 +216,8 @@ ${code('SOLIDITY', `
 <h3>4.4 赎回：赢方 1，无效 0.5</h3>
 <p class="muted small">摘自 <code>src/BinaryMarket.sol</code></p>
 ${code('SOLIDITY', `
-    /// @notice 结算后赎回：赢方每份兑 1；INVALID 时 YES、NO 每份各兑 0.5（向下取整，合约永不欠钱）
     function redeem() external returns (uint256 paid) {
-        if (status != Status.Finalized) revert BadStatus();
+        // …省略 1 行：只在 Finalized 状态
         uint256 y = balanceOf[YES][msg.sender];
         uint256 n = balanceOf[NO][msg.sender];
         if (finalOutcome == YES) paid = y;
@@ -302,7 +226,7 @@ ${code('SOLIDITY', `
         if (y > 0) _burn(YES, msg.sender, y);      // 输方份额也一起销毁
         if (n > 0) _burn(NO, msg.sender, n);
         if (paid > 0) _push(msg.sender, paid);
-        emit Redeemed(msg.sender, y, n, paid);
+        // …省略 1 行：emit
     }
 `)}
 <p>INVALID 时用 <code>(y + n) / 2</code> 向下取整。每个用户最多少拿 1 个最小单位（0.000001 tUSDC），这些零头留在合约里。规则是：<strong>宁可合约多留零头，也不能少付一个人</strong>。</p>
@@ -332,16 +256,11 @@ ${tbl(['类别', '代表测试', '证明了什么'], [
 ])}
 <p class="muted small">摘自 <code>test/BinaryMarket.t.sol</code></p>
 ${code('SOLIDITY', `
-    /// @notice 任意交叉价格与数量：成交后两边合计正好付 shares，抵押品始终等于完整集合数
     function testFuzz_MatchConservesCollateral(uint256 yp, uint256 np, uint256 s) public {
         yp = bound(yp, 1, ONE - 1);
         np = bound(np, ONE - yp, ONE - 1);   // 保证交叉
         s = bound(s, 1, 5_000e6);
-        vm.prank(alice);
-        uint256 y = market.placeBid(0, yp, s);
-        vm.prank(bob);
-        uint256 n = market.placeBid(1, np, s);
-        market.matchBids(y, n);
+        // …省略 5 行：alice 挂 YES、bob 挂 NO，然后 matchBids
         uint256 paid = (20_000e6) - usdc.balanceOf(alice) - usdc.balanceOf(bob);
         assertEq(paid, s, "two sides must pay exactly one per set");
         _assertBacked();

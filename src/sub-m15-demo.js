@@ -77,19 +77,7 @@ ${art('一图看懂：两个工程，合约管钱，路由器只算账', 660, 33
   ['risk', '资金只在 MiniPair 里流动。路由器没有私钥，最坏情况是报错，不会丢钱。'],
   ['limit', '没有路由合约：拆单的两腿是两笔独立交易，第二笔可能在第一笔之后失败。']
 ], '上方是 contracts 工程：部署脚本创建 MiniPair 池子，池子调用 TestToken 转账。下方是 router 工程：rpc.go 用 eth_call 读池子，main.go 调用 split.go，split.go 调用 amm.go。两边的测试使用同一个数核对公式。', 'm04-79')}
-${code('TEXT', `
-m10-dex-router/
-├── .env.example                 # RPC_URL、池子地址、测试网私钥（留空）
-├── contracts/                   # Foundry 工程
-│   ├── foundry.toml
-│   ├── src/MiniPair.sol         # 恒定乘积池
-│   ├── src/TestToken.sol        # 测试用最小 ERC-20
-│   ├── test/MiniPair.t.sol      # 单元测试 + 模糊测试
-│   └── script/DeployPools.s.sol # 部署两个池子
-└── router/                      # Go 路由器，只用标准库（go 1.22）
-    ├── main.go  rpc.go  amm.go  split.go  units.go
-    └── router_test.go           # 离线测试
-`)}
+<p>目录树见 <a href="${REPO}" target="_blank" rel="noopener">仓库</a>：<code>contracts/</code> 是 Foundry 工程，<code>router/</code> 是只用标准库的 Go 工程（go 1.22），<code>.env.example</code> 列出 RPC_URL、池子地址和留空的测试网私钥。</p>
 
 <h2>4. 跑起来：从测试到端到端报价</h2>
 <p>需要先装好 Foundry（<code>forge</code> <code>anvil</code> <code>cast</code>）和 Go 1.22 以上。所有命令都在本机运行，不需要任何测试币。</p>
@@ -113,7 +101,7 @@ go test ./... -v
 # 3. 另一个终端
 anvil
 
-# 4. 部署（本地链自动使用 anvil 公开测试私钥）
+# 4. 部署（本地链用 anvil 公开私钥）
 cd ../contracts
 forge script script/DeployPools.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
 
@@ -123,30 +111,17 @@ go run . -pool-a 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 \\
          -pool-b 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9 \\
          -sell tETH -amount 100
 `)}
-<p>第 4 步的日志和第 5 步的完整输出如下（真实运行结果）：</p>
+<p>第 4 步的日志会打印 tETH、tUSD、POOL_A、POOL_B 四个地址（POOL_A / POOL_B 就是上面第 5 步用的两个）。第 5 步的输出节选如下（真实运行结果，“…”处省略了两池储备和现价、两池的链上 getAmountOut 核对行（本地与链上逐位一致）与滑点说明）：</p>
 ${code('TEXT', `
-== Logs ==
-  tETH   0x5FbDB2315678afecb367f032d93F642f64180aa3
-  tUSD   0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
-  POOL_A 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
-  POOL_B 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
-
 链 ID 31337 · 区块 #3 · RPC http://127.0.0.1:8545
-池 A 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0  储备 1,000.00 tETH / 3,000,000.00 tUSD  现价 3000.00 tUSD/tETH
-池 B 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9  储备 500.00 tETH / 1,500,000.00 tUSD  现价 3000.00 tUSD/tETH
-
-卖出 100.0000 tETH，每次 swap 的 gas 折合 6.00 tUSD
-
+…
 方案               给 A (tETH)       给 B (tETH)           总输出 (tUSD)              扣 gas 后
 全给 A               100.0000           0.0000         271,983.2681         271,977.2681
 全给 B                 0.0000         100.0000         249,374.6873         249,368.6873
 最优拆单                66.6666          33.3333         280,458.8360         280,446.8360
 
 选中：最优拆单（A 占 66.66%）。比最好的单池（全给 A）多得 8,469.5678 tUSD
-链上核对 池 A getAmountOut = 186972557354114114100461 wei，本地 = 186972557354114114100461 wei → 一致
-链上核对 池 B getAmountOut = 93486278677641840140959 wei，本地 = 93486278677641840140959 wei → 一致
-
-滑点 50 bps，交易参数：
+…
   池 A swap(tokenIn=tETH, amountIn=66666666666518421103, minAmountOut=186037694567343543529958)
   池 B swap(tokenIn=tETH, amountIn=33333333333481578897, minAmountOut=93018847284253630940254)
 `)}
@@ -180,29 +155,20 @@ ${tryit(`<p><strong>亲手执行这两腿，再看滑点保护生效。</strong>
 </ol>`)}
 
 <h2>5. 合约关键代码：MiniPair</h2>
-<p>MiniPair 只有一个职责：保管两种代币的储备，按 x·y=k 兑换。下面三段代码分别是公式、重入锁和 swap 本身。</p>
+<p>MiniPair 只有一个职责：保管两种代币的储备，按 x·y=k 兑换。下面依次看公式、重入锁和 swap 本身。</p>
 <h3>5.1 公式：与 Uniswap V2 相同，向下取整</h3>
 ${code('SOLIDITY', `
     /// x·y=k 的输出公式（与 Uniswap V2 的 getAmountOut 相同）
     /// out = in·997·rOut / (rIn·1000 + in·997)
     function _amountOut(uint256 amountIn, uint256 rIn, uint256 rOut) internal pure returns (uint256) {
-        if (amountIn == 0) revert ZeroAmount();
-        require(rIn > 0 && rOut > 0, "MiniPair: no liquidity");
+        // …省略 2 行：amountIn 为 0、池子没有流动性时回滚
         uint256 inWithFee = amountIn * (10_000 - FEE_BPS);
         return inWithFee * rOut / (rIn * 10_000 + inWithFee);
     }
 `)}
 <p>代码用万分之一（<code>FEE_BPS = 30</code>）表示 0.3%。分子分母同时乘以 10，结果和注释里的 997/1000 写法逐位相同。整数除法向下取整，舍掉的零头留在池子里，对 LP 有利。</p>
 <h3>5.2 重入锁与 swap</h3>
-${code('SOLIDITY', `
-    /// 重入锁：函数执行期间再次进入任何带 lock 的函数都会失败
-    modifier lock() {
-        if (unlocked != 1) revert Locked();
-        unlocked = 2;
-        _;
-        unlocked = 1;
-    }
-`)}
+<p>重入锁是一个修饰器：进入时检查 <code>unlocked == 1</code>（否则 <code>revert Locked()</code>），把它置为 2，函数体执行完再改回 1。</p>
 ${code('SOLIDITY', `
     /// 兑换：卖出 amountIn 个 tokenIn，至少拿回 minAmountOut 个另一种代币，否则整笔回滚
     function swap(address tokenIn, uint256 amountIn, uint256 minAmountOut, address to, uint256 deadline)
@@ -211,10 +177,7 @@ ${code('SOLIDITY', `
         ensure(deadline)
         returns (uint256 amountOut)
     {
-        if (amountIn == 0) revert ZeroAmount();
-        bool zeroForOne = tokenIn == token0;
-        (uint256 rIn, uint256 rOut) = _orderedReserves(tokenIn);
-
+        // …省略 4 行：零值检查、按方向取出 rIn / rOut
         amountOut = _amountOut(amountIn, rIn, rOut);
         if (amountOut < minAmountOut) revert Slippage(amountOut, minAmountOut); // 滑点保护
 
@@ -222,12 +185,7 @@ ${code('SOLIDITY', `
         if (zeroForOne) _update(reserve0 + amountIn, reserve1 - amountOut);
         else _update(reserve0 - amountOut, reserve1 + amountIn);
         assert(reserve0 * reserve1 >= kBefore); // 不变量：每次兑换后 k 不会变小（手续费留在池里）
-
-        _pull(tokenIn, amountIn);
-        address tokenOut = zeroForOne ? token1 : token0;
-        require(IERC20Like(tokenOut).transfer(to, amountOut), "MiniPair: transfer out");
-        emit Swap(msg.sender, to, tokenIn, amountIn, amountOut);
-    }
+        // …省略 6 行：收 tokenIn、转出 tokenOut、emit Swap（见 contracts/src/MiniPair.sol）
 `)}
 ${mm('swap 的检查顺序：任何一步不通过，整笔交易回滚', `
 flowchart TB
@@ -250,30 +208,11 @@ flowchart TB
 
 <h2>6. 路由器关键代码（Go 标准库）</h2>
 <h3>6.1 GetAmountOut：用 big.Int 逐位复刻合约</h3>
-${code('GO', `
-// GetAmountOut 复刻合约 MiniPair._amountOut，结果与链上逐位相同：
-//
-//	out = in·9970·rOut / (rIn·10000 + in·9970)   （整数除法向下取整）
-//
-// 只用 math/big 的整数运算，不用浮点数：浮点数会在第 16 位左右丢精度。
-func GetAmountOut(amountIn, rIn, rOut *big.Int) *big.Int {
-	if amountIn.Sign() <= 0 || rIn.Sign() <= 0 || rOut.Sign() <= 0 {
-		return new(big.Int)
-	}
-	inWithFee := new(big.Int).Mul(amountIn, big.NewInt(10_000-feeBps))
-	num := new(big.Int).Mul(inWithFee, rOut)
-	den := new(big.Int).Mul(rIn, bpsDenom)
-	den.Add(den, inWithFee)
-	return num.Quo(num, den)
-}
-`)}
-<p><code>Quo</code> 是向零取整的除法，对非负数等于 Solidity 的向下取整。<code>float64</code> 只有约 15–16 位有效数字，而 100 tETH 已经是 21 位整数，用浮点数会算出与链上不同的结果。</p>
+<p><a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m10-dex-router/router/amm.go" target="_blank" rel="noopener"><code>router/amm.go</code></a> 的 <code>GetAmountOut</code> 用 <code>math/big</code> 把上面 5.1 的公式逐行照抄一遍（同样乘 <code>10_000-feeBps</code>），最后一步是 <code>num.Quo(num, den)</code>。<code>Quo</code> 是向零取整的除法，对非负数等于 Solidity 的向下取整。<code>float64</code> 只有约 15–16 位有效数字，而 100 tETH 已经是 21 位整数，用浮点数会算出与链上不同的结果。</p>
 <h3>6.2 BestSplit：三分搜索找山顶</h3>
 ${code('GO', `
 	gross := func(x *big.Int) *big.Int {
-		rest := new(big.Int).Sub(amountIn, x)
-		return new(big.Int).Add(GetAmountOut(x, a.RIn, a.ROut), GetAmountOut(rest, b.RIn, b.ROut))
-	}
+		// …省略 3 行：返回 GetAmountOut(x, A) + GetAmountOut(amountIn−x, B)
 	lo, hi := new(big.Int), new(big.Int).Set(amountIn)
 	three, two := big.NewInt(3), big.NewInt(2)
 	for new(big.Int).Sub(hi, lo).Cmp(two) > 0 {
@@ -288,50 +227,14 @@ ${code('GO', `
 	}
 `)}
 <p>为什么三分搜索可行：每个池子的输出 out(x) 随投入增加，但每多投 1 个 tETH 换到的越来越少（凹函数）。两个凹函数相加还是凹函数，所以“总输出 − 给 A 的数量”的曲线只有一个山顶。每轮丢掉 1/3 区间，100 tETH = 10<sup>20</sup> wei 的区间约 115 轮就缩到 2 wei。</p>
-<p>搜索只看总输出（Gross）。拆单固定多付一次 gas，所以搜索结束后，<code>BestSplit</code> 再把“全给 A”“全给 B”“最优拆单”三个方案按 <code>Net</code> 比较：</p>
-${code('GO', `
-	split = Evaluate("最优拆单", a, b, amountIn, bestX, gasPerSwap)
-
-	best = allA
-	for _, p := range []Plan{allB, split} {
-		if p.Net.Cmp(best.Net) > 0 {
-			best = p
-		}
-	}
-	return allA, allB, split, best
-`)}
+<p>搜索只看总输出（Gross）。拆单固定多付一次 gas，所以搜索结束后，<code>BestSplit</code> 再把“全给 A”“全给 B”“最优拆单”三个方案按 <code>Net</code> 比较，取最大的那个（见 <a href="https://github.com/ocean-8848/web3-101/blob/main/examples/m10-dex-router/router/split.go" target="_blank" rel="noopener"><code>router/split.go</code></a> 末尾）。</p>
 <h3>6.3 手工编码 eth_call：不用 go-ethereum</h3>
 <p>调用无参数的 view 函数时，calldata 只有 4 字节选择器。返回值按 32 字节一个 word 排列：<code>getReserves()</code> 返回两个 word，第 0 个是 reserve0，第 1 个是 reserve1。带参数时，每个参数补齐到 32 字节后接在选择器后面。</p>
-${code('GO', `
-// EthCall 在指定区块上“假装执行”一次只读调用，返回原始字节
-func (c *RPC) EthCall(to, dataHex, block string) ([]byte, error) {
-	var h string
-	tx := map[string]string{"to": to, "data": "0x" + dataHex}
-	if err := c.Call("eth_call", &h, tx, block); err != nil {
-		return nil, err
-	}
-	return hex.DecodeString(strings.TrimPrefix(h, "0x"))
-}
-
-// ---------- ABI 手工编解码：每个参数占 32 字节（一个 word） ----------
-
-// encUint 把整数编码成 32 字节、左侧补 0 的十六进制
-func encUint(v *big.Int) string { return fmt.Sprintf("%064x", v) }
-
-// encAddr 把 20 字节地址编码成 32 字节（左侧补 12 个 0 字节）
-func encAddr(addr string) string {
-	return strings.Repeat("0", 24) + strings.ToLower(strings.TrimPrefix(addr, "0x"))
-}
-`)}
 ${code('GO', `
 // ChainAmountOut 让链上合约自己算 getAmountOut，用来核对本地计算
 func ChainAmountOut(c *RPC, pair, tokenIn string, amountIn *big.Int, block string) (*big.Int, error) {
 	b, err := c.EthCall(pair, selGetAmountOut+encUint(amountIn)+encAddr(tokenIn), block)
-	if err != nil {
-		return nil, err
-	}
-	return decUint(b, 0)
-}
+	// …省略 5 行：出错就返回；否则 decUint(b, 0) 取第 0 个 word
 `)}
 ${call('warn', `<p>选择器在代码里是写死的常量（<code>getReserves()</code> = <code>0x0902f1ac</code>，<code>getAmountOut(uint256,address)</code> = <code>0xf140a35a</code>），因为 Go 标准库只有 SHA-3，没有以太坊用的 Keccak-256，两者结果不同。写死常量一定要用 <code>cast sig "getAmountOut(uint256,address)"</code> 核对。写错一个字节，调用会落到合约的 fallback 或直接回滚。</p>`)}
 
@@ -364,24 +267,14 @@ ${tbl(['测试', '在哪', '证明了什么'], [
 ])}
 <p>模糊测试的核心只有几行：Foundry 随机生成 <code>amountIn</code> 和方向，<code>bound</code> 把金额限制在交易者余额以内，然后检查不变量。</p>
 ${code('SOLIDITY', `
-    /// 性质：任意金额、任意方向的兑换之后，k = reserve0 · reserve1 不会变小
     function testFuzz_SwapNeverDecreasesK(uint256 amountIn, bool sellEth) public {
-        _add(alice, 1_000 * E, 3_000_000 * E);
-        address tokenIn = sellEth ? address(eth) : address(usd);
-        uint256 cap = sellEth ? 1_000 * E : 3_000_000 * E; // bob 的余额上限
+        // …省略 3 行：注入流动性，随机方向选 tokenIn，cap = bob 的余额
         amountIn = bound(amountIn, 1, cap);
-        if (pair.getAmountOut(amountIn, tokenIn) == 0) return; // 金额太小换不出 1 wei，跳过
-
-        (uint256 r0, uint256 r1) = pair.getReserves();
-        uint256 kBefore = r0 * r1;
-        vm.prank(bob);
+        // …省略 5 行：换不出 1 wei 就跳过；读储备记下 kBefore；切到 bob
         pair.swap(tokenIn, amountIn, 0, bob, block.timestamp);
         (r0, r1) = pair.getReserves();
         assertGe(r0 * r1, kBefore);
-        // 储备与合约真实余额一致
-        assertEq(r0, TestToken(pair.token0()).balanceOf(address(pair)));
-        assertEq(r1, TestToken(pair.token1()).balanceOf(address(pair)));
-    }
+        // …省略 3 行：断言两边储备等于合约真实 balanceOf（完整测试见 contracts/test/MiniPair.t.sol）
 `)}
 <p>本机实测：<code>forge test</code> 10 个用例全部通过（模糊测试 512 轮），<code>go test ./...</code> 8 个测试全部通过，耗时都在 1 秒以内。</p>
 ${tryit(`<p><strong>故意改坏代码，看测试能不能抓到。</strong></p>
