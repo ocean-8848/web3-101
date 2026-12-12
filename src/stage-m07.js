@@ -5,7 +5,7 @@ chapterSummary('m07', {
     ['技术栈与连接钱包', [
       ['DApp 分五层：UI、钱包连接、链交互、数据索引、可选后端。前端永远不碰私钥：前端构造交易，钱包签名。新项目统一用 viem + wagmi + TanStack Query；只有用到状态、事件或钱包的组件才写 <code>use client</code>。', 'm07-1'],
       ['<code>NEXT_PUBLIC_</code> 开头的环境变量会打进浏览器 JS，人人可见。RPC Key 要设“允许的来源域名”或走后端代理；RPC 要配置 fallback。', 'm07-1'],
-      ['EIP-1193 是一个 <code>request</code> 方法加 <code>accountsChanged</code>、<code>chainChanged</code>、<code>disconnect</code> 三个事件。错误码 4001 是用户拒绝，4902 是未知链，-32002 是请求已在等待。EIP-6963 解决多个扩展钱包冲突，手机钱包仍靠 WalletConnect。用户随时能切链，每次发交易前都要确认 chainId。', 'm07-2']
+      ['EIP-1193 是一个 <code>request</code> 方法加一组事件，最常用的是 <code>accountsChanged</code>、<code>chainChanged</code>、<code>disconnect</code>。错误码 4001 是用户拒绝，4902 是未知链，-32002 是请求已在等待。EIP-6963 解决多个扩展钱包冲突，手机钱包仍靠 WalletConnect。用户随时能切链，每次发交易前都要确认 chainId。', 'm07-2']
     ]],
     ['读链、单位与写链', [
       ['view / pure 函数走 <code>eth_call</code>，不花 Gas。<code>useReadContracts</code> 用 Multicall3 合并请求。刷新靠三件套：staleTime、refetchInterval、交易确认后 invalidate。历史、列表、统计交给索引服务，不从创世区块 <code>getLogs</code>。', 'm07-3'],
@@ -28,14 +28,14 @@ chapterSummary('m07', {
     ['WalletConnect 的中继服务器能看到交易内容。', '消息端到端加密，中继只转发密文。但加密不能证明对方网站可信。', 'm07-2'],
     ['模拟成功，上链就一定成功。', '从模拟到打包之间，价格、余额、他人的交易都会改变链上状态，交易仍可能 revert。模拟的价值是在签名前拦住大部分必然失败的交易。', 'm07-5'],
     ['签名不花 Gas，所以签名没有风险。', 'Permit、Permit2、NFT 挂单签名可以被他人提交上链，转走你的资产。钱包里甚至不会出现一笔你发出的交易。', 'm07-6'],
-    ['签过的 Permit 可以在钱包里撤销。', '签名无法撤销。只能等 deadline 过期，或发链上交易消耗 nonce、把授权改为 0。', 'm07-6'],
+    ['签过的 Permit 可以在钱包里撤销。', '签名无法撤销。EIP-2612 permit 只能等 deadline 过期，或发链上交易消耗掉它的 nonce；单独把授权改为 0 不够，攻击者之后仍能提交这张签名。Permit2 的签名可以通过撤销代币对 Permit2 合约的授权来作废。', 'm07-6'],
     ['SIWE 登录成功，就说明这个用户是管理员。', 'SIWE 只证明对方控制这个地址。权限要另外按地址查询。', 'm07-6'],
     ['合约审计过、用了多签，前端就无所谓。', '前端被篡改后，用户会把钱签给攻击者，合约完全按规则执行。2025 年 Bybit 事件中，所有签名人看到的是同一个被篡改的界面。大额操作要用独立渠道核对原始交易数据。', 'm07-8'],
     ['滑点设大一点，交易更容易成功。', '滑点越大，夹子攻击能拿走的价值越多。默认 0.5%，超过 5% 要强警告。', 'm07-50']
   ],
   pitfalls: [
     { t: '刷新页面，钱包按钮闪一下“未连接”', sym: '每次刷新，按钮先显示“连接钱包”再变成地址；控制台出现 Hydration 警告。', cause: '服务器不知道钱包状态，渲染了“未连接”；浏览器恢复连接后渲染“已连接”，两次结果不一致。reconnecting 阶段也被当成了未连接。', fix: 'wagmi 配置 <code>ssr: true</code> + <code>cookieStorage</code>；把 reconnecting 当加载态显示骨架屏。', ref: ['m07-1', 'm07-2'] },
-    { t: '用户点“最大”，交易却余额不足', sym: '界面显示余额 1.24，用户点“最大”后交易失败。', cause: '余额被四舍五入向上显示，实际只有 1.2345。', fix: '余额和“至少收到”一律向下截断，支付向上；用快照测试锁住舍入方向。', ref: 'm07-4' },
+    { t: '用户点“最大”，交易却余额不足', sym: '界面显示余额 1.24，用户点“最大”后交易失败。', cause: '余额被向上舍入显示，实际只有 1.2345。', fix: '余额和“至少收到”一律向下截断，支付向上；用快照测试锁住舍入方向。', ref: 'm07-4' },
     { t: '同一个 USDC，在某条链上显示错了 10<sup>12</sup> 倍', sym: '一条链上金额正常，换到另一条链，同名代币的余额大得离谱。', cause: '代码把“USDC 是 6 位”写死，而这条链上的桥接版本是 18 位。', fix: '代币配置以 (chainId, address) 为键，decimals 从合约读取后缓存，<code>staleTime: Infinity</code>。', ref: 'm07-4' },
     { t: '页面上线后 RPC 请求量暴涨', sym: '每出一个新区块，RPC 就收到几十个请求，很快被限流或账单超标。', cause: '每个组件都用 <code>useBlockNumber({ watch: true })</code> 驱动刷新，一个新区块让 50 个查询同时失效。', fix: '高频刷新只给价格等关键数据；余额用 staleTime + 交易确认后 invalidate；代币元数据只读一次。', ref: 'm07-3' },
     { t: '切链后，余额先显示另一条链的数值', sym: '从 Base 切到 Arbitrum，余额区域短暂显示 Base 上的数字。', cause: '自定义查询的 queryKey 没有包含 chainId，两条链共用一份缓存。', fix: 'queryKey 包含所有影响结果的变量：chainId、地址、合约、参数；组件测试里切换 mock 账户和链，检查数据刷新。', ref: 'm07-9' },

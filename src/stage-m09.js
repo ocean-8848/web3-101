@@ -6,7 +6,7 @@ chapterSummary('m09', {
       ['ENS 用 namehash、注册表和解析器把名字解析成地址；应用通过 Universal Resolver 和 viem、ethers 一类库解析，链下名字走 CCIP-Read（EIP-3668）。显示主名称前必须双向校验：反向得到候选名字，正向解析回原地址才显示。', 'm09-1'],
       ['EAS 只有 SchemaRegistry 和 EAS 两个核心合约。合约要读的凭证用链上证明，只给人或后端看的用链下证明（EIP-712 签名）；schema 绑定的 resolver 在签发时同步执行，返回 false 整条凭证被拒，用它限制签发方。', ['m09-1', 'm09-6']],
       ['验证凭证要查五项：schema UID、接收人、签发方、撤销时间、过期时间。撤销只写入 <code>revocationTime</code>，原数据永远在链上，所以个人数据默认留在链下，链上只放加盐哈希。', ['m09-6', 'm09-1']],
-      ['灵魂绑定徽章（ERC-5192）= 转让和授权函数全部回滚 + <code>locked()</code> 返回 true + 声明接口 ID <code>0xb45a3c0e</code>。撤销靠回调让徽章立即销毁；过期没有回调，分数立即不计，徽章要等有人调用 <code>burnInvalid</code>。', ['m09-70', 'm09-1']]
+      ['灵魂绑定徽章（ERC-5192）：<code>locked()</code> 返回 true，声明接口 ID <code>0xb45a3c0e</code>，锁定后转让回滚；本 Demo 把授权函数也一并回滚。撤销靠回调让徽章立即销毁；过期没有回调，分数立即不计，徽章要等有人调用 <code>burnInvalid</code>。', ['m09-70', 'm09-1']]
     ]],
     ['社交与存储', [
       ['全部上链太贵，链上社交用混合架构。Farcaster 只把账户、应用密钥、存储租金放在 OP Mainnet，消息存在 Snapchain 并按额度裁剪；Lens 用专用 L2（ZKsync 技术栈 + Avail），合约能直接读社交关系。', 'm09-2'],

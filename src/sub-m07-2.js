@@ -785,7 +785,7 @@ ${mistakes([
   ['SIWE 登录成功就说明用户是管理员。', 'SIWE 只证明控制这个地址。权限要另外根据地址查询。'],
   ['用 ecrecover 验签能覆盖所有用户。', '合约钱包没有私钥，要用 ERC-1271 isValidSignature。用 publicClient.verifyMessage。'],
   ['nonce 可以由前端随机生成。', '后端无法确认它是否用过，签名可以被重放。nonce 必须由后端发放并作废。'],
-  ['签过的 Permit 可以在钱包里撤销。', '签名无法撤销。只能等 deadline 过期，或发链上交易消耗 nonce / 将授权改为 0。']
+  ['签过的 Permit 可以在钱包里撤销。', '签名无法撤销。EIP-2612 permit 只能等 deadline 过期，或发链上交易消耗掉它的 nonce；单独把授权改为 0 不够，攻击者之后仍能提交这张签名。Permit2 的签名可以通过撤销代币对 Permit2 合约的授权来作废。']
 ])}
 ${recap([
   'personal_sign 加 EIP-191 前缀，SIWE（EIP-4361）规定登录消息格式：domain、address、nonce、有效期等。',

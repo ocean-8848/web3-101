@@ -61,7 +61,7 @@ interviewPage({ id: 'm16-2', track: 'contract', nav: '合约开发面试题', ti
     trap: '以为“用了 OpenZeppelin 的 ERC4626 就不用管通胀攻击”。虚拟份额只保护你的存款人，不保护拿你的份额价格做估值的协议。', ref: ['m12-2', 'm02-64'] },
   /* ---- 测试、Gas 与部署 ---- */
   { g: '4. 测试、Gas 与部署', q: 'Foundry 里的单元测试、模糊测试、不变量测试和 fork 测试分别找什么问题？常用哪些作弊码？', lv: '初', type: '八股',
-    pts: ['单元测试：固定场景下结果对不对，包括失败路径（<code>vm.expectRevert</code>）。', '模糊测试：<code>testFuzz_</code> 开头，随机输入找边界值；用 <code>bound</code> 或 <code>vm.assume</code> 约束输入范围。', '不变量测试：<code>invariant_</code> 开头，随机调用序列之后检查规则是否仍然成立，找“顺序问题”。', 'fork 测试：<code>vm.createSelectFork</code> 在真实主网状态上测集成，必须固定区块号，否则不可复现。', '常用作弊码：<code>vm.prank</code> 伪装调用者、<code>vm.deal</code> 发余额、<code>vm.warp</code> 改时间、<code>vm.roll</code> 改区块号、<code>vm.expectEmit</code> 检查事件。'],
+    pts: ['单元测试：固定场景下结果对不对，包括失败路径（<code>vm.expectRevert</code>）。', '模糊测试：测试函数带参数就会被随机输入（通常命名为 <code>testFuzz_</code>），随机输入找边界值；用 <code>bound</code> 或 <code>vm.assume</code> 约束输入范围。', '不变量测试：<code>invariant_</code> 开头，随机调用序列之后检查规则是否仍然成立，找“顺序问题”。', 'fork 测试：<code>vm.createSelectFork</code> 在真实主网状态上测集成，必须固定区块号，否则不可复现。', '常用作弊码：<code>vm.prank</code> 伪装调用者、<code>vm.deal</code> 发余额、<code>vm.warp</code> 改时间、<code>vm.roll</code> 改区块号、<code>vm.expectEmit</code> 检查事件。'],
     fu: ['测试覆盖率 100% 能说明合约安全吗？'],
     trap: '以为覆盖率高就安全。覆盖率只说明每行被执行过；断言写错、缺少不变量、经济攻击都发现不了。', ref: 'm02-4' },
   { g: '4. 测试、Gas 与部署', q: '为一个 ETH 金库写不变量测试：Handler、幽灵变量和不变量怎么组织？', lv: '中', type: '手写代码',
