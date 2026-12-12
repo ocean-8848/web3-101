@@ -73,8 +73,15 @@ function checkSummary(c, problems) {
 }
 function checkInterview(c, problems) {
   const L = c.iq || [], P = m => problems.push(c.id + ': interview ' + m), general = c.track === 'all';
-  if (!c.track || !(general || TRACKS.some(t => t.id === c.track))) P('unknown track ' + c.track);
-  const min = general ? 30 : 20, max = general ? 36 : 25;
+  if (!c.track || !(general || [].concat(c.track).every(id => TRACKS.some(t => t.id === id)))) P('unknown track ' + c.track);
+  const dom = JOB_DOMAINS.find(d => d.bank === c.id);
+  if (!general && !dom) P('no JOB_DOMAINS entry');
+  if (dom) {
+    if (String(dom.tracks) !== String([].concat(c.track))) P('track should be ' + dom.tracks);
+    for (const x of L) if (!dom.roles.some(r => r.n === x.g)) P('group ' + x.g + ' is not a role of ' + dom.name);
+    for (const r of dom.roles) if (L.filter(x => x.g === r.n).length < (dom.roles.length === 1 ? 20 : 3)) P('role ' + r.n + ' has too few questions');
+  }
+  const min = general ? 30 : 22, max = general ? 36 : 30;
   if (!range(L.length, min, max)) P(L.length + ' questions (' + min + '-' + max + ')');
   L.forEach((x, i) => {
     const Q = m => P('Q' + (i + 1) + ' ' + m);
@@ -109,7 +116,19 @@ for (const c of H.ch) {
   }
 }
 for (const m of H.ch.filter(c => c.mod && c.sub === 0 && c.mod !== 'm16')) if (!H.byId[m.mod + '-sum']) problems.push(m.mod + ': module has no chapter summary');
-for (const t of TRACKS) if (!H.ch.some(c => c.kind === 'interview' && c.track === t.id)) problems.push('track ' + t.id + ': no interview bank');
+for (const t of TRACKS) if (!H.ch.some(c => c.kind === 'interview' && [].concat(c.track).includes(t.id))) problems.push('track ' + t.id + ': no interview bank');
+for (const d of JOB_DOMAINS) {
+  if (!H.byId[d.bank]) problems.push('domain ' + d.id + ': no bank ' + d.bank);
+  for (const r of d.roles) {
+    const P = m => problems.push('role ' + r.n + ': ' + m);
+    if (!TRACKS.some(t => t.id === r.tr)) P('unknown track ' + r.tr);
+    if (!d.tracks.includes(r.tr)) P('track ' + r.tr + ' missing from domain tracks');
+    for (const m of r.mods) if (!H.byId[m] || H.byId[m].sub) P('unknown module ' + m);
+    for (const x of r.proj) if (!H.byId[x]) P('unknown article ' + x);
+    if (!['多', '中', '少'].includes(r.freq)) P('freq ' + r.freq);
+    if (!r.req.length || !r.can.length || !r.src.length || !r.test) P('missing req/can/src/test');
+  }
+}
 for (const [id, L] of Object.entries(H.labs)) { if (!H.byId[L.ch]) problems.push('lab ' + id + ': unknown chapter ' + L.ch); if (typeof L.mount !== 'function') problems.push('lab ' + id + ': no mount'); }
 const subs = H.ch.filter(c => c.sub > 0).sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
 console.log('articles:', H.ch.length, 'sub-articles:', subs.length, 'labs:', Object.keys(H.labs).length, 'diagrams:', H.mmd.length, 'terms:', H.terms.length);

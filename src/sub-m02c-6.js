@@ -66,7 +66,7 @@ ${mm('未开源链上字节码逆向分析流程', `
 flowchart LR
   B["1. 提取链上字节码<br/>cast code 0xAddr"] --> S["2. 识别函数选择器<br/>搜索 PUSH4 4字节签名"]
   S --> D["3. 自动化反编译<br/>Heimdall / Dedaub"]
-  D --> T["4. 结合真实交易 Trace<br/>cast run --trace"]
+  D --> T["4. 结合真实交易 Trace<br/>cast run 重放"]
   T --> R["还原资金流与漏洞触发点"]
 `, [
   ['flow', '先用反编译器把字节码变成可读伪代码，再拿一笔真实攻击交易的 Trace 对照看每一步参数和存储变更。'],
@@ -75,7 +75,7 @@ flowchart LR
 <ul>
 <li><strong>Heimdall-rs（开源命令行）</strong>：运行 <code>heimdall decompile 0xTargetAddr --rpc-url $RPC</code>，几秒内基于符号执行还原出带函数签名（查 4byte 库）和控制流的 Solidity 伪代码与 ABI。</li>
 <li><strong>Dedaub Contract Library</strong>：对复杂 DeFi 合约反编译可读性极高，能自动识别存储槽变量类型与内部跨合约调用。</li>
-<li><strong>Foundry <code>cast run</code> 攻击复盘</strong>：拿到黑客交易哈希后，在本地直接跑 <code>cast run &lt;txHash&gt; --rpc-url $ARCHIVE_RPC --trace</code>，即可在终端打印完整的树状内部调用、每次 <code>DELEGATECALL</code> / <code>STATICCALL</code> 参数、余额变化与失败 revert 原因；配合 Tenderly Debugger 可单步查看每条 Opcode 执行时的栈和内存状态。</li>
+<li><strong>Foundry <code>cast run</code> 攻击复盘</strong>：拿到黑客交易哈希后，在本地直接跑 <code>cast run &lt;txHash&gt; --rpc-url $ARCHIVE_RPC</code>（默认就打印调用树；加 <code>-t</code> 即 <code>--trace-printer</code> 可看操作码级轨迹，加 <code>--debug</code> 进交互调试器），即可在终端打印完整的树状内部调用、每次 <code>DELEGATECALL</code> / <code>STATICCALL</code> 参数、余额变化与失败 revert 原因；配合 Tenderly Debugger 可单步查看每条 Opcode 执行时的栈和内存状态。</li>
 </ul>
 
 <h2>4. 常用 EVM 底层操作码速查</h2>
@@ -94,7 +94,7 @@ ${exercises([
 ${checklist([
   '能默写出 EVM 线性内存 0x00、0x40、0x60、0x80 四个分区的用途与修改禁忌。',
   '知道在 Yul 中做安全外部调用时为何要清理 address 高位、检查 extcodesize 并防范 Return Bomb。',
-  '能用 Heimdall 或 Dedaub 反编译一个未开源合约，并用 <code>cast run --trace</code> 复盘真实链上攻击交易。',
+  '能用 Heimdall 或 Dedaub 反编译一个未开源合约，并用 <code>cast run</code> 复盘真实链上攻击交易。',
   '理解 EIP-1153 瞬态存储（TLOAD/TSTORE）为何能把重入锁开销从数千 Gas 降到百级 Gas。'
 ])}
 ${mistakes([
@@ -105,13 +105,13 @@ ${mistakes([
 ${recap([
   'EVM 内存由 0x00 暂存区、0x40 空闲指针、0x60 零槽和 0x80+ 动态区组成，写汇编必须严格维护指针与零槽不变性。',
   'Yul 汇编默认无溢出检查、无 address 高位清理，必须防范 Return Bomb 与 EOA 静默成功陷阱。',
-  '链上无秘密：Heimdall / Dedaub 反编译结合 <code>cast run --trace</code> 是应急复盘未开源攻击合约的标准工具链。',
+  '链上无秘密：Heimdall / Dedaub 反编译结合 <code>cast run</code> 是应急复盘未开源攻击合约的标准工具链。',
   'EIP-1153 瞬态存储（TLOAD/TSTORE）让跨调用共享临时状态（重入锁、闪电记账）成本大幅下降。'
 ])}
 ${quiz([
   { q: '在 Solidity 合约的 EVM 内存布局中，地址 <code>0x40</code> 存放的是什么？', o: ['合约的 owner 地址', '空闲内存指针（Free Memory Pointer），指示下一段可安全分配的内存起始偏移量', '当前区块的哈希值', '永久零槽，必须永远保持为 0'], a: 1, why: '0x40 存放空闲内存指针（初始为 0x80）；永久零槽在 0x60，暂存区在 0x00–0x3f。' },
   { q: '为什么在 Yul 内联汇编里调用一个没有部署代码的 EOA 地址（<code>call(gas(), eoa, 0, ...)</code>）时，不能只看返回值 <code>ok == 1</code> 就认为 ERC-20 转账成功？', o: ['EOA 地址会拒绝所有 call', 'EVM 规定向无代码地址发起 call 也会返回 1（成功）且 returndatasize 为 0，必须额外检查 extcodesize(token) > 0', 'EOA 会返回 2', 'call 只能调用合约不能调用 EOA'], a: 1, why: '向空地址发起 call 不会 revert，因此必须检查目标确实是合约且返回为空或布尔 true。' },
-  { q: '面对一个在 Etherscan 上未开源验证的黑客攻击合约，安全研究员想在 2 分钟内还原攻击手法，最有效的组合是？', o: ['直接联系以太坊基金会索要源码', '用 Heimdall / Dedaub 反编译字节码，并用 Foundry cast run --trace 或 Tenderly 逐步查看真实攻击交易的内部调用栈', '把字节码当成 UTF-8 文本直接用记事本打开', '暴力猜测源码直到编译哈希一致'], a: 1, why: '反编译工具可还原函数路由与控制流，结合真实交易 Trace 能精准定位漏洞触发路径与资金流向。' },
+  { q: '面对一个在 Etherscan 上未开源验证的黑客攻击合约，安全研究员想在 2 分钟内还原攻击手法，最有效的组合是？', o: ['直接联系以太坊基金会索要源码', '用 Heimdall / Dedaub 反编译字节码，并用 Foundry cast run 或 Tenderly 逐步查看真实攻击交易的内部调用栈', '把字节码当成 UTF-8 文本直接用记事本打开', '暴力猜测源码直到编译哈希一致'], a: 1, why: '反编译工具可还原函数路由与控制流，结合真实交易 Trace 能精准定位漏洞触发路径与资金流向。' },
   { q: 'EIP-1153 引入的 <code>TLOAD</code> / <code>TSTORE</code>（瞬态存储）最适合下面哪种场景？', o: ['永久保存用户的 ERC-20 余额', '单笔交易内生效、交易结束自动清零的重入锁或闪电记账状态', '替代区块链共识层存储历史区块', '跨链传输 NFT 元数据'], a: 1, why: '瞬态存储仅在单笔交易生命周期内存在，Gas 仅约 100 且无需手动清零退款，非常适合重入锁和 Uniswap V4 闪电记账。' }
 ])}
 ${terms([
