@@ -2,7 +2,7 @@
 (() => {
 
 addLab('option', {
-  ch: 'm08-60', title: '期权定价、盈亏曲线与 Greeks 模拟器', desc: '调整标的价格、行权价、剩余天数与隐含波动率（IV），实时计算 Black-Scholes 理论权利金、Delta/Gamma/Vega/Theta，并绘制买方与卖方的到期盈亏线。',
+  ch: 'm11-13', title: '期权定价、盈亏曲线与 Greeks 模拟器', desc: '调整标的价格、行权价、剩余天数与隐含波动率（IV），实时计算 Black-Scholes 理论权利金、Delta/Gamma/Vega/Theta，并绘制买方与卖方的到期盈亏线。',
   mount(el, p) {
     el.innerHTML = `<div class="try"><b>试一试：</b>① 保持看涨期权（Call）买方，拖动“隐含波动率 IV”从 40% 到 120%，观察标的现价不变时权利金为何暴涨。② 把“剩余天数”拉到 1 天，看时间价值归零、Delta 在行权价附近急剧跳变（高 Gamma）。③ 切换到“卖方（DOV 视角）”，看到期盈亏曲线如何变成“收益封顶、亏损敞口巨大”。</div>
     <div class="ctrls">

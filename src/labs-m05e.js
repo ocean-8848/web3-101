@@ -2,7 +2,7 @@
 (() => {
 
 addLab('xintent', {
-  ch: 'm05-71', title: '跨链意图（ERC-7683）vs Circle CCTP 路由模拟器', desc: '调整 USDC 跨链金额、对速度的敏感度与 L1/L2 网络拥堵程度，对比 ERC-7683 Solver 秒级垫资与 Circle CCTP 原生销毁-铸造的到账时间、综合费用与最优路由建议。',
+  ch: 'm06-13', title: '跨链意图（ERC-7683）vs Circle CCTP 路由模拟器', desc: '调整 USDC 跨链金额、对速度的敏感度与 L1/L2 网络拥堵程度，对比 ERC-7683 Solver 秒级垫资与 Circle CCTP 原生销毁-铸造的到账时间、综合费用与最优路由建议。',
   mount(el, p) {
     el.innerHTML = `<div class="try"><b>试一试：</b>① 先在 $1,000 小额下看 ERC-7683 Solver 与 CCTP 的到账时间与费用对比。② 把跨链金额拉到 $2,000,000，观察 Solver 库存溢价如何飙升，以及为什么系统推荐改走 CCTP。③ 切换“以太坊主网 → Base”与“Arbitrum → Base”，观察 Gas 与确认时间变化。</div>
     <div class="ctrls">

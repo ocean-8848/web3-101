@@ -11,35 +11,35 @@ chapterSummary('m02', {
     ['工具链与代币标准', [
       ['Foundry 是主力：单元测试、模糊测试、不变量测试和固定区块号的 fork 测试。部署用 keystore，不用明文私钥；主网操作走多签。', 'm02-4'],
       ['ERC-20 的数量都是最小单位整数，<code>decimals</code> 只用于显示。<code>approve</code> 是覆盖不是累加；授权额度就是风险上限；permit 签名的效果等于 approve。', 'm02-5'],
-      ['NFT 的图片和属性大多在链外。<code>setApprovalForAll</code> 是 NFT 钓鱼的主要入口，<code>safeTransfer</code> 的回调是重入入口。', 'm02-50']
+      ['NFT 的图片和属性大多在链外。<code>setApprovalForAll</code> 是 NFT 钓鱼的主要入口，<code>safeTransfer</code> 的回调是重入入口。', 'm02-6']
     ]],
     ['Gas 与存储', [
-      ['状态变量按 32 字节槽存放，相邻小变量可以打包。冷读 2,100 Gas、热读 100 Gas，0 → 非 0 写入 20,000 Gas。链上遍历会变长的数组会让函数永久失效，用拉取模式或分页。', 'm02-6']
+      ['状态变量按 32 字节槽存放，相邻小变量可以打包。冷读 2,100 Gas、热读 100 Gas，0 → 非 0 写入 20,000 Gas。链上遍历会变长的数组会让函数永久失效，用拉取模式或分页。', 'm02-7']
     ]],
     ['安全、升级与运营', [
-      ['防重入 = 检查-生效-交互（CEI）顺序 + <code>nonReentrant</code> 锁，还要防只读重入。精度上先乘后除，舍入方向对协议有利。', 'm02-7'],
-      ['估值不能用单笔交易就能推动的即时价格。签名防重放 = EIP-712 域分隔符（chainId、合约地址）+ nonce + deadline。', 'm02-8'],
-      ['代理升级：新变量只在末尾追加或用 ERC-7201 命名空间；实现合约调用 <code>_disableInitializers()</code>；升级权限交给多签加时间锁。', ['m02-66', 'm02-8']],
-      ['安全是一个生命周期：威胁模型 → 测试 → 审计 → 限额上线 → 监控 → 出事先暂停再调查。多签签名前在独立设备上核对内容，不盲签。', ['m02-62', 'm02-67']]
+      ['防重入 = 检查-生效-交互（CEI）顺序 + <code>nonReentrant</code> 锁，还要防只读重入。精度上先乘后除，舍入方向对协议有利。', 'm02-8'],
+      ['估值不能用单笔交易就能推动的即时价格。签名防重放 = EIP-712 域分隔符（chainId、合约地址）+ nonce + deadline。', 'm02-9'],
+      ['代理升级：新变量只在末尾追加或用 ERC-7201 命名空间；实现合约调用 <code>_disableInitializers()</code>；升级权限交给多签加时间锁。', ['m02-11', 'm02-9']],
+      ['安全是一个生命周期：威胁模型 → 测试 → 审计 → 限额上线 → 监控 → 出事先暂停再调查。多签签名前在独立设备上核对内容，不盲签。', ['m02-10', 'm02-12']]
     ]]
   ],
   mistakes: [
     ['<code>private</code> 变量别人看不到。', '<code>private</code> 只限制其他合约调用。任何人都能用 <code>eth_getStorageAt</code> 读出存储槽里的原始数据。', 'm02-1'],
     ['用 <code>tx.origin</code> 判断调用者更安全。', '<code>tx.origin</code> 是最初签名的人。用户被诱导调用恶意合约时，<code>tx.origin</code> 仍是用户，鉴权被绕过。用 <code>msg.sender</code>。', 'm02-2'],
-    ['<code>transfer</code> 只给 2,300 Gas，所以最安全。', '多签和智能合约钱包会收不到钱，Gas 重新定价后还可能失效。用 <code>call</code> + 检查返回值 + 先记账后转账 + 重入锁。', ['m02-3', 'm02-7']],
-    ['Solidity 0.8 以后就不会有整数问题了。', '0.8 只检查算术运算（加减乘、乘方等）的溢出。<code>unchecked</code> 块、类型强转截断、除法截断、单位不一致仍然存在。', 'm02-7'],
-    ['签名里放了 nonce 就不会被重放。', '还需要 chainId 和 verifyingContract（EIP-712 域分隔符），否则签名可以拿到其他链或同代码的其他部署上用。', 'm02-8'],
+    ['<code>transfer</code> 只给 2,300 Gas，所以最安全。', '多签和智能合约钱包会收不到钱，Gas 重新定价后还可能失效。用 <code>call</code> + 检查返回值 + 先记账后转账 + 重入锁。', ['m02-3', 'm02-8']],
+    ['Solidity 0.8 以后就不会有整数问题了。', '0.8 只检查算术运算（加减乘、乘方等）的溢出。<code>unchecked</code> 块、类型强转截断、除法截断、单位不一致仍然存在。', 'm02-8'],
+    ['签名里放了 nonce 就不会被重放。', '还需要 chainId 和 verifyingContract（EIP-712 域分隔符），否则签名可以拿到其他链或同代码的其他部署上用。', 'm02-9'],
     ['撤销授权就能追回被盗的代币。', '撤销只阻止以后的 <code>transferFrom</code>。已经转走的代币追不回来。', 'm02-5'],
-    ['测试覆盖率 100%、Slither 没告警、审计通过，就安全了。', '覆盖率只说明每行执行过；静态分析只找已知模式；审计只覆盖一个 commit 和审计员想到的场景。它们降低风险，不消除风险。', ['m02-4', 'm02-62']]
+    ['测试覆盖率 100%、Slither 没告警、审计通过，就安全了。', '覆盖率只说明每行执行过；静态分析只找已知模式；审计只覆盖一个 commit 和审计员想到的场景。它们降低风险，不消除风险。', ['m02-4', 'm02-10']]
   ],
   pitfalls: [
-    { t: '调用拼错的地址，却“成功”了', sym: '交易成功，返回值 ok = true，但目标上什么都没发生。', cause: '对没有代码的地址做底层 <code>call</code>，EVM 直接返回成功。Yul 里的 <code>call</code> 同样如此。', fix: '用 OpenZeppelin 的 <code>Address.functionCall</code>，或先检查 <code>target.code.length &gt; 0</code>。', ref: ['m02-1', 'm02-69'] },
+    { t: '调用拼错的地址，却“成功”了', sym: '交易成功，返回值 ok = true，但目标上什么都没发生。', cause: '对没有代码的地址做底层 <code>call</code>，EVM 直接返回成功。Yul 里的 <code>call</code> 同样如此。', fix: '用 OpenZeppelin 的 <code>Address.functionCall</code>，或先检查 <code>target.code.length &gt; 0</code>。', ref: ['m02-1', 'm02-13'] },
     { t: '接入 USDT 后交易回滚，或金额差了 10<sup>12</sup> 倍', sym: '对主网 USDT 调 <code>transfer</code> 时整笔交易回滚；按 18 位小数计算 USDC 金额，结果差了 10<sup>12</sup> 倍。', cause: '主网 USDT 的 <code>transfer</code> 不返回 bool，按标准接口解码会失败；USDC 和 USDT 是 6 位小数。', fix: '统一用 <code>SafeERC20</code>，读取每个代币的 <code>decimals</code>，用 fork 测试接一遍真实代币。', ref: 'm02-5' },
     { t: '用户存入 100，合约里实际只有 98', sym: '账面余额大于合约真实余额，最后取款的用户取不出来。', cause: '收手续费的代币、rebase 代币到账数量不等于参数里的数量，合约却按参数记账。', fix: '按转账前后的余额差记账，或只支持白名单代币。', ref: 'm02-5' },
-    { t: '余额校验突然永久失败', sym: '<code>require(address(this).balance == totalDeposits)</code> 某天开始总是失败，函数永久不可用。', cause: '任何人都能通过 <code>selfdestruct</code> 或把合约设为区块受益人，强行给合约塞 ETH，严格相等再也不成立。', fix: '用内部记账变量，不依赖合约的实际余额，也不写严格相等。', ref: 'm02-7' },
-    { t: '人一多，分红函数就再也调不动', sym: '用户少时正常，用户多了以后，遍历所有用户的函数每次都 out of gas。', cause: '在链上循环一个会不断变长的数组，Gas 随人数增长，最终超过区块上限。', fix: '改成用户自己领取的拉取模式，或者分页处理；统计和列表交给链外索引器。', ref: ['m02-2', 'm02-6'] },
-    { t: '升级之后，owner 和余额变成了奇怪的值', sym: '新版本上线后，旧变量读出的数据错乱。', cause: '在旧变量中间插入了新变量，或改了变量类型，存储槽整体错位。', fix: '只在末尾追加变量，或使用 ERC-7201 命名空间；在 CI 里自动比对新旧存储布局。', ref: 'm02-66' },
-    { t: '实现合约被别人初始化', sym: '攻击者直接调用实现合约的 <code>initialize</code>，拿到了实现合约的管理员权限。', cause: '实现合约的状态只能用 <code>initialize</code> 设置，它自己没有被锁定。', fix: '在实现合约的构造函数里调用 <code>_disableInitializers()</code>；代理本身也要防抢先初始化：部署代理和调用 <code>initialize</code> 放在同一笔交易里完成。', ref: ['m02-66', 'm02-7'] },
+    { t: '余额校验突然永久失败', sym: '<code>require(address(this).balance == totalDeposits)</code> 某天开始总是失败，函数永久不可用。', cause: '任何人都能通过 <code>selfdestruct</code> 或把合约设为区块受益人，强行给合约塞 ETH，严格相等再也不成立。', fix: '用内部记账变量，不依赖合约的实际余额，也不写严格相等。', ref: 'm02-8' },
+    { t: '人一多，分红函数就再也调不动', sym: '用户少时正常，用户多了以后，遍历所有用户的函数每次都 out of gas。', cause: '在链上循环一个会不断变长的数组，Gas 随人数增长，最终超过区块上限。', fix: '改成用户自己领取的拉取模式，或者分页处理；统计和列表交给链外索引器。', ref: ['m02-2', 'm02-7'] },
+    { t: '升级之后，owner 和余额变成了奇怪的值', sym: '新版本上线后，旧变量读出的数据错乱。', cause: '在旧变量中间插入了新变量，或改了变量类型，存储槽整体错位。', fix: '只在末尾追加变量，或使用 ERC-7201 命名空间；在 CI 里自动比对新旧存储布局。', ref: 'm02-11' },
+    { t: '实现合约被别人初始化', sym: '攻击者直接调用实现合约的 <code>initialize</code>，拿到了实现合约的管理员权限。', cause: '实现合约的状态只能用 <code>initialize</code> 设置，它自己没有被锁定。', fix: '在实现合约的构造函数里调用 <code>_disableInitializers()</code>；代理本身也要防抢先初始化：部署代理和调用 <code>initialize</code> 放在同一笔交易里完成。', ref: ['m02-11', 'm02-8'] },
     { t: '部署私钥出现在 Git 历史或 CI 日志里', sym: '仓库或日志公开后，部署地址里的资金和合约权限被人拿走。', cause: '把私钥写进 <code>.env</code>，再用 <code>--private-key</code> 明文传参，它会进入 shell 历史、日志，或被误提交。', fix: '用 <code>cast wallet</code> keystore 或硬件钱包；私钥不进 CI；主网的管理操作走多签。', ref: 'm02-4' }
   ],
   cando: [
@@ -97,7 +97,7 @@ stageQuiz('m02', [
     ],
     "a": 1,
     "why": "非 0 改成另一个非 0 是 2,900，冷访问再加 2,100，共 5,000。20,000 是从 0 写成非 0 的价格。",
-    "ref": "m02-6"
+    "ref": "m02-7"
   },
   {
     "q": "手续费 0.3%，amount = 9,999（最小单位）。<code>fee = amount / 10000 * 30</code> 的结果是？",
@@ -109,7 +109,7 @@ stageQuiz('m02', [
     ],
     "a": 3,
     "why": "整数除法先截断：9,999 / 10,000 = 0，再乘 30 还是 0。先乘后除：9,999 × 30 / 10,000 = 29。Solidity 没有小数，不会得到 29.997。",
-    "ref": "m02-7"
+    "ref": "m02-8"
   },
   {
     "q": "同一套金库代码在同一条链上部署了 V1 和 V2。提款签名包含 nonce 和 chainId，但域分隔符里没有合约地址。风险是？",
@@ -121,7 +121,7 @@ stageQuiz('m02', [
     ],
     "a": 0,
     "why": "chainId 只防跨链重放。V2 的 nonce 记录是独立的，同样的签名在 V2 上仍然有效。verifyingContract 把签名绑定到一个具体合约。",
-    "ref": "m02-8"
+    "ref": "m02-9"
   },
   {
     "q": "审计在 commit A 上完成。上线前团队又改了清算函数，部署的是 commit B。正确的判断是？",
@@ -133,7 +133,7 @@ stageQuiz('m02', [
     ],
     "a": 2,
     "why": "审计只覆盖一个 commit 和当时想到的场景。Slither 只找模式化问题，查不出清算逻辑里的业务错误。",
-    "ref": "m02-62"
+    "ref": "m02-10"
   },
   {
     "q": "一个合约用 <code>require(tx.origin == owner)</code> 保护提款函数。owner 被诱导调用了一个恶意合约，恶意合约再调用这个提款函数。结果是什么？",
@@ -169,7 +169,7 @@ stageQuiz('m02', [
     ],
     "a": 1,
     "why": "EVM 只按槽位编号寻址，不存变量名。无论 UUPS 还是 Transparent Proxy，打乱旧变量顺序都会引发存储槽冲突；ERC-7201 通过命名空间哈希隔离结构体槽位，再配合 CI 存储布局检查才能防住。",
-    "ref": "m02-66"
+    "ref": "m02-11"
   },
   {
     "q": "多签团队准备执行一次大额资金归集，网页前端显示为普通 USDC 转账，但硬件钱包屏幕上提示这是一笔 <code>operation = 1 (DELEGATECALL)</code> 交易且哈希与独立工具算出的不一致。最正确的操作是？",
@@ -181,7 +181,7 @@ stageQuiz('m02', [
     ],
     "a": 1,
     "why": "Bybit 等巨额多签被盗案正是利用篡改前端诱骗签名人盲签 delegatecall。普通资金划转绝不该出现 DELEGATECALL，硬件屏哈希与独立仿真不一致时必须立即中止。",
-    "ref": "m02-67"
+    "ref": "m02-12"
   },
   {
     "q": "在 Solidity 的 Yul 内联汇编里手写低开销 ERC-20 转账时，为什么必须检查 <code>extcodesize(token) &gt; 0</code> 且不可无上限执行 <code>returndatacopy(0, 0, returndatasize())</code>？",
@@ -193,7 +193,7 @@ stageQuiz('m02', [
     ],
     "a": 1,
     "why": "EVM 中对无代码地址 call 会返回成功，必须验证目标有字节码；限制拷贝返回长度（如最多 32 字节）则可防 Return Bomb 攻击。",
-    "ref": "m02-69"
+    "ref": "m02-13"
   }
 ]);
 })();

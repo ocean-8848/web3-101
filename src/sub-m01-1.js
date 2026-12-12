@@ -1,5 +1,184 @@
-/* ---------- M01 子文章（1/5）：区块结构、默克尔树、共识 ---------- */
+/* ---------- M01 区块链基础 & Go 后端（1/5）：M01 总览–3 ---------- */
 (() => {
+/* ---------- M01 区块链基础 & Go 后端 ---------- */
+CUR = 'm01';
+addCh({ id: 'm01', code: 'M01', group: 'core', nav: '区块链基础 & Go 后端', title: 'M01 区块链基础 & Go 后端', html: `
+<h1>M01 区块链基础 & Go 后端</h1>
+${meta(['解释哈希、默克尔树、共识如何让账本难以篡改。', '说清 UTXO 和账户模型的差别，走完一笔交易的生命周期。', '设计一个能处理链重组的 Go 区块索引器。'], '<a href="#m00">M00 Web3 是什么</a>', ['hashchain', 'confirm'])}
+
+<h2>1. 一句话理解</h2>
+${one('区块链 = 用哈希串起来的区块 + 让陌生人对“下一个区块”达成一致的共识规则。')}
+${call('analogy', `<p>想象一本多人共享的流水账，每一页的页脚写着“上一页内容的指纹”。如果有人偷偷改了第 5 页，第 5 页的指纹就变了，第 6 页页脚的记录就对不上，后面每一页都对不上。</p>
+<p>要让篡改不被发现，他必须重写第 5 页之后的所有页，而且要比全网所有诚实记账人写得更快。这就是 PoW 的安全来源。</p>`)}
+
+<h2>2. 三个密码学积木</h2>
+<h3>2.1 哈希函数</h3>
+<p>哈希函数（Hash Function）把任意长度的输入变成固定长度的输出。比特币和以太坊都依赖它的三个性质：</p>
+${tbl(['性质', '含义', '在区块链中的作用'], [
+  ['确定性', '同样的输入永远得到同样的输出', '任何节点都能独立验证区块'],
+  ['雪崩效应', '输入改 1 位，输出约一半位改变', '改动无法“微调”隐藏'],
+  ['单向性', '从输出无法反推输入', 'PoW 只能靠暴力尝试 nonce']
+])}
+<h3>2.2 默克尔树</h3>
+<p>默克尔树（Merkle Tree）把一个区块里的所有交易两两哈希，最后得到一个根哈希（Merkle Root）。区块头只存这个根。</p>
+${mm('默克尔树：用 log₂(n) 个哈希证明一笔交易在区块里', `
+flowchart TB
+  R["Merkle Root<br/>写入区块头"]
+  H12["H(1+2)"] --> R
+  H34["H(3+4)"] --> R
+  H1["H(Tx1)"] --> H12
+  H2["H(Tx2)"] --> H12
+  H3["H(Tx3)"] --> H34
+  H4["H(Tx4)"] --> H34
+  T1["Tx1"] --> H1
+  T2["Tx2"] --> H2
+  T3["Tx3 ← 要证明它"] --> H3
+  T4["Tx4"] --> H4
+  style T3 stroke-width:3px
+  style H4 stroke-dasharray: 5 5
+  style H12 stroke-dasharray: 5 5
+`, [
+  ['flow', '要证明 Tx3 在区块里，只需提供 H(Tx4) 和 H(1+2) 两个哈希（虚线框）。验证者自己算出根，和区块头对比。'],
+  ['key', '轻节点（例如手机钱包）只下载区块头，靠默克尔证明验证交易。这叫 SPV。'],
+  ['limit', '默克尔证明只能证明“交易存在”，不能证明“交易不存在”。证明不存在需要排序树或其他结构。']
+])}
+<h3>2.3 数字签名</h3>
+<p>比特币和以太坊使用椭圆曲线签名 ECDSA（曲线 secp256k1）。私钥签名，公钥验证。任何人都能验证签名，但只有私钥持有人能生成签名。以太坊的地址是公钥 Keccak-256 哈希的后 20 字节。</p>
+
+<h2>3. 共识：谁来写下一个区块</h2>
+${tbl(['维度', '工作量证明 PoW（比特币）', '权益证明 PoS（以太坊）'], [
+  ['谁出块', '最先算出合格哈希的矿工', '被随机选中的验证者（质押 32 ETH）'],
+  ['攻击成本', '控制 > 50% 算力', '控制 > 1/3 质押可阻止最终性；> 2/3 可最终确定错误链'],
+  ['惩罚', '浪费电费', '罚没（Slashing）质押的 ETH'],
+  ['最终性', '概率性：确认数越多越安全', '经济最终性：约 2 个 epoch（约 12.8 分钟）'],
+  ['出块间隔', '约 10 分钟', '12 秒（一个 slot）']
+])}
+<p>PoS 的最终性在 M04 有交互实验。本章先看 PoW 的核心：挖矿就是不停改 nonce，直到区块哈希满足难度要求。</p>
+${lab('hashchain')}
+
+<h2>4. 两种账本模型：UTXO 与账户</h2>
+${mm('UTXO 模型 vs 账户模型', `
+flowchart LR
+  subgraph U["UTXO 模型（比特币）"]
+    I1["输入：UTXO 0.7 BTC"] --> T["交易"]
+    I2["输入：UTXO 0.5 BTC"] --> T
+    T --> O1["输出：给 Bob 1.0 BTC"]
+    T --> O2["输出：找零 0.19 BTC"]
+    T -.-> F["差额 0.01 = 矿工费"]
+  end
+  subgraph A["账户模型（以太坊）"]
+    S1["Alice 余额 5 ETH<br/>nonce 7"] -->|"转 1 ETH"| S2["Alice 余额 3.99 ETH<br/>nonce 8"]
+    S3["Bob 余额 2 ETH"] --> S4["Bob 余额 3 ETH"]
+  end
+`, [
+  ['flow', 'UTXO：每笔交易消费旧“硬币”，产出新“硬币”。余额 = 你所有未花费输出之和。'],
+  ['flow', '账户：链上直接存余额。每个账户有 nonce，nonce 每笔交易加 1。'],
+  ['fail', '账户模型的 nonce 必须连续。如果 nonce 7 卡住，nonce 8、9 都会卡住。这是钱包后端最常见的故障。见 M08。'],
+  ['limit', 'UTXO 天然并行、隐私更好；账户模型更适合智能合约。']
+])}
+
+<h2>5. 交易生命周期和链重组</h2>
+${mm('一笔以太坊交易的状态', `
+stateDiagram-v2
+  state "已签名" as Signed
+  state "内存池" as Pool
+  state "被替换" as Replaced
+  state "丢弃" as Dropped
+  state "已打包" as Included
+  state "已确认 N 个区块" as Confirmed
+  state "已最终确定" as Final
+  [*] --> Signed
+  Signed --> Pool: 广播到节点
+  Pool --> Replaced: 同 nonce 更高费用
+  Pool --> Dropped: 费用过低或超时
+  Pool --> Included: 出块者选中
+  Included --> Pool: 链重组（区块被孤立）
+  Included --> Confirmed: 后续区块堆叠
+  Confirmed --> Final: PoS 2 个 epoch
+  Final --> [*]
+  Replaced --> [*]
+  Dropped --> [*]
+`, [
+  ['key', '“已打包”不是终点。链重组（Reorg）会把交易退回内存池，甚至让它消失。'],
+  ['fail', '如果后端在“已打包”时就给用户入账，重组后就会出现“链上没收到，账本已入账”。'],
+  ['risk', '攻击者利用重组做双花：先在交易所充值并提走其他币，再用私下挖的更长链抹掉充值交易。']
+])}
+<p>为什么交易所要等 N 个确认？因为攻击者重写 N 个区块的成功率随 N 指数下降。下面的实验用中本聪白皮书第 11 节的公式计算这个概率。</p>
+${lab('confirm')}
+
+<h2>6. Go 后端：区块索引器</h2>
+<p>几乎所有 Web3 后端（钱包、交易所、浏览器、数据平台）都需要一个<strong>索引器（Indexer）</strong>：它扫描区块，把关心的事件写进数据库。Go 是这个领域的主流语言：go-ethereum（Geth）本身就是 Go 写的，<code>ethclient</code> 可以直接复用。</p>
+${mm('索引器架构：扫块、解析、处理重组、入库', `
+flowchart LR
+  RPC["RPC 节点<br/>eth_getBlockByNumber<br/>eth_getLogs"] --> F["Fetcher<br/>按高度拉块"]
+  F --> RC{"父哈希<br/>与库中一致？"}
+  RC -->|"是"| P["Parser<br/>解码 Transfer 事件"]
+  RC -->|"否：发生重组"| RB["Rollback<br/>回退到共同祖先"]
+  RB --> F
+  P --> DB[("PostgreSQL<br/>blocks / transfers")]
+  DB --> CF["Confirmer<br/>确认数 ≥ N 才推送"]
+  CF --> MQ[["Kafka<br/>deposit.confirmed"]]
+  MQ --> BIZ["业务服务<br/>钱包 / 账本"]
+`, [
+  ['flow', '数据从 RPC 进入，经过“父哈希校验”这一道门。只有链连续时才解析和入库。'],
+  ['fail', '最常见的三个故障：RPC 节点落后或返回不一致数据；漏块（扫描跳号）；重组未回退。'],
+  ['key', '入库 ≠ 通知业务。只有确认数达到阈值，Confirmer 才发出 deposit.confirmed 事件。'],
+  ['limit', '单 RPC 节点是单点。生产环境至少接入 2 家节点服务，并交叉校验区块哈希。']
+])}
+<p>核心循环的 Go 代码（简化版，省略错误重试）：</p>
+${code('GO', `
+func (ix *Indexer) Run(ctx context.Context) error {
+    next := ix.store.LastHeight() + 1
+    for {
+        head, err := ix.client.BlockNumber(ctx)
+        if err != nil { return err }
+        if next > head { time.Sleep(2 * time.Second); continue }
+
+        blk, err := ix.client.BlockByNumber(ctx, big.NewInt(int64(next)))
+        if err != nil { return err }
+
+        // 1. 检查父哈希。不一致说明发生了重组。
+        if prev := ix.store.HashAt(next - 1); prev != (common.Hash{}) && blk.ParentHash() != prev {
+            next = ix.rollback(ctx, next-1) // 回退到共同祖先，返回下一个要扫的高度
+            continue
+        }
+
+        // 2. 在一个数据库事务里写入区块和事件，保证幂等。
+        if err := ix.store.SaveBlock(ctx, blk, ix.parseTransfers(blk)); err != nil { return err }
+
+        // 3. 把 head - N 之前的事件标记为已确认，并发出消息。
+        ix.confirmUpTo(ctx, head-ix.confirmations)
+        next++
+    }
+}
+`)}
+${call('deep', `<p><strong>幂等（Idempotency）</strong>：同一个区块被处理两次，结果必须和处理一次一样。做法：用 <code>(tx_hash, log_index)</code> 做唯一键；入账时用 <code>INSERT ... ON CONFLICT DO NOTHING</code>。</p>
+<p><strong>回退</strong>：从当前高度往回找，直到库里的区块哈希等于链上同高度的区块哈希。删除（或标记作废）之后的所有记录。如果被删的记录已经通知过业务，要发出“撤销”事件。</p>`)}
+
+<h2>7. 故障与边界</h2>
+${tbl(['故障', '现象', '根因', '防护'], [
+  ['重组未处理', '用户余额多出来，链上没有', '只看区块高度，不比对父哈希', '父哈希校验 + 确认数阈值'],
+  ['漏块', '某些充值永远不到账', '并发扫块时跳过了失败的高度', '按高度顺序推进；定时全量对账'],
+  ['RPC 数据不一致', '同一高度两次请求结果不同', '负载均衡后面的节点进度不同', '固定节点会话；交叉校验'],
+  ['重复入账', '一笔充值入账两次', '重启后重新扫描，缺少唯一键', '(tx_hash, log_index) 唯一约束'],
+  ['事件解码错误', '金额差 10^12 倍', '代币精度（decimals）按 18 处理，但 USDT 是 6', '从合约读 decimals 并缓存']
+])}
+
+${terms([
+  ['哈希函数', 'Hash Function', '把任意输入映射为固定长度输出的单向函数'],
+  ['默克尔树', 'Merkle Tree', '两两哈希构成的树，根哈希代表全部叶子'],
+  ['工作量证明', 'PoW, Proof of Work', '通过消耗算力竞争出块权的共识'],
+  ['权益证明', 'PoS, Proof of Stake', '通过质押资产获得出块和投票权的共识'],
+  ['UTXO', 'Unspent Transaction Output', '未花费的交易输出，比特币的记账单位'],
+  ['Nonce（账户）', 'Account Nonce', '账户已发送交易的计数，保证交易顺序和不可重放'],
+  ['链重组', 'Reorg', '节点切换到另一条更长或更重的链，部分区块被孤立'],
+  ['确认数', 'Confirmations', '交易所在区块之后又产生的区块数 + 1'],
+  ['索引器', 'Indexer', '扫描链上数据并写入可查询数据库的服务'],
+  ['幂等', 'Idempotency', '同一操作执行多次，结果与执行一次相同']
+])}
+${qs(['在<a href="#lab-confirm">确认数实验</a>中，把攻击者算力调到 30%。要让成功率低于 0.1%，需要多少个确认？为什么算力达到 50% 时确认数完全无效？', '你的索引器在高度 100 发现父哈希不一致。写出回退的步骤。', '为什么用 <code>(tx_hash, log_index)</code> 做唯一键，而不是只用 <code>tx_hash</code>？'])}
+` });
+
 CUR = 'm01-1';
 addCh({ id: 'm01-1', nav: '区块结构', title: 'M01.1 区块结构：区块头里的每一个字段', desc: '逐字段拆开比特币与以太坊区块头，学会在浏览器上读真实区块。', html: `
 <h1>M01.1 区块结构：区块头里的每一个字段</h1>
@@ -435,7 +614,7 @@ contract MerkleAirdrop {
 `)}
 ${call('info', `<p><strong>OpenZeppelin 的 MerkleProof 对兄弟对做排序哈希</strong>：每一步计算 Hash(min(a,b) ‖ max(a,b))。所以证明里不需要记录“左还是右”。链下必须用同样规则建树，推荐直接用 <code>@openzeppelin/merkle-tree</code> 的 <code>StandardMerkleTree.of(values, ["address", "uint256"])</code>。</p>
 <p><strong>为什么叶子要双重哈希</strong>：叶子和内部节点都是 32 字节。如果叶子只哈希一次，攻击者可能把一个内部节点（64 字节拼接的结果）伪装成叶子提交。双重哈希让叶子和内部节点的“形状”不同。</p>`)}
-<p>白名单证明会暴露你是哪片叶子；想证明“我在名单里”又不暴露是谁，见 <a href="#m10-7">M07.7 实战：成员证明</a> 和 <a href="#lab-zkmember">匿名成员证明实验</a>。</p>
+<p>白名单证明会暴露你是哪片叶子；想证明“我在名单里”又不暴露是谁，见 <a href="#m07-7">M07.7 实战：成员证明</a> 和 <a href="#lab-zkmember">匿名成员证明实验</a>。</p>
 <h3>6.2 储备金证明（Proof of Reserves）</h3>
 <p>2022 年 11 月 FTX 倒闭后，Binance、OKX 等多家交易所宣布公布基于默克尔树的储备金证明。${cite('The Block：中心化交易所争相证明储备（2022-11）', 'https://www.theblock.co/post/185873/centralized-exchanges-are-scrambling-in-attempts-to-prove-their-reserves')}基本做法：</p>
 ${steps([
@@ -445,7 +624,7 @@ ${steps([
   '交易所另外证明链上地址的控制权和总资产（例如用这些地址签名一条消息）。',
   '对比：链上资产 ≥ 默克尔树总负债 → 足额储备。'
 ])}
-${call('warn', `<p>储备金证明有明确局限：它只证明某一时刻的快照；不证明交易所没有链下负债；余额为负的账户会被藏起来（求和树需要零知识证明约束“每个叶子 ≥ 0”）。所以它是必要条件，不是充分条件。<a href="#m04-8">M09.9 风控对账与储备金证明</a>会做完整设计。</p>`)}
+${call('warn', `<p>储备金证明有明确局限：它只证明某一时刻的快照；不证明交易所没有链下负债；余额为负的账户会被藏起来（求和树需要零知识证明约束“每个叶子 ≥ 0”）。所以它是必要条件，不是充分条件。<a href="#m09-9">M09.9 风控对账与储备金证明</a>会做完整设计。</p>`)}
 ${tryit(`<ol>
 <li>在本地新建目录，运行 <code>npm i @openzeppelin/merkle-tree</code>。</li>
 <li>写一个脚本：<code>const t = StandardMerkleTree.of([["0x1111111111111111111111111111111111111111","100"],["0x2222222222222222222222222222222222222222","200"]], ["address","uint256"]); console.log(t.root); console.log(t.getProof(0));</code></li>
@@ -633,7 +812,7 @@ stateDiagram-v2
   ['fail', '超过 1/3 验证者离线或网络分区时，链会停止出块（宁可停，不可错）。另一种停链是人为的：2022 年 6 月，Cosmos 生态的 Osmosis 发现流动性池漏洞后，验证者主动协调停止出块（不是故障导致离线）。两种情况下，恢复出块都要等超过 2/3 权重重新上线投票。' + cite('CoinDesk：Osmosis 因潜在漏洞停链（2022-06-08）', 'https://www.coindesk.com/business/2022/06/08/osmosis-chain-halted-amid-possible-5m-exploit')],
   ['limit', '每轮所有验证者要互相广播投票，消息量随验证者数量平方增长，所以验证者通常控制在 100–200 个左右。' + tag('惯例')]
 ])}
-<p>即时最终性也是 Cosmos 链之间能用 IBC 互相运行轻客户端的前提，见 <a href="#m05-65">M06.10 Cosmos 与 IBC</a>。</p>
+<p>即时最终性也是 Cosmos 链之间能用 IBC 互相运行轻客户端的前提，见 <a href="#m06-10">M06.10 Cosmos 与 IBC</a>。</p>
 
 <h2>6. 概率最终性 vs 确定最终性</h2>
 ${tbl(['维度', 'PoW（比特币）', 'PoS（以太坊）', 'BFT（Tendermint/CometBFT）'], [

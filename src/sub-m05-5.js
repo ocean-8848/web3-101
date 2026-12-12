@@ -1,533 +1,528 @@
-/* ---------- M04 子文章（5）：m05-11 Solana 概念 · m05-12 Solana 动手 ---------- */
+/* ---------- M05 以太坊、扩容与链上基础设施（5/8）：M05.6–7 ---------- */
 (() => {
-CUR = 'm05-11';
-addCh({ id: 'm05-11', nav: 'Solana 概念', title: 'M06.6 Solana 概念：账户模型、交易与 PDA（对照 EVM）', desc: '程序无状态、状态放账户、交易先声明账户：看懂 Solana 与以太坊的根本差异', html: `
-<h1>M06.6 Solana 概念：账户模型、交易与 PDA（对照 EVM）</h1>
-${meta(['说清“程序无状态、数据存在独立账户里”的含义，并算出一个账户需要的租金押金。', '画出一笔 Solana 交易的结构，解释为什么必须提前声明所有账户，以及这为什么带来并行。', '解释 PDA 是什么、怎么派生、为什么程序能“代签”，并对照 EVM 列出 8 条关键差异。'], '前置：<a href="#m05-1">M04.1 公链全景</a>、<a href="#m02-1">M02.1 智能合约与 EVM</a>')}
-${beginner(`<p><strong>Solana</strong>：一条高吞吐的公链，约每 400 毫秒一个区块（slot）。开发语言以 Rust 为主。</p>
-<p><strong>lamport</strong>：SOL 的最小单位，1 SOL = 10<sup>9</sup> lamports，相当于以太坊的 wei。</p>
-<p><strong>账户（Account）</strong>：链上的一块“带标签的存储”。在 Solana 里，钱包、程序、代币余额、业务数据<strong>全部</strong>是账户。</p>
-<p><strong>程序（Program）</strong>：Solana 对“智能合约”的叫法。它只有代码，<strong>自己不存业务数据</strong>。</p>
-<p><strong>指令（Instruction）</strong>：一次对程序的调用：调用哪个程序、涉及哪些账户、带什么数据。一笔交易里可以有多条指令。</p>`)}
+CUR = 'm05-6';
+addCh({ id: 'm05-6', nav: '代币经济设计', title: 'M05.6 代币经济设计：供应、分配、释放与价值捕获', desc: '代币发多少、给谁、何时能卖、凭什么有价值，以及常见的失败方式', html: `
+<h1>M05.6 代币经济设计：供应、分配、释放与价值捕获</h1>
+${meta(['区分固定供应、通胀和燃烧三种供应模型，并算出通胀对不参与质押的持有人的稀释。', '读懂一张分配与解锁表：算出 TGE 流通量、FDV 与市值的差距，以及某个月的解锁压力。', '说清手续费开关、回购燃烧、ve 锁仓三种价值捕获方式，以及空投女巫过滤、积分计划和死亡螺旋的风险。'], '前置：<a href="#m02-6">M02.6 NFT 与代币发行</a>、<a href="#m05-3">M05.3 借贷协议深入</a>', ['vesting'])}
+${beginner(`<p><strong>代币经济（Tokenomics）</strong>：一个代币的供应量、分配、释放节奏和价值来源的整体设计。</p>
+<p><strong>TGE（Token Generation Event，代币生成事件）</strong>：代币第一次铸造并开始流通的时刻，通常也是上线交易的日子。</p>
+<p><strong>流通量（Circulating supply）</strong>：已经解锁、可以自由转账和卖出的代币数量。<strong>总量（Total supply）</strong>包含还锁着的部分。</p>
+<p><strong>FDV（Fully Diluted Valuation，完全稀释估值）</strong>：当前价格 × 最终总量。<strong>市值（Market cap）</strong>：当前价格 × 流通量。</p>
+<p><strong>价值捕获（Value accrual）</strong>：协议赚到的钱，通过什么机制流向代币持有人。</p>
+<p><strong>女巫（Sybil）</strong>：一个人控制大量地址，假装成很多不同用户，多领空投或多拿投票权。</p>`)}
 
 <h2>1. 一句话理解</h2>
-${one('Solana 把“代码”和“数据”分开：程序只有代码，数据放在独立的账户里；每笔交易必须提前声明要读写哪些账户，所以互不冲突的交易可以同时执行。')}
-${call('analogy', `<p>以太坊像“每个店铺自带账本”：合约把代码和账本锁在同一个房间里。Solana 像“一个公共档案室”：店员（程序）只带着操作手册上岗，所有账本（账户）放在档案室的柜子里，每个柜子写着“归哪个店员管”。办事前要先告诉门卫要翻哪几个柜子，门卫就能让不翻同一个柜子的人同时办事。</p>
-<p>比喻的局限：真实档案室里的柜子不会因为“押金不够”被回收，而 Solana 账户要存入租金押金才能保留。</p>`)}
-${art('一图看懂：程序只有代码，数据放在账户里，owner 决定谁能改', 660, 340, [
-  S.zone(250, 28, 400, 130, { t: '数据账户：用户甲的计数器' }),
-  S.zone(250, 172, 400, 130, { t: '数据账户：用户乙的计数器' }),
-  S.box(10, 44, 190, 96, { k: 'key', icon: 'code', t: '计数器程序', s: 'executable = true\n只有代码，没有数据' }),
-  S.box(10, 196, 190, 76, { k: 'info', icon: 'wallet', t: '用户钱包账户', s: 'owner = 系统程序\n签名发起交易' }),
-  S.pill(264, 58, 170, 28, 'lamports：押金', { k: 'idle' }),
-  S.pill(446, 58, 192, 28, 'data：count = 7', { k: 'info' }),
-  S.pill(264, 96, 374, 34, 'owner = 计数器程序：只有它能改 data', { k: 'key', b: 1 }),
-  S.pill(264, 202, 170, 28, 'lamports：押金', { k: 'idle' }),
-  S.pill(446, 202, 192, 28, 'data：count = 3', { k: 'info' }),
-  S.pill(264, 240, 374, 34, 'owner = 计数器程序：只有它能改 data', { k: 'key', b: 1 }),
-  S.arrow(248, 100, 202, 92, { k: 'key' }),
-  S.arrow(248, 252, 202, 126, { k: 'key' }),
-  S.arrow(105, 194, 105, 142, { label: '调用' }),
-  S.text(330, 326, '一个程序（代码）管理成千上万个数据账户；count 的数值只是示例', { size: 13.5, anchor: 'middle', mw: 620 })
+${one('代币经济回答四个问题：一共发多少（供应）、发给谁（分配）、什么时候能卖（释放）、凭什么值钱（价值捕获）。前三个决定卖压从哪来、什么时候来；第四个决定买盘从哪来。设计失败的代币，通常是卖压确定而买盘只靠想象。')}
+${call('analogy', `<p>把代币想成一家公司的股份。供应是总股本；分配是创始人、投资人、员工期权池各占多少；释放是期权的归属计划（vesting）；价值捕获是分红和回购。</p>
+<p>比喻的局限：股份背后有法律上的剩余索取权，公司亏损也有清算顺序。大多数代币没有这些法律权利，“分红”只是一段可以被治理改掉的合约代码。</p>`)}
+${art('一图看懂：上线时只有 12% 的币在市场上，另外 88% 还在路上', 660, 330, [
+  S.text(330, 22, '总量 10 亿枚，上线价 0.50 美元（示例）', { size: 13, anchor: 'middle', dim: 1 }),
+  S.box(10, 36, 92, 56, { k: 'info', t: '12%', s: 'TGE 流通', mono: 1 }),
+  S.box(106, 36, 544, 56, { k: 'idle', dash: 1, t: '88% 仍锁定或待释放', s: '其中投资人 18%：悬崖 12 个月，总期 36 个月' }),
+  S.arrow(56, 94, 56, 122, { k: 'plain' }),
+  S.arrow(330, 94, 330, 122, { k: 'plain' }),
+  S.arrow(550, 94, 550, 122, { k: 'risk' }),
+  S.box(10, 124, 200, 76, { k: 'info', icon: 'chart', t: '市值 6,000 万美元', s: '0.50 × 1.2 亿枚在流通' }),
+  S.box(230, 124, 200, 76, { k: 'tint', icon: 'globe', t: 'FDV 5 亿美元', s: '0.50 × 10 亿枚\n是市值的 8.3 倍' }),
+  S.box(450, 124, 200, 76, { k: 'risk', icon: 'clock', t: '第 12 个月解锁', s: '6,000 万枚 ≈ 3,000 万美元\n约占当时流通量的 24%' }),
+  S.arrow(550, 202, 550, 230, { k: 'risk' }),
+  S.box(110, 232, 540, 62, { k: 'key', icon: 'warn', t: '3,000 万 ÷ 日成交 500 万 ＝ 6 天的全市场成交额', s: '读解锁表，看“解锁金额 ÷ 日成交额”，不要只看枚数', mono: 1 })
 ], [
-  ['flow', '用户钱包签名发起交易，交易指向计数器程序；程序去读写属于它的数据账户，每个用户一个。'],
-  ['key', 'owner 决定“谁能改这个账户的 data”。别的程序即使拿到这个账户，也不能直接写它。'],
-  ['risk', '传入了 owner 不对或不属于该用户的账户，而程序没校验，就会读写到不该碰的数据。这是 Solana 上最常见的一类漏洞。'],
-  ['limit', '账户要存入押金才能保留，大小创建时就要定好，所以数据结构要提前设计。']
-], '一个计数器程序账户只存代码，用户甲和用户乙各有一个数据账户，里面有押金和计数，owner 字段都指向计数器程序，只有它能修改数据', 'm05-11')}
+  ['flow', '市场只为流通的那一小部分定价；剩下的币按解锁表一批批进入，每一批都是潜在卖压。'],
+  ['key', 'FDV ÷ 市值越大，未来要被市场消化的筹码越多。8.3 倍意味着 88% 的币还没到场。'],
+  ['risk', '悬崖日补发会让某个月出现一大根解锁量；不同类别的悬崖撞在同一个月，会叠加。'],
+  ['limit', '图中数字是示例，不是某个真实代币的数据；真实项目要读它自己的解锁表。']
+], '顶部一条横条表示总量十亿枚：左侧 12% 已在流通，右侧 88% 仍在锁定；下方三个方框分别是市值六千万美元、完全稀释估值五亿美元、第十二个月投资人解锁三千万美元；底部结论是这笔解锁相当于六天的全市场成交额。', 'm05-6')}
 
-<h2>2. 一切皆账户</h2>
-<p>每个账户都有同样的五个字段：</p>
-${tbl(['字段', '含义', '备注'], [
-  ['<code>lamports</code>', '账户里的余额', '余额低于“租金豁免线”时，账户不能长期保留'],
-  ['<code>data</code>', '一段字节数据', '程序账户存字节码；数据账户存业务状态，格式由所属程序决定'],
-  ['<code>owner</code>', '<strong>谁有权修改这个账户的 data</strong>', '指向某个程序的地址。只有 owner 程序能改 data 和扣减 lamports'],
-  ['<code>executable</code>', '是否是程序账户', 'true 表示里面存的是可执行代码'],
-  ['<code>rent_epoch</code>', '租金相关的历史字段', '现在的账户基本都靠“押金达到豁免线”来保留']
+<h2>2. 四个问题的全景</h2>
+${recall('<p>ERC-20 的接口和授权见 <a href="#m02-5">M02.5 ERC-20 与授权</a>。分配表示例、IDO 认购比例的算法、悬崖期与线性释放的公式和一个手写的锁仓合约，已经在 <a href="#m02-6">M02.6 NFT 与代币发行</a> 第 6 节讲过。本篇不重复这些，而是讲“怎么判断一套设计是好是坏”。</p>')}
+${layers('代币经济的四层', [
+  { name: '供应', sub: '一共有多少，会不会变', chips: ['固定上限', '通胀发行', '燃烧销毁', '增发权限在谁手里'] },
+  { name: '分配', sub: '给谁', chips: ['团队', '投资人', '社区激励', '金库', '空投 / 公开发售'] },
+  { name: '释放', sub: '什么时候能卖', chips: ['TGE 解锁', '悬崖期', '线性释放', '排放曲线'], kind: 'risk' },
+  { name: '价值捕获', sub: '凭什么值钱', chips: ['手续费开关', '回购燃烧', 've 锁仓', '治理权 / 使用权'], kind: 'key' }
+], [
+  ['flow', '上三层决定“有多少代币、在谁手里、何时进入市场”，也就是卖压的大小和时间。最下层决定协议收入如何变成对代币的需求。'],
+  ['risk', '释放层是最常见的出错点：总量和分配看起来合理，但大量代币在同一个月解锁，价格承受不住。'],
+  ['key', '读一个代币，先看合约里谁有增发和改参数的权限，再看解锁表，最后才看白皮书里的价值叙事。'],
+  ['limit', '这四层都只是机制。代币最终值多少钱，取决于协议有没有真实用户和收入，机制设计救不了没人用的产品。']
+], ['分配给', '按计划释放', '收入回流'])}
+
+<h2>3. 供应模型：固定、通胀与燃烧</h2>
+${compare('三种供应模型', [
+  { name: '固定上限', tag: '例：比特币', kind: 'info', points: ['总量写死在共识规则里', '新币来自区块奖励，按固定节奏减半', '稀缺叙事清楚', '长期安全预算只能靠手续费'] },
+  { name: '持续通胀', tag: '例：多数 PoS 链、流动性挖矿', kind: 'warn', points: ['每年按比例或固定数量增发', '增发用来支付质押者、验证者或流动性提供者', '不参与的持有人被稀释', '通胀率通常可由治理调整'] },
+  { name: '燃烧抵消', tag: '例：以太坊 EIP-1559', kind: 'key', points: ['使用协议时销毁一部分代币', '净供应 = 发行 − 燃烧', '使用量高时净供应可能下降', '燃烧量随使用量波动，不是承诺'] }
+], [
+  ['flow', '比特币的新币只来自区块奖励，每 210,000 个区块减半一次，所以总量趋近但略少于 2,100 万枚。' + cite('Bitcoin Core 源码：consensus/amount.h（MAX_MONEY 注释）', 'https://github.com/bitcoin/bitcoin/blob/master/src/consensus/amount.h')],
+  ['key', 'EIP-1559 把每笔交易的基础费（base fee）直接销毁，只把小费给出块者。' + cite('EIP-1559 规范', 'https://eips.ethereum.org/EIPS/eip-1559') + '燃烧让“使用量”和“供应量”挂钩。'],
+  ['risk', '通胀发行的代币要问：谁在为这些新代币买单？如果买家只是来挖矿然后卖出的人，通胀就是持续卖压。'],
+  ['limit', '“通缩”不等于“涨价”。供应下降只是减少卖压，需求不足时价格照样下跌。']
 ])}
-${mm('程序与数据账户的关系', `
-flowchart TB
-  W["用户钱包账户<br/>owner 是系统程序"] -->|"签名发起交易"| TX["交易"]
-  TX --> P["计数器程序账户<br/>executable 为 true<br/>只存代码"]
-  TX --> D1["用户甲的计数器数据账户<br/>owner 是计数器程序"]
-  TX --> D2["用户乙的计数器数据账户<br/>owner 是计数器程序"]
-  P -->|"有权修改"| D1
-  P -->|"有权修改"| D2
-  SYS["系统程序"] -->|"创建账户 转账"| W
-`, [
-  ['flow', '一个程序可以管理成千上万个数据账户。每个用户或每个业务对象通常对应一个独立的数据账户。'],
-  ['key', '<code>owner</code> 决定“谁能改”。别的程序即使拿到了这个账户，也不能直接写它的 data。'],
-  ['fail', '传入了错误的账户（例如别人的数据账户，或 owner 不对的账户），而程序没校验，就会读写到不该碰的数据，这是 Solana 上最常见的一类漏洞。'],
-  ['limit', '账户大小在创建时通常就要确定，之后扩容有限制，所以数据结构要提前设计。']
-])}
-<h3>2.1 租金押金：账户不是免费的</h3>
-<p>以太坊里写存储花的是一次性 Gas，数据永久保留。Solana 要求账户存入一笔<strong>租金豁免押金</strong>才能保留。公式：<strong>(128 + 数据字节数) × 6,960 lamports</strong>。账户关闭时押金退还给你。</p>
-<p><strong>算一算（示例）：</strong></p>
+<p><strong>算一算（示例）：</strong>某 PoS 代币总量 1,000,000,000 枚，年通胀 5%，新增代币全部发给质押者。全网质押率 60%。</p>
 ${steps([
-  '空账户（数据 0 字节）：128 × 6,960 = 890,880 lamports ≈ 0.00089 SOL。',
-  '一个 165 字节的代币账户：(128 + 165) × 6,960 = 293 × 6,960 = 2,039,280 lamports ≈ 0.00204 SOL。',
-  '一个 8 字节“鉴别码”加 40 字节数据的计数器账户：(128 + 48) × 6,960 = 1,224,960 lamports ≈ 0.00122 SOL。'
+  '一年新增 1,000,000,000 × 5% = 50,000,000 枚。',
+  '质押者共持有 600,000,000 枚，名义年化 = 50,000,000 ÷ 600,000,000 ≈ 8.33%。',
+  '一年后总量 1,050,000,000。质押者占比从 60% 升到 650,000,000 ÷ 1,050,000,000 ≈ 61.9%。',
+  '不质押的持有人仍是 400,000,000 枚，占比从 40% 降到 400,000,000 ÷ 1,050,000,000 ≈ 38.1%：他们被稀释了约 4.8%（= 1 − 1 ÷ 1.05）。',
+  '结论：质押者的“真实收益”≈ (1 + 8.33%) ÷ (1 + 5%) − 1 ≈ 3.2%，不是 8.33%。名义收益里有一大半只是抵消通胀。'
 ])}
-${call('info', '<p>租金费率由网络参数决定，以 Solana 官方文档的 Rent 页面为准。关键直觉：<strong>数据越大，押金越多；押金可退，不是手续费。</strong>所以给每个用户建一个账户的设计，要把“用户付押金”算进产品成本里。</p>')}
 
-<h2>3. 交易与指令</h2>
-${mm('一笔 Solana 交易的结构', `
-flowchart TB
-  TX["交易"] --> SIG["签名列表<br/>每个必须签名的账户一个签名"]
-  TX --> MSG["消息 Message"]
-  MSG --> HDR["头部<br/>需要签名的数量 只读的数量"]
-  MSG --> KEYS["账户地址列表<br/>本笔交易会碰的全部账户"]
-  MSG --> BH["最近区块哈希<br/>约 1 到 2 分钟后过期"]
-  MSG --> INS["指令列表"]
-  INS --> I1["指令 1<br/>程序 ID + 用到的账户序号 + 指令数据"]
-  INS --> I2["指令 2 ……"]
-`, [
-  ['flow', '所有指令用到的账户，都先列在 Message 的地址列表里，指令里只写“列表中的第几个”。'],
-  ['key', '提前声明账户，并标注“只读”或“可写”。运行时系统据此判断哪些交易会冲突，不冲突的并行执行。'],
-  ['fail', '最近区块哈希过期，交易会被拒绝（常见报错：Blockhash not found）。需要重新取哈希、重新签名、重新发送。'],
-  ['limit', '一笔交易的大小有上限（常用值约 1,232 字节），所以一笔交易里能带的账户和指令数量有限。']
+<h2>4. 分配与释放：卖压从哪来、什么时候来</h2>
+<p>分配表告诉你代币在谁手里，解锁表告诉你他们<strong>什么时候能卖</strong>。读解锁表时看四个参数：</p>
+${tbl(['参数', '含义', '设计意图', '看什么'], [
+  ['分配比例', '这一类人占总量多少', '激励对齐：团队和早期投资人拿得多，长期绑定', '团队 + 投资人合计占比；超过一半时治理和价格都由内部人主导' + tag('推断')],
+  ['TGE 解锁', '上线当天立刻可卖的比例', '给空投用户和公开发售者流动性', 'TGE 流通量太低，价格由很少的筹码决定，FDV 虚高'],
+  ['悬崖期（Cliff）', '这段时间内一枚都不解锁', '防止上线即抛', '悬崖结束那个月是否“补发”累计部分：补发会造成单月巨量解锁'],
+  ['线性释放', '悬崖后按月或按秒均匀解锁', '把卖压摊平', '线性期越长越平滑；不同类别的悬崖是否撞在同一个月']
 ])}
+${call('info', '<p>“悬崖后开始线性”和“悬崖日补发”是两种不同的写法。<a href="#m02-6">M02.6</a> 的公式属于后者：线性从起点开始计算，悬崖期内累计的部分在悬崖结束时一次性解锁。OpenZeppelin 的 <code>VestingWalletCliff</code> 也是这种语义：悬崖前返回 0，悬崖后按从起点算起的线性曲线返回。' + cite('OpenZeppelin Contracts 5.x：Finance（VestingWallet、VestingWalletCliff）', 'https://docs.openzeppelin.com/contracts/5.x/api/finance') + '同样是“12 个月悬崖 + 48 个月”，两种写法在第 12 个月的解锁量完全不同。</p>')}
+<p>先做下面的实验，再看算一算。</p>
+${lab('vesting')}
+<p>实验里切换“释放方式”，观察第 12 个月：补发写法会出现一根大柱。再把投资人的悬崖期和团队设成同一个月，看两类解锁叠加的效果。</p>
+<p><strong>算一算（示例）：</strong>总量 1,000,000,000 枚，上线价格 0.50 美元。TGE 流通 12%。投资人占 18%，悬崖 12 个月，悬崖日补发，总期 36 个月。二级市场日均成交额 500 万美元。</p>
+${steps([
+  'FDV = 0.50 × 1,000,000,000 = 5 亿美元；市值 = 0.50 × 120,000,000 = 6,000 万美元。FDV 是市值的 8.3 倍：市场只为 12% 的筹码定价。',
+  '第 12 个月投资人解锁 = 180,000,000 × 12 ÷ 36 = 60,000,000 枚，按 0.50 美元约 3,000 万美元。',
+  '假设流通量此时约 2.5 亿枚，这一次解锁相当于流通量的 24%。',
+  '3,000 万美元 ÷ 每天 500 万美元 = 6 天的全市场成交额。即使只有一半被卖出，也要市场连续多天额外吸收。',
+  '结论：看解锁不看“枚数”，而看“解锁量 ÷ 当时流通量”和“解锁金额 ÷ 日成交额”。'
+])}
+<p>做市商 Keyrock 统计了 16,000 多次代币解锁，发现约 90% 的解锁伴随负面价格压力；团队解锁影响最大，生态激励类解锁影响最小，价格压力往往在解锁前约 30 天就开始。${cite('Keyrock：From Locked to Liquidity: What 16,000+ Token Unlocks Teach Us', 'https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/')}这是统计规律，不是对任何单个代币的预测。</p>
+<p>工程上不要手写锁仓合约，直接用经过审计的 OpenZeppelin 实现。下面用 v5.1 起提供的 <code>VestingWalletCliff</code> 组合出一个带悬崖期的锁仓钱包：</p>
+${code('SOLIDITY', `
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {VestingWallet} from "@openzeppelin/contracts/finance/VestingWallet.sol";
+import {VestingWalletCliff} from "@openzeppelin/contracts/finance/VestingWalletCliff.sol";
+
+// 一个受益人一个钱包：把代币转进来，受益人随时调用 release(token) 领取已解锁部分
+contract TeamVesting is VestingWalletCliff {
+    constructor(address beneficiary, uint64 start, uint64 durationSeconds, uint64 cliffSeconds)
+        VestingWallet(beneficiary, start, durationSeconds)   // 线性曲线从 start 开始算
+        VestingWalletCliff(cliffSeconds)                     // cliff 前 vestedAmount 返回 0
+    {}
+}
+
+// 部署示例（数值为示例）：
+// start = TGE 时间戳，duration = 48 个月，cliff = 12 个月
+// new TeamVesting(alice, tge, 48 * 30 days, 12 * 30 days);
+// 然后 token.transfer(address(wallet), 1_200_000e18);
+// 注意：VestingWallet 继承 Ownable，owner 就是受益人，可以 transferOwnership 把领取权转给别人
+`)}
+${call('warn', '<p>审查锁仓时只看三件事：锁仓合约是否可升级；有没有任何地址能提前取走锁仓代币；代币合约本身是否还有不受限的增发权限。三者中任何一个答案是“有”，解锁表就只是一个承诺。</p>')}
+
+<h2>5. 价值捕获：协议收入怎么流向代币</h2>
+${mm('三种价值捕获路径', `
+flowchart LR
+  U["用户交易 / 借款"] --> F["协议手续费收入"]
+  F -->|"手续费开关"| T["协议金库或分配合约"]
+  F -->|"默认"| LP["流动性提供者 / 存款人"]
+  T -->|"回购"| B["市场买入代币"]
+  B -->|"销毁"| X["总量减少"]
+  T -->|"分给锁仓者"| V["ve 锁仓持有人"]
+  V -->|"投票"| G["决定排放流向哪个池子"]
+  G -->|"更多激励"| LP
+`, [
+  ['flow', '默认情况下，很多协议的手续费 100% 给流动性提供者。打开“手续费开关”后，一部分流向协议，再通过回购燃烧或分配给锁仓者回流到代币。'],
+  ['key', '价值捕获的前提是协议有真实收入。没有收入，回购和分红都只能花金库的钱，等于用自己的钱买自己的代币。'],
+  ['risk', '手续费开关从流动性提供者手里拿走收入。如果拿得太多，流动性会迁移到竞争对手，收入反而下降。'],
+  ['limit', '这些机制都由治理控制，可以被下一次投票关闭或改参数。持有人得到的不是法律权利。']
+])}
+${tbl(['机制', '怎么做', '真实例子', '要注意'], [
+  ['手续费开关（Fee switch）', '把交易手续费的一部分从流动性提供者转给协议', 'Uniswap 的 UNIfication 提案在 2025 年 12 月以 99.9% 赞成通过：打开协议手续费并用于持续销毁 UNI，并在两天时间锁后从金库销毁 1 亿枚 UNI。' + cite('The Block：Uniswap governance passes UNIfication proposal（2025-12-25）', 'https://www.theblock.co/post/383742/uniswap-passes-unification-proposal'), '流动性提供者收入下降；监管上可能更像“收益分配”'],
+  ['回购燃烧（Buyback & burn）', '用收入在市场买入代币后销毁', '同上：Uniswap 把协议手续费用于销毁 UNI', '回购价格和节奏要透明，否则内部人可以抢跑'],
+  ['ve 锁仓（Vote-escrow）', '锁仓越久，得到越多不可转让的投票权和收益份额', 'Curve：锁 CRV 1 周到 4 年，得到 veCRV = 锁仓量 × 剩余年数 ÷ 4，余额随时间线性衰减；持有人分手续费、加速奖励、投票决定 CRV 排放流向。' + cite('Curve 文档：What is veCRV', 'https://docs.curve.finance/user/vecrv/what-is-vecrv'), '锁仓者流动性被锁死；出现“贿选”市场，排放流向出价最高的项目']
+])}
+<p><strong>算一算（示例）：</strong>按 Curve 的公式 veCRV = CRV × 剩余年数 ÷ 4。</p>
+${steps([
+  'Alice 锁 1,000 CRV 4 年：得到 1,000 × 4 ÷ 4 = 1,000 veCRV。',
+  'Bob 锁 1,000 CRV 1 年：得到 1,000 × 1 ÷ 4 = 250 veCRV。同样多的币，Bob 的投票权只有 Alice 的四分之一。',
+  '2 年后 Alice 剩余 2 年：余额衰减到 1,000 × 2 ÷ 4 = 500 veCRV。她若续期到 4 年，又回到 1,000。',
+  '结论：ve 设计奖励“长期承诺”，让短期投机者拿不到多数投票权。代价是锁仓者在 4 年内无法卖出。'
+])}
+
+<h2>6. 空投、女巫过滤与积分计划</h2>
+${recall('<p>Merkle 树如何让合约只存一个根就能验证海量领取名单，见 <a href="#m01-2">M01.2 默克尔树与轻节点</a>。本节讲空投在经济设计上的问题：发给谁、怎么防女巫。</p>')}
+${steps2('一次空投的流程', [
+  { t: '① 定规则与快照', d: '选定区块高度作为快照，定义资格（交互次数、时长、金额），提前不公开具体规则' },
+  { t: '② 女巫过滤', d: '把地址画成资金流图，找出由同一来源资助、行为相同的地址簇', kind: 'risk' },
+  { t: '③ 生成名单', d: '计算每个地址的数量，生成 Merkle 根，名单和证明公开' },
+  { t: '④ 领取期', d: '用户提交 Merkle 证明领取；设领取截止时间', kind: 'key' },
+  { t: '⑤ 回收与评估', d: '未领取部分回收金库；追踪 30 / 90 天后还留在链上的用户' }
+], [
+  ['flow', '规则在快照之后公布，才能减少“按规则刷量”。'],
+  ['risk', '女巫过滤永远有误伤和漏网：太严会误伤真实用户，太松让工作室拿走大头。'],
+  ['key', '空投的目标是把代币交给会留下来使用和治理的人。领完就卖的地址越多，空投越接近一次性卖压。']
+])}
+<p>两个公开的女巫过滤案例：</p>
 <ul>
-  <li><strong>原子性</strong>：一笔交易里的多条指令要么全部成功，要么全部回滚，和以太坊的交易类似。</li>
-  <li><strong>费用</strong>：基础费每个签名 5,000 lamports；可以另付“优先费”让交易更容易被打包。计算量用<strong>计算单元（CU）</strong>计量，每条指令默认上限约 200,000 CU，整笔交易最多约 1,400,000 CU。</li>
-  <li><strong>确认</strong>：有 processed、confirmed、finalized 三个级别，对应“刚被执行”“被超过三分之二质押权重的验证者投票”“不可回滚”。</li>
+  <li><strong>Arbitrum（2023）</strong>：基金会公开了过滤方法。先剔除交易所、桥和合约地址；再用“首次资助”和“最后归集”交易建资金图，把大的连通子图用 Louvain 社区检测算法拆成簇；同一来源资助、在 20 个以上地址的簇内转账、行为相似的地址被判为女巫。${cite('Arbitrum Foundation：sybil-detection（GitHub）', 'https://github.com/ArbitrumFoundation/sybil-detection')}</li>
+  <li><strong>LayerZero（2024）</strong>：2024 年 5 月 3 日推出“自首”机制，14 天内自报的女巫地址保留原计划份额的 15%，之后被查出的地址一枚不给。${cite('The Block：LayerZero offers sybil farmers chance to self-report（2024-05-03）', 'https://www.theblock.co/post/292502/layerzero-offers-sybil-farmers-chance-to-self-report-in-the-name-of-durability')}</li>
 </ul>
-<p><strong>算一算（示例）：</strong>转 1 SOL 给朋友。交易只有 1 个签名：基础费 = 1 × 5,000 = 5,000 lamports = 0.000005 SOL。若加 1,000 micro-lamports 每 CU 的优先费，并设置 CU 上限 200,000，则优先费 = 200,000 × 1,000 ÷ 1,000,000 = 200 lamports，总费用 5,200 lamports。</p>
-${mm('为什么提前声明账户能并行', `
-flowchart LR
-  A["交易甲<br/>写账户 X 读账户 Z"] --> S["调度器检查账户冲突"]
-  B["交易乙<br/>写账户 Y 读账户 Z"] --> S
-  C["交易丙<br/>写账户 X"] --> S
-  S -->|"甲和乙不冲突：并行"| P["同时执行甲与乙"]
-  S -->|"丙与甲都写 X：排队"| Q["丙在甲之后执行"]
+<p><strong>积分计划（Points）</strong>是空投前的“记账”：协议先按用户的存款量和时长发积分，不承诺兑换比例，以后再决定空投。EigenLayer 的再质押积分就是按“ETH × 小时”累计的。${cite('EigenLayer 文档：Restaked Points', 'https://docs.eigenlayer.xyz/eigenlayer/restaking-guides/restaking-user-guide/restaked-points')}积分对协议的好处是灵活，对用户的风险是：积分不是代币，没有合约保证，兑换规则可以事后改变。</p>
+${exq([['为什么积分计划容易吸引“雇佣兵资金”？', '<p>积分按存款量 × 时长累计，用户的目标是空投而不是使用产品。空投一发完，激励消失，资金立即撤走。评估一个积分计划，要看空投后 30 天和 90 天的留存，而不是积分期间的峰值 TVL。</p>']])}
+
+<h2>7. 常见失败方式</h2>
+${mm('反身性死亡螺旋', `
+flowchart TB
+  A["代币价格下跌"] --> B["用代币支付的收益<br/>按美元计算变少"]
+  B --> C["流动性和用户离开"]
+  C --> D["协议收入下降"]
+  D --> E["持有人卖出代币"]
+  E --> A
+  A --> F["若代币还是抵押品<br/>触发清算抛售"]
+  F --> A
 `, [
-  ['flow', '多个交易可以同时读同一个账户，但同一时刻只能有一个交易写它。'],
-  ['risk', '所有人都去写同一个热点账户（例如一个全局计数器），会让交易排队，吞吐降到串行。设计程序时要把状态拆分到多个账户。'],
-  ['key', '“账户是并行的单位”：这是 Solana 高吞吐的核心设计，也是写 Solana 程序时最重要的建模原则。']
+  ['flow', '当代币既是激励、又是抵押品、又是协议偿付能力的来源时，价格下跌会通过多条路径放大自己。'],
+  ['fail', '算法稳定币是最极端的情况：用新铸的治理代币去赎回稳定币，价格越跌铸得越多。UST 与 LUNA 的过程见 <a href="#m05-1">M05.1 稳定币</a>。'],
+  ['risk', '持有人越集中、杠杆越高，螺旋启动越快。'],
+  ['key', '打断螺旋的办法：收益用外部资产支付（例如手续费里的稳定币），代币不作为系统偿付的最后来源。']
 ])}
+${tbl(['失败方式', '机制', '早期信号'], [
+  ['死亡螺旋', '代币价格与协议偿付能力或收益互相绑定', '收益完全用自身代币支付；代币同时被大量用作抵押品'],
+  ['解锁悬顶（Unlock overhang）', '低流通高 FDV，后续解锁持续稀释', 'TGE 流通低于 10%（示例阈值）；团队与投资人悬崖撞在同一个月'],
+  ['雇佣兵流动性', '排放结束或积分兑现后，资金立即离开', 'TVL 随排放率同步涨跌；用户留存低'],
+  ['治理被收购', '代币便宜而金库很大，买票比攻击合约便宜', '金库价值远高于流通市值；投票参与率低。见 <a href="#m05-7">M05.7 DAO 治理与运营</a>'],
+  ['隐藏增发', '合约里保留不受限的 mint 权限', '用区块浏览器读合约，找 mint、owner、可升级代理']
+])}
+<p>判断一个项目是否会走到这些失败方式，需要系统的研究方法，见 <a href="#m05-8">M05.8 项目研究与尽调</a>。</p>
+${cases([
+  ['Iron Finance：部分抵押稳定币与 TITAN 的挤兑', '2021-06', '<p>Iron Finance 的稳定币 IRON 由 USDC 和协议自己的代币 TITAN 共同支撑。2021 年 6 月中旬，大户从 IRON/USDC 池撤出流动性，IRON 脱锚；持有人赎回 IRON 时协议铸造并支付 TITAN，TITAN 被持续抛售，价格从约 60 多美元跌到接近 0。团队在事后复盘中称其为加密世界第一次大规模挤兑。</p><p>启示：用自己铸的代币作为偿付手段，价格下跌时偿付需要铸造更多代币，形成正反馈。</p>', [['The Defiant：Iron Finance implodes after bank run', 'https://thedefiant.io/news/defi/iron-finance-implodes-after-bank-run'], ['The Block：Mark Cuban on Titan’s collapse', 'https://www.theblock.co/post/108991/there-are-investments-and-there-are-flyers-mark-cuban-on-titans-collapse']]]
+], 'h3')}
 
-<h2>4. PDA：由程序“拥有”的地址</h2>
-<p>普通账户的地址是一个公钥，对应一把私钥，有私钥才能签名。<strong>PDA（Program Derived Address，程序派生地址）</strong>是用“程序 ID + 一组种子（seeds）”算出来的地址，它被刻意选在椭圆曲线之外，<strong>没有任何私钥</strong>。</p>
-${mm('PDA 的派生与代签', `
-flowchart LR
-  S["种子 seeds<br/>例如 counter 加用户公钥"] --> F["find_program_address"]
-  P["程序 ID"] --> F
-  F --> R["PDA 地址 + bump<br/>从 255 向下找第一个落在曲线外的值"]
-  R --> U["程序用 invoke_signed<br/>附上种子和 bump 为 PDA 代签"]
-`, [
-  ['flow', '同样的程序 ID 和种子，永远派生出同一个 PDA。客户端和程序都能独立算出它，不需要保存映射表。'],
-  ['key', '因为没有私钥，只有派生它的程序能“代签”，别人无法伪造。这让程序可以安全地托管资产、创建账户。'],
-  ['risk', '使用<strong>规范 bump</strong>（找到的第一个有效值）。允许任意 bump，可能让同一组种子对应多个 PDA，造成校验被绕过。'],
-  ['limit', '种子数量和每个种子的长度有上限（最多 16 个种子，每个最多 32 字节）。']
-])}
-${tbl(['用途', '种子例子', '说明'], [
-  ['每个用户一个数据账户', '<code>["profile", 用户公钥]</code>', '用户地址即可找到他的数据账户，不需要额外索引'],
-  ['程序托管的金库', '<code>["vault", 池 ID]</code>', '金库代币账户的 authority 是 PDA（账户 owner 字段仍是代币程序），资金只能按程序规则转出'],
-  ['关联代币账户（ATA）', '<code>[钱包, 代币程序, 代币 mint]</code>', '每个钱包对每种代币有一个固定地址的代币账户，见 <a href="#m05-12">M06.7</a>']
-])}
-${call('info', '<p>类比以太坊：PDA 有点像 CREATE2 算出的地址——“地址可预测”。区别是 PDA 没有私钥，只能由派生它的程序操作；而 CREATE2 的合约有代码，自己就是主体。</p>')}
-
-<h2>5. 与 EVM 的对照</h2>
-${tbl(['维度', '以太坊 EVM', 'Solana'], [
-  ['代码与数据', '合约把代码和存储放在一起', '程序只有代码；数据在独立账户里，由 owner 字段指向程序'],
-  ['调用时涉及的状态', '合约运行时隐式读写自己的存储', '交易必须提前列出所有会碰的账户，并标注读或写'],
-  ['并行', '交易顺序执行', '账户不冲突的交易并行执行'],
-  ['存储成本', '写存储付一次性 Gas', '账户存租金豁免押金，关闭可退'],
-  ['手续费', 'Gas 价格 × Gas 用量，随拥堵浮动', '每个签名 5,000 lamports 基础费 + 可选优先费；有计算单元上限'],
-  ['代币', '每种代币是一个合约，自己记余额', '共用一个代币程序；每种代币一个 mint 账户，每个持有人一个代币账户'],
-  ['权限与签名', 'msg.sender；合约账户没有私钥', '指令里每个账户标注是否签名；PDA 由程序代签'],
-  ['升级', '需要代理模式', '程序默认可升级，由“升级权限”控制，可以放弃它让程序不可变'],
-  ['语言与工具', 'Solidity、Foundry', 'Rust、Anchor 框架、Solana CLI']
-])}
-<p>另一类非 EVM 设计是 Move 链（Aptos、Sui）的资源与对象模型，见 <a href="#m05-64">M06.9 Move 链</a>。</p>
-
-<h2>6. 账户校验：Solana 程序安全的第一课</h2>
-<p>因为调用方决定传哪些账户，<strong>程序必须逐个检查传进来的账户</strong>。EVM 里不存在这类问题，因为合约读写的是自己的存储。</p>
-${tbl(['检查项', '不检查会怎样', 'Anchor 里的写法'], [
-  ['该签名的账户是否真的签了名', '任何人都能冒充管理员调用', '<code>Signer&lt;\'info&gt;</code> 类型，或 <code>#[account(signer)]</code>'],
-  ['账户的 owner 是不是预期程序', '攻击者传一个格式相似但 owner 是自己程序的假账户', '<code>Account&lt;\'info, T&gt;</code> 自动检查 owner'],
-  ['账户类型是否正确（鉴别码）', '把“管理员配置”账户当成“用户账户”读', 'Anchor 在每个账户前加 8 字节鉴别码并自动校验'],
-  ['PDA 是否由预期种子派生', '用别人的账户替代自己的', '<code>seeds = […], bump</code> 约束'],
-  ['字段间的关系', '把 A 用户的凭证配上 B 用户的金库', '<code>has_one = authority</code>、<code>constraint = …</code>'],
-  ['是否被重复初始化', '已有数据被覆盖', '<code>init</code> 只能用于不存在的账户；谨慎使用 <code>init_if_needed</code>']
-])}
-${call('risk', '<p>2022 年 2 月的 Wormhole 事件，根因就是 Solana 端的程序在验证签名时，没有检查传入的“系统指令账户”是不是真正的系统账户，攻击者用伪造的账户绕过了签名校验。事件复盘见 <a href="#m05-8">M06.12 跨链桥</a>，技术分析见 <a href="https://www.certik.com/blog/wormhole-bridge-exploit-incident-analysis" target="_blank" rel="noopener noreferrer">CertiK 的事件分析</a>。启示：<strong>只要是调用方传进来的账户，就不能默认它是真的。</strong></p>')}
-
-${tryit(`<p><strong>动手练习：</strong>在浏览器里读一读链上的账户。</p>
+${tryit(`<p><strong>动手练习：</strong>从链上数据算出 veCRV 的平均锁仓时长。</p>
 ${steps([
-  '打开 Solana Explorer（explorer.solana.com），切换到 Devnet。',
-  '搜索系统程序地址 <code>11111111111111111111111111111111</code>，看它的 owner 和 executable 字段。',
-  '随便打开一个钱包地址，观察 Owner 是 System Program，Balance 以 SOL 显示（1 SOL = 10<sup>9</sup> lamports）。',
-  '再打开一笔交易，找到“Account Inputs”：每个账户旁标着是否签名、是否可写，对照本文第 3 节的交易结构。'
+  '在 Etherscan 打开 Curve 的 VotingEscrow 合约 <code>0x5f3b5DfEb7B28CDbD7FAba78963EE202a494e2A2</code>，进入 Contract → Read Contract。',
+  '读 <code>supply</code>：当前锁在合约里的 CRV 总量（18 位小数）。',
+  '读 <code>totalSupply</code>：当前全部 veCRV 余额。',
+  '计算 平均剩余锁仓年数 ≈ totalSupply ÷ supply × 4。',
+  '选做：在 Foundry 项目里 <code>forge install OpenZeppelin/openzeppelin-contracts</code>，部署上面的 <code>TeamVesting</code>，用 <code>vm.warp</code> 跳到第 11、12、24 个月，打印 <code>releasable(token)</code>，确认悬崖日补发的跳变。'
 ])}
-<p>预期结果：你能指出这笔交易里谁签了名、哪些账户被写入。</p>`)}
+<p>预期结果：你得到一个 0 到 4 之间的数字。越接近 4，说明锁仓者越倾向长期锁定。</p>`)}
 
-${mistakes([
-  ['Solana 程序像以太坊合约一样，自己保存状态。', '程序只有代码；状态存在独立账户里，由 owner 字段指向程序。'],
-  ['租金押金是一次性手续费，花掉就没了。', '押金存在账户里，关闭账户时退还。它是“占用链上空间”的保证金。'],
-  ['PDA 有私钥，只是别人不知道。', 'PDA 在曲线之外，不存在私钥。只有派生它的程序能通过 invoke_signed 代签。'],
-  ['传进来的账户，程序可以默认是真的。', '账户由调用方指定，必须校验 owner、签名、类型、种子和字段关系。'],
-  ['Solana 快，所以怎么设计状态都行。', '所有交易都写同一个热点账户会串行。要把状态拆到多个账户，才能并行。']
-])}
-${recap([
-  'Solana 把代码和数据分开：程序无状态，数据在独立账户里，owner 字段决定谁能改。',
-  '账户要存租金豁免押金：(128 + 字节数) × 6,960 lamports，关闭可退。',
-  '交易必须提前声明账户并标注读写，运行时据此并行执行不冲突的交易。',
-  'PDA 由程序 ID 和种子派生，没有私钥，由程序代签，用来托管资产和给用户建账户。',
-  '调用方决定传哪些账户，程序必须校验：签名、owner、类型、种子、字段关系。'
-])}
-${quiz([
-  { q: '在 Solana 里，谁有权修改一个数据账户的 data？', o: ['任何签名了的钱包', '账户 owner 字段指向的程序', '部署该程序的人', '验证者'], a: 1, why: 'owner 字段决定哪个程序能修改 data 和扣减 lamports。其他账户即使被传入，也不能直接写它。' },
-  { q: '一个 165 字节的账户，租金豁免押金约是多少 lamports？', o: ['890,880', '1,224,960', '2,039,280', '5,000'], a: 2, why: '(128 + 165) × 6,960 = 2,039,280 lamports。890,880 是空账户；5,000 是单个签名的基础费，与押金无关。' },
-  { q: '为什么 Solana 要求交易提前列出所有会碰的账户？', o: ['为了让交易更便宜', '为了让运行时判断冲突，并行执行互不冲突的交易', '为了防止重放攻击', '为了减少签名数量'], a: 1, why: '提前声明读写集合，调度器才能判断哪些交易互相冲突。不冲突的并行，冲突的排队。' },
-  { q: 'PDA 为什么“没有私钥”也能让程序操作它？', o: ['程序偷偷保存了私钥', '运行时允许派生它的程序用种子和 bump 代签（invoke_signed）', 'PDA 不需要任何签名', '验证者替它签名'], a: 1, why: '运行时验证“种子加程序 ID 确实派生出这个地址”，就接受该程序为它代签。别的程序无法伪造。' },
-  { q: '下面哪一项最可能造成“账户替换”类漏洞？', o: ['使用了 u64 存余额', '没有校验传入账户的 owner 和种子', '交易里放了多条指令', '给账户存了太多押金'], a: 1, why: '账户由调用方指定。不校验 owner、种子和字段关系，攻击者就能传入自己构造的账户。' }
-])}
 ${exercises([
-  ['为什么“给每个用户建一个账户”的设计，要把押金成本算进产品里？', '<p>每个账户都要存租金豁免押金。如果一个用户账户占 176 字节，押金约 0.00122 SOL。用户量大时，押金总额不小。常见做法是由用户自己付押金，或在用户不再需要时关闭账户把押金退回。</p>'],
-  ['一个全局排行榜程序，所有用户的每次得分都写同一个“排行榜账户”。会遇到什么问题，怎么改？', '<p>所有交易都写同一个账户，只能串行执行，吞吐降到最低。改法：每个用户写自己的得分账户，排行榜由链下索引器汇总，或定期由一个管理交易把结果汇总到排行榜账户。</p>']
+  ['某代币年通胀 8%，全部给质押者，质押率 40%。不质押的持有人一年被稀释多少？质押者的真实收益约是多少？', '<p>新增 8% 总量，质押者名义年化 = 8% ÷ 40% = 20%。不质押者占比变为 1 ÷ 1.08，被稀释约 7.4%。质押者真实收益 ≈ 1.20 ÷ 1.08 − 1 ≈ 11.1%。</p>'],
+  ['团队 20%、投资人 18%，都是 12 个月悬崖、悬崖日补发，总期分别是 48 和 36 个月。第 12 个月一共解锁总量的百分之几？如何改设计减轻冲击？', '<p>团队 20% × 12 ÷ 48 = 5%，投资人 18% × 12 ÷ 36 = 6%，合计 11%。改法：改成“悬崖后才开始线性”（第 12 个月不补发）；把两类的悬崖错开；或在悬崖后按月而不是一次性解锁。</p>'],
+  ['一个协议没有手续费收入，却宣布每月用金库的稳定币回购燃烧代币。这是价值捕获吗？', '<p>不是可持续的价值捕获。回购用的是金库存量，不是经营收入；金库花完就停止。它短期支撑价格，长期减少协议的运营资金。判断标准是回购资金是否来自持续的外部收入。</p>'],
+  ['设计一个空投的女巫过滤规则，并说出它的一种误伤情况。', '<p>例如：同一个地址首次资助了 20 个以上地址，且这些地址在同一天内做了相同顺序的交互，判为女巫簇。误伤：一个家庭或公司用同一个交易所提币地址给多个真实成员转 Gas，会被误判为同一来源。所以通常要先剔除交易所地址。</p>']
 ])}
 ${checklist([
-  '能说出账户的五个字段，并解释 owner 字段的作用。',
-  '能手算任意大小账户的租金豁免押金。',
-  '能画出一笔交易的结构，并解释为什么提前声明账户能并行。',
-  '能说明 PDA 是什么、怎么派生、为什么能代签。',
-  '能列出至少 4 项账户校验，并说出每一项防的是什么。'
+  '能说出固定、通胀、燃烧三种供应模型，并算出通胀对不质押者的稀释。',
+  '能从一张解锁表算出 TGE 流通量、FDV 与市值之比，以及任一月份的解锁量。',
+  '能区分“悬崖后开始线性”和“悬崖日补发”，并在实验里复现两者的差别。',
+  '能讲清手续费开关、回购燃烧和 ve 锁仓的资金流向与各自的代价。',
+  '能列出至少三种女巫过滤信号，以及积分计划对用户的风险。'
+])}
+${mistakes([
+  ['总量固定或通缩的代币一定会涨。', '供应只决定卖压。没有需求，固定总量的代币照样下跌。'],
+  ['质押年化 10% 就是赚 10%。', '如果年化来自通胀增发，要扣除稀释后才是真实收益。'],
+  ['锁仓 4 年就安全了。', '先查锁仓合约能否升级、有没有人能提前提走、代币还能不能增发。'],
+  ['市值小就是便宜。', '低流通的代币要看 FDV。市值只为流通部分定价，后续解锁会持续稀释。'],
+  ['积分迟早会按比例换成代币。', '积分没有合约保证，兑换规则由项目方决定，可以事后改变。']
+])}
+${recap([
+  '代币经济的四个问题：供应、分配、释放、价值捕获。前三个决定卖压，最后一个决定买盘。',
+  '通胀发行的名义收益要扣除稀释；燃烧把供应与使用量挂钩，但不保证价格。',
+  '读解锁表看“解锁量 ÷ 当时流通量”和“解锁金额 ÷ 日成交额”，注意悬崖日补发造成的单月尖峰。',
+  '价值捕获要有真实收入：手续费开关、回购燃烧、ve 锁仓都由治理控制，都可以被改掉。',
+  '空投和积分的目标是留住真实用户；女巫过滤用资金图聚类，永远在误伤和漏网之间取舍。'
+])}
+${quiz([
+  { q: '代币价格 1 美元，总量 10 亿枚，流通 1 亿枚。FDV 和市值分别是多少？', o: ['FDV 1 亿，市值 10 亿', 'FDV 10 亿，市值 1 亿', '两者都是 10 亿', '两者都是 1 亿'], a: 1, why: 'FDV = 价格 × 总量 = 10 亿美元；市值 = 价格 × 流通量 = 1 亿美元。FDV 是市值的 10 倍，说明 90% 的代币还没进入市场。' },
+  { q: '同样“12 个月悬崖 + 总期 48 个月”，哪种写法会在第 12 个月出现单月大量解锁？', o: ['悬崖后才开始线性', '悬崖日补发（线性从起点算起）', '两种一样', '都不会解锁'], a: 1, why: '补发写法在悬崖结束时一次性解锁前 12 个月累计的 25%；另一种写法第 12 个月只开始解锁第一个月的量。' },
+  { q: '按 Curve 公式，锁 2,000 CRV 2 年得到多少 veCRV？', o: ['2,000', '500', '4,000', '1,000'], a: 3, why: 'veCRV = 2,000 × 2 ÷ 4 = 1,000。之后余额随剩余时间线性下降。' },
+  { q: '下面哪个是 Arbitrum 公开的女巫过滤方法中使用的手段？', o: ['要求所有用户 KYC', '用资金图和 Louvain 社区检测把地址聚类', '只看地址的 ETH 余额', '随机抽取一半地址'], a: 1, why: '基金会公开的方法先剔除交易所、桥和合约地址，再用首次资助和归集交易建图并聚类。' },
+  { q: '以下哪种情况最容易形成死亡螺旋？', o: ['收益用手续费里的稳定币支付', '代币总量固定、没有增发', '协议用新铸的自身代币作为偿付手段', '代币只用于治理投票'], a: 2, why: '用自身代币偿付时，价格越低需要铸得越多，抛压越大，形成正反馈。Iron Finance 和 UST 都是这一结构。' }
 ])}
 ${terms([
-  ['程序', 'Program', 'Solana 上只含代码、不含业务状态的智能合约。'],
-  ['账户', 'Account', 'Solana 上统一的存储单元：余额、数据、owner、是否可执行。'],
-  ['lamport', 'Lamport', 'SOL 的最小单位，1 SOL = 10^9 lamports。'],
-  ['租金豁免', 'Rent exemption', '账户存入足够押金后可以长期保留，关闭账户时退还。'],
-  ['指令', 'Instruction', '对某个程序的一次调用：程序 ID、涉及的账户、指令数据。'],
-  ['计算单元', 'Compute unit (CU)', '衡量一笔交易计算量的单位，有每笔交易的上限。'],
-  ['PDA', 'Program Derived Address', '由程序 ID 和种子派生、没有私钥的地址，只有该程序能代签。'],
-  ['bump', 'Bump seed', '让派生地址落在椭圆曲线之外的附加字节，规范值是从 255 往下找到的第一个。'],
-  ['鉴别码', 'Discriminator', 'Anchor 在账户数据前加的 8 字节标识，用来区分账户类型。']
+  ['代币经济', 'Tokenomics', '代币的供应、分配、释放节奏和价值来源的整体设计。'],
+  ['代币生成事件', 'TGE (Token Generation Event)', '代币首次铸造并开始流通的时刻。'],
+  ['完全稀释估值', 'FDV (Fully Diluted Valuation)', '当前价格乘以最终总量。'],
+  ['解锁悬顶', 'Unlock overhang', '大量未解锁代币将在未来进入市场，形成持续的潜在卖压。'],
+  ['手续费开关', 'Fee switch', '把协议手续费的一部分从流动性提供者转给协议或代币持有人的治理开关。'],
+  ['投票托管', 'Vote-escrow (ve)', '锁仓越久获得越多不可转让投票权和收益份额，余额随剩余时间衰减的设计。'],
+  ['女巫攻击', 'Sybil attack', '一人控制大量地址冒充多个用户，多领空投或多拿投票权。'],
+  ['积分计划', 'Points program', '空投前按用户行为累计、没有兑换承诺的链下记分。'],
+  ['死亡螺旋', 'Death spiral', '代币价格下跌通过收益、抵押、偿付等路径自我放大的正反馈。']
 ])}
 ` });
 
-CUR = 'm05-12';
-addCh({ id: 'm05-12', nav: 'Solana 动手', title: 'M06.7 Solana 动手：用 Anchor 写程序、测试、部署并发行 SPL Token', desc: '写一个 PDA 计数器、本地测试、部署到 devnet，再用命令行和脚本发行一个代币', html: `
-<h1>M06.7 Solana 动手：用 Anchor 写程序、测试、部署并发行 SPL Token</h1>
-${meta(['用 Anchor 写出一个带 PDA 和权限检查的计数器程序，并读懂每个账户约束的含义。', '在本地验证节点上测试，部署到 devnet，并用 TypeScript 调用它、读取账户数据。', '解释 mint、代币账户和关联代币账户（ATA）的关系，并用命令行与脚本发行一个 SPL Token。'], '前置：<a href="#m05-11">M06.6 Solana 概念</a>、<a href="#m05-75">M06.5 Rust 快速入门</a>')}
-${beginner(`<p><strong>Anchor</strong>：Solana 最常用的 Rust 开发框架。它帮你自动完成账户校验、数据序列化，并生成 TypeScript 调用库。</p>
-<p><strong>Solana CLI</strong>：命令行工具，用来管理钱包、领测试币、部署程序。</p>
-<p><strong>devnet</strong>：Solana 的开发测试网，测试币免费领取，没有价值。</p>
-<p><strong>SPL Token</strong>：Solana 的代币标准程序。所有代币共用这一个程序，不需要每种代币单独写合约。</p>
-<p><strong>IDL</strong>：接口描述文件，相当于 ABI。Anchor 编译后会生成，客户端靠它知道怎么调用程序。</p>`)}
+CUR = 'm05-7';
+addCh({ id: 'm05-7', nav: 'DAO 治理与运营', title: 'M05.7 DAO 治理与运营：提案、投票、时间锁与金库', desc: '从 Governor + 时间锁的完整部署，到 Snapshot 链下投票、Safe 金库和治理攻击', html: `
+<h1>M05.7 DAO 治理与运营：提案、投票、时间锁与金库</h1>
+${meta(['用 Foundry 部署 Governor + TimelockController，正确设置角色，并在测试里走完 propose → vote → queue → execute。', '比较代币投票、ve 投票、多签理事会和乐观治理，说清 Snapshot 链下投票的结果怎样才能在链上执行。', '设计一个 Safe 金库的权限方案，并用真实案例说明治理攻击的三种路径和防御。'], '前置：<a href="#m05-6">M05.6 代币经济设计</a>、<a href="#m02-3">M02.3 Solidity 基础 II</a>')}
+${beginner(`<p><strong>DAO（Decentralized Autonomous Organization，去中心化自治组织）</strong>：用链上合约和代币投票来做决定、管钱的组织。</p>
+<p><strong>提案（Proposal）</strong>：一组“要调用哪个合约、哪个函数、传什么参数”的操作，加上一段说明文字。</p>
+<p><strong>时间锁（Timelock）</strong>：一个合约。提案通过后必须在这里排队等待一段时间，才能执行。</p>
+<p><strong>委托（Delegation）</strong>：把自己代币的投票权交给另一个地址（也可以交给自己）。代币不离开你的钱包。</p>
+<p><strong>法定人数（Quorum）</strong>：提案有效所需的最低票数。</p>
+<p><strong>多签（Multisig）</strong>：需要 n 个签名人中至少 m 个签名才能执行交易的钱包，最常用的是 Safe。</p>`)}
 
 <h2>1. 一句话理解</h2>
-${one('Anchor 把“账户校验”写成声明：你在结构体上用约束说明每个账户必须满足什么条件，框架在指令执行前替你检查，业务代码只写“检查通过之后做什么”。')}
-${call('analogy', `<p>像机场安检：你不用在登机口一个个核对乘客，而是先在安检口按清单统一检查（账户约束），通过的人才进登机口（指令函数）。</p>
-<p>比喻的局限：安检清单要自己写对。少写一项约束，漏洞就在那里，框架不会替你想到所有业务规则。</p>`)}
-${art('一图看懂：一个计数器账户 = PDA 地址 + 48 字节数据 + 可退押金', 660, 332, [
-  S.box(10, 52, 170, 48, { k: 'tint', t: '"counter"', s: '固定字符串（seed）', mono: 1 }),
-  S.box(10, 112, 170, 48, { k: 'tint', t: '用户公钥', s: 'user.key()（seed）' }),
-  S.box(10, 172, 170, 48, { k: 'tint', t: '程序 ID', s: 'declare_id!' }),
-  S.pill(248, 32, 174, 26, 'find_program_address', { k: 'idle' }),
-  S.box(248, 70, 174, 112, { k: 'key', icon: 'key', t: 'PDA 地址', s: '没有私钥\n只有本程序能代签\n同样输入得到同一地址', ik: 'key' }),
-  S.box(486, 70, 164, 112, { k: 'info', t: 'Counter 账户', s: '地址 = PDA\nowner = 计数器程序\n押金 0.00122 SOL' }),
-  S.text(10, 246, '账户 data 共 8 + 32 + 8 = 48 字节', { size: 12.5, dim: 1, b: 1 }),
-  S.box(10, 254, 100, 50, { k: 'idle', dash: 1, t: '鉴别码', s: '8 字节' }),
-  S.box(114, 254, 409, 50, { k: 'info', t: 'authority', s: '32 字节 · 只有这把公钥能给计数器加一' }),
-  S.box(527, 254, 123, 50, { k: 'ok', t: 'count', s: '8 字节 · u64', mono: 1 }),
-  S.arrow(182, 76, 246, 100), S.arrow(182, 136, 246, 126), S.arrow(182, 196, 246, 152),
-  S.arrow(424, 126, 484, 126),
-  S.arrow(568, 184, 568, 252),
-  S.text(330, 324, '押金 = (128 + 48) × 6,960 = 1,224,960 lamports ≈ 0.00122 SOL，账户关闭时退还（示例）', { size: 13, anchor: 'middle', mw: 620 })
+${one('DAO 治理就是“谁能提出改动、谁来投票、通过后等多久、由谁执行、钱放在哪”这五件事的合约化。好的治理让改动可预期、可观察、可撤离；坏的治理让一个买到足够票的人可以合法地拿走金库。')}
+${call('analogy', `<p>像一个业主委员会：业主按面积投票（代币投票），可以委托邻居代投（委托），决议要贴公告七天后才执行（时间锁），公共维修基金放在需要三位委员共同签字的账户里（多签金库）。</p>
+<p>比喻的局限：业主委员会的决议还受法律约束，可以上法院撤销。链上提案一旦执行，没有法院能回滚交易。</p>`)}
+${art('一图看懂：DAO 的票不直接动钱，提案要先过时间锁', 660, 306, [
+  S.box(10, 36, 130, 98, { k: 'info', icon: 'users', t: '持币人', s: '委托给委托人\n才有投票权' }),
+  S.box(170, 36, 130, 98, { k: 'info', icon: 'doc', t: 'Governor', s: '提案与计票\n法定人数 4%\n（示例）' }),
+  S.box(330, 36, 130, 98, { k: 'key', icon: 'clock', t: '时间锁', s: '排队 2 天后\n真正执行', tag: '执行者' }),
+  S.box(490, 36, 160, 98, { k: 'ok', icon: 'bank', t: '金库与协议合约', s: 'owner ＝ 时间锁\n不是 Governor' }),
+  S.arrow(142, 85, 168, 85, { k: 'plain' }),
+  S.arrow(302, 85, 328, 85, { k: 'plain' }),
+  S.arrow(462, 85, 488, 85, { k: 'plain' }),
+  S.box(250, 176, 300, 58, { k: 'risk', icon: 'shield', t: '安全多签 3/5（可选）', s: '只能取消恶意提案，不能转钱' }),
+  S.arrow(395, 174, 395, 136, { k: 'risk', label: '取消' }),
+  S.text(330, 270, '投票通过 ≠ 立即执行：等待期里，其他人有时间退出或取消（示例参数）', { size: 13.5, anchor: 'middle', mw: 620 })
 ], [
-  ['flow', '固定字符串、用户公钥和程序 ID 一起算出 PDA 地址。每个用户的地址都能被客户端和程序独立算出来，不需要保存映射表。'],
-  ['key', 'PDA 没有私钥，只有派生它的程序能代签。Counter 账户的 owner 是计数器程序，所以只有它能改 data。'],
-  ['risk', '少写 has_one，别人可以拿自己的签名去加别人的计数器；少写 seeds，可以传入任何同类型账户。'],
-  ['limit', '账户大小在创建时定死：8 字节鉴别码 + 32 + 8 = 48 字节，数据越大押金越多，押金可退但不是手续费。']
-], '三个种子（固定字符串、用户公钥、程序 ID）算出 PDA 地址；该地址上的 Counter 账户共 48 字节数据，依次是鉴别码、authority 公钥和 count 计数，押金约 0.00122 SOL', 'm05-12')}
+  ['flow', '持币人投票，Governor 计票，时间锁排队并执行，最后才动到金库和协议合约。'],
+  ['key', '权限都交给时间锁而不是 Governor；部署者必须放弃 DEFAULT_ADMIN_ROLE。'],
+  ['risk', '买票或恶意提案能通过投票，但时间锁留出的等待期和取消权是最后一道防线。'],
+  ['limit', '一币一票不是一人一票：投票权和财富成正比，链上没有可靠的“一个人”身份。']
+], '从左到右四个方框：持币人投票，Governor 提案与计票，时间锁排队两天后执行，金库与协议合约由时间锁持有；时间锁下方有一个红色的安全多签，只能取消恶意提案。', 'm05-7')}
 
-<h2>2. 准备环境</h2>
-${code('BASH', `
-# 1. 安装 Rust 与 Solana CLI、Anchor 版本管理器（具体安装命令以官方文档为准）
-rustc --version && solana --version && anchor --version
+<h2>2. 治理模型全景</h2>
+${compare('四种常见治理模型', [
+  { name: '代币投票', tag: '一币一票', kind: 'info', points: ['持币即有投票权（委托后）', '透明、可组合', '大户和交易所主导', '参与率低时容易被买票攻击'] },
+  { name: 've 投票', tag: '锁仓加权', kind: 'key', points: ['锁得越久票越多', '短期投机者票少', '流动性被锁死', '出现贿选市场'] },
+  { name: '多签理事会', tag: '少数人签名', kind: 'warn', points: ['决策快，适合紧急情况', '信任集中在签名人', '常作为“安全委员会”只负责暂停', '要公开签名人和门限'] },
+  { name: '乐观治理', tag: '默认通过，可否决', kind: 'info', points: ['小组提出、社区在期限内可否决', '降低投票疲劳', '依赖有人盯着', '否决门槛设计是关键'] }
+], [
+  ['flow', '真实 DAO 往往组合使用：代币投票决定大事，多签执行日常支出，安全委员会负责紧急暂停。' + tag('惯例')],
+  ['risk', '任何模型最后都落在“谁持有执行权限”上。查清楚时间锁、金库和代理合约的 owner 是谁，比读治理论坛更重要。'],
+  ['limit', '一币一票不是一人一票。投票权和财富成正比，链上没有可靠的“一个人”身份。'],
+  ['key', 've 投票的锁仓公式见 <a href="#m05-6">M05.6 代币经济设计</a>。']
+])}
 
-# 2. 创建钱包并切到 devnet，领取测试币
-solana-keygen new --outfile ~/.config/solana/id.json     # 生成开发钱包，记下助记词，只用于学习
-solana config set --url devnet
-solana airdrop 2                                          # 领 2 个测试 SOL（限流时稍后重试）
-solana balance
+<h2>3. Governor + TimelockController：从部署到执行</h2>
+${recall('<p>提案的状态机（Pending → Active → Succeeded → Queued → Executed）、法定人数的计算、<code>ERC20Votes</code> 治理代币的写法、Beanstalk 闪电贷治理攻击，已在 <a href="#m02-9">M02.9 合约安全 II</a> 第 6.1 节讲过。本节讲部署时的角色设置和一次提案的完整调用。</p>')}
+<p>OpenZeppelin 的治理由两个合约组成：<strong>Governor</strong> 负责提案和计票；<strong>TimelockController</strong> 负责排队和执行。<strong>时间锁才是真正执行提案的地址</strong>，所以金库资金、合约 owner 和各种权限都应该交给时间锁，而不是 Governor。${cite('OpenZeppelin Contracts 5.x：How to set up on-chain governance', 'https://docs.openzeppelin.com/contracts/5.x/governance')}</p>
+${tbl(['时间锁角色', '作用', '应该给谁'], [
+  ['PROPOSER_ROLE', '把操作放进队列', '只给 Governor。再给别人，等于让他绕过投票直接排队'],
+  ['CANCELLER_ROLE', '取消队列中的操作', 'Governor；可以另给一个安全委员会多签，用于取消恶意提案'],
+  ['EXECUTOR_ROLE', '执行到期的操作', '零地址（任何人都能执行），或者 Governor'],
+  ['DEFAULT_ADMIN_ROLE', '授予和收回上面的角色', '时间锁自己。部署账户用完必须放弃（renounce）']
+])}
+${code('SOLIDITY', `
+// script/DeployGov.s.sol —— forge script script/DeployGov.s.sol --rpc-url $RPC --broadcast
+// 依赖：forge install OpenZeppelin/openzeppelin-contracts
+// GovToken 和 MyGovernor 的写法见 M02.9（ERC20Votes + Governor 各模块组合）
+pragma solidity ^0.8.24;
 
-# 3. 创建 Anchor 项目
-anchor init counter --test-template mocha && cd counter   # 1.x 默认生成 Rust 测试，加这个参数才生成本节的 TS 测试
-`)}
-${call('warn', '<p>开发钱包只用于测试网，<strong>不要往里面放真实资产</strong>，也不要把 <code>id.json</code> 提交到 Git。下面的示例基于 Anchor 0.30–0.32，更早的版本在账户传参上写法略有不同。Anchor 1.0（2026 年 4 月）起有几处差异：<code>anchor init</code> 默认生成 LiteSVM 的 Rust 测试，要 TypeScript 测试得加 <code>--test-template mocha</code>；TS 包改名为 <code>@anchor-lang/core</code>；<code>anchor test</code> 默认用 Surfpool 起本地节点（加 <code>--validator legacy</code> 回到 solana-test-validator）。以官方发布说明为准。</p>')}
+import {Script} from "forge-std/Script.sol";
+import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
+import {GovToken} from "../src/GovToken.sol";
+import {MyGovernor} from "../src/MyGovernor.sol";
 
-<h2>3. 第一个程序：PDA 计数器</h2>
-<p>需求：每个用户有自己的计数器，只有本人能加一，溢出时报错。计数器账户用 PDA，种子是固定字符串加用户公钥。</p>
-${code('RUST', `
-use anchor_lang::prelude::*;
+contract DeployGov is Script {
+    function run() external {
+        vm.startBroadcast();
+        address deployer = msg.sender;
 
-declare_id!("11111111111111111111111111111111");   // 占位：运行 anchor keys sync 后会替换成你自己的程序 ID
+        GovToken token = new GovToken();
+        // 最小延迟 2 天；先不设 proposer/executor，部署者暂任 admin
+        TimelockController tl = new TimelockController(2 days, new address[](0), new address[](0), deployer);
+        MyGovernor gov = new MyGovernor(token, tl);
 
-#[program]
-pub mod counter {
-    use super::*;
+        tl.grantRole(tl.PROPOSER_ROLE(), address(gov));   // 只有 Governor 能排队
+        tl.grantRole(tl.CANCELLER_ROLE(), address(gov));  // Governor 能取消
+        tl.grantRole(tl.EXECUTOR_ROLE(), address(0));     // 到期后任何人都能执行
+        tl.renounceRole(tl.DEFAULT_ADMIN_ROLE(), deployer); // 关键一步：部署者放弃管理权
 
-    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
-        let c = &mut ctx.accounts.counter;
-        c.authority = ctx.accounts.user.key();
-        c.count = 0;
-        Ok(())
+        // 之后把金库资金和协议合约的 owner 转给 tl，而不是 gov
+        vm.stopBroadcast();
     }
-
-    pub fn increment(ctx: Context<Increment>) -> Result<()> {
-        let c = &mut ctx.accounts.counter;
-        c.count = c.count.checked_add(1).ok_or(CounterError::Overflow)?;   // 检查溢出，而不是静默回绕
-        Ok(())
-    }
-}
-
-#[derive(Accounts)]
-pub struct Initialize<'info> {
-    #[account(
-        init,                                          // 创建新账户
-        payer = user,                                  // 押金由 user 支付
-        space = 8 + Counter::INIT_SPACE,               // 8 字节鉴别码 + 数据大小
-        seeds = [b"counter", user.key().as_ref()],     // PDA 种子：固定字符串 + 用户公钥
-        bump                                           // Anchor 自动找规范 bump
-    )]
-    pub counter: Account<'info, Counter>,
-    #[account(mut)]
-    pub user: Signer<'info>,                           // 必须签名；mut 因为要扣押金
-    pub system_program: Program<'info, System>,        // 创建账户要调用系统程序
-}
-
-#[derive(Accounts)]
-pub struct Increment<'info> {
-    #[account(
-        mut,                                           // 要写入
-        seeds = [b"counter", authority.key().as_ref()],
-        bump,
-        has_one = authority                            // counter.authority 必须等于传入的 authority
-    )]
-    pub counter: Account<'info, Counter>,
-    pub authority: Signer<'info>,
-}
-
-#[account]
-#[derive(InitSpace)]
-pub struct Counter {
-    pub authority: Pubkey,   // 32 字节
-    pub count: u64,          // 8 字节
-}
-
-#[error_code]
-pub enum CounterError {
-    #[msg("计数溢出")]
-    Overflow,
 }
 `)}
-${mm('一次 increment 调用：Anchor 在你的代码之前做了什么', `
-flowchart TB
-  C["客户端发送交易<br/>指令 increment + 账户列表"] --> D["Anchor 分发<br/>按指令前 8 字节鉴别码找到函数"]
-  D --> V1["检查 authority 是否签名"]
-  V1 --> V2["检查 counter 账户 owner 是本程序<br/>且前 8 字节鉴别码是 Counter"]
-  V2 --> V3["按种子重新派生 PDA，必须等于传入地址"]
-  V3 --> V4["检查 counter.authority 等于 authority"]
-  V4 --> H["全部通过后才执行 increment 函数体"]
-  V1 -->|"任何一项失败"| ERR["交易失败并返回 Anchor 错误码"]
-  V2 --> ERR
-  V3 --> ERR
-  V4 --> ERR
+${mm('一次提案的完整调用（含时间锁）', `
+sequenceDiagram
+  participant P as 提案人
+  participant G as Governor
+  participant V as 投票人
+  participant T as TimelockController
+  participant X as 目标合约
+  P->>G: propose 目标 金额 calldata 描述
+  Note over G: 等待 votingDelay
+  V->>G: castVote 提案ID 支持=1
+  Note over G: 等待 votingPeriod 结束
+  P->>G: queue 同样参数 加 descriptionHash
+  G->>T: scheduleBatch
+  Note over T: 等待 minDelay
+  P->>G: execute 同样参数 加 descriptionHash
+  G->>T: executeBatch
+  T->>X: 以时间锁身份调用目标函数
 `, [
-  ['flow', '约束检查发生在函数体之前。函数体里拿到的 <code>ctx.accounts.counter</code> 已经通过了全部声明的校验。'],
-  ['fail', '少写 <code>has_one</code>：别的用户可以传入自己的签名，去增加别人的计数器。少写 <code>seeds</code>：可以传入任何同类型账户。'],
-  ['key', '每一条约束对应 <a href="#m05-11">M06.6</a> 第 6 节账户校验清单里的一项。'],
-  ['limit', '约束只能表达“账户之间的静态关系”。余额够不够、时间窗口对不对这类业务规则，还要自己在函数体里检查。']
+  ['flow', '提案 ID 是参数的哈希，链上不保存参数本身。所以 queue 和 execute 要原样传回目标、金额、calldata 和描述的哈希（descriptionHash）。'],
+  ['key', '最后调用目标合约的是时间锁地址。目标合约的权限检查要认时间锁。'],
+  ['fail', 'execute 时描述文字差一个字符，哈希就不同，交易会回滚。前端和脚本都要保存提案时的原文。'],
+  ['risk', '如果时间锁之外还有别的 proposer，或者部署者没有 renounce 管理员，治理可以被绕过。']
 ])}
-${tbl(['约束 / 类型', '含义', '防什么'], [
-  ['<code>Signer</code>', '该账户必须在交易里签名', '冒充'],
-  ['<code>Account&lt;T&gt;</code>', '账户 owner 是本程序，且鉴别码匹配类型 T', '传入假账户、类型混淆'],
-  ['<code>init</code> + <code>payer</code> + <code>space</code>', '创建账户、谁付押金、分配多少字节', '重复初始化、空间不足'],
-  ['<code>seeds</code> + <code>bump</code>', '地址必须是由这些种子派生出的 PDA', '账户替换'],
-  ['<code>has_one = x</code>', '账户内字段 x 必须等于同名的传入账户', '把 A 的凭证配 B 的数据'],
-  ['<code>mut</code>', '账户可写，退出时写回修改', '把只读账户当可写用（Anchor 检查失败报 ConstraintMut 2000）/ 修改丢失；同时让运行时能判断并行']
-])}
-<p><strong>算一算（示例）：</strong>计数器账户的数据：鉴别码 8 + authority 32 + count 8 = 48 字节。押金 = (128 + 48) × 6,960 = 1,224,960 lamports ≈ 0.00122 SOL，由 <code>payer</code> 支付。</p>
+<p>在 Foundry 测试里走完一次提案：</p>
+${code('SOLIDITY', `
+function test_ProposalLifecycle() public {
+    // 准备：voter 持有代币并委托给自己（不委托就没有投票权）
+    vm.prank(voter); token.delegate(voter);
+    vm.roll(block.number + 1);                       // 让委托生效的区块成为过去
 
-<h2>4. 测试、部署与调用</h2>
-${code('TYPESCRIPT', `
-// tests/counter.ts —— 运行 anchor test 会自动启动本地验证节点、部署并执行测试
-// Anchor 0.30–0.32 的包名；1.x 改为 "@anchor-lang/core"
-import * as anchor from "@coral-xyz/anchor";
-import { Program } from "@coral-xyz/anchor";
-import { Counter } from "../target/types/counter";
-import { assert } from "chai";
+    address[] memory targets = new address[](1);
+    uint256[] memory values = new uint256[](1);
+    bytes[] memory calldatas = new bytes[](1);
+    targets[0] = address(token);
+    calldatas[0] = abi.encodeCall(token.transfer, (grantee, 1_000e18)); // 时间锁持有代币，转给资助对象
+    string memory desc = "Grant 1000 GOV to grantee";
 
-describe("counter", () => {
-  const provider = anchor.AnchorProvider.env();
-  anchor.setProvider(provider);
-  const program = anchor.workspace.Counter as Program<Counter>;
-  const user = provider.wallet.publicKey;
+    vm.prank(voter);
+    uint256 id = gov.propose(targets, values, calldatas, desc);
 
-  // 客户端自己派生 PDA：种子必须和程序里完全一致
-  const [counterPda] = anchor.web3.PublicKey.findProgramAddressSync(
-    [Buffer.from("counter"), user.toBuffer()],
-    program.programId
-  );
+    vm.roll(block.number + gov.votingDelay() + 1);   // 进入 Active
+    vm.prank(voter); gov.castVote(id, 1);            // 0 反对 1 赞成 2 弃权
+    vm.roll(block.number + gov.votingPeriod() + 1);  // 投票结束 → Succeeded
 
-  it("初始化并加一", async () => {
-    // Anchor 0.30 及以上会自动推导 PDA、签名者和系统程序；更早版本需要在 accounts 里手动传入
-    await program.methods.initialize().rpc();
-    await program.methods.increment().rpc();
-    const acc = await program.account.counter.fetch(counterPda);
-    assert.equal(acc.count.toNumber(), 1);
-    assert.equal(acc.authority.toBase58(), user.toBase58());
-  });
-
-  it("别人不能加我的计数器", async () => {
-    const other = anchor.web3.Keypair.generate();
-    let failed = false;
-    try {
-      await program.methods.increment()
-        .accountsPartial({ counter: counterPda, authority: other.publicKey })
-        .signers([other]).rpc();
-    } catch (e) { failed = true; }
-    assert.isTrue(failed);       // seeds 或 has_one 约束会拒绝
-  });
-});
-`)}
-${code('BASH', `
-anchor build                                  # 编译程序，生成 IDL 与 TypeScript 类型到 target/
-anchor keys sync                              # 把 declare_id 同步成 target 里生成的程序密钥
-anchor test                                   # 本地验证节点上跑测试
-
-# 部署到 devnet（钱包里需要有测试 SOL，部署要存放程序代码，需要足够的押金）
-anchor deploy --provider.cluster devnet
-solana program show <程序 ID> --url devnet     # 查看程序账户：owner、升级权限、大小
-`)}
-${tbl(['报错', '含义', '怎么查'], [
-  ['<code>AccountNotInitialized</code>（3012）', '传入的账户还没有被 init', '先调用 initialize；检查 PDA 种子是否一致'],
-  ['<code>ConstraintSeeds</code>（2006）', '传入地址不是按声明的种子派生出的 PDA', '对照程序里的 seeds 和客户端的派生代码，字节要完全相同'],
-  ['<code>ConstraintHasOne</code>（2001）', 'has_one 字段与传入账户不一致', '检查谁在签名，以及账户里存的 authority'],
-  ['<code>custom program error: 0x1770</code>', '第一个自定义错误（6000 号），本例是 Overflow', '自定义错误从 6000 开始依次编号：0x1770 即 6000'],
-  ['<code>Blockhash not found</code>', '交易用的最近区块哈希已过期', '重新获取哈希、签名、发送']
-])}
-${call('info', '<p>程序部署后默认仍可升级：升级权限在你的钱包手里。上线主网前要决定：交给多签管理，还是放弃升级权限让程序不可变。升级权限等同于修改全部业务规则的权力，和以太坊里的代理管理员一样重要。</p>')}
-
-<h2>5. 用脚本读写链：web3.js 基础</h2>
-${code('TYPESCRIPT', `
-// 使用 @solana/web3.js 1.x。新一代 SDK（@solana/kit）的接口完全不同，学习时先确认你用的是哪一套
-import { Connection, Keypair, PublicKey, SystemProgram, Transaction,
-         sendAndConfirmTransaction, LAMPORTS_PER_SOL, clusterApiUrl } from "@solana/web3.js";
-
-const connection = new Connection(clusterApiUrl("devnet"), "confirmed");
-
-// 读：余额与账户信息
-const addr = new PublicKey("替换成一个 devnet 地址");
-const lamports = await connection.getBalance(addr);
-console.log("余额 SOL:", lamports / LAMPORTS_PER_SOL);
-const info = await connection.getAccountInfo(addr);
-console.log("owner:", info?.owner.toBase58(), "数据长度:", info?.data.length);
-
-// 写：转账 0.01 SOL（payer 是你的 Keypair，从文件读取，不要写进代码）
-async function send(payer: Keypair, to: PublicKey) {
-  const tx = new Transaction().add(
-    SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: to, lamports: 0.01 * LAMPORTS_PER_SOL })
-  );
-  return await sendAndConfirmTransaction(connection, tx, [payer]);   // 内部会取最近区块哈希并签名
+    bytes32 dh = keccak256(bytes(desc));
+    gov.queue(targets, values, calldatas, dh);       // 进入时间锁
+    vm.warp(block.timestamp + 2 days + 1);           // 等过 minDelay
+    gov.execute(targets, values, calldatas, dh);
+    assertEq(token.balanceOf(grantee), 1_000e18);
 }
 `)}
-<p>注意：<code>0.01 * LAMPORTS_PER_SOL</code> 在 JavaScript 中是浮点数乘法，示例里恰好是整数 10,000,000。金额较复杂时，用整数运算或 <code>BigInt</code>，避免浮点误差。</p>
-
-<h2>6. 发行一个 SPL Token</h2>
-<p>以太坊里，每种代币是一个合约，自己记余额。Solana 里所有代币共用<strong>同一个代币程序</strong>，用账户区分：</p>
-${mm('SPL Token 的三类账户', `
-flowchart TB
-  MINT["Mint 账户（代币本身）<br/>总供应量 小数位 铸币权限 冻结权限"]
-  TP["代币程序<br/>所有代币共用"]
-  TA1["代币账户：甲持有该币<br/>记余额，owner 字段是甲"]
-  TA2["代币账户：乙持有该币"]
-  W1["甲的钱包"] -->|"拥有"| TA1
-  W2["乙的钱包"] -->|"拥有"| TA2
-  TP -->|"管理"| MINT
-  TP -->|"管理"| TA1
-  TP -->|"管理"| TA2
-  MINT -.->|"mint 字段指向"| TA1
-`, [
-  ['flow', 'Mint 记录“这种币的总量和规则”；每个持有人在每种币上有一个自己的代币账户，记录余额。'],
-  ['key', '<strong>关联代币账户（ATA）</strong>是 PDA：由“钱包、代币程序、mint”派生。只要知道钱包和 mint，就能算出对方的代币账户地址。'],
-  ['risk', 'mint 的“铸币权限”如果留在个人钱包里，持有者可以无限增发。发行后应转给多签或程序 PDA，或者直接放弃。'],
-  ['limit', '每个代币账户都要存租金押金：165 字节的账户约 0.00204 SOL。首次给别人转某种币时，通常要为对方创建 ATA。']
-])}
-${code('BASH', `
-spl-token create-token --decimals 6              # 创建 mint，输出 mint 地址；6 位小数，像 USDC 一样
-spl-token create-account <MINT>                  # 为自己创建这个币的代币账户（ATA）
-spl-token mint <MINT> 1000                       # 铸造 1000 枚到自己的账户
-spl-token balance <MINT>
-spl-token transfer <MINT> 10 <对方钱包地址> --fund-recipient --allow-unfunded-recipient   # 转 10 枚；对方没有 ATA 时由你付押金创建；对方是 0 SOL 的新钱包还要加后一个参数
-spl-token authorize <MINT> mint --disable        # 放弃铸币权限：总量从此固定，不可逆
-`)}
-<p><strong>算一算（示例）：</strong>小数位是 6。链上记录的是最小单位的整数：<code>1000</code> 枚 = 1000 × 10<sup>6</sup> = 1,000,000,000 最小单位。转 10 枚 = 转 10,000,000 最小单位。和以太坊的 decimals 概念完全一致。</p>
-${code('TYPESCRIPT', `
-import { createMint, getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
-
-// payer：付费并作为铸币权限的 Keypair（测试用）；connection 同上
-const mint = await createMint(connection, payer, payer.publicKey, null, 6);    // 铸币权限、冻结权限（null 表示无）、小数位
-const ata = await getOrCreateAssociatedTokenAccount(connection, payer, mint, payer.publicKey);
-await mintTo(connection, payer, mint, ata.address, payer, 1_000 * 10 ** 6);    // 1000 枚 = 1000 × 10^6 最小单位
-console.log("mint:", mint.toBase58(), "我的代币账户:", ata.address.toBase58());
-`)}
-${call('info', '<p>要让<strong>程序自己</strong>铸币或转出代币（例如奖励发放、金库提款）：把 mint 的铸币权限，或代币账户的 owner，设为程序的 PDA，再让程序用 PDA 代签去调用代币程序（Anchor 里用 <code>anchor_spl</code> 加 <code>CpiContext::new_with_signer</code>）。这是 PDA 最典型的用途，对应以太坊里“合约持有资产”。</p>')}
-
-${tryit(`<p><strong>动手练习：</strong>在 devnet 上完成“发币到转账”。</p>
+<p><strong>算一算（示例）：</strong>参数和 OpenZeppelin 指南一致：votingDelay = 7,200 个区块，votingPeriod = 50,400 个区块，以太坊约 12 秒一个区块；时间锁 2 天。</p>
 ${steps([
-  '按第 2 节准备钱包并领测试 SOL。',
-  '用第 6 节的命令创建 6 位小数的代币，铸造 1000 枚。',
-  '用 <code>solana-keygen new --outfile friend.json</code> 生成第二个钱包，用 <code>solana-keygen pubkey friend.json</code> 取地址。',
-  '用 <code>spl-token transfer</code> 转 10 枚给它，并加 <code>--fund-recipient --allow-unfunded-recipient</code>（对方是刚生成、0 SOL 的新钱包时，缺后者会报 recipient address is not funded）。',
-  '在 Solana Explorer（Devnet）打开 mint 地址，核对供应量；再打开对方的 ATA，核对 10 枚余额。',
-  '用 <code>spl-token authorize &lt;MINT&gt; mint --disable</code> 放弃铸币权限，再尝试铸造一次，确认失败。'
+  '投票延迟 = 7,200 × 12 秒 = 86,400 秒 = 1 天。',
+  '投票期 = 50,400 × 12 秒 = 604,800 秒 = 7 天。',
+  '时间锁 = 2 天。',
+  '从提案到最早执行 = 1 + 7 + 2 = 10 天。任何紧急修复都不可能走这条路，所以协议另需一个只能“暂停”的安全多签。',
+  '如果部署在出块 2 秒的 L2 上而照抄区块数，投票期只有 50,400 × 2 = 100,800 秒 ≈ 1.17 天。按区块数设参数时一定要按目标链的出块时间换算。'
 ])}
-<p>预期结果：转账成功，对方地址下出现一个新的代币账户；放弃铸币权限后，再铸造会报错。</p>`)}
 
-${mistakes([
-  ['Anchor 自动保证程序安全，不用再检查。', 'Anchor 只执行你声明的约束。少写一条，就少一道防线；业务规则（余额、时间窗口）要自己检查。'],
-  ['<code>space</code> 只要写数据大小。', '要加上 8 字节鉴别码：<code>8 + Counter::INIT_SPACE</code>。少了这 8 字节，账户装不下数据。'],
-  ['客户端派生 PDA 时，种子可以随便写。', '种子的内容、顺序、字节编码都必须和程序里完全一致，差一个字节就是另一个地址。'],
-  ['发完币就结束了，铸币权限放着没关系。', '铸币权限等于“增发权”。不需要继续增发，就放弃；需要，就交给多签或程序 PDA，并公开说明。'],
-  ['给别人转币，对方的代币账户一定已经存在。', '对方没有 ATA 时转账会失败，需要先创建，并由某一方支付押金。']
+<h2>4. 委托与法定人数：票从哪来</h2>
+<p><code>ERC20Votes</code> 的投票权只记在“被委托人”名下。持币但从未委托的地址，投票权为 0。所以大多数 DAO 的实际投票权集中在少数<strong>委托人（delegate）</strong>手里：他们公开立场，收集散户委托，代为投票。</p>
+${tbl(['问题', '现象', '常见对策'], [
+  ['投票冷漠', '大部分代币从未委托，法定人数难以达到', '空投时提示委托；委托人计划；按参与率动态调整法定人数' + tag('惯例')],
+  ['法定人数太低', '少数票即可通过提案', '法定人数按总量比例设定，并定期按实际参与率复查'],
+  ['法定人数太高', '正常提案都无法通过，治理瘫痪', '允许弃权票计入法定人数（GovernorCountingSimple 就是这样）'],
+  ['交易所代币', '用户存在交易所的代币由交易所控制投票权', '关注交易所地址的委托和投票记录']
 ])}
-${recap([
-  'Anchor 用约束声明账户校验：Signer、Account、seeds 与 bump、has_one、init 与 space，函数体之前就检查完毕。',
-  '计数器账户的空间是 8 字节鉴别码加数据；押金 = (128 + 字节数) × 6,960 lamports。',
-  '本地用 anchor test 验证，部署用 anchor deploy；报错看 Anchor 错误码，自定义错误从 6000 开始。',
-  '所有代币共用一个代币程序：mint 记规则，每个持有人一个代币账户，ATA 是由钱包和 mint 派生的 PDA。',
-  '铸币权限要么放弃，要么交给多签或 PDA；升级权限同理。'
+<p><strong>算一算（示例）：</strong>总量 1,000,000,000，法定人数 4% = 40,000,000 票。已委托的投票权共 150,000,000，历史平均参与率 30%。</p>
+${steps([
+  '正常提案的预期票数 ≈ 150,000,000 × 30% = 45,000,000，刚刚超过法定人数。',
+  '攻击者要同时满足两个条件：赞成票多于反对票，并且达到法定人数。按 OpenZeppelin 的 <code>GovernorCountingSimple</code>，法定人数只计赞成票和弃权票，<strong>反对票不计入</strong>。若反对方有 15,000,000 票、没人弃权，攻击者需要自己凑够全部 40,000,000 票赞成（这同时也多于反对票）。',
+  '假设代币价格 0.40 美元，买 40,000,000 票约 1,600 万美元。若金库有 1 亿美元，攻击“回报率”约 6.25 倍。这就是“金库远大于可买票成本”时治理被收购的风险。计票规则不同（例如反对票也计入法定人数）时，结果会不同，先读清楚合约用的是哪种计票模块。'
 ])}
-${quiz([
-  { q: '<code>space = 8 + Counter::INIT_SPACE</code> 里的 8 是什么？', o: ['版本号', 'Anchor 的账户类型鉴别码', '程序 ID 的长度', '押金的倍数'], a: 1, why: 'Anchor 在每个账户数据前放 8 字节鉴别码，用来区分账户类型并在读取时校验。' },
-  { q: '攻击者传入自己的签名，想给别人的计数器加一。哪条约束会拒绝它？', o: ['<code>mut</code>', '<code>has_one = authority</code> 与 <code>seeds</code>', '<code>payer = user</code>', '<code>Program&lt;System&gt;</code>'], a: 1, why: '计数器 PDA 的种子含 authority 公钥，且 has_one 要求账户里存的 authority 等于传入的签名者，两者都会失败。' },
-  { q: '为什么客户端要用 <code>findProgramAddressSync</code> 自己派生计数器地址？', o: ['因为链上查不到', '因为 PDA 由程序 ID 和种子确定，客户端可以独立算出，不需要保存映射', '因为需要私钥', '因为要付更少手续费'], a: 1, why: 'PDA 是确定性的：同样的程序 ID 和种子永远得到同一个地址，客户端和程序各自算出的结果一致。' },
-  { q: '一个 6 位小数的代币，转账 2.5 枚，链上转的最小单位数量是多少？', o: ['25', '2,500', '2,500,000', '2,500,000,000'], a: 2, why: '2.5 × 10^6 = 2,500,000 最小单位。链上只有整数，小数位只用于显示。' },
-  { q: '发行代币后，想保证“总量永远固定”，应该怎么做？', o: ['把 mint 地址删掉', '放弃（禁用）铸币权限', '把代币全部转到一个账户', '关闭钱包'], a: 1, why: '禁用铸币权限后，没有任何人能再铸造，总量固定且不可逆。其他做法都不能阻止有权限者继续增发。' }
+
+<h2>5. Snapshot 链下投票与链上执行</h2>
+<p><strong>Snapshot</strong> 是一个链下、开源的投票平台：投票人用钱包签名投票，不上链，不花 Gas。${cite('Snapshot 文档', 'https://docs.snapshot.box/')}投票权由“策略（strategy）”在固定的快照区块计算，最常见的是按某个 ERC-20 的余额计票。链下投票的问题是：<strong>结果本身不能动链上的钱</strong>。把结果接到链上有三种做法：</p>
+${mm('Snapshot 结果到链上执行的三条路', `
+flowchart TB
+  S["Snapshot 投票通过<br/>链下签名 免 Gas"] --> M["① 多签签名人<br/>按结果手动执行"]
+  S --> R["② Reality 模块<br/>在 Reality.eth 提问 投票是否通过"]
+  S --> O["③ UMA oSnap<br/>乐观预言机确认结果"]
+  M --> SAFE["Safe 金库执行交易"]
+  R -->|"答案为是 且 冷却期结束"| SAFE
+  O -->|"已于 2025-12-15 停止支持"| SAFE
+`, [
+  ['flow', '最常见的是第一条：Snapshot 只表达社区意见，Safe 的签名人按结果执行。信任落在签名人身上。'],
+  ['key', 'Reality 模块把“这个 Snapshot 提案是否通过、交易内容是否一致”变成 Reality.eth 上的问题，有人押保证金回答；答案为“是”且过了冷却期，任何人都能触发 Safe 执行。' + cite('Gnosis Guild：zodiac-module-reality', 'https://github.com/gnosisguild/zodiac-module-reality')],
+  ['fail', 'UMA 宣布 oSnap 自 2025 年 12 月 15 日起停止支持，之后不能再从 DAO 的 Safe 执行交易，集成方需关闭 oSnap 并改由签名人执行。' + cite('UMA 文档：oSnap', 'https://docs.uma.xyz/developers/osnap')],
+  ['risk', '自动执行路径要有人持续盯着：没人挑战错误答案，错误的交易也会被执行。']
 ])}
+${tbl(['', 'Governor（链上）', 'Snapshot + 多签', 'Snapshot + Reality 模块'], [
+  ['投票成本', '每票一笔交易', '免 Gas', '免 Gas'],
+  ['执行', '时间锁到期后任何人可执行', '签名人手动执行', '预言机答案为“是”后任何人可执行'],
+  ['信任', '合约代码', '签名人会照结果执行', '有人监控并挑战错误答案'],
+  ['适合', '协议参数、资金划拨等必须强制执行的决定', '社区小、预算小、要快', '想要免 Gas 投票又要自动执行']
+])}
+
+<h2>6. 金库管理：用 Safe 管钱</h2>
+<p>DAO 的金库通常放在 <strong>Safe</strong> 多签里，或者直接由时间锁持有。Safe 可以启用<strong>模块（module）</strong>：启用后的模块可以不经签名人逐笔确认就让 Safe 执行交易。Safe 文档明确警告：模块可以执行任意交易，恶意模块可以接管 Safe，只能添加可信且审计过的模块。${cite('Safe 文档：Smart Account Modules', 'https://docs.safe.global/advanced/smart-account-modules')}</p>
+${layers('一个 DAO 金库的权限分层（示例）', [
+  { name: '时间锁（由 Governor 控制）', sub: '大额与权限变更', chips: ['协议合约 owner', '金库主体资产', '升级代理'], kind: 'key' },
+  { name: '运营多签 4/7', sub: '季度预算内的日常支出', chips: ['工资与资助', '审计费用', '单笔上限'] },
+  { name: '安全多签 3/5', sub: '只能暂停，不能转钱', chips: ['pause()', '取消恶意提案'], kind: 'risk' },
+  { name: '自动化模块', sub: '受限的重复操作', chips: ['按月支付流', '限额', '白名单收款地址'] }
+], [
+  ['flow', '越往上权限越大、门槛越高、等待越久；越往下越快、但额度和范围越小。'],
+  ['risk', '安全多签只给“暂停”和“取消”权限。即使它的私钥全部泄露，最坏结果是协议暂停，而不是资金被盗。'],
+  ['key', '运营多签的预算由治理按季度批给，用完要重新申请；单笔上限写在模块或流程里。'],
+  ['limit', '多签签名人如果在同一家公司、同一个时区，门限再高也只是一个点。签名人要分散，并定期演练。']
+], ['批预算', '紧急时', '按规则执行'])}
+${tbl(['金库实践', '为什么', '怎么验证'], [
+  ['资产分散：留出 12–24 个月运营支出的稳定币（示例）', '金库若全是自身代币，价格下跌时预算同时缩水', '定期公布金库报表：各资产占比、可支撑月数'],
+  ['签名人公开、地域分散', '防止共谋和同时失联', '在论坛公布签名人身份与门限；每季度做一次签名演练'],
+  ['交易前在模拟器检查', '防止签名界面显示与实际 calldata 不符', '用 Safe 的交易模拟和独立的 calldata 解码工具核对'],
+  ['任何模块上线前审计', '模块可以绕过签名人', '提案中附审计报告和模块地址；启用后在浏览器核对']
+])}
+
+<h2>7. 治理攻击：三种路径</h2>
+${tbl(['路径', '做法', '防御'], [
+  ['借票', '闪电贷或借贷市场临时借到投票权（Beanstalk，见 <a href="#m02-9">M02.9</a>）', '投票权按提案创建时的快照；投票延迟'],
+  ['买票', '在市场上合法买入足够代币，通过对自己有利的提案', '金库价值与可买票成本挂钩评估；时间锁让其他人撤离；安全委员会取消权'],
+  ['恶意提案代码', '提案看起来无害，执行的合约里藏着别的逻辑', '审查提案调用的每个合约是否开源、是否可变；模拟执行'],
+])}
+${cases([
+  ['Tornado Cash：伪装成旧提案的恶意升级', '2023-05-20', '<p>攻击者提交了一个声称与之前已通过提案相同的提案，其中多了一个函数。提案通过后，攻击者利用这个函数给自己凭空增加了 120 万票，从而控制了治理。安全研究者的分析指出，攻击者利用 selfdestruct 和 CREATE2 在同一地址重新部署了不同的代码。注意：2024 年 3 月 Cancun 升级的 EIP-6780 之后，SELFDESTRUCT 只在合约创建的同一笔交易内才删除代码，这种“销毁后原地址换代码”的手法在以太坊主网已基本失效；但可升级代理等其他换代码途径仍然存在，启示不变。</p><p>启示：投票人审查的是提案的“说明”，执行的是地址上的“代码”。提案调用的合约必须开源、不可变，并在投票前完成模拟执行。</p>', [['The Block：Attacker uses malicious proposal to take over Tornado Cash governance', 'https://www.theblock.co/post/231637'], ['Halborn：Explained: The Tornado Cash Hack (May 2023)', 'https://www.halborn.com/blog/post/explained-the-tornado-cash-hack-may-2023']]],
+  ['Compound 提案 289：合法买票与金库划拨', '2024-07-28', '<p>一个被称为“Golden Boys”的群体在公开市场积累 COMP，提出把 499,000 枚 COMP（约 2,400 万美元，约占金库 5%）划给由他们设计的收益产品。提案以 682,191 票对 633,636 票通过。社区和安全研究者称之为治理攻击；之后双方达成和解，提案被撤回。</p><p>启示：买票不违反任何合约规则。防御只能靠参与率、时间锁窗口和取消机制。</p>', [['The Block：$24 million Compound proposal passed by whale over DAO objections', 'https://www.theblock.co/post/307943/24-million-compound-finance-proposal-passed-by-whale-over-dao-objections'], ['The Block：Compound reaches truce with Humpy', 'https://www.theblock.co/post/308215/compound-reaches-truce-with-crypto-whale-humpy-after-controversial-vote-to-move-24-million-in-tokens/']]]
+], 'h3')}
+
+<h2>8. 法律外壳：简要了解</h2>
+<p>DAO 在法律上是什么，各地不同。几个例子：美国怀俄明州 2021 年通过 SF0038，允许 DAO 注册为一种有限责任公司（DAO LLC），2021 年 7 月 1 日生效。${cite('Wyoming Legislature：SF0038（2021）', 'https://www.wyoleg.gov/2021/Enroll/SF0038.pdf')}2024 年怀俄明州又通过 SF0050《去中心化非法人非营利社团法》（DUNA），2024 年 7 月 1 日生效，让成员不少于 100 人的 DAO 可以作为非营利社团取得法律人格，不必注册公司。${cite('Wyoming Legislature：SF0050（2024）', 'https://www.wyoleg.gov/2024/Enroll/SF0050.pdf')}2023 年 6 月，美国 CFTC 在针对 Ooki DAO 的诉讼中获得缺席判决，法院认定该 DAO 是可被起诉的非法人社团，判处约 64 万美元罚款并要求关闭网站。${cite('CFTC 新闻稿 8715-23', 'https://www.cftc.gov/PressRoom/PressReleases/8715-23')}这说明“没有公司实体”不等于“没有法律责任”，参与投票的成员可能被视为社团成员。本节不是法律建议；设立实体前请咨询所在法域的律师。合规的系统讲解见 M12 合规、风控与链上数据模块。</p>
+
+${tryit(`<p><strong>动手练习（二选一）：</strong></p>
+<p><strong>A. 读一个真实提案。</strong></p>
+${steps([
+  '打开 Tally（tally.xyz），选择 Uniswap 或 Arbitrum 的治理页面，打开任意一个已执行（Executed）的提案。',
+  '记录：提案人、投票开始与结束时间、赞成 / 反对 / 弃权票数、法定人数。',
+  '展开“Executable code”或“Actions”，写出每个动作调用的目标合约和函数。',
+  '复制目标地址到 Etherscan，确认它是否开源，是否是代理合约。',
+  '找到执行交易，确认 <code>from</code> 或内部调用里出现的是时间锁地址。'
+])}
+<p><strong>B. 本地跑通一次治理。</strong>用 OpenZeppelin Contracts Wizard 生成 Governor，按本篇脚本部署到 <code>anvil</code>，然后运行上面的 <code>test_ProposalLifecycle</code>。预期结果：测试通过；把 <code>renounceRole</code> 那一行删掉，用 <code>cast call $TL "hasRole(bytes32,address)(bool)" 0x00…00 $DEPLOYER</code> 能看到部署者仍有管理权，这就是需要在审计中指出的问题。</p>`)}
+
 ${exercises([
-  ['给计数器增加 <code>decrement</code> 指令，要求不能减到 0 以下，并写测试。', '<p>用 <code>checked_sub(1).ok_or(CounterError::Underflow)?</code>，并新增错误枚举项。账户约束与 increment 相同（seeds、bump、has_one）。测试：初始化后连续 decrement 一次应失败，错误码是 6001（第二个自定义错误）。</p>'],
-  ['如果把 <code>increment</code> 里的 <code>has_one = authority</code> 删掉，但保留 seeds，还有风险吗？', '<p>在这个设计里，seeds 里含 authority 的公钥，传入的账户必须是由该公钥派生出的 PDA；再加上 authority 必须签名，攻击者无法替别人的计数器签名。风险较小，但 has_one 是明确表达“账户里存的所有者必须匹配”的第二道防线，建议保留。如果种子里不含 authority，删掉 has_one 就会立即出现越权。</p>']
+  ['一个 DAO 的时间锁把 PROPOSER_ROLE 同时给了 Governor 和一个 2/3 多签。这样做有什么风险？', '<p>多签可以不经投票直接把任意操作放进队列，延迟到期后执行，等于有一条绕过治理的通道。正确做法：只给 Governor 提议权；多签最多拿 CANCELLER_ROLE，用来取消恶意提案。</p>'],
+  ['你在 Arbitrum（约 0.25 秒一块，示例）部署 Governor，想要 1 天投票延迟、5 天投票期。区块数应该设多少？有没有更好的办法？', '<p>1 天 = 86,400 ÷ 0.25 = 345,600 块；5 天 = 1,728,000 块。更好的办法是让代币使用时间戳时钟（OpenZeppelin 的 ERC-6372 clock 模式），Governor 跟随代币时钟，按秒设参数，避免受出块时间变化影响。</p>'],
+  ['Snapshot 投票通过了一笔 50 万美元的资助，但 Safe 签名人拒绝执行。社区能怎么办？这说明了什么？', '<p>社区只能通过社交压力、更换签名人（这本身也需要签名人配合）或迁移资金。它说明 Snapshot + 多签的信任落在签名人身上，投票结果没有强制力。需要强制执行的决定应走链上 Governor + 时间锁。</p>'],
+  ['列出你会在一个治理提案投票前做的三项技术检查。', '<p>① 解码每个动作的 calldata，核对目标地址和参数与说明一致；② 检查目标合约是否开源、是否可升级或可自毁；③ 在主网分叉上模拟执行（例如 Foundry fork 测试或 Tenderly），确认状态变化符合预期。</p>']
 ])}
 ${checklist([
-  '在本地用 anchor test 跑通了计数器测试，并故意让一个越权测试失败。',
-  '把程序部署到 devnet，并用 solana program show 看到程序账户信息。',
-  '在 devnet 发行过一个 SPL Token，并向另一个钱包转账。',
-  '能说出 mint、代币账户、ATA 三者的关系，以及铸币权限的风险。'
+  '能用 Foundry 部署 Governor + 时间锁，并说出四个时间锁角色各应给谁。',
+  '能在测试里完成 propose → castVote → queue → execute，并解释 descriptionHash 的作用。',
+  '能把区块数参数换算成目标链上的实际时间。',
+  '能说出 Snapshot 结果上链执行的三种方式及各自的信任假设。',
+  '能为一个 DAO 金库设计分层权限，并指出 Safe 模块的风险。',
+  '能用 Tornado Cash 和 Compound 两个案例说明“恶意代码”和“合法买票”两种攻击。'
+])}
+${mistakes([
+  ['Governor 合约持有金库资金。', '执行提案的是时间锁。资金、owner 和权限都应交给时间锁。'],
+  ['部署完 Governor 就是去中心化了。', '部署者若没有放弃时间锁管理员角色，或时间锁有其他 proposer，治理可以被绕过。'],
+  ['Snapshot 投票通过就会自动执行。', '默认只是意见表达，需要签名人执行或接入预言机模块。'],
+  ['持有代币就有投票权。', 'ERC20Votes 需要先委托（可以委托给自己），否则投票权为 0。'],
+  ['买票攻击是漏洞，可以修补。', '买票完全符合规则。只能靠参与率、时间锁窗口、取消权和金库风险评估来防御。']
+])}
+${recap([
+  'Governor 负责提案和计票，TimelockController 负责排队和执行；资金和权限交给时间锁。',
+  '时间锁只让 Governor 当 proposer，执行者可设为任何人，部署者必须放弃管理员角色。',
+  '委托决定实际投票权；法定人数要按真实参与率评估，并估算“买票成本 vs 金库价值”。',
+  'Snapshot 免 Gas 但结果不能自动动钱；上链要靠签名人或预言机模块，oSnap 已停止支持。',
+  '金库分层：时间锁管大额，运营多签管预算，安全多签只能暂停；Safe 模块可绕过签名人，必须审计。'
+])}
+${quiz([
+  { q: 'OpenZeppelin 治理里，最终调用目标合约的地址是谁？', o: ['提案人', 'Governor', 'TimelockController', '投票最多的地址'], a: 2, why: 'Governor 在 execute 时让时间锁执行批量操作，目标合约看到的 msg.sender 是时间锁。所以权限要交给时间锁。' },
+  { q: '为什么 execute 时要传 descriptionHash？', o: ['为了省 Gas', '提案 ID 由参数和描述哈希计算，链上不存原参数', '为了加密提案内容', 'Snapshot 需要它'], a: 1, why: 'Governor 只保存提案 ID。queue 和 execute 要原样传回参数和描述哈希，重新算出同一个 ID。' },
+  { q: '部署时间锁后，下面哪一步最关键、最常被遗漏？', o: ['给 Governor 授予 EXECUTOR_ROLE', '部署者放弃 DEFAULT_ADMIN_ROLE', '把 minDelay 设为 0', '把代币转给 Governor'], a: 1, why: '部署者保留管理员角色，就能随时给自己授予 proposer 角色，绕过治理。' },
+  { q: 'Snapshot + Reality 模块的执行依赖什么？', o: ['Snapshot 服务器直接调用 Safe', 'Reality.eth 上关于投票结果的问题被回答为“是”，且冷却期结束', '所有代币持有人签名', '以太坊基金会批准'], a: 1, why: 'Reality 模块把投票结果变成预言机问题，答案为“是”且过了冷却期，才允许执行。' },
+  { q: 'Compound 提案 289 属于哪种治理攻击？', o: ['闪电贷借票', '提案里藏恶意代码', '合法买票并通过对自己有利的金库划拨', '私钥泄露'], a: 2, why: '提案方在公开市场积累 COMP，按规则投票通过。没有违反合约规则，所以防御只能来自参与率、时间锁和取消机制。' }
 ])}
 ${terms([
-  ['Anchor', 'Anchor', 'Solana 的 Rust 开发框架，自动处理账户校验和序列化。'],
-  ['IDL', 'Interface Definition Language', 'Anchor 生成的接口描述，客户端据此调用程序，作用类似 ABI。'],
-  ['账户约束', 'Account constraint', '在 Accounts 结构体上声明的校验条件，如 seeds、has_one、init。'],
-  ['SPL Token', 'SPL Token', 'Solana 的通用代币程序，所有代币共用。'],
-  ['Mint 账户', 'Mint account', '记录代币总量、小数位、铸币权限的账户。'],
-  ['代币账户', 'Token account', '记录某个持有人某种代币余额的账户。'],
-  ['关联代币账户', 'Associated Token Account (ATA)', '由钱包地址、代币程序和 mint 派生出的标准代币账户地址。'],
-  ['升级权限', 'Upgrade authority', '有权升级程序代码的地址；放弃后程序不可变。']
+  ['去中心化自治组织', 'DAO', '用链上合约和代币投票做决策、管理资金的组织。'],
+  ['时间锁控制器', 'TimelockController', '提案通过后排队等待、到期执行的合约，是治理的实际执行者。'],
+  ['委托', 'Delegation', '把代币的投票权交给某个地址，代币本身不转移。'],
+  ['委托人', 'Delegate', '接收他人委托、代为投票的地址或个人。'],
+  ['法定人数', 'Quorum', '提案有效所需的最低票数。'],
+  ['描述哈希', 'descriptionHash', '提案说明文字的 keccak256 哈希，与参数一起确定提案 ID。'],
+  ['链下投票', 'Snapshot', '用钱包签名在链下投票、不花 Gas 的平台。'],
+  ['Safe 模块', 'Safe module', '启用后可不经签名人逐笔确认就让 Safe 执行交易的合约。'],
+  ['安全委员会', 'Security council', '只负责紧急暂停或取消恶意提案的小型多签。']
 ])}
 ` });
 })();

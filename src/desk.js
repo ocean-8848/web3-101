@@ -33,7 +33,7 @@ addCh({ id: 'desk', code: 'DESK', group: 'start', nav: '学习台 · 进度总�
 ${last ? `<div class="cards">${card(last, '继续上次 · ' + (H.byId[last.mod] ? H.byId[last.mod].code + ' ' + (H.byId[last.mod].nav || '') : last.code), last.nav || last.title)}</div>` : ''}
 ${next.length ? `<p class="muted small">${curTrack ? `按“${esc(trackName)}”路线，接下来读这三篇：` : '按目录顺序，接下来读这三篇：'}</p>
 <div class="cards">${next.map((c, i) => card(c, `下一步 ${i + 1} · ${c.code}`)).join('')}</div>`
-  : `<p class="muted">${curTrack ? '这条路线上的文章都读完了。' : '全部文章都读完了。'}接下来可以去做 <a href="#m12">M15 综合毕业项目</a>，或者用 <a href="#labs">交互实验室</a> 重做实验、用 <a href="#m00-quiz">阶段测验</a> 复习。</p>`}
+  : `<p class="muted">${curTrack ? '这条路线上的文章都读完了。' : '全部文章都读完了。'}接下来可以去做 <a href="#m15">M15 综合毕业项目</a>，或者用 <a href="#labs">交互实验室</a> 重做实验、用 <a href="#m00-quiz">阶段测验</a> 复习。</p>`}
 
 <h2>各模块进度</h2>
 ${tbl(['模块', '学习进度', '阶段测验'], mods.map(m => {

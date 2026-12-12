@@ -1,0 +1,242 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; white-space: pre; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+    <!-- 场景 recap，id 前缀 re- -->
+  <div id="root" data-composition-id="recap" data-duration="61.17" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="re-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="re-all">
+        <!-- L0 回到开头：缩略画面 -->
+        <g id="re-th" class="h">
+          <rect x="100" y="240" width="700" height="460" rx="16" fill="#12151c" stroke="#8a8f99" stroke-width="2" />
+          <text x="130" y="292" font-size="28" fill="#8a8f99">开头的空金库</text>
+        </g>
+        <g id="re-tv" class="h">
+          <rect id="re-tvb" x="140" y="325" width="320" height="230" rx="14" fill="#161a22" stroke="#B48EF0" stroke-width="3" />
+          <text x="170" y="378" font-size="30" font-weight="700" fill="#B48EF0">金库</text>
+          <text x="170" y="440" font-size="32" fill="#58C4DD">只有 1 份额</text>
+          <text x="170" y="500" font-size="30" fill="#F0B90B">值 1 万多 USDC</text>
+        </g>
+        <path id="re-ta" class="dr h" pathLength="1" d="M640 380 L475 380" fill="none" stroke="#e8e6df" stroke-width="3" marker-end="url(#re-arr)" />
+        <text id="re-td" class="h" x="520" y="355" font-size="28" fill="#c9ccd3">存 1 万 USDC</text>
+        <text id="re-zero" class="h" x="500" y="480" font-size="44" font-weight="700" fill="#FC6255">→ 0 份额</text>
+        <text id="re-rd" class="h" x="500" y="530" font-size="28" fill="#FF9F43">向下取整吃掉</text>
+        <text id="re-safe" class="h" x="500" y="480" font-size="40" font-weight="700" fill="#83C167">攻击亏本</text>
+        <g id="re-cov" class="h">
+          <rect x="120" y="590" width="660" height="80" rx="12" fill="#83C167" fill-opacity="0.12" stroke="#83C167" stroke-width="2.5" />
+          <text x="450" y="642" font-size="32" fill="#83C167" text-anchor="middle">offset 6 + 同区块种子存款</text>
+        </g>
+        <g id="re-why" class="h">
+          <rect x="900" y="300" width="900" height="250" rx="16" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+          <text x="940" y="360" font-size="30" fill="#8a8f99">受害者的份额（朴素公式）</text>
+          <text x="940" y="430" font-size="36" fill="#e8e6df">10<tspan font-size="28" dy="-14">10</tspan><tspan dy="14"> × 1 ÷ (10</tspan><tspan font-size="28" dy="-14">10</tspan><tspan dy="14"> + 1)</tspan></text>
+        </g>
+        <text id="re-why2" class="h" x="940" y="505" font-size="36" font-weight="700" fill="#FC6255">≈ 0.9999 → 向下取整 = 0</text>
+        <g id="re-sh1" class="h">
+          <path d="M1070 360 L1150 330 L1230 360 L1230 440 Q1230 520 1150 560 Q1070 520 1070 440 Z" fill="#83C167" fill-opacity="0.12" stroke="#83C167" stroke-width="4" />
+          <text x="1150" y="470" font-size="48" font-weight="700" fill="#83C167" text-anchor="middle">1</text>
+          <text x="1150" y="630" font-size="32" fill="#83C167" text-anchor="middle">虚拟份额 offset 6</text>
+        </g>
+        <g id="re-sh2" class="h">
+          <path d="M1470 360 L1550 330 L1630 360 L1630 440 Q1630 520 1550 560 Q1470 520 1470 440 Z" fill="#83C167" fill-opacity="0.12" stroke="#83C167" stroke-width="4" />
+          <text x="1550" y="470" font-size="48" font-weight="700" fill="#83C167" text-anchor="middle">2</text>
+          <text x="1550" y="630" font-size="32" fill="#83C167" text-anchor="middle">同区块种子存款</text>
+        </g>
+        <!-- L1–L2 误区卡 -->
+        <text id="re-mt" class="h" x="900" y="170" font-size="44" font-weight="700" fill="#e8e6df">常见误区</text>
+        <g id="re-m0" class="h">
+          <rect x="900" y="220" width="920" height="110" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+          <text x="930" y="265" font-size="30" fill="#FC6255">× 份额价格要用预言机</text>
+          <text id="re-m0b" class="h" x="930" y="312" font-size="30" fill="#83C167">✓ totalAssets ÷ totalSupply</text>
+        </g>
+        <g id="re-m1" class="h">
+          <rect x="900" y="346" width="920" height="110" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+          <text x="930" y="391" font-size="30" fill="#FC6255">× 用了 OpenZeppelin 就万事大吉</text>
+          <text id="re-m1b" class="h" x="930" y="438" font-size="30" fill="#83C167">✓ 它保护存款人，不保护集成方</text>
+        </g>
+        <g id="re-m2" class="h">
+          <rect x="900" y="472" width="920" height="110" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+          <text x="930" y="517" font-size="30" fill="#FC6255">× 暂停就停掉一切</text>
+          <text id="re-m2b" class="h" x="930" y="564" font-size="30" fill="#83C167">✓ 暂停要保留取出</text>
+        </g>
+        <g id="re-m3" class="h">
+          <rect x="900" y="598" width="920" height="110" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+          <text x="930" y="643" font-size="30" fill="#FC6255">× keeper 权限越大越方便</text>
+          <text id="re-m3b" class="h" x="930" y="690" font-size="30" fill="#83C167">✓ 只给 harvest / rebalance</text>
+        </g>
+        <g id="re-m4" class="h">
+          <rect x="900" y="724" width="920" height="110" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+          <text x="930" y="769" font-size="30" fill="#FC6255">× 部署后再补种子存款</text>
+          <text id="re-m4b" class="h" x="930" y="816" font-size="30" fill="#83C167">✓ 同一区块完成</text>
+        </g>
+        <!-- L3–L4 自测题（照 quiz1 版式） -->
+        <g id="re-badge" class="h">
+          <rect x="70" y="70" width="190" height="60" rx="14" fill="#FF9F43" />
+          <text x="165" y="112" font-size="32" font-weight="700" fill="#0f1117" text-anchor="middle">自测</text>
+        </g>
+        <clipPath id="re-qclip"><rect id="re-qcr" x="60" y="190" width="0" height="80" /></clipPath>
+        <text id="re-q" class="h" x="70" y="250" font-size="40" fill="#e8e6df" clip-path="url(#re-qclip)"><tspan fill="#83C167">守护者</tspan>密钥被盗，攻击者<tspan fill="#FF9F43">最多</tspan>能做什么？</text>
+        <g id="re-pause" class="h">
+          <rect x="1570" y="195" width="18" height="60" rx="4" fill="#FF9F43" />
+          <rect x="1602" y="195" width="18" height="60" rx="4" fill="#FF9F43" />
+          <circle cx="1740" cy="225" r="55" fill="none" stroke="#2a2f3a" stroke-width="9" />
+          <path id="re-ring" class="dr" pathLength="1" d="M1740 170 A55 55 0 1 1 1739.99 170" fill="none" stroke="#FF9F43" stroke-width="9" stroke-linecap="round" style="stroke-dashoffset:0" />
+        </g>
+        <g id="re-oA" class="h">
+          <rect id="re-oA-box" x="70" y="380" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <rect id="re-oA-tint" x="70" y="380" width="1030" height="115" rx="18" fill="#83C167" opacity="0" />
+          <g id="re-oA-dim">
+            <circle id="re-oA-c" cx="130" cy="437.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
+            <text id="re-oA-l" x="130" y="449" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">A</text>
+            <text id="re-oA-t" x="190" y="449" font-size="32" fill="#e8e6df">转走全部资金</text>
+          </g>
+          <text id="re-oA-n" class="h" x="190" y="477" font-size="28" fill="#FC6255">合约里没有转走资金的函数</text>
+        </g>
+        <g id="re-oB" class="h">
+          <rect id="re-oB-box" x="70" y="515" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <rect id="re-oB-tint" x="70" y="515" width="1030" height="115" rx="18" fill="#83C167" opacity="0" />
+          <g id="re-oB-dim">
+            <circle id="re-oB-c" cx="130" cy="572.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
+            <text id="re-oB-l" x="130" y="584" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">B</text>
+            <text id="re-oB-t" x="190" y="584" font-size="32" fill="#e8e6df">把业绩费改成 100%</text>
+          </g>
+          <text id="re-oB-n" class="h" x="190" y="612" font-size="28" fill="#FC6255">改参数要过时间锁</text>
+        </g>
+        <g id="re-oC" class="h">
+          <rect id="re-oC-box" x="70" y="650" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <rect id="re-oC-tint" x="70" y="650" width="1030" height="115" rx="18" fill="#83C167" opacity="0" />
+          <g id="re-oC-dim">
+            <circle id="re-oC-c" cx="130" cy="707.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
+            <text id="re-oC-l" x="130" y="719" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">C</text>
+            <text id="re-oC-t" x="190" y="719" font-size="32" fill="#e8e6df">暂停金库并把资金撤回金库</text>
+          </g>
+        </g>
+        <g id="re-oD" class="h">
+          <rect id="re-oD-box" x="70" y="785" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <rect id="re-oD-tint" x="70" y="785" width="1030" height="115" rx="18" fill="#83C167" opacity="0" />
+          <g id="re-oD-dim">
+            <circle id="re-oD-c" cx="130" cy="842.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
+            <text id="re-oD-l" x="130" y="854" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">D</text>
+            <text id="re-oD-t" x="190" y="854" font-size="32" fill="#e8e6df">换成恶意策略</text>
+          </g>
+          <text id="re-oD-n" class="h" x="190" y="882" font-size="28" fill="#FC6255">换策略要过时间锁</text>
+        </g>
+        <g id="re-key" class="h">
+          <circle id="re-keyc" cx="1360" cy="560" r="56" fill="none" stroke="#83C167" stroke-width="10" />
+          <path id="re-keys" d="M1416 560 L1640 560 M1600 560 L1600 610 M1560 560 L1560 600" fill="none" stroke="#83C167" stroke-width="10" stroke-linecap="round" />
+          <text x="1500" y="700" font-size="32" fill="#83C167" text-anchor="middle">守护者密钥</text>
+        </g>
+        <text id="re-st" class="h" x="1500" y="470" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle">被盗</text>
+        <g id="re-can" class="h">
+          <text x="1200" y="790" font-size="30" fill="#e8e6df">它只能调用</text>
+          <text class="mono" x="1200" y="845" font-size="30" fill="#83C167">pause()</text>
+          <text class="mono" x="1200" y="895" font-size="30" fill="#83C167">emergencyExit()</text>
+        </g>
+        <!-- L5 下一集 -->
+        <g id="re-next" class="h">
+          <rect x="520" y="400" width="880" height="240" rx="18" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+          <text x="960" y="480" font-size="32" fill="#8a8f99" text-anchor="middle">下一集</text>
+          <text x="960" y="570" font-size="52" font-weight="700" fill="#58C4DD" text-anchor="middle">实现：合约、前端与索引</text>
+        </g>
+      </g>
+      <rect id="re-black" x="0" y="0" width="1920" height="1080" fill="#000000" opacity="0" />
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const PULSE = (s, t, n = 1, d = 0.5, v = { opacity: 0.45 }) => tl.to(s, { ...v, duration: Math.max(d, 1.2), yoyo: true, repeat: n * 2 - 1, ease: "sine.inOut" }, t);
+      const Y0 = { A: 380, B: 515, C: 650, D: 785 };
+
+      // L0 回到开头：0 份额 → 两道防护
+      IN("#re-th", at(0, 0.02), 0.5);
+      IN("#re-tv", at(0, 0.08), 0.5);
+      ARROW("#re-ta", at(0, 0.14), 0.5);
+      IN("#re-td", at(0, 0.16), 0.4);
+      IN("#re-zero", at(0, 0.2), 0.5, { scale: 1.3, svgOrigin: "580 465" }, { scale: 1, svgOrigin: "580 465" });
+      PULSE("#re-tvb", at(0, 0.3), 1, 0.4, { opacity: 0.4 });
+      IN("#re-rd", at(0, 0.42), 0.4);
+      PULSE("#re-zero", at(0, 0.36), 1, 0.4, { opacity: 0.4 });
+      IN("#re-why", at(0, 0.22), 0.5, { x: 20 }, { x: 0 });
+      IN("#re-why2", at(0, 0.43), 0.5, { x: -12 }, { x: 0 });
+      OUT("#re-why, #re-why2", at(0, 0.56), 0.3);
+      OUT("#re-zero, #re-rd", at(0, 0.58), 0.3);
+      IN("#re-safe", at(0, 0.6) + 0.3, 0.4);
+      IN("#re-sh1", at(0, 0.6), 0.5, { scale: 0.7, svgOrigin: "1150 450" }, { scale: 1, svgOrigin: "1150 450" });
+      IN("#re-sh2", at(0, 0.78), 0.5, { scale: 0.7, svgOrigin: "1550 450" }, { scale: 1, svgOrigin: "1550 450" });
+      IN("#re-cov", at(0, 0.82), 0.5);
+      // L1 误区 1–2
+      OUT("#re-sh1, #re-sh2", at(1, 0.0), 0.4);
+      IN("#re-mt", at(1, 0.03), 0.5);
+      IN("#re-m0", at(1, 0.06), 0.4, { x: 20 }, { x: 0 });
+      IN("#re-m0b", at(1, 0.2), 0.4);
+      IN("#re-m1", at(1, 0.42), 0.4, { x: 20 }, { x: 0 });
+      IN("#re-m1b", at(1, 0.66), 0.4);
+      PULSE("#re-cov", at(1, 0.88), 1, 0.4, { opacity: 0.5 });
+      // L2 误区 3–5
+      IN("#re-m2", at(2, 0.0), 0.4, { x: 20 }, { x: 0 }); IN("#re-m2b", at(2, 0.12), 0.4);
+      IN("#re-m3", at(2, 0.32), 0.4, { x: 20 }, { x: 0 }); IN("#re-m3b", at(2, 0.44), 0.4);
+      IN("#re-m4", at(2, 0.66), 0.4, { x: 20 }, { x: 0 }); IN("#re-m4b", at(2, 0.78), 0.4);
+      // L3 自测题
+      OUT("#re-th, #re-tv, #re-ta, #re-td, #re-safe, #re-cov, #re-mt, #re-m0, #re-m1, #re-m2, #re-m3, #re-m4", at(3, 0.0), 0.4);
+      IN("#re-badge", at(3, 0.03), 0.5, { x: -20 }, { x: 0 });
+      IN("#re-q", at(3, 0.05), 0.01);
+      tl.fromTo("#re-qcr", { attr: { width: 0 } }, { attr: { width: 1300 }, duration: 2.4, ease: "none" }, at(3, 0.06));
+      IN("#re-key", at(3, 0.14), 0.5);
+      tl.to("#re-keyc, #re-keys", { stroke: "#FC6255", duration: 0.4 }, at(3, 0.24));
+      IN("#re-st", at(3, 0.25), 0.4, { y: 10 }, { y: 0 });
+      const SHOW = (k, t) => {
+        IN(`#re-o${k}`, t, 0.5, { x: -40 }, { x: 0 });
+      };
+      // 念到某个选项时描亮它的边框
+      const HL = (k, t) => {
+        tl.to(`#re-o${k}-box`, { stroke: "#e8e6df", duration: 0.25 }, t);
+        tl.to(`#re-o${k}-box`, { stroke: "#8a8f99", duration: 0.4 }, t + 2.0);
+      };
+      // 题干念完即一次性列出四个选项（字幕也在此时出现 A），念到哪项描亮哪项
+      SHOW("A", at(3, 0.25)); SHOW("B", at(3, 0.28)); SHOW("C", at(3, 0.31)); SHOW("D", at(3, 0.34));
+      HL("A", at(3, 0.29)); HL("B", at(3, 0.42)); HL("C", at(3, 0.585)); HL("D", at(3, 0.795));
+      IN("#re-pause", at(3, 0.88), 0.3);
+      tl.fromTo("#re-ring", { strokeDashoffset: 0 }, { strokeDashoffset: 1, duration: L[4][0] - at(3, 0.88), ease: "none", immediateRender: false }, at(3, 0.88));
+      OUT("#re-pause", at(4, 0.0), 0.3);
+      // L4 揭晓
+      const RIGHT = (k, t) => {
+        tl.to(`#re-o${k}-box`, { stroke: "#83C167", strokeWidth: 4, duration: 0.3 }, t);
+        tl.to(`#re-o${k}-c`, { stroke: "#83C167", fill: "#83C167", duration: 0.3 }, t);
+        tl.to(`#re-o${k}-l`, { fill: "#0f1117", duration: 0.3 }, t);
+        tl.to(`#re-o${k}-tint`, { opacity: 0.15, duration: 0.4 }, t);
+      };
+      const WRONG = (k, t) => {
+        tl.to(`#re-o${k}-box`, { stroke: "#FC6255", duration: 0.3 }, t);
+        tl.to(`#re-o${k}-c`, { stroke: "#FC6255", duration: 0.3 }, t);
+        tl.to(`#re-o${k}-dim`, { opacity: 0.6, duration: 0.4 }, t);
+        tl.to(`#re-o${k}-t`, { attr: { y: Y0[k] + 50 }, duration: 0.4, ease: "power2.out" }, t);
+        IN(`#re-o${k}-n`, t + 0.3, 0.5);
+      };
+      RIGHT("C", at(4, 0.03));
+      IN("#re-can", at(4, 0.12), 0.5, { y: 10 }, { y: 0 });
+      WRONG("B", at(4, 0.3)); WRONG("D", at(4, 0.42)); WRONG("A", at(4, 0.66));
+      // L5 下一集，结尾淡到黑
+      OUT("#re-badge, #re-q, #re-oA, #re-oB, #re-oC, #re-oD, #re-key, #re-st, #re-can", at(5, 0.0), 0.4);
+      IN("#re-next", at(5, 0.06), 0.6, { scale: 0.92, svgOrigin: "960 520" }, { scale: 1, svgOrigin: "960 520" });
+      tl.to("#re-black", { opacity: 1, duration: 0.9, ease: "power1.in" }, C.d - 1.0);
+      window.__timelines["recap"] = tl;
+    })();
+  </script>
+</template>

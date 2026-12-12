@@ -1,0 +1,163 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 recap，id 前缀 re- -->
+  <div id="root" data-composition-id="recap" data-duration="52.75" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="re-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#B48EF0" />
+        </marker>
+      </defs>
+      <g id="re-all">
+        <!-- L0 回到钩子 -->
+        <g id="re-s0">
+          <g id="re-ob" class="h">
+            <rect x="240" y="360" width="360" height="280" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+            <text x="420" y="420" font-size="36" font-weight="700" fill="#58C4DD" text-anchor="middle">订单簿</text>
+            <rect x="290" y="460" width="160" height="18" rx="4" fill="#58C4DD" fill-opacity="0.5" />
+            <rect x="290" y="490" width="220" height="18" rx="4" fill="#58C4DD" fill-opacity="0.5" />
+            <rect x="290" y="520" width="120" height="18" rx="4" fill="#58C4DD" fill-opacity="0.5" />
+            <rect x="290" y="560" width="180" height="18" rx="4" fill="#58C4DD" fill-opacity="0.3" />
+          </g>
+          <g id="re-tox" class="h">
+            <rect x="760" y="440" width="320" height="120" rx="14" fill="#FC6255" fill-opacity="0.18" stroke="#FC6255" stroke-width="3.5" />
+            <text x="920" y="512" font-size="36" font-weight="700" fill="#FC6255" text-anchor="middle">有毒仓位</text>
+          </g>
+          <path id="re-obx" class="h" d="M560 470 L600 510 M600 470 L560 510" stroke="#FC6255" stroke-width="6" stroke-linecap="round"/>
+          <path id="re-pa" class="dr h" pathLength="1" d="M1090 500 H1290" stroke="#B48EF0" stroke-width="14" fill="none" marker-end="url(#re-arr)" />
+          <g id="re-hlp" class="h">
+            <rect x="1320" y="360" width="360" height="280" rx="18" fill="#161a22" stroke="#B48EF0" stroke-width="4" />
+            <circle cx="1500" cy="470" r="44" fill="none" stroke="#B48EF0" stroke-width="5" />
+            <path d="M1500 426 V514 M1456 470 H1544" stroke="#B48EF0" stroke-width="4" />
+            <text x="1500" y="594" font-size="40" font-weight="700" fill="#B48EF0" text-anchor="middle">HLP</text>
+          </g>
+          <text id="re-why" class="h" x="960" y="760" font-size="40" fill="#e8e6df" text-anchor="middle">订单簿接不住 → <tspan fill="#B48EF0">金库接手</tspan></text>
+        </g>
+
+        <!-- L1 四列总图缩略 -->
+        <g id="re-s1">
+          <text id="re-q0" class="h" x="100" y="460" font-size="30" fill="#58C4DD">在哪撮合</text>
+          <text id="re-q1" class="h" x="100" y="570" font-size="30" fill="#FF9F43">价从哪来</text>
+          <text id="re-q2" class="h" x="100" y="680" font-size="30" fill="#B48EF0">谁是对手方</text>
+          <g id="re-col0" class="h"><rect x="390" y="290" width="340" height="420" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2"/><text x="560" y="345" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">订单簿专用链</text><text x="560" y="450" font-size="30" fill="#58C4DD" text-anchor="middle">链上订单簿</text><text x="560" y="560" font-size="30" fill="#FF9F43" text-anchor="middle">订单簿 · 指数</text><text x="560" y="670" font-size="30" fill="#B48EF0" text-anchor="middle">交易者 + 金库</text></g>
+          <g id="re-col1" class="h"><rect x="750" y="290" width="340" height="420" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2"/><text x="920" y="345" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">预言机资金池</text><text x="920" y="450" font-size="30" fill="#58C4DD" text-anchor="middle">不撮合</text><text x="920" y="560" font-size="30" fill="#FF9F43" text-anchor="middle">预言机</text><text x="920" y="670" font-size="30" fill="#B48EF0" text-anchor="middle">LP 资金池</text></g>
+          <g id="re-col2" class="h"><rect x="1110" y="290" width="340" height="420" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2"/><text x="1280" y="345" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">vAMM</text><text x="1280" y="450" font-size="30" fill="#58C4DD" text-anchor="middle">虚拟曲线</text><text x="1280" y="560" font-size="30" fill="#FF9F43" text-anchor="middle">vAMM 曲线</text><text x="1280" y="670" font-size="30" fill="#B48EF0" text-anchor="middle">交易者 + 金库</text></g>
+          <g id="re-col3" class="h"><rect x="1470" y="290" width="340" height="420" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="2"/><text x="1640" y="345" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">混合</text><text x="1640" y="450" font-size="30" fill="#58C4DD" text-anchor="middle">订单簿+拍卖+AMM</text><text x="1640" y="560" font-size="30" fill="#FF9F43" text-anchor="middle">多来源</text><text x="1640" y="670" font-size="30" fill="#B48EF0" text-anchor="middle">做市商 + AMM</text></g>
+        </g>
+
+        <!-- L2-L5 误区卡 -->
+        <g id="re-m0">
+        <g id="re-m0l" class="h"><rect x="240" y="320" width="700" height="300" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="280" y="388" font-size="36" font-weight="700" fill="#FC6255">误区</text><text x="900" y="388" font-size="32" fill="#6b6f7a" text-anchor="end">1 / 5</text></g>
+        <path id="re-m0x" class="h" d="M370 360 L394 384 M394 360 L370 384" stroke="#FC6255" stroke-width="5" stroke-linecap="round"/>
+        <rect id="re-m0r" class="h" x="980" y="320" width="700" height="300" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/>
+        <text id="re-m0rh" class="h" x="1020" y="388" font-size="36" font-weight="700" fill="#83C167">正解</text>
+        <path id="re-m0c" class="dr h" pathLength="1" d="M1110 372 L1122 384 L1146 358" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text id="re-m0l0" class="h" x="280" y="476" font-size="36" fill="#e8e6df">Perp DEX 都完全去中心化</text>
+        <text id="re-m0r0" class="h" x="1020" y="476" font-size="36" fill="#e8e6df">验证者 · Keeper</text>
+        <text id="re-m0r1" class="h" x="1020" y="525" font-size="36" fill="#e8e6df">预言机 · 管理员权限</text>
+        <text id="re-m0r2" class="h" x="1020" y="574" font-size="36" fill="#e8e6df">都是中心化环节</text>
+        </g>
+        <g id="re-m1">
+        <g id="re-m1l" class="h"><rect x="240" y="320" width="700" height="300" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="280" y="388" font-size="36" font-weight="700" fill="#FC6255">误区</text><text x="900" y="388" font-size="32" fill="#6b6f7a" text-anchor="end">2 / 5</text></g>
+        <path id="re-m1x" class="h" d="M370 360 L394 384 M394 360 L370 384" stroke="#FC6255" stroke-width="5" stroke-linecap="round"/>
+        <rect id="re-m1r" class="h" x="980" y="320" width="700" height="300" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/>
+        <text id="re-m1rh" class="h" x="1020" y="388" font-size="36" font-weight="700" fill="#83C167">正解</text>
+        <path id="re-m1c" class="dr h" pathLength="1" d="M1110 372 L1122 384 L1146 358" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text id="re-m1l0" class="h" x="280" y="476" font-size="36" fill="#e8e6df">资金池 DEX 的对手方</text>
+        <text id="re-m1l1" class="h" x="280" y="525" font-size="36" fill="#e8e6df">是其他交易者</text>
+        <text id="re-m1r0" class="h" x="1020" y="476" font-size="36" fill="#e8e6df">是 LP 资金池</text>
+        </g>
+        <g id="re-m2">
+        <g id="re-m2l" class="h"><rect x="240" y="320" width="700" height="300" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="280" y="388" font-size="36" font-weight="700" fill="#FC6255">误区</text><text x="900" y="388" font-size="32" fill="#6b6f7a" text-anchor="end">3 / 5</text></g>
+        <path id="re-m2x" class="h" d="M370 360 L394 384 M394 360 L370 384" stroke="#FC6255" stroke-width="5" stroke-linecap="round"/>
+        <rect id="re-m2r" class="h" x="980" y="320" width="700" height="300" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/>
+        <text id="re-m2rh" class="h" x="1020" y="388" font-size="36" font-weight="700" fill="#83C167">正解</text>
+        <path id="re-m2c" class="dr h" pathLength="1" d="M1110 372 L1122 384 L1146 358" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text id="re-m2l0" class="h" x="280" y="476" font-size="36" fill="#e8e6df">按预言机价成交</text>
+        <text id="re-m2l1" class="h" x="280" y="525" font-size="36" fill="#e8e6df">就不会被操纵</text>
+        <text id="re-m2r0" class="h" x="1020" y="476" font-size="36" fill="#e8e6df">预言机可能延迟</text>
+        <text id="re-m2r1" class="h" x="1020" y="525" font-size="36" fill="#e8e6df">也可能来自很浅的市场</text>
+        </g>
+        <g id="re-m3">
+        <g id="re-m3l" class="h"><rect x="240" y="320" width="700" height="300" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="280" y="388" font-size="36" font-weight="700" fill="#FC6255">误区</text><text x="900" y="388" font-size="32" fill="#6b6f7a" text-anchor="end">4 / 5</text></g>
+        <path id="re-m3x" class="h" d="M370 360 L394 384 M394 360 L370 384" stroke="#FC6255" stroke-width="5" stroke-linecap="round"/>
+        <rect id="re-m3r" class="h" x="980" y="320" width="700" height="300" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/>
+        <text id="re-m3rh" class="h" x="1020" y="388" font-size="36" font-weight="700" fill="#83C167">正解</text>
+        <path id="re-m3c" class="dr h" pathLength="1" d="M1110 372 L1122 384 L1146 358" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text id="re-m3l0" class="h" x="280" y="476" font-size="36" fill="#e8e6df">vAMM 有真实流动性</text>
+        <text id="re-m3r0" class="h" x="1020" y="476" font-size="36" fill="#e8e6df">只有虚拟储备</text>
+        <text id="re-m3r1" class="h" x="1020" y="525" font-size="36" fill="#e8e6df">盈利由金库支付</text>
+        </g>
+        <g id="re-m4">
+        <g id="re-m4l" class="h"><rect x="240" y="320" width="700" height="300" rx="16" fill="#161a22" stroke="#FC6255" stroke-width="3"/><text x="280" y="388" font-size="36" font-weight="700" fill="#FC6255">误区</text><text x="900" y="388" font-size="32" fill="#6b6f7a" text-anchor="end">5 / 5</text></g>
+        <path id="re-m4x" class="h" d="M370 360 L394 384 M394 360 L370 384" stroke="#FC6255" stroke-width="5" stroke-linecap="round"/>
+        <rect id="re-m4r" class="h" x="980" y="320" width="700" height="300" rx="16" fill="#161a22" stroke="#83C167" stroke-width="3"/>
+        <text id="re-m4rh" class="h" x="1020" y="388" font-size="36" font-weight="700" fill="#83C167">正解</text>
+        <path id="re-m4c" class="dr h" pathLength="1" d="M1110 372 L1122 384 L1146 358" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text id="re-m4l0" class="h" x="280" y="476" font-size="36" fill="#e8e6df">做市金库稳赚</text>
+        <text id="re-m4r0" class="h" x="1020" y="476" font-size="36" fill="#e8e6df">极端行情下</text>
+        <text id="re-m4r1" class="h" x="1020" y="525" font-size="36" fill="#e8e6df">可能大幅亏损</text>
+        </g>
+
+        <line id="re-g0" class="dr" pathLength="1" x1="560" y1="440" x2="1360" y2="440" stroke="#F0B90B" stroke-width="2"/>
+        <line id="re-g1" class="dr" pathLength="1" x1="560" y1="640" x2="1360" y2="640" stroke="#F0B90B" stroke-width="2"/>
+        <text id="re-nx" class="h" x="960" y="505" font-size="32" fill="#8a8f99" text-anchor="middle">下一集</text>
+        <text id="re-nt" class="h" x="960" y="590" font-size="58" font-weight="700" fill="#e8e6df" text-anchor="middle">实战设计：二元预测市场</text>
+        <rect id="re-black" x="0" y="0" width="1920" height="1080" fill="#000" opacity="0"/>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+
+      // L0
+      IN("#re-ob", at(0, 0.03), 0.5);
+      IN("#re-tox", at(0, 0.12), 0.5, { x: -40 }, { x: 0 });
+      IN("#re-obx", at(0, 0.4), 0.3, { scale: 0.4, svgOrigin: "580 490" }, { scale: 1, svgOrigin: "580 490" });
+      IN("#re-hlp", at(0, 0.5), 0.5);
+      ARROW("#re-pa", at(0, 0.62), 0.5);
+      IN("#re-why", at(0, 0.72), 0.5);
+      OUT("#re-s0", at(1, 0) - 0.4, 0.35);
+      // L1
+      [0, 1, 2].forEach(i => IN(`#re-q${i}`, at(1, 0.04) + 0.15 * i, 0.35, { x: -10 }, { x: 0 }));
+      [0, 1, 2, 3].forEach(i => IN(`#re-col${i}`, at(1, 0.15) + 0.12 * i, 0.4, { y: 14 }, { y: 0 }));
+      [0, 1, 2].forEach(i => tl.fromTo(`#re-q${i}`, { scale: 1, svgOrigin: `175 ${450 + 110 * i}` }, { scale: 1.12, svgOrigin: `175 ${450 + 110 * i}`, duration: 0.3, yoyo: true, repeat: 1, immediateRender: false }, at(1, 0.55) + 0.12 * 6 * i));
+      OUT("#re-s1", at(2, 0) - 0.4, 0.35);
+      // 误区卡
+      const CARD = (k, li, f0, lf, rf, tEnd) => {
+        IN(`#re-m${k}l, #re-m${k}r`, at(li, f0), 0.4);
+        IN(`#re-m${k}x`, at(li, f0) + 0.15, 0.3, { scale: 0.4, svgOrigin: "382 372" }, { scale: 1, svgOrigin: "382 372" });
+        lf.forEach(([j, f]) => IN(`#re-m${k}l${j}`, at(li, f), 0.4, { x: -14 }, { x: 0 }));
+        rf.forEach(([j, f]) => IN(`#re-m${k}r${j}`, at(li, f), 0.4, { x: 14 }, { x: 0 }));
+        IN(`#re-m${k}rh`, at(li, rf[0][1]) - 0.1, 0.3); ARROW(`#re-m${k}c`, at(li, rf[0][1]), 0.3);
+        OUT(`#re-m${k}`, tEnd - 0.35, 0.3);
+      };
+      CARD(0, 2, 0.02, [[0, 0.06]], [[0, 0.4], [1, 0.58], [2, 0.8]], at(3, 0));
+      CARD(1, 3, 0.02, [[0, 0.06], [1, 0.2]], [[0, 0.55]], at(4, 0));
+      CARD(2, 4, 0.02, [[0, 0.06], [1, 0.18]], [[0, 0.4], [1, 0.65]], at(5, 0));
+      CARD(3, 5, 0.02, [[0, 0.05]], [[0, 0.2], [1, 0.3]], at(5, 0.5));
+      CARD(4, 5, 0.5, [[0, 0.53]], [[0, 0.7], [1, 0.8]], at(6, 0));
+      // L6 下一集
+      DRAW("#re-g0", at(6, 0.0), 0.6); DRAW("#re-g1", at(6, 0.0), 0.6);
+      IN("#re-nx", at(6, 0.08), 0.4);
+      IN("#re-nt", at(6, 0.18), 0.6, { scale: 0.92, svgOrigin: "960 570" }, { scale: 1, svgOrigin: "960 570" });
+
+      tl.to("#re-black", { opacity: 1, duration: 1.0, ease: "power1.in" }, C.d - 1.1);
+      window.__timelines["recap"] = tl;
+    })();
+  </script>
+</template>

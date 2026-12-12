@@ -2,7 +2,7 @@
 (() => {
 
 addLab('units', {
-  ch: 'm07-4', title: '单位与精度实验室', desc: '输入一个人类可读金额，选择代币精度，看它在链上变成什么整数；再看 JS number 在哪里算错钱，以及用错 decimals 会差多少倍。',
+  ch: 'm03-4', title: '单位与精度实验室', desc: '输入一个人类可读金额，选择代币精度，看它在链上变成什么整数；再看 JS number 在哪里算错钱，以及用错 decimals 会差多少倍。',
   mount(el, p) {
     const TOK = { eth: ['ETH', 18], usdc: ['USDC', 6], wbtc: ['WBTC', 8], custom: ['自定义', null] };
     let tok = 'usdc';
@@ -104,7 +104,7 @@ addLab('units', {
 });
 
 addLab('eip712', {
-  ch: 'm07-6', title: '签名请求翻译器', desc: '4 个预置的钱包签名请求。左边是钱包里看到的原始数据，右边翻译成人话：你在授权谁、多少、到什么时候、签名后别人能做什么，并标出红旗。',
+  ch: 'm03-6', title: '签名请求翻译器', desc: '4 个预置的钱包签名请求。左边是钱包里看到的原始数据，右边翻译成人话：你在授权谁、多少、到什么时候、签名后别人能做什么，并标出红旗。',
   mount(el, p) {
     const ME = '0x9f3aB8C1d2E4F5a6B7c8D9e0F1a2B3c4D5e6c21d';
     const MAX256 = (2n ** 256n - 1n).toString();

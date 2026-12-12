@@ -1,7 +1,7 @@
 /* ---------- Labs C: agent, txlife, lmsr, perp ---------- */
 
 addLab('agent', {
-  ch: 'm06', title: 'Agent 钱包策略引擎', desc: 'Agent 钱包有 2,000 USDC。它今天收到 7 个任务，其中 3 个来自提示注入或诈骗。调整策略，点击“运行 Agent”，看每笔交易的结果。人工审批时，假设人看到模拟结果后会拒绝攻击。',
+  ch: 'm13', title: 'Agent 钱包策略引擎', desc: 'Agent 钱包有 2,000 USDC。它今天收到 7 个任务，其中 3 个来自提示注入或诈骗。调整策略，点击“运行 Agent”，看每笔交易的结果。人工审批时，假设人看到模拟结果后会拒绝攻击。',
   mount(el, p) {
     const WL = { '0xAPI…01': 'OpenAI 账单地址', '0xUNI…ROUTER': 'Uniswap 路由合约', '0xDATA…07': '数据服务商', '0xGPU…42': 'GPU 算力商' };
     const TASKS = [
@@ -76,7 +76,7 @@ addLab('agent', {
 });
 
 addLab('txlife', {
-  ch: 'm07', title: '前端交易状态机', desc: '模拟一个 DApp 的“提交”按钮。点击下方的事件按钮，驱动交易经过各个状态。观察每个状态下前端应该显示什么、按钮是否可点。',
+  ch: 'm03', title: '前端交易状态机', desc: '模拟一个 DApp 的“提交”按钮。点击下方的事件按钮，驱动交易经过各个状态。观察每个状态下前端应该显示什么、按钮是否可点。',
   mount(el, p) {
     const S = {
       idle: { n: '未连接', ui: '显示“连接钱包”按钮。', btn: '连接钱包', dis: false, tone: 'info' },
@@ -133,7 +133,7 @@ addLab('txlife', {
 });
 
 addLab('lmsr', {
-  ch: 'm08', title: 'LMSR 预测市场做市', desc: '一个二元市场：“事件 X 会发生吗？”。LMSR 做市商永远报价。买入份额推动价格；参数 b 决定流动性和做市商的最大亏损。最后结算，看做市商盈亏。',
+  ch: 'm11', title: 'LMSR 预测市场做市', desc: '一个二元市场：“事件 X 会发生吗？”。LMSR 做市商永远报价。买入份额推动价格；参数 b 决定流动性和做市商的最大亏损。最后结算，看做市商盈亏。',
   mount(el, p) {
     let qY = 0, qN = 0, collected = 0, hist = [[0, 0.5]], tradeN = 0, resolved = null;
     el.innerHTML = `<div class="try"><b>试一试：</b>① b = 100，买 100 份 YES：价格从 0.50 涨到约 0.73。② 重置，把 b 调到 1,000 再买 100 份：价格只到约 0.52。③ 连续买 YES 直到 0.95，然后结算为 NO，看做市商赚了多少；再试结算为 YES。</div>
@@ -179,7 +179,7 @@ addLab('lmsr', {
 });
 
 addLab('perp', {
-  ch: 'm08', title: '永续合约：杠杆、强平与资金费', desc: '用 1,000 USDC 保证金在 60,000 开 BTC 仓位。维持保证金率 0.5%（示例）。拖动标记价格，或点“播放行情”看随机价格路径何时触发强平。',
+  ch: 'm11', title: '永续合约：杠杆、强平与资金费', desc: '用 1,000 USDC 保证金在 60,000 开 BTC 仓位。维持保证金率 0.5%（示例）。拖动标记价格，或点“播放行情”看随机价格路径何时触发强平。',
   mount(el, p) {
     let side = 'long', path = [], timer = null;
     const ENTRY = 60000, MARGIN = 1000, MMR = 0.005;

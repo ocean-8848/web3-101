@@ -1,6 +1,6 @@
 /* Figure lint for the hand-drawn art kit. Run in the browser pane on a built preview page:
      const m = await import('/tools/figlint.js'); JSON.stringify(await m.default());
-   Optional: await m.default({ ids: ['m05-60'] })   (limit to some pages)
+   Optional: await m.default({ ids: ['m06-1'] })   (limit to some pages)
    Reports, per figure: text outside the canvas, text outside its own box (data-bx), overlapping text, tiny text. */
 export default async function figLint(opt = {}) {
   const ids = opt.ids || H.ch.filter(c => c.kind !== 'stage').map(c => c.id);

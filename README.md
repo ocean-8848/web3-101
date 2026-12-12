@@ -57,8 +57,8 @@ web3-101/
 ├── src/
 │   ├── head.html    页面骨架与样式
 │   ├── core.js      内容助手函数与实验助手函数
-│   ├── ch-*.js      首页与各模块总览
-│   ├── sub-mXX.js   各模块子文章
+│   ├── ch-intro.js  首页
+│   ├── sub-mNN-K.js 各模块总览与文章（id 即显示编号：mNN-K 是 MNN.K）
 │   ├── labs-*.js    交互实验
 │   ├── stage-*.js   各模块本章总结与阶段测验
 │   └── tail.js      实验室页、术语表页与启动代码

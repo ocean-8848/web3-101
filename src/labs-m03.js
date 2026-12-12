@@ -2,7 +2,7 @@
 (() => {
 
 addLab('hdpath', {
-  ch: 'm03-2', title: 'HD 派生路径浏览器', desc: '选择币种、账户、找零链和地址序号，逐层读懂 m/44′/coin′/account′/change/index，并体会 xpub 能做什么、不能做什么。',
+  ch: 'm08-2', title: 'HD 派生路径浏览器', desc: '选择币种、账户、找零链和地址序号，逐层读懂 m/44′/coin′/account′/change/index，并体会 xpub 能做什么、不能做什么。',
   mount(el, p) {
     const COINS = {
       '0': { name: 'BTC', full: '比特币', note: 'BIP-44 传统地址；新系统更常用 BIP-84（m/84′/0′/…，bc1q 开头）。' },
@@ -62,7 +62,7 @@ addLab('hdpath', {
 });
 
 addLab('nonce', {
-  ch: 'm03-6', title: 'Nonce 卡单模拟器', desc: '一个热钱包地址连续发出提币。制造低费用卡单和 nonce 空洞，观察后续交易如何被阻塞，再用加速、取消、填洞把队列疏通。',
+  ch: 'm08-6', title: 'Nonce 卡单模拟器', desc: '一个热钱包地址连续发出提币。制造低费用卡单和 nonce 空洞，观察后续交易如何被阻塞，再用加速、取消、填洞把队列疏通。',
   mount(el, p) {
     let chain = 42, next = 45, seq = 0;
     let pool = [], done = [], logs = [];

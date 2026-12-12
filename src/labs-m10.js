@@ -2,7 +2,7 @@
 (() => {
 
 addLab('zkmember', {
-  ch: 'm10-7', title: '匿名成员证明：Merkle 组 + nullifier', desc: '8 个成员的身份承诺组成一棵 Merkle 树。选一个成员，看认证路径如何算回根；再用 nullifier = H(secret, scope) 防止同一 scope 重复领取，并观察改一个叶子后根如何变化。',
+  ch: 'm07-7', title: '匿名成员证明：Merkle 组 + nullifier', desc: '8 个成员的身份承诺组成一棵 Merkle 树。选一个成员，看认证路径如何算回根；再用 nullifier = H(secret, scope) 防止同一 scope 重复领取，并观察改一个叶子后根如何变化。',
   mount(el, p) {
     // 预填 8 个成员：secret 只在成员自己的设备上；组里公开的只有身份承诺 H(id:secret)
     const members = [

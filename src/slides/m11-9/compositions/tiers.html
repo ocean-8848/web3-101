@@ -1,0 +1,149 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0f1117; overflow: hidden; }
+    #root svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root text { font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #root .mono, #root .mono text { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+    #root .h { opacity: 0; }
+    #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  </style>
+  <!-- 场景 tiers，id 前缀 ti- -->
+  <div id="root" data-composition-id="tiers" data-duration="74.03" data-width="1920" data-height="1080">
+    <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ti-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#e8e6df" />
+        </marker>
+      </defs>
+      <g id="ti-all">
+        <g id="ti-s1">
+          <text id="ti-big" class="h" x="200" y="350" font-size="32" fill="#F0B90B">大仓位强平单 → 逐层吃掉深度</text>
+          <line id="ti-mk" class="dr" pathLength="1" x1="200" y1="400" x2="760" y2="400" stroke="#58C4DD" stroke-width="3" stroke-dasharray="1"/>
+          <text id="ti-mkt" class="h" x="200" y="388" font-size="28" fill="#58C4DD" dx="580">标记价</text>
+          <rect id="ti-lv0" class="h" x="200" y="420" width="520" height="42" rx="6" fill="#3a3f4a"/>
+          <rect id="ti-lv1" class="h" x="200" y="480" width="470" height="42" rx="6" fill="#3a3f4a"/>
+          <rect id="ti-lv2" class="h" x="200" y="540" width="430" height="42" rx="6" fill="#3a3f4a"/>
+          <rect id="ti-lv3" class="h" x="200" y="600" width="380" height="42" rx="6" fill="#3a3f4a"/>
+          <rect id="ti-lv4" class="h" x="200" y="660" width="330" height="42" rx="6" fill="#3a3f4a"/>
+          <rect id="ti-lv5" class="h" x="200" y="720" width="280" height="42" rx="6" fill="#3a3f4a"/>
+          <line id="ti-gap" class="h" x1="800" y1="400" x2="800" y2="441" stroke="#FC6255" stroke-width="4"/>
+          <text id="ti-gapt" class="h" x="824" y="440" font-size="30" fill="#FC6255">离标记价越来越远</text>
+          <path id="ti-ar1" class="dr h" pathLength="1" d="M1120 600 H 1220" stroke="#e8e6df" stroke-width="4" fill="none" marker-end="url(#ti-arr)"/>
+          <text id="ti-r0" class="h" x="1250" y="590" font-size="36" fill="#e8e6df">MMR 更高 · 杠杆更低</text>
+          <text id="ti-r1" class="h" x="1250" y="650" font-size="30" fill="#8a8f99">强平也可能分批</text>
+        </g>
+        <line id="ti-ul" class="dr" pathLength="1" x1="1240" y1="312" x2="1372" y2="312" stroke="#F0B90B" stroke-width="3"/>
+        <g id="ti-fm" class="h"><rect x="460" y="200" width="1000" height="96" rx="16" fill="#161a22" stroke="#58C4DD" stroke-width="3"/><text x="960" y="262" font-size="40" font-weight="700" fill="#58C4DD" text-anchor="middle">维持保证金 = 名义价值 × 该档 MMR - 速算额</text></g>
+        <g id="ti-th" class="h"><text x="170" y="380" font-size="28" fill="#8a8f99" text-anchor="start">名义价值</text><text x="580" y="380" font-size="28" fill="#8a8f99" text-anchor="middle">最大杠杆</text><text x="760" y="380" font-size="28" fill="#8a8f99" text-anchor="middle">MMR</text><text x="930" y="380" font-size="28" fill="#8a8f99" text-anchor="middle">速算额</text></g>
+        <g id="ti-t0" class="h"><rect id="ti-t0b" x="140" y="400" width="880" height="54" rx="10" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5"/><text x="170" y="438" font-size="30" fill="#e8e6df" text-anchor="start">0 ~ 5 万</text><text x="580" y="438" font-size="30" fill="#e8e6df" text-anchor="middle">125x</text><text x="760" y="438" font-size="30" fill="#e8e6df" text-anchor="middle">0.40%</text><text x="930" y="438" font-size="30" fill="#e8e6df" text-anchor="middle">0</text></g>
+        <g id="ti-t1" class="h"><rect id="ti-t1b" x="140" y="464" width="880" height="54" rx="10" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5"/><text x="170" y="502" font-size="30" fill="#e8e6df" text-anchor="start">5 万 ~ 25 万</text><text x="580" y="502" font-size="30" fill="#e8e6df" text-anchor="middle">100x</text><text x="760" y="502" font-size="30" fill="#e8e6df" text-anchor="middle">0.50%</text><text x="930" y="502" font-size="30" fill="#e8e6df" text-anchor="middle">50</text></g>
+        <g id="ti-t2" class="h"><rect id="ti-t2b" x="140" y="528" width="880" height="54" rx="10" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5"/><text x="170" y="566" font-size="30" fill="#e8e6df" text-anchor="start">25 万 ~ 100 万</text><text x="580" y="566" font-size="30" fill="#e8e6df" text-anchor="middle">50x</text><text x="760" y="566" font-size="30" fill="#e8e6df" text-anchor="middle">1.00%</text><text x="930" y="566" font-size="30" fill="#e8e6df" text-anchor="middle">1,300</text></g>
+        <g id="ti-t3" class="h"><rect id="ti-t3b" x="140" y="592" width="880" height="54" rx="10" fill="#161a22" stroke="#3a3f4a" stroke-width="2.5"/><text x="170" y="630" font-size="30" fill="#e8e6df" text-anchor="start">100 万 ~ 500 万</text><text x="580" y="630" font-size="30" fill="#e8e6df" text-anchor="middle">20x</text><text x="760" y="630" font-size="30" fill="#e8e6df" text-anchor="middle">2.50%</text><text x="930" y="630" font-size="30" fill="#e8e6df" text-anchor="middle">16,300</text></g>
+        <g id="ti-t4" class="h"><rect id="ti-t4b" x="140" y="656" width="880" height="54" rx="10" fill="#161a22" stroke="#F0B90B" stroke-width="2.5"/><text x="170" y="694" font-size="30" fill="#e8e6df" text-anchor="start">500 万 ~ 1,000 万</text><text x="760" y="694" font-size="30" fill="#e8e6df" text-anchor="middle">5%</text><text x="930" y="694" font-size="30" fill="#e8e6df" text-anchor="middle">141,300</text></g>
+        <g id="ti-dv" class="h"><rect x="140" y="790" width="1660" height="76" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2"/><text x="970" y="840" font-size="32" fill="#e8e6df" text-anchor="middle">本档速算额 = 上档速算额 + 边界 × (本档 MMR - 上档 MMR)</text></g>
+        <line id="ti-ax" class="dr" pathLength="1" x1="1120" y1="720" x2="1800" y2="720" stroke="#6b6f7a" stroke-width="2.5"/>
+        <line id="ti-ay" class="dr" pathLength="1" x1="1120" y1="720" x2="1120" y2="380" stroke="#6b6f7a" stroke-width="2.5"/>
+        <text id="ti-cn" class="h" x="1140" y="392" font-size="28" fill="#8a8f99">维持保证金 · 示意，不按比例</text>
+        <line id="ti-sg0" class="dr" pathLength="1" x1="1120" y1="720" x2="1240" y2="708" stroke="#58C4DD" stroke-width="4" stroke-linecap="round"/>
+        <line id="ti-sg1" class="dr" pathLength="1" x1="1240" y1="708" x2="1400" y2="672" stroke="#58C4DD" stroke-width="4" stroke-linecap="round"/>
+        <line id="ti-sg2" class="dr" pathLength="1" x1="1400" y1="672" x2="1560" y2="590" stroke="#58C4DD" stroke-width="4" stroke-linecap="round"/>
+        <line id="ti-sg3" class="dr" pathLength="1" x1="1560" y1="590" x2="1720" y2="460" stroke="#58C4DD" stroke-width="4" stroke-linecap="round"/>
+        <line id="ti-sg4" class="dr" pathLength="1" x1="1720" y1="460" x2="1790" y2="396" stroke="#F0B90B" stroke-width="4" stroke-linecap="round"/>
+        <text id="ti-tk0" class="h" x="1240" y="760" font-size="28" fill="#8a8f99" text-anchor="middle">5 万</text>
+        <text id="ti-tk1" class="h" x="1400" y="760" font-size="28" fill="#8a8f99" text-anchor="middle">25 万</text>
+        <text id="ti-tk2" class="h" x="1560" y="760" font-size="28" fill="#8a8f99" text-anchor="middle">100 万</text>
+        <text id="ti-tk3" class="h" x="1720" y="760" font-size="28" fill="#8a8f99" text-anchor="middle">500 万</text>
+        <circle id="ti-j0" class="h" cx="1400" cy="672" r="10" fill="#83C167"/>
+        <text id="ti-j0t" class="h" x="1385" y="636" font-size="30" font-weight="700" fill="#83C167" text-anchor="end">1,200 = 1,200</text>
+        <circle id="ti-j1" class="h" cx="1720" cy="460" r="10" fill="#83C167"/>
+        <text id="ti-j1t" class="h" x="1700" y="430" font-size="30" font-weight="700" fill="#83C167" text-anchor="end">108,700</text>
+        <text id="ti-c0" class="h" x="140" y="930" font-size="30" fill="#e8e6df">按第二档：250,000 × 0.5% - 50 = <tspan fill="#83C167">1,200</tspan></text>
+        <text id="ti-c1" class="h" x="140" y="984" font-size="30" fill="#e8e6df">按第三档：250,000 × 1% - 1,300 = <tspan fill="#83C167">1,200</tspan></text>
+        <text id="ti-c2" class="h" x="140" y="930" font-size="30" fill="#e8e6df">第五档速算额：16,300 + 5,000,000 × 2.5% = <tspan fill="#F0B90B">141,300</tspan></text>
+        <text id="ti-c3" class="h" x="140" y="984" font-size="30" fill="#e8e6df">500 万处：两档都是 <tspan fill="#83C167">108,700</tspan> · 同样连续</text>
+        <text id="ti-ok" class="h" x="1800" y="930" font-size="32" font-weight="700" fill="#83C167" text-anchor="end">跨档连续</text>
+
+      </g>
+      <g id="ti-term" class="h">
+        <rect x="70" y="56" width="620" height="132" rx="14" fill="#161a22" stroke="#3a3f4a" stroke-width="2" />
+        <rect x="70" y="70" width="6" height="104" rx="3" fill="#58C4DD" />
+        <text x="100" y="110" font-size="40" font-weight="700" fill="#e8e6df">风险限额档位 <tspan font-size="28" font-weight="400" fill="#8a8f99">Risk Limit Tier</tspan></text>
+        <text x="100" y="160" font-size="28" fill="#8a8f99">按名义价值分档设杠杆与维持保证金率</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const C = /*CUES*/{}/*END*/;
+      const L = C.L, at = (i, f = 0) => L[i][0] + f * (L[i][1] - L[i][0]);
+      const tl = gsap.timeline({ paused: true });
+      const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
+      const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
+      const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
+      const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
+      const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
+        const o = { v: from }, el = document.querySelector(sel);
+        tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+      };
+
+      // L0
+      IN("#ti-term", at(0, 0.02), 0.5);
+      OUT("#ti-term", at(1, 0.15), 0.4);
+      // L1
+      IN("#ti-big", at(1, 0.02), 0.5);
+      DRAW("#ti-mk", at(1, 0.04), 0.6); IN("#ti-mkt", at(1, 0.06), 0.4);
+      [0, 1, 2, 3, 4, 5].forEach(i => IN(`#ti-lv${i}`, at(1, 0.08) + 0.08 * i, 0.3, { x: -20 }, { x: 0 }));
+      IN("#ti-gap", at(1, 0.22), 0.3); IN("#ti-gapt", at(1, 0.22), 0.3);
+      [0, 1, 2, 3, 4].forEach(i => {
+        const t = at(1, 0.24) + 0.55 * i;
+        tl.to(`#ti-lv${i}`, { fill: "#FC6255", opacity: 0.25, duration: 0.4 }, t);
+        tl.to("#ti-gap", { attr: { y2: 501 + 60 * i }, duration: 0.4 }, t);
+        tl.to("#ti-gapt", { attr: { y: 500 + 60 * i }, duration: 0.4 }, t);
+      });
+      ARROW("#ti-ar1", at(1, 0.5), 0.5);
+      IN("#ti-r0", at(1, 0.55), 0.5, { x: -12 }, { x: 0 });
+      IN("#ti-r1", at(1, 0.82), 0.5);
+      OUT("#ti-s1", at(2, 0) - 0.3, 0.4);
+      // L2
+      IN("#ti-fm", at(2, 0.08), 0.6, { y: 12 }, { y: 0 });
+      DRAW("#ti-ul", at(2, 0.4), 0.5);
+      tl.to("#ti-fm rect", { fill: "#13303a", duration: 0.5 }, at(2, 0.42));
+      tl.to("#ti-fm rect", { fill: "#161a22", duration: 0.5 }, at(2, 0.85));
+      tl.to("#ti-fm rect", { stroke: "#e8e6df", duration: 0.3, yoyo: true, repeat: 1 }, at(2, 0.75));
+      IN("#ti-th", at(2, 0.55), 0.4);
+      IN("#ti-t0", at(2, 0.62), 0.4, { x: -16 }, { x: 0 });
+      // L3
+      tl.to("#ti-t0b", { stroke: "#58C4DD", duration: 0.3 }, at(3, 0.08));
+      tl.to("#ti-t0b", { stroke: "#3a3f4a", duration: 0.3 }, at(3, 0.27));
+      [0.3, 0.55, 0.8].forEach((f, j) => IN(`#ti-t${j + 1}`, at(3, f), 0.4, { x: -16 }, { x: 0 }));
+      // L4
+      IN("#ti-dv", at(4, 0.05), 0.5, { y: 10 }, { y: 0 });
+      tl.to("#ti-t1b, #ti-t2b", { stroke: "#58C4DD", duration: 0.4 }, at(4, 0.5));
+      tl.to("#ti-t1b, #ti-t2b", { stroke: "#3a3f4a", duration: 0.4 }, at(4, 0.95));
+      // L5
+      DRAW("#ti-ax", at(5, 0.02), 0.5); DRAW("#ti-ay", at(5, 0.02), 0.5); IN("#ti-cn", at(5, 0.05), 0.4);
+      [0, 1, 2, 3].forEach(i => { DRAW(`#ti-sg${i}`, at(5, 0.08) + 0.3 * i, 0.35); IN(`#ti-tk${i}`, at(5, 0.08) + 0.3 * i, 0.3); });
+      IN("#ti-c0", at(5, 0.3), 0.5);
+      IN("#ti-c1", at(5, 0.6), 0.5);
+      IN("#ti-j0", at(5, 0.82), 0.3, { scale: 0.3, svgOrigin: "1400 672" }, { scale: 1, svgOrigin: "1400 672" });
+      IN("#ti-j0t", at(5, 0.85), 0.4);
+      IN("#ti-ok", at(5, 0.9), 0.4);
+      // L6
+      OUT("#ti-c0, #ti-c1, #ti-ok", at(6, 0), 0.4);
+      IN("#ti-t4", at(6, 0.05), 0.5, { x: -16 }, { x: 0 });
+      IN("#ti-c2", at(6, 0.2), 0.5);
+      DRAW("#ti-sg4", at(6, 0.42), 0.6);
+      IN("#ti-j1", at(6, 0.5), 0.3, { scale: 0.3, svgOrigin: "1720 460" }, { scale: 1, svgOrigin: "1720 460" });
+      IN("#ti-j1t", at(6, 0.52), 0.4);
+      IN("#ti-c3", at(6, 0.62), 0.5);
+      tl.to("#ti-t4b", { fill: "#2a2410", duration: 0.5 }, at(6, 0.8));
+      tl.to("#ti-dv rect", { stroke: "#83C167", duration: 0.5 }, at(6, 0.9));
+
+
+      tl.to("#ti-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
+      tl.to("#ti-term", { opacity: 0, duration: 0.3 }, C.d - 0.5);
+      window.__timelines["tiers"] = tl;
+    })();
+  </script>
+</template>

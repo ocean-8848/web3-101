@@ -20,7 +20,7 @@ chapterSummary('m01', {
     ['索引器与充值入账服务', [
       ['索引器顺序推进：读游标 → 拉 h+1 → 校验父哈希 → 按 blockHash 拉日志 → 一个事务写区块、事件和游标。父哈希对不上时向回找共同祖先，在一个事务里删除其后数据并移动游标。', 'm01-8'],
       ['幂等靠唯一键 + <code>ON CONFLICT DO NOTHING</code>。事件表唯一键用 (chain_id, block_hash, log_index)；deposits 的部分唯一索引只约束活状态，允许重组后重新记录；ledger (deposit_id, kind) 唯一保证最多一次入账和一次冲正。', ['m01-8', 'm01-9']],
-      ['充值服务三条底线：合约地址白名单；确认数达标且回执 status = 1；每一层都幂等。重组时把未入账的充值标记为 orphaned，已入账的标记为 reverted 并冲正，不直接删除。入账和通知用事务性发件箱，用咨询锁保证每条链只有一个 Scanner。', ['m01-9', 'm01-50']]
+      ['充值服务三条底线：合约地址白名单；确认数达标且回执 status = 1；每一层都幂等。重组时把未入账的充值标记为 orphaned，已入账的标记为 reverted 并冲正，不直接删除。入账和通知用事务性发件箱，用咨询锁保证每条链只有一个 Scanner。', ['m01-9', 'm01-10']]
     ]]
   ],
   mistakes: [
@@ -31,17 +31,17 @@ chapterSummary('m01', {
     ['<code>maxFeePerGas</code> 就是实际支付的单价。', '实际单价 = min(maxFee, baseFee + maxPriorityFee)。maxFee 只是上限。', 'm01-4'],
     ['<code>eth_sendRawTransaction</code> 返回了哈希，交易就成功了。', '它只表示节点接收了交易。失败交易也会上链并扣手续费，要轮询回执、检查 status = 1，并等待足够确认。', ['m01-5', 'm01-4']],
     ['全节点能查任意历史高度的余额。', '全节点只保留最近一段状态。历史状态查询需要归档节点。', 'm01-5'],
-    ['Kafka 保证只投递一次，消费方不用去重。', '本架构是至少一次投递。消费方必须按 deposit_id + type 去重。', 'm01-50']
+    ['Kafka 保证只投递一次，消费方不用去重。', '本架构是至少一次投递。消费方必须按 deposit_id + type 去重。', 'm01-10']
   ],
   pitfalls: [
     { t: '连续发两笔交易，第二笔用了重复的 nonce', sym: '后端连续发交易时，两笔交易拿到同一个 nonce，后一笔替换前一笔或被节点拒绝。', cause: '用 <code>eth_getTransactionCount(addr, "latest")</code> 查 nonce，它只统计已打包的交易，不包含交易池里还没打包的那笔。', fix: '查 nonce 用 <code>"pending"</code>；生产环境由服务自己管理 nonce（M08.6 详细讲）。', ref: 'm01-5' },
     { t: '后面发的交易全部不上链', sym: 'nonce 6、7 的交易一直不打包，也不扣费，过一段时间被丢弃。', cause: 'nonce 5 的交易没发出去或被丢弃，留下缺口。缺口之后的交易都停在 queued，等前面的 nonce 出现。', fix: '先把缺失的 nonce 发出去（必要时用同 nonce、费用高至少 10% 的交易替换卡住的那笔），再发后续交易。', ref: 'm01-4' },
-    { t: '有人用“假 USDT”给充值地址转账，系统入了账', sym: '用户没有真实充值，账户里却多出了 USDT 余额。', cause: '攻击者部署假合约，发出一模一样的 Transfer 事件。系统只看事件签名、代币名或 <code>tx.to</code>，没有检查日志的 <code>address</code>。', fix: '只认合约地址白名单，校验 <code>log.Address</code>、topic 数量为 3、金额大于 0。', ref: ['m01-4', 'm01-7', 'm01-50'] },
+    { t: '有人用“假 USDT”给充值地址转账，系统入了账', sym: '用户没有真实充值，账户里却多出了 USDT 余额。', cause: '攻击者部署假合约，发出一模一样的 Transfer 事件。系统只看事件签名、代币名或 <code>tx.to</code>，没有检查日志的 <code>address</code>。', fix: '只认合约地址白名单，校验 <code>log.Address</code>、topic 数量为 3、金额大于 0。', ref: ['m01-4', 'm01-7', 'm01-10'] },
     { t: 'WebSocket 重连后，有几笔充值漏记了', sym: '用户已到账的充值在系统里查不到，日志里也没有报错。', cause: '订阅断线期间的事件会丢失，节点不会补发，程序只靠订阅推送入账。', fix: '订阅只当“有新块了”的提醒；数据用按高度拉取 + 游标保证不漏，重连后从游标处补拉。', ref: ['m01-5', 'm01-7', 'm01-8'] },
     { t: '链头附近的区块头和日志对不上', sym: '入库的事件引用的区块，和同一轮拿到的区块头不是同一个块。', cause: '用 fromBlock / toBlock 高度范围查日志。负载均衡后面的节点可能处在不同分叉上，区块头来自分叉 A，日志来自分叉 B。', fix: '链头附近一律按 blockHash 查日志；只在 finalized 之前的历史区间回填时用范围查询提速。', ref: 'm01-8' },
     { t: 'RPC 一抖动，用户余额就变成 0', sym: 'RPC 节点短暂故障时，系统判断用户“没钱”或“充值为 0”。', cause: '写了 <code>bal, _ := client.BalanceAt(...)</code>，忽略了错误。RPC 失败时返回的 nil 或 0 被当成真实数据。', fix: '每个错误都处理或向上返回；用 <code>_</code> 丢弃 error 必须有充分理由。', ref: 'm01-6' },
     { t: '把并发调高，回填反而更慢', sym: '把拉块并发改大后，出现大量 429 和超时，整体速度下降。', cause: '请求量超过 RPC 服务商配额，触发限流，重试又放大了请求量。', fix: '按配额用 <code>errgroup.SetLimit</code> 和令牌桶控制并发与 QPS；用批量请求减少往返，并逐个检查 <code>BatchElem.Error</code>。', ref: 'm01-7' },
-    { t: '用户从交易所提来的 ETH 没有入账', sym: '链上能看到充值地址余额增加，系统里没有这笔充值。', cause: '这笔 ETH 由合约内部调用转出，交易的 to 是合约，不是充值地址，按交易 to 识别的循环看不到它。', fix: '用 <code>debug_traceBlockByNumber</code>（callTracer）或 <code>trace_block</code> 追踪内部调用；或者归集时对比地址余额与已入账总额，差额走人工补账。', ref: 'm01-50' }
+    { t: '用户从交易所提来的 ETH 没有入账', sym: '链上能看到充值地址余额增加，系统里没有这笔充值。', cause: '这笔 ETH 由合约内部调用转出，交易的 to 是合约，不是充值地址，按交易 to 识别的循环看不到它。', fix: '用 <code>debug_traceBlockByNumber</code>（callTracer）或 <code>trace_block</code> 追踪内部调用；或者归集时对比地址余额与已入账总额，差额走人工补账。', ref: 'm01-10' }
   ],
   cando: [
     '不看资料，讲清一笔 EIP-1559 交易从签名、进入交易池、被打包到回执 status 和 Transfer 日志的全过程，并算出它的实际手续费。',
@@ -60,6 +60,6 @@ stageQuiz('m01', [
   { q: 'Go 程序里 10 个 goroutine 并发拉块，把结果直接写进同一个 map。线上进程偶尔直接崩溃。原因和修复是？', o: ['RPC 限流导致，加重试即可', '并发读写 map 会触发 fatal error；用 sync.Mutex 保护，或用 channel 交给一个 goroutine 写', 'map 容量不够，初始化时指定大小即可', 'goroutine 太少，增加到 1,000 个'], a: 1, why: 'Go 的 map 不支持并发写，冲突时程序直接崩溃，不能被 recover。加大并发反而会触发 RPC 限流。', ref: 'm01-6' },
   { q: '一笔批量出金交易发出 3 条 Transfer 日志，都转给你的用户。索引器只记下了 1 条。最可能的原因是？', o: ['RPC 只返回每笔交易的第一条日志', '另外 2 条是重组产生的假日志', '一笔交易只允许发出一次 Transfer 事件', '事件唯一键只用了 tx_hash，没有 log_index；后两条被 ON CONFLICT DO NOTHING 丢掉'], a: 3, why: '一笔交易可以有多条日志。事件唯一键必须包含 log_index，例如 (block_hash, log_index) 或 (tx_hash, log_index)。', ref: 'm01-8' },
   { q: 'Confirmer 入账后崩溃重启，对同一笔充值又执行了一次入账。用户余额会怎样？', o: ['不变：ledger 的 (deposit_id, kind) 唯一约束让第二次入账什么都不写', '翻倍：每执行一次就加一次', '变成 0：冲突会让数据库回滚全部入账', '取决于 Kafka 消息是否投递成功'], a: 0, why: '入账靠 ledger (deposit_id, kind) 唯一约束保证最多一次，所以每一步都可以安全重试。Kafka 只负责通知，不决定余额。', ref: 'm01-9' },
-  { q: '服务先在事务里把充值改成 credited 并提交，再调用 Kafka 发通知。两步之间进程崩溃。结果和正确做法是？', o: ['Kafka 会自动补发，不需要处理', '入账会被自动回滚', '余额已入账但通知丢失；应把消息写进同一事务的 outbox 表，再由 Relay 异步投递', '余额和通知都丢失；应先发 Kafka 再入账'], a: 2, why: '两步之间崩溃会丢消息。事务性发件箱让入账和消息同时提交，再异步投递。先发 Kafka 再入账，会在入账失败时发出错误通知。', ref: 'm01-50' }
+  { q: '服务先在事务里把充值改成 credited 并提交，再调用 Kafka 发通知。两步之间进程崩溃。结果和正确做法是？', o: ['Kafka 会自动补发，不需要处理', '入账会被自动回滚', '余额已入账但通知丢失；应把消息写进同一事务的 outbox 表，再由 Relay 异步投递', '余额和通知都丢失；应先发 Kafka 再入账'], a: 2, why: '两步之间崩溃会丢消息。事务性发件箱让入账和消息同时提交，再异步投递。先发 Kafka 再入账，会在入账失败时发出错误通知。', ref: 'm01-10' }
 ]);
 })();

@@ -1,1178 +1,648 @@
-/* ---------- M04 子文章（四）实战 ---------- */
+/* ---------- M05 以太坊、扩容与链上基础设施（4/8）：M05.4–8 ---------- */
 (() => {
-CUR = 'm05-10';
-addCh({ id: 'm05-10', nav: '实战·设计：RPC 网关', title: 'M04.8 实战·设计：高可用 RPC 网关与节点监控', desc: '项目目标、需求拆解、系统架构、技术选型、数据模型与接口设计', html: `
-<h1>M04.8 实战·设计：高可用 RPC 网关与节点监控</h1>
-${meta(['设计一个多上游（自建节点 + 2 家服务商）的以太坊 JSON-RPC 网关，并写出验收标准。', '画出网关的请求流水线、写请求调用链和熔断器状态机，说清健康检查、方法分类、缓存与重试的设计取舍。', '完成技术选型、数据模型（API Key、用量、上游配置）与对外接口设计，为下一篇的 Go 实现、监控与压测做好准备。'], '<a href="#m05-6">M04.6 节点运维与 RPC</a>、<a href="#m05-2">M04.2 以太坊架构</a>、<a href="#m01">M01 区块链基础</a>')}
-${beginner(`<p><strong>JSON-RPC</strong>：应用和节点“对话”的格式。应用发一个 JSON，例如 <code>{"method":"eth_blockNumber"}</code>，节点回一个 JSON 结果。</p>
-<p><strong>上游（Upstream）</strong>：网关背后真正回答问题的节点。可以是你自己跑的 Geth，也可以是 Alchemy、Infura、QuickNode 这类服务商。</p>
-<p><strong>网关（Gateway）</strong>：站在应用和上游之间的一层程序。应用只认识网关，网关决定把请求转给哪个上游。</p>
-<p><strong>熔断（Circuit Breaker）</strong>：上游连续出错时，网关暂时不再把请求发给它，过一会再试探。像家里的空气开关。</p>
-<p><strong>重组（Reorg）</strong>：链头附近的几个区块被另一组区块替换。刚查到的“最新区块”可能过几秒就变了。</p>
-<p><strong>P99 延迟</strong>：把所有请求按耗时排序，第 99% 位置的耗时。它衡量“最慢的那批用户”的体验。</p>`)}
+CUR = 'm05-4';
+addCh({ id: 'm05-4', nav: '流动性质押与再质押', title: 'M05.4 流动性质押与再质押：从 stETH 到 EigenLayer', desc: 'LST 的三种记账方式、取回队列与折价、做抵押的风险，以及再质押的风险叠加', html: `
+<h1>M05.4 流动性质押与再质押：从 stETH 到 EigenLayer</h1>
+${meta(['区分 rebase、wrapped 和 reward-bearing 三种 LST 记账方式，并说清各自在 DeFi 集成里的坑。', '解释取回队列和 2022 年 stETH 折价的成因，算出高杠杆循环仓位在多大折价下被清算。', '说清再质押里运营者、AVS、委托、罚没的关系，并列出 LRT 叠加的风险层。'], '前置：<a href="#m04-3">M04.3 PoS 深入</a>、<a href="#m05-3">M05.3 借贷协议深入</a>', ['lststake'])}
+${beginner(`<p><strong>质押（Staking）</strong>：把 ETH 锁进共识层的验证者，为网络出块和投票，换取奖励。</p>
+<p><strong>LST（Liquid Staking Token，流动性质押代币）</strong>：质押后拿到的“收据代币”。收据可以转账、交易、做抵押，而底层的 ETH 仍在质押。</p>
+<p><strong>罚没（Slashing）</strong>：验证者作恶（例如双签）时被扣掉一部分质押。</p>
+<p><strong>折价（Discount / Depeg）</strong>：LST 的市场价低于它对应的 ETH 价值。</p>
+<p><strong>再质押（Restaking）</strong>：把已经质押的资产再次承诺给别的服务，让它们也获得“经济安全”，同时接受更多罚没条件。</p>
+<p><strong>AVS（Actively Validated Service，主动验证服务）</strong>：EigenLayer 上依靠再质押提供安全的服务，例如数据可用性或预言机网络。</p>`)}
 
 <h2>1. 一句话理解</h2>
-${one('RPC 网关把多个不可靠的节点组合成一个可靠的服务：它挑选健康的上游、缓存不会变的数据、拦住滥用的流量，并且让你随时看见每个节点的状态。')}
-${call('analogy', `<p>网关像一家医院的分诊台。病人（请求）进门后，分诊台看病情（方法类型）分到不同科室（上游）。某个医生请假（节点宕机），分诊台把病人转到别的医生。常见问题（历史区块）直接给打印好的说明书（缓存），不必排队。</p>
-<p>类比的局限：医生之间会交接病历，而不同上游之间没有共享状态。你刚在 A 节点发出的交易，B 节点可能还没看到。这正是“粘滞会话”要解决的问题。</p>`)}
-${art('一图看懂：RPC 网关像分诊台，应用只认识它，它决定这次问哪个上游', 660, 372, [
-  S.zone(150, 24, 290, 276, { t: 'rpcgw 网关' }),
-  S.box(10, 119, 120, 90, { k: 'tint', t: '应用', s: '钱包后端\nDApp 前端\n充值监听' }),
-  S.box(170, 56, 210, 60, { k: 'tint', icon: 'lock', t: '鉴权 + 限流', s: '无效 Key 或超额\n直接拒绝' }),
-  S.box(170, 140, 210, 60, { k: 'info', icon: 'db', t: '缓存', s: '命中：直接返回\n不打扰上游' }),
-  S.box(170, 224, 210, 60, { k: 'key', icon: 'bolt', t: '路由 + 熔断', s: '挑健康的上游\n出错换下一个' }),
-  S.box(490, 56, 160, 60, { k: 'ok', t: '自建节点', s: 'Geth + Lighthouse', tag: '首选' }),
-  S.box(490, 140, 160, 60, { k: 'ok', t: '服务商 A', s: '备用' }),
-  S.box(490, 224, 160, 60, { k: 'risk', dash: 1, t: '服务商 B', s: '连续出错：已熔断' }),
-  S.box(150, 322, 500, 36, { k: 'info', dash: 1, t: '健康检查器：每 2 秒探测各上游，更新“健康表”' }),
-  S.route([[132, 164], [146, 164], [146, 86], [168, 86]], { k: 'plain' }),
-  S.arrow(275, 118, 275, 138), S.arrow(275, 202, 275, 222),
-  S.arrow(382, 236, 488, 92), S.arrow(382, 254, 488, 170), S.arrow(382, 254, 488, 254),
-  S.arrow(275, 322, 275, 286, { k: 'info', dash: 1 }), S.arrow(570, 322, 570, 286, { k: 'info', dash: 1 })
+${one('流动性质押 = 把“被锁住的质押”变成一张可流通的收据；再质押 = 让同一份质押再多担几份责任、多赚几份收益。收据越好用，被借出去、被叠杠杆的次数越多，出事时一起往下掉的东西也越多。')}
+${call('analogy', `<p>LST 像仓单：你把粮食存进仓库，拿到一张可以转让的仓单。别人认仓单就等于认粮食。再质押像把同一张仓单抵押给好几家银行。</p>
+<p>比喻的局限：仓库里的粮食不会被“罚没”，而验证者的 ETH 会；而且仓单的二级市场价格会在恐慌时低于粮食本身，因为持有人可能一时取不出粮食。</p>`)}
+${art('一图看懂：LST 把质押的 ETH 变成一张可流通的收据', 660, 330, [
+  S.text(330, 22, '存入后 ETH 继续在验证者里工作，收据留在你的钱包', { size: 13, anchor: 'middle', mw: 620 }),
+  S.box(10, 50, 130, 56, { k: 'info', icon: 'wallet', t: '你的 ETH', s: '例：10 ETH', mono: 1 }),
+  S.arrow(142, 78, 198, 78, { label: '存入' }),
+  S.box(200, 40, 190, 76, { k: 'key', icon: 'server', t: '质押池合约', s: '把 ETH 交给\n验证者运营者' }),
+  S.arrow(392, 78, 448, 78, { label: '铸造' }),
+  S.box(450, 50, 200, 56, { k: 'ok', icon: 'coin', t: 'LST 收据', s: '可转账 可抵押' }),
+  S.box(10, 190, 200, 56, { k: 'info', t: 'stETH 型', s: '余额每天增长', tag: 'rebase' }),
+  S.box(230, 190, 200, 56, { k: 'info', t: 'wstETH / rETH 型', s: '余额不变 汇率上升' }),
+  S.box(450, 190, 200, 56, { k: 'risk', icon: 'warn', t: '风险叠加', s: '折价 罚没 合约漏洞' }),
+  S.arrow(250, 118, 110, 188, { k: 'info' }),
+  S.arrow(310, 118, 330, 188, { k: 'info' }),
+  S.arrow(550, 108, 550, 188, { k: 'risk' }),
+  S.text(330, 296, 'LST 价值 ＝ 份额 × 池内 ETH ÷ 总份额（三种记账方式，价值相同）', { size: 13.5, anchor: 'middle', mw: 620 })
 ], [
-  ['flow', '请求先过鉴权限流，再查缓存；没命中才由路由器在健康的上游里挑一个，失败时换下一个重试。'],
-  ['key', '应用只认识网关。上游宕机、换服务商，应用不需要改任何配置。'],
-  ['risk', '被熔断的上游暂时不接请求；三个上游全断时，网关选落后最少的那个继续服务，并发出告警。'],
-  ['limit', '健康检查器独立运行，转发路径只读它写好的“健康表”，所以不增加延迟。网关自己也要部署多个实例，否则它就是单点。']
-], '应用的请求进入 rpcgw 网关，依次经过鉴权限流、缓存、路由熔断，再转发给自建节点或服务商；健康检查器持续探测上游', 'm05-10')}
+  ['flow', 'ETH 存进池子后，由运营者的验证者持有；你拿到的只是对池子的一份索取权。'],
+  ['key', '三种记账方式（rebase、包装、生息）只是“变化显示在余额还是汇率里”：rebase 体现在余额，包装型（wstETH）和生息型（rETH）都体现在汇率。价值一样，集成时必须知道你拿的是哪种。'],
+  ['risk', '收据的二级市场价格可以和池内汇率分离。恐慌时这个差就是折价。'],
+  ['limit', '收据不等于 ETH。你持有的是“池子 + 运营者 + 合约 + 治理”的组合风险。']
+], '存入 ETH 到质押池，得到可流通的 LST 收据；三种记账方式（rebase 体现在余额，包装与生息体现在汇率）；风险随使用层数叠加', 'm05-4')}
 
-<h2>2. 项目目标与验收标准</h2>
-<p>本项目交付一个生产可用的 RPC 网关 <code>rpcgw</code>，以及配套的节点监控。下面的数字都是<strong>示例</strong>，你可以按业务调整。</p>
-${tbl(['类别', '验收标准（示例）', '怎么验证'], [
-  ['功能', '支持 HTTP JSON-RPC（含批量请求）与 WebSocket 订阅转发', '集成测试：单请求、批量 100 条、eth_subscribe newHeads'],
-  ['功能', '3 个上游：自建 Geth+Lighthouse、服务商 A、服务商 B', '配置文件加载，/admin/upstreams 显示 3 个上游'],
-  ['可用性', '任一上游宕机，对外可用性 ≥ 99.95%（月）', '故障注入：kill 自建节点，错误率不超过 0.05%'],
-  ['延迟', '缓存命中 P99 ≤ 5 ms；未命中 P99 ≤ 上游 P99 + 10 ms', 'k6 压测报告'],
-  ['吞吐', '单实例 ≥ 3,000 RPS（读请求，50% 缓存命中）', 'k6 恒定到达率压测 10 分钟'],
-  ['正确性', '不返回落后链头超过 3 个区块的 latest 数据', '一致性测试：对比 3 个上游的 eth_blockNumber'],
-  ['安全', '管理方法（admin_*、personal_*）一律拒绝；调试方法（debug_*）默认拒绝，只对明确授权的 Key 开放；API Key 鉴权；按 Key 限流', '安全测试用例清单（第 9 节）'],
-  ['成本', '服务商请求量比直连减少 ≥ 40%（缓存 + 自建优先）', 'Grafana“上游请求量”面板对比']
+<h2>2. 三种记账模型</h2>
+${recall('<p>质押方式的全景对比（独立质押、质押池、流动性质押、交易所质押）和验证者奖惩，见 <a href="#m04-3">M04.3 PoS 深入</a>第 6 节。本节是 LST 记账的主讲：先讲 stETH 的 shares 模型，再对比三种记账模型。</p>')}
+<p>流动性质押代币（LST）要回答一个问题：<strong>奖励怎么分给持有人？</strong>以 Lido 的 stETH 为例，合约内部不直接记“你有多少 stETH”，而是记<strong>份额（shares）</strong>。你的 stETH 余额是用份额按当前比例换算出来的：</p>
+${one('stETH 余额 = 你的 shares × 池内 ETH 总量 ÷ 全部 shares')}
+<p>预言机每天把共识层的验证者余额汇报给合约，“池内 ETH 总量”随之变化，所有持有人的 stETH 余额同时变化（rebase）。奖励为负时（例如罚没或离线），余额也可能下降。wstETH 是为 DeFi 准备的包装版：它的数量等于 shares 的数量，<strong>余额不变，单价上升</strong>。</p>
+${mm('stETH 与 wstETH 怎么反映奖励', `
+flowchart LR
+  A["用户存入 ETH"] --> B["Lido 池：总 ETH 与总 shares"]
+  B --> C["按当前比例铸造 shares<br/>stETH 余额由 shares 换算"]
+  D["预言机每日汇报共识层余额"] --> E["池内 ETH 总量变化"]
+  E --> C
+  C -->|"wrap"| F["wstETH：数量等于 shares<br/>余额不变"]
+  F --> G["stEthPerToken 上升<br/>单个 wstETH 能换更多 stETH"]
+`, [
+  ['flow', '奖励只改变“池内 ETH 总量”，不改变 shares。stETH 余额跟着变；wstETH 余额不变，兑换率变。'],
+  ['fail', '协议把 stETH 余额当成固定数值记账，一天后余额变了，账与实际不符。用 wstETH，或每次读取最新兑换。'],
+  ['risk', '协议内的兑换率不等于市场价格。stETH 在二级市场可能折价（见第 3 节 2022 年的例子），用它做抵押时，估值要用带折价的市场价预言机。'],
+  ['key', '处理 LST 时先问：它是 rebase（余额变）还是 wrapped（余额不变、汇率变）。']
 ])}
-
-<h2>3. 需求拆解与用户故事</h2>
+<p><strong>算一算（示例）：</strong>池里共有 1,000,000 shares，对应 1,000,000 ETH，即 1 share = 1 ETH。Alice 持有 100 shares，也就是 100 stETH。</p>
 ${steps([
-  '作为<strong>钱包后端</strong>，我发送 <code>eth_sendRawTransaction</code> 后，紧接着查 <code>eth_getTransactionReceipt</code>，我希望两次请求落在同一个上游，避免“交易消失”。',
-  '作为<strong>充值监听服务</strong>（见 <a href="#m01">M01</a>），我按区块号批量拉日志，我希望历史区块走缓存，速度快而且不消耗服务商额度。',
-  '作为<strong>前端 DApp</strong>，我高频调用 <code>eth_blockNumber</code> 和 <code>eth_call</code>，我希望 P99 稳定在 100 ms 内。',
-  '作为<strong>运维 SRE</strong>，我希望自建节点同步落后、磁盘快满、对等节点过少时收到告警，并且能在 Grafana 上看到每个上游的错误率和延迟。',
-  '作为<strong>平台管理员</strong>，我给每个内部团队发 API Key，按 Key 限流并按月统计用量，用于成本分摊。',
-  '作为<strong>安全负责人</strong>，我要求任何外部请求都不能调用 <code>admin_addPeer</code>、<code>debug_traceTransaction</code> 等危险或昂贵方法，除非 Key 有明确授权。'
+  '一天后，奖励让池内 ETH 总量变成 1,000,100（示例，日增 0.01%），shares 总数不变。',
+  'Alice 的 stETH 余额 = 100 × 1,000,100 ÷ 1,000,000 = 100.01 stETH，凭空多了 0.01，这就是 rebase。',
+  '如果 Alice 把 100 stETH 包装成 wstETH，她得到 100 wstETH（数量等于 shares）。一天后她仍有 100 wstETH，但 stEthPerToken 变成 1.0001，价值 100 × 1.0001 = 100.01 stETH。'
 ])}
-${call('info', `<p>需求里最容易漏掉的是<strong>写请求的语义</strong>。读请求失败可以换个上游再试；写请求（发交易）重试时必须保证“同一笔交易发多次不会造成多次扣款”。以太坊交易由 nonce 保证幂等：同一笔已签名交易（同哈希）重复广播，最多被打包一次。但网关仍要正确处理“已知交易”类错误，不能把它当失败报给用户。</p>`)}
-
-<h2>4. 系统架构、调用链与状态机</h2>
-<p>先看一个请求在网关内部怎么走。</p>
-${mm('rpcgw 请求路径：从应用到上游', `
-flowchart LR
-  C["钱包后端 / DApp 前端 / 充值监听"] --> LB["L4 负载均衡<br/>K8s Service / 云 LB"]
-  subgraph GWIN["rpcgw 实例（至少 2 个，跨可用区）"]
-    AUTH["鉴权 + 限流<br/>API Key"] --> PARSE["解析 + 方法白名单"]
-    PARSE --> CACHE{"缓存命中？"}
-    CACHE -->|"未命中"| ROUTE["路由器<br/>读写分离 · 方法级 · 粘滞"]
-    ROUTE --> CB["熔断 + 重试"]
-  end
-  LB --> AUTH
-  CACHE -->|"命中"| RESP["返回"]
-  CB --> U1["自建节点<br/>Geth + Lighthouse"]
-  CB --> U2["服务商 A"]
-  CB --> U3["服务商 B"]
-`, [
-  ['flow', '请求依次经过鉴权限流、解析白名单、缓存、路由、熔断重试，最后到达上游。命中缓存的请求直接返回，不会碰上游。'],
-  ['limit', '网关不能让一个落后的上游变快。它只能少用这个上游。三个上游同时落后时（例如全网最终性延迟），网关也无能为力。'],
-  ['risk', '网关本身成为单点：至少部署 2 个实例跨可用区，配置和密钥不能写进镜像。']
+<p>Rocket Pool 的 rETH 是第三种模型。三种模型对比如下：</p>
+${tbl(['模型', '代表', '奖励体现在', '转账记录', '集成要点'], [
+  ['Rebase', 'stETH', '余额每天变化（可涨可跌）', '余额变化不发 Transfer 事件' + cite('Lido 文档：代币集成指南', 'https://docs.lido.fi/guides/lido-tokens-integration-guide/'), '协议不要缓存余额；用 shares 记账，或改用 wrapped'],
+  ['Wrapped（非 rebase 包装）', 'wstETH', '汇率 <code>stEthPerToken</code> 上升', '正常 Transfer', '最适合做 DeFi 抵押和 LP；估值要读汇率再乘市场价'],
+  ['Reward-bearing（汇率型）', 'rETH（Rocket Pool）', '汇率上升，余额不变；协议约每天更新一次汇率' + cite('MetaMask 帮助：Rocket Pool 如何分配收益', 'https://support.metamask.io/trade/earn/stake/liquid-staking/how-am-i-rewarded-with-rocket-pool/'), '正常 Transfer', '天生是 ERC-20，无需包装；汇率函数是 <code>getExchangeRate()</code>']
 ])}
-
-<p>再看网关旁边的共享存储、监控和健康检查。</p>
-${mm('rpcgw 周边：共享存储、健康检查与监控', `
-flowchart LR
-  GW["rpcgw 实例"] --> R[("Redis<br/>共享缓存 · 限流计数 · 粘滞表")]
-  GW --> PG[("PostgreSQL<br/>API Key · 用量")]
-  GW --> PM["Prometheus"]
-  NE["node_exporter + Geth metrics"] --> PM
-  PM --> GF["Grafana + Alertmanager"]
-  HC["健康检查器<br/>每 2 秒探测"] --> UP["三个上游"]
-  HC -->|"更新健康表"| GW
-`, [
-  ['flow', '热数据（缓存、限流计数、粘滞表）放 Redis，冷数据（API Key、用量）放 PostgreSQL；指标由 Prometheus 采集，Grafana 展示，Alertmanager 告警。'],
-  ['key', '健康检查和请求转发分离：转发路径只读“当前健康表”，不做同步探测，所以不增加延迟。'],
-  ['fail', '如果 Redis 不可用，网关退化为本地内存缓存和本地限流，粘滞会话失效但服务不中断。']
+<p><strong>算一算（示例）：</strong>某 rETH 汇率 1 rETH = 1.10 ETH。你存入 11 ETH。</p>
+${steps([
+  '得到 11 ÷ 1.10 = 10 rETH。',
+  '一年后池子收益使汇率升到 1.13（含协议费，示例）。你仍持有 10 rETH。',
+  '价值 = 10 × 1.13 = 11.3 ETH，净收益 0.3 ÷ 11 ≈ 2.73%。',
+  '如果你持有的是 rebase 型，同样的收益会让余额从 11 变成 11.3，汇率恒为 1。'
 ])}
+${code('SOLIDITY', `
+// 集成 LST 的三个常用读取函数（真实函数名；地址见本篇动手练习）
+interface IStETH { function getPooledEthByShares(uint256 shares) external view returns (uint256); }
+interface IWstETH { function stEthPerToken() external view returns (uint256); }
+interface IRETH { function getExchangeRate() external view returns (uint256); } // 每 1 rETH 对应多少 ETH，18 位精度
 
-<p>下面是一次“发交易后查回执”的关键调用链。注意网关如何用粘滞会话保证两次请求落在同一个上游。</p>
-${mm('关键调用链：发交易 + 查回执', `
-sequenceDiagram
-  participant W as 钱包后端
-  participant G as rpcgw
-  participant R as Redis
-  participant A as 服务商 A
-  participant S as 自建节点
-  W->>G: eth_sendRawTransaction（Key=wallet）
-  G->>G: 鉴权 限流 方法属于写类
-  G->>S: 转发到写优先上游
-  S-->>G: 返回 txHash
-  G->>R: 记录 粘滞 key=txHash 到 自建节点 TTL 120 秒
-  G->>A: 异步再广播一次（提高传播）
-  G-->>W: txHash
-  W->>G: eth_getTransactionReceipt(txHash)
-  G->>R: 查粘滞表
-  R-->>G: 自建节点
-  G->>S: 转发
-  S-->>G: null（尚未打包）
-  G-->>W: null 不缓存
-`, [
-  ['flow', '写请求先发到“写优先”上游（自建节点，交易不经第三方），成功后再异步广播到服务商，提高被打包的速度。'],
-  ['key', '粘滞表以交易哈希为键。之后同一哈希的回执查询都路由到同一个上游。'],
-  ['fail', '异步再广播可能返回「already known」或「nonce too low」。这两类错误说明交易已在池中或已打包，网关只记录指标，不报错。'],
-  ['risk', '如果把交易发给不可信上游，对方能看到交易内容并抢跑（见 <a href="#m05-7">M04.7 MEV</a>）。对 MEV 敏感的交易应走私有交易池上游。']
-])}
-
-<p>每个上游都有一个熔断器。熔断器的状态机如下：</p>
-${mm('上游熔断器状态机', `
-stateDiagram-v2
-  state "闭合：正常转发" as Closed
-  state "断开：拒绝转发" as Open
-  state "半开：放行少量试探" as HalfOpen
-  [*] --> Closed
-  Closed --> Open: 窗口内错误率超过 50% 且请求数至少 20
-  Closed --> Open: 健康检查判定落后超过 3 个区块
-  Open --> HalfOpen: 冷却 30 秒后
-  HalfOpen --> Closed: 连续 5 次试探成功
-  HalfOpen --> Open: 任一试探失败
-`, [
-  ['flow', '闭合态正常转发；错误率或落后超过阈值就断开；冷却后半开，只放行少量请求试探。'],
-  ['key', '“最少请求数”防止低流量时 1 次失败就熔断（1/1 = 100% 错误率）。'],
-  ['fail', '冷却时间太短会反复抖动（flapping）；太长会浪费一个已经恢复的上游。用指标 rpcgw_breaker_transitions_total 观察抖动。'],
-  ['limit', '三个上游都断开时，网关要有兜底策略：选落后最少的那个继续服务，并发出 P1 告警，而不是全部拒绝。']
-])}
-
-<h2>5. 技术选型与理由</h2>
-${tbl(['组件', '选型', '备选', '理由'], [
-  ['网关语言', 'Go 1.22+', 'Rust、Node.js', '标准库 net/http 足够快；goroutine 适合大量并发 I/O；团队已在 M01 用 Go'],
-  ['反向代理', '自写 JSON-RPC 转发（解析 method）', 'httputil.ReverseProxy、Nginx', 'ReverseProxy 不理解 JSON-RPC 方法，无法做方法级路由和缓存'],
-  ['限流', 'golang.org/x/time/rate（本地）+ Redis 计数（全局）', 'Envoy 限流服务', '令牌桶简单可靠；Redis 保证多实例共享配额'],
-  ['缓存', '本地 LRU（hashicorp/golang-lru/v2）+ Redis', '只用 Redis', '本地缓存命中只需微秒；Redis 让多实例共享'],
-  ['指标', 'prometheus/client_golang', 'OpenTelemetry', '生态成熟，Grafana 原生支持；后续可加 OTel 追踪'],
-  ['存储', 'PostgreSQL', 'MySQL', 'API Key 和用量数据量小，需要事务和聚合查询'],
-  ['自建节点', 'Geth + Lighthouse（快照同步）', 'Nethermind + Teku、Reth', '资料最多；客户端多样性要求下可换成少数派组合（见 <a href="#m05-2">M04.2</a>）'],
-  ['服务商', '两家不同公司', '只用一家', '避免单一服务商故障或封禁导致全挂'],
-  ['压测', 'k6', 'vegeta、wrk', '脚本可读，支持恒定到达率和阈值断言'],
-  ['部署', 'Kubernetes + Helm', 'Docker Compose + systemd', '多副本、滚动升级、HPA；小团队可先用 Compose']
-])}
-
-<h2>6. 数据模型</h2>
-<p>网关的热数据（缓存、限流计数、粘滞表）放 Redis；冷数据（API Key、套餐、每日用量）放 PostgreSQL。</p>
-${code('SQL', `
--- API Key 表：只存哈希，不存明文
-CREATE TABLE api_keys (
-  id            BIGSERIAL PRIMARY KEY,
-  key_prefix    VARCHAR(12)  NOT NULL,            -- 例如 rk_live_ab12，便于排查
-  key_hash      CHAR(64)     NOT NULL UNIQUE,     -- SHA-256(明文 Key)
-  team          VARCHAR(64)  NOT NULL,
-  plan          VARCHAR(32)  NOT NULL DEFAULT 'standard',
-  rps_limit     INT          NOT NULL DEFAULT 50,  -- 每秒请求上限
-  daily_quota   BIGINT       NOT NULL DEFAULT 5000000, -- 每日计算单位上限
-  allow_methods TEXT[]       NOT NULL DEFAULT '{}',    -- 额外授权的方法，如 debug_traceTransaction
-  allow_write   BOOLEAN      NOT NULL DEFAULT FALSE,   -- 是否允许 eth_sendRawTransaction
-  status        VARCHAR(16)  NOT NULL DEFAULT 'active', -- active / disabled
-  created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
-  expires_at    TIMESTAMPTZ
-);
-
--- 方法权重：不同方法消耗不同“计算单位”（CU）
-CREATE TABLE method_weights (
-  method   VARCHAR(64) PRIMARY KEY,
-  cu       INT NOT NULL            -- 例如 eth_blockNumber=1, eth_call=5, eth_getLogs=20
-);
-
--- 每日用量：网关每分钟把 Redis 计数刷到这里（UPSERT）
-CREATE TABLE usage_daily (
-  key_id     BIGINT      NOT NULL REFERENCES api_keys(id),
-  day        DATE        NOT NULL,
-  method     VARCHAR(64) NOT NULL,
-  requests   BIGINT      NOT NULL DEFAULT 0,
-  cu         BIGINT      NOT NULL DEFAULT 0,
-  errors     BIGINT      NOT NULL DEFAULT 0,
-  cache_hits BIGINT      NOT NULL DEFAULT 0,
-  PRIMARY KEY (key_id, day, method)
-);
-
--- 上游事件：熔断、恢复、手工摘除，用于事故复盘
-CREATE TABLE upstream_events (
-  id         BIGSERIAL PRIMARY KEY,
-  upstream   VARCHAR(32) NOT NULL,
-  event      VARCHAR(32) NOT NULL,   -- open / half_open / closed / drain
-  reason     TEXT,
-  head_lag   INT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX idx_upstream_events_time ON upstream_events (created_at DESC);
+// 把 N 个 wstETH 折成 ETH 的“协议内价值”。这不是市场价：做抵押估值时还要乘以 stETH/ETH 的市场价
+function wstEthInEth(IWstETH wst, IStETH st, uint256 n) external view returns (uint256) {
+    return st.getPooledEthByShares(n);   // wstETH 数量 = shares，直接换算
+}
 `)}
-${tbl(['Redis 键', '内容', 'TTL（示例）'], [
-  ['<code>c:{chain}:{hash(method+params)}</code>', '缓存的响应 JSON', '不可变数据 24 小时；latest 类 1–2 秒'],
-  ['<code>rl:{keyId}:{unixSec}</code>', '该 Key 本秒请求数（INCR）', '2 秒'],
-  ['<code>q:{keyId}:{yyyymmdd}</code>', '该 Key 当日 CU 累计（INCRBY）', '48 小时'],
-  ['<code>st:tx:{txHash}</code> / <code>st:addr:{from}</code>', '粘滞的上游名', '120 秒']
+${call('warn', '<p>最常见的集成事故：把 stETH 当成普通固定余额的代币记账。例如金库在存入时记下“用户存了 100 stETH”，三个月后合约实际持有 101 stETH，多出的 1 被卡在合约里，或者被第一个取款的人拿走。反过来，罚没让池内 ETH 下降，余额也会下降。<strong>能用 wstETH 就不要直接收 stETH。</strong></p>')}
+
+<h2>3. 取回队列与折价</h2>
+<p>LST 的承诺是“随时能换回 ETH”，但这要靠两条路：<strong>二级市场卖出</strong>（马上到账，价格由买卖决定）和<strong>协议取回</strong>（按池内汇率，但要排队）。</p>
+<p>Lido 的取回在 2023 年 5 月随 V2 上线，比以太坊 4 月的 Shapella 升级晚约一个月${cite('The Block：Lido 通过 V2 升级，启用取回（2023-05）', 'https://www.theblock.co/post/230811/lido-finance-ethereum-withdrawals-upgrade')}。流程是：用 stETH 或 wstETH 发起请求，进入先进先出（FIFO）队列，每个请求铸造一个 ERC-721 的 unstETH 作为凭证，请求被预言机最终确定后，凭证持有人调用 claim 拿到 ETH；请求一旦发出不能取消${cite('Lido 文档：代币集成指南', 'https://docs.lido.fi/guides/lido-tokens-integration-guide/')}。等待时间取决于验证者退出队列和池内可用 ETH，文档没有给固定时长。</p>
+${mm('折价是怎样形成并被套利收回的', `
+flowchart LR
+  A["恐慌：大量持有人急于变现"] --> B["二级市场卖压大于买盘"]
+  B --> C["LST 价格低于池内汇率<br/>折价出现"]:::risk
+  C --> D{"能否按池内汇率取回"}
+  D -->|"可以，队列短"| E["套利者买入折价 LST<br/>排队取回 ETH 赚差价"]:::ok
+  D -->|"不能或队列很长"| F["套利受限<br/>折价持续"]:::risk
+  E --> G["买盘增加，折价收窄"]
+  C --> H["杠杆仓位的抵押品贬值<br/>触发清算"]:::risk
+  H --> B
+`, [
+  ['flow', '折价的修复靠套利：买入折价的 LST，按汇率取回 ETH。套利者能赚多快，取决于取回通道多畅通、占用资金多久。'],
+  ['risk', '清算和折价互相推动：折价让抵押品贬值，清算又卖出更多 LST。这是一个正反馈环（H → B）。'],
+  ['fail', '取回通道关闭或排队过长时，套利者要承担“资金被占用多久”的风险，会要求更大的折价。'],
+  ['limit', '队列短不等于零风险。极端行情下验证者退出队列也会拉长，取回时间可能是天或周的量级。']
+])}
+<p><strong>历史案例。</strong>2022 年 6 月，信用债务危机期间，stETH 在一个周末跌到约 0.94 ETH（折价约 6%），此前折价约 2%。当时 Lido 还不能取回 ETH，持有人只能在二级市场卖出，市场参与者担心 Celsius 等机构为应对赎回而抛售${cite('CoinShares：Lido stETH 脱锚分析（2022-06-16）', 'https://coinshares.com/corp/insights/research-data/is-the-decoupling-of-lidos-staked-eth-another-stablecoin-collapse/')}。取回开放后，折价的“理论下限”被套利收紧，但没有被取消。</p>
+${cases([
+  ['Renzo ezETH 脱锚（2024-04）', '2024 年 4 月 24 日，Renzo 的流动性再质押代币 ezETH 在 Uniswap 上一度跌到约 688 美元，对 ETH 折价约 18%。据报道，起因是 REZ 代币经济学公布和空投第一季结束，持有人集中卖出，而当时 ezETH 不开放取回，二级市场流动性很薄。杠杆仓位在 Morpho、Gearbox 等协议被清算，各方估算为数千万美元量级。', 'LRT 的取回通道和二级市场深度决定折价幅度；高杠杆循环仓位是第一批被清算的。', [['The Block：Renzo ezETH 脱锚 18.3%', 'https://www.theblock.co/post/290709/renzos-ezeth-depegs-18-3-following-rez-tokenomics-announcement-on-binance']]]
+], 'h3')}
+
+<h2>4. LST 做抵押：循环杠杆与清算</h2>
+${recall('<p>借贷协议的健康系数、清算阈值和预言机见 <a href="#m05-3">M05.3 借贷协议深入</a>。这里只讲 LST 抵押的特有问题。</p>')}
+<p>LST 和 ETH 价格高度相关，所以许多借贷协议给它较高的借款比例（LTV），部分协议还有“相关资产模式”（例如 Aave 的 E-Mode）允许更高比例${tag('惯例')}。用户据此做<strong>循环杠杆</strong>：存入 LST → 借 ETH → 买 LST → 再存入，重复几轮，赚“质押收益 − 借款利率”的价差。</p>
+<p><strong>算一算（示例）：</strong>本金 100 ETH 的 LST，质押收益 3.0%，ETH 借款利率 2.5%，清算阈值 93%。</p>
+${steps([
+  '5 倍杠杆：抵押 500，债务 400。年净收益 = 500 × 3.0% − 400 × 2.5% = 15 − 10 = 5 ETH，占本金 5%（无杠杆是 3%）。',
+  '5 倍的清算点：健康系数 = 500 × 价格系数 × 0.93 ÷ 400 = 1 时，价格系数 = 400 ÷ 465 ≈ 0.86，即折价约 14% 才会被清算。',
+  '10 倍杠杆：抵押 1,000，债务 900。年净收益 = 30 − 22.5 = 7.5 ETH，占本金 7.5%。',
+  '10 倍的清算点：价格系数 = 900 ÷ 930 ≈ 0.968，折价约 3.2% 就被清算。2022 年的 6% 折价会让 10 倍仓位全部被清算。',
+  '结论：多赚 2.5 个百分点的年化，换来了“3% 折价就爆仓”。杠杆越高，对折价越敏感；而折价正好出现在最坏的时候。'
+])}
+<p>协议侧的估值方式有两类，选哪一种决定了谁承担折价风险：</p>
+${tbl(['估值方式', '怎么算', '好处', '坏处'], [
+  ['按市场价', 'LST/USD 价格来自二级市场预言机', '折价时抵押品如实贬值，协议不吃坏账', '折价会触发大规模清算；短暂的价格操纵也会触发'],
+  ['按汇率（假设 1:1）', '用 ETH 价格乘池内汇率，不看二级市场', '不会因折价清算，价格难以操纵', '真的脱锚时，抵押品被高估，坏账由协议和存款人承担'],
+  ['混合（取较小值）', '市场价和汇率价取较小者，或设偏差熔断', '兼顾两种风险', '实现复杂，参数需要治理维护']
 ])}
 
-<h2>7. 接口设计</h2>
-${tbl(['接口', '方法', '说明'], [
-  ['<code>/v1/{chain}</code>', 'POST', 'JSON-RPC 入口，支持单个与批量。Key 放在请求头 <code>X-Api-Key</code>，不要放 URL（会进日志）'],
-  ['<code>/v1/{chain}/ws</code>', 'GET → WebSocket', '订阅转发：eth_subscribe newHeads / logs'],
-  ['<code>/healthz</code>', 'GET', '存活探针：进程活着就返回 200'],
-  ['<code>/readyz</code>', 'GET', '就绪探针：至少 1 个上游健康才返回 200'],
-  ['<code>/metrics</code>', 'GET', 'Prometheus 指标，只在内网端口暴露'],
-  ['<code>/admin/upstreams</code>', 'GET / POST', '查看上游健康表；手工摘除（drain）或恢复。只在内网 + mTLS']
-])}
-<p>错误码沿用 JSON-RPC 规范：<code>-32600</code> 无效请求、<code>-32601</code> 方法不存在（含被禁止）、<code>-32005</code> 超出限制（EIP-1474 定义的 Limit exceeded，不属于 JSON-RPC 2.0 标准码，多家服务商用它表示限流）。网关加一个响应头 <code>X-Upstream</code>，方便排查请求落到了哪个上游。</p>
+<h2>5. 收益来源、费用与集中度</h2>
+<p>质押奖励来自共识层奖励（出块和投票）和执行层收入（交易小费，以及 MEV，见 <a href="#m04-7">M04.7 MEV</a>）。LST 协议在奖励里抽成给运营者和协议：Lido 的协议费是 10%，2026 年上半年报告确认 10% 费率没有变${cite('Lido：GOOSE-2026 & EGGs-2026 H1 报告', 'https://lido.fi/ldo-hub/reports/h1-2026')}。你拿到的是<strong>扣费后</strong>的年化。</p>
+<p>先做实验，再往下读：</p>
+${lab('lststake')}
+<p>观察两张图：rebase 余额上升而份额代币余额是平线；汇率图里份额代币的汇率上升而 rebase 的汇率恒为 1。再把罚没比例拉大，看全体持有人一起分担。</p>
+<p><strong>集中度。</strong>以太坊共识的安全阈值是 1/3 和 2/3（见 <a href="#m04-3">M04.3</a>）。按 Lido 自己的 H1 2026 报告，截至 2026 年 6 月 30 日 Lido 占全网质押 ETH 的约 21.18%，年初是 23.93%（口径：计入进入队列、不计退出队列）${cite('Lido：GOOSE-2026 & EGGs-2026 H1 报告', 'https://lido.fi/ldo-hub/reports/h1-2026')}。份额在下降，但仍是单一最大的质押入口。不同数据来源的口径不同，引用时要写日期和口径。</p>
+${call('info', '<p>集中度的风险不只是“Lido 占多少”。更要看它背后有多少独立运营者、客户端是否多样、治理权是否集中在少数代币持有人手里。Lido 通过多个模块（例如社区质押模块）引入更多运营者；2026 年的报告里社区质押模块 v3 有约 430 个运营者。读数据时分清“质押比例”“运营者数量”“治理集中度”三件事。</p>')}
 
+<h2>6. 再质押：EigenLayer 与 LRT</h2>
+<p>再质押（Restaking）让同一份质押资产为多个服务提供安全。以 EigenLayer 为例，涉及三个角色：</p>
+${tbl(['角色', '做什么', '承担什么风险'], [
+  ['再质押者（Restaker）', '把原生 ETH 或 LST 存入 EigenLayer，并<strong>委托</strong>给一个运营者', '被委托的运营者作恶或失误时，委托给他的那部分资产可能被罚没'],
+  ['运营者（Operator）', '运行节点，选择为哪些 AVS 提供服务', '违反某个 AVS 的规则会被该 AVS 罚没'],
+  ['AVS（主动验证服务）', '需要“经济安全”的链下或链上服务，例如数据可用性、预言机、跨链验证', '自己制定规则、自己写罚没合约；设计不当会连累所有参与者']
+])}
+${mm('再质押的资金与权力路径', `
+flowchart TB
+  R["再质押者<br/>存入 ETH 或 LST"] --> M["EigenLayer 合约<br/>记录存款与委托"]
+  R -->|"委托（不转移托管）"| O["运营者"]
+  O -->|"选择加入"| V1["AVS 甲"]
+  O -->|"选择加入"| V2["AVS 乙"]
+  V1 -->|"违反规则"| S["罚没：扣减运营者及其委托者的质押"]
+  R -->|"提款：先排队，等待延迟期"| W["取回资产"]
+`, [
+  ['flow', '委托只转移“投票和履约的权力”，不转移资产的所有权。资产仍在 EigenLayer 的合约里。'],
+  ['risk', '风险叠加：Lido 的合约风险 + EigenLayer 的合约风险 + 运营者风险 + 每个 AVS 的罚没规则风险。'],
+  ['fail', '提款不是立即到账：需要先发起排队，等待延迟期结束，目的是让 AVS 有时间应对安全性下降。'],
+  ['limit', '具体的罚没规则、延迟期长度等参数由协议和各 AVS 决定，并会随升级变化，以官方文档为准。']
+])}
+<p>运营者一侧怎样部署 AVS 节点、隔离罚没，见 <a href="#m04-13">M04.13 机构级质押运维</a>。</p>
+<p><strong>罚没怎样落地。</strong>EigenLayer 的罚没功能在 2025 年 4 月 17 日上线主网，配套两个机制：<strong>运营者集合（Operator Sets）</strong>——AVS 把运营者分成集合，每个集合有自己的罚没条件，运营者自愿选择加入；<strong>唯一质押分配（Unique Stake Allocation）</strong>——运营者把委托来的质押划出一部分专门给某个 AVS，只有这个 AVS 能罚没那一部分，从而限制多个 AVS 同时罚没同一份质押的风险。按发布时的机制，被罚没的资金被销毁${cite('EigenLayer 官方博客：Slashing Goes Live（2025-04-17）', 'https://www.eigenlabs.org/blog/slashing-goes-live/')}。<strong>重分配（Redistribution）</strong>已于 2025 年 7 月 23 日上线主网：AVS 可以在创建运营者集合时把它设为“可重分配”（创建后不能更改），这样的集合罚没的资金不再销毁，而是转给 AVS 指定的接收方（例如补偿受害用户）。运营者自愿选择是否加入这类集合，质押者也要看自己委托的运营者是否加入了。可重分配意味着罚没有了直接受益人，风险更高${cite('EigenCloud 博客：Redistribution is Live on Mainnet', 'https://blog.eigencloud.xyz/redistribution-is-live-on-mainnet/')}${cite('EigenLayer 文档：Redistribution', 'https://docs.eigencloud.xyz/eigenlayer/concepts/slashing/redistribution')}。罚没比例、延迟期等参数以官方文档为准，会随升级变化。</p>
+${layers('LRT 持有人的风险层', [
+  { name: 'ETH 与共识层', sub: '验证者被罚没、离线', chips: ['共识层罚没', '不活跃泄漏'] },
+  { name: 'LST 层', sub: '池合约、运营者、治理', chips: ['合约漏洞', '运营者表现', '折价'] },
+  { name: '再质押层', sub: 'EigenLayer 合约、运营者选择', chips: ['合约升级', '委托给谁', '提款延迟'], kind: 'risk' },
+  { name: 'AVS 层', sub: '每个 AVS 自己的罚没规则', chips: ['罚没条件', '代码缺陷', '共谋'], kind: 'risk' },
+  { name: 'LRT 层', sub: '流动性再质押代币：ezETH、eETH 等', chips: ['发行方合约', '取回通道', '二级市场深度', '积分激励'], kind: 'key' }
+], [
+  ['flow', '资金自下而上被包装，风险自上而下叠加：最上层的 LRT 持有人，要同时承担下面四层的任何一次失败。'],
+  ['risk', '各层的失败会互相放大：LST 折价 → LRT 折价 → 做抵押的仓位被清算。'],
+  ['key', '看 LRT 时问四个问题：委托给了谁？加入了哪些 AVS？这些 AVS 有哪些罚没条件？能否按汇率取回、要等多久？'],
+  ['limit', '本表是风险的分类，不是概率。一个 AVS 是否会真的罚没，取决于它的规则和代码，需要逐个读。']
+], ['最底层', '最顶层'])}
+<p><strong>算一算（示例）：</strong>你持有价值 100 ETH 的 LRT，底层 LST 年化 3%，再质押叠加的额外收益 1%（含积分的折算，示例）。</p>
+${steps([
+  '名义年化 = 3% + 1% = 4%，一年 +4 ETH。',
+  '假设你的运营者在某 AVS 被罚没 5%（示例，实际取决于规则），而该 AVS 对应你 40% 的质押。',
+  '损失 = 100 × 40% × 5% = 2 ETH，吃掉额外收益的一半。',
+  '如果 LRT 同时因恐慌折价 5%，再损失 5 ETH。一年的“额外收益”不够补一次折价。'
+])}
+${call('warn', '<p>积分和空投不是收益。很多 LRT 的“年化”把积分按预期价格折成百分数，积分没有兑换承诺（见 <a href="#m05-6">M05.6 代币经济设计</a>）。比较收益时只看链上已经落到你账户的部分，并把罚没和折价的可能损失一并考虑。</p>')}
+${tryit(`<p><strong>动手练习：</strong>在 Etherscan 读出三种 LST 的汇率，亲手验证“余额 vs 汇率”。</p>
+${steps([
+  '打开 stETH 合约 <code>0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84</code> → Contract → Read as Proxy。调用 <code>getPooledEthByShares(1000000000000000000)</code>，得到 1 share 对应多少 wei 的 ETH。',
+  '打开 wstETH 合约 <code>0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0</code>，调用 <code>stEthPerToken</code>。它应当和上一步的结果相同（都是 1 share 的价值）。',
+  '打开 rETH 合约 <code>0xae78736Cd615f374D3085123A210448E74Fc6393</code>，调用 <code>getExchangeRate</code>，得到 1 rETH 对应的 ETH。',
+  '用 Foundry 的 cast 读一次：<code>cast call 0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0 "stEthPerToken()(uint256)" --rpc-url $RPC</code>。隔几天再读一次，确认数值只升不降（若期间发生罚没则可能下降）。',
+  '选做：打开 Lido 的取回队列合约（Lido 文档的合约列表里有地址），读 <code>unfinalizedStETH</code>，看现在排队的 stETH 总量。'
+])}
+<p>预期结果：三个汇率都大于 1，并随时间缓慢上升（运行越久的 LST 越高，例如 rETH 已超过 1.1）。你可以据此算出“持有 N 个 wstETH 值多少 ETH”。地址请对照官方文档再确认一遍。</p>`)}
+
+${exercises([
+  ['某金库收 stETH，存入时记 100 stETH。一个月后池子 rebase +0.3%。金库里实际有多少 stETH？记账与实际差多少？会造成什么问题？', '<p>金库实际约 100.3 stETH，记账 100，差 0.3。多出的 0.3 没有对应的份额：要么被卡在合约里，要么被最后取款的用户拿走。修法：入金时转成 wstETH，或按 shares 记账。</p>'],
+  ['抵押品是 LST，协议按“1 LST = 1 ETH”估值，不看二级市场。这对抵押人和对协议各有什么风险？', '<p>抵押人少了因折价被清算的风险，多了“价格偏离时难以退出”的风险。协议则承担真实脱锚时抵押品被高估的坏账风险。多数协议选择混合方式并设熔断。</p>'],
+  ['5 倍杠杆循环、清算阈值 90%：折价多少会被清算？', '<p>本金 100，抵押 500，债务 400。500 × x × 0.90 ÷ 400 = 1，x = 400 ÷ 450 ≈ 0.889，折价约 11.1%。</p>'],
+  ['LRT 的“年化 8%”里 5 个百分点是积分。真实链上收益是多少？你应该怎样表述？', '<p>链上收益只有 3%（来自底层 LST）。表述为“链上 3%，另有积分，没有兑换承诺”。积分折算的部分不应计入收益。</p>']
+])}
+${checklist([
+  '能说出 rebase、wrapped、reward-bearing 三种 LST 的区别，并选对集成方式。',
+  '能解释取回队列的流程（请求、FIFO、凭证、claim）以及它为什么影响折价。',
+  '能算出循环杠杆仓位在多大折价下被清算。',
+  '能说出再质押里运营者、AVS、委托、罚没、唯一质押分配的关系。',
+  '能列出 LRT 的风险层，并区分链上收益和积分。'
+])}
+${mistakes([
+  ['LST 永远等于 1 ETH。', '协议内的汇率是一回事，二级市场价格是另一回事。2022 年 6 月 stETH 一度折价约 6%。'],
+  ['stETH 余额变了说明有人动了我的钱。', 'rebase 本来就会改变余额，而且不发 Transfer 事件。查账要看 shares。'],
+  ['再质押只是多赚一份收益。', '它同时增加了罚没条件、合约层数和提款延迟。收益增加，风险也叠加。'],
+  ['Lido 占比低于 1/3 就没有集中风险。', '还要看运营者数量、客户端多样性和治理集中度。占比是动态的，要写日期。'],
+  ['有取回通道就不会折价。', '队列和等待时间让套利者要求补偿，极端行情下折价仍会出现。']
+])}
 ${recap([
-  '网关 = 鉴权限流 → 方法分类 → 缓存 → 路由 → 熔断重试 → 上游；健康检查独立运行，转发路径只读健康表。',
-  '路由按“健康分”给上游排序：健康分是一个越高越好的分数，从满分起按落后块数、错误率、延迟分别扣分（具体公式见下一篇 8.2）；熔断器有闭合、断开、半开三态，并设最少请求数防误判。'
+  'LST 是质押的收据：stETH 余额变，wstETH 和 rETH 汇率变，价值一致。',
+  '集成 LST 时优先用 wrapped 或汇率型；rebase 余额不能当固定数值缓存。',
+  '折价来自二级市场卖压大于套利速度。取回通道越畅通，折价越窄，但不会消失。',
+  '循环杠杆赚的是价差，换来的是对折价的敏感：杠杆越高，清算折价越小。',
+  '再质押叠加罚没条件和合约层数，LRT 把风险再包一层。看清委托对象、AVS 规则和取回方式。'
 ])}
 ${quiz([
-  { q: '熔断器为什么要设置“窗口内最少请求数”（例如 20）？', o: ['减少内存占用', '防止低流量时一次失败就触发 100% 错误率而误熔断', '让熔断更快发生', '为了兼容 Prometheus'], a: 1, why: '解析：只有 1 个请求且失败时错误率是 100%。设最少请求数让统计有意义。其他选项与该设计无关。' },
-  { q: '以下哪种请求最适合重试到另一个上游？', o: ['eth_call 返回 execution reverted', 'eth_sendRawTransaction 返回 insufficient funds', 'eth_getBlockByNumber 返回 header not found（上游还没同步到该块）', 'eth_estimateGas 返回 nonce too low'], a: 2, why: '解析：header not found 是节点侧的同步问题，换一个已同步的上游即可成功。A、B、D 是确定性的业务结果，换上游结果相同。' }
+  { q: '哪种 LST 的余额每天自动变化？', o: ['wstETH', 'rETH', 'stETH', '以上都是'], a: 2, why: 'stETH 是 rebase 代币，余额由 shares 和池内 ETH 换算。wstETH 和 rETH 的余额不变，奖励体现在汇率上。' },
+  { q: '10 倍杠杆循环仓位、清算阈值 93%，折价约多少会被清算？', o: ['约 14%', '约 3.2%', '约 50%', '不会被清算'], a: 1, why: '抵押 1,000，债务 900。1,000 × x × 0.93 ÷ 900 = 1，x ≈ 0.968，折价约 3.2%。杠杆越高越敏感。' },
+  { q: 'Lido 取回队列里，用户发起请求后会得到什么？', o: ['立即拿到 ETH', '一个 ERC-721 凭证，请求最终确定后可 claim', '一个可以取消的订单', '一笔二级市场成交'], a: 1, why: '每个请求铸造一个 unstETH（ERC-721），按先进先出处理，请求不能取消，最终确定后持有人调用 claim 取得 ETH。' },
+  { q: '唯一质押分配（Unique Stake Allocation）解决什么问题？', o: ['让运营者的收益翻倍', '限制多个 AVS 同时罚没同一份质押', '取消罚没', '让 LRT 不再折价'], a: 1, why: '运营者把委托质押的一部分专门划给某个 AVS，只有它能罚没这一部分，减少风险叠加。' },
+  { q: '以下哪项不是 LRT 额外承担的风险？', o: ['AVS 的罚没规则', 'EigenLayer 合约升级', '发行方合约与取回通道', '以太坊区块时间变短'], a: 3, why: '区块时间与 LRT 的风险层无关。其余三项都是叠加的风险。' }
 ])}
-${exercises([["计算题（示例）：验收标准要求网关月可用性不低于 99.95%。一个 30 天的月份里，网关最多可以不可用多少分钟？", "<p>30 天 = 30 × 24 × 60 = 43,200 分钟。允许不可用比例 = 0.05%。</p><p>最多不可用：43,200 × 0.0005 = <strong>21.6 分钟</strong>。所以任一上游宕机都不能让网关整体停服，必须靠多上游和自动切换。</p>"], ["计算题（示例）：熔断器规则为“窗口内请求数至少 20 且错误率超过 50% 就断开，冷却 30 秒后半开，连续 5 次成功才闭合”。上游 A 在窗口内有 15 次请求、12 次失败；上游 B 有 25 次请求、14 次失败。分别会怎样？", "<p>上游 A：请求数 15 小于 20，不满足最少请求数，<strong>不断开</strong>。这条规则防止低流量时误判。</p><p>上游 B：14 ÷ 25 = 56%，大于 50%，且请求数满足，<strong>断开</strong>。30 秒后进入半开，放行少量试探。连续 5 次成功则闭合，任一次失败则回到断开。</p>"], ["思考题：为什么本项目不用 Nginx 或 httputil.ReverseProxy 直接做反向代理，而是自写 JSON-RPC 转发？", "<p>ReverseProxy 和 Nginx 不理解 JSON-RPC 的方法名。它们无法按方法分类做路由、缓存和黑名单。</p><p>它们也不知道每个上游落后多少个区块。落后节点会让用户看到“交易消失”。自写转发能解析 method，再做读写分离、粘滞会话和方法级缓存。</p>"]])}
-${checklist(["能为 RPC 网关写出功能、可用性、延迟、正确性、安全、成本六类验收标准。", "能画出鉴权限流、方法白名单、缓存、路由、熔断重试的请求流水线。", "能解释粘滞会话为什么以交易哈希为键，以及它解决了什么问题。", "能画出熔断器闭合、断开、半开三态及转换条件。", "能设计 api_keys、method_weights、usage_daily 三张表，并说明 Key 为什么只存哈希。"])}
-${call('info', '<p>设计到此完成。下一篇 <a href="#m05-50">M04.9 实战·实现</a> 讲核心代码、测试策略、部署运维、安全清单与里程碑。</p>', '下一篇')}
+${terms([
+  ['流动性质押', 'Liquid Staking', '质押 ETH 后得到可流通的收据代币，底层 ETH 继续质押。'],
+  ['流动性质押代币', 'LST', 'stETH、rETH 这类质押收据。'],
+  ['rebase 代币', 'Rebasing token', '余额随奖励自动变化的代币，如 stETH。'],
+  ['折价 / 脱锚', 'Discount / Depeg', '市场价低于其应对应的价值。'],
+  ['取回队列', 'Withdrawal queue', '把 LST 换回 ETH 时先进先出排队的机制。'],
+  ['再质押', 'Restaking', '把已质押资产再承诺给其他服务，同时接受更多罚没条件。'],
+  ['主动验证服务', 'AVS', '依靠再质押提供经济安全的服务。'],
+  ['运营者集合', 'Operator Set', 'AVS 把运营者分成的组，各有自己的罚没条件。'],
+  ['流动性再质押代币', 'LRT', '再质押份额的收据代币，如 ezETH、eETH。']
+])}
 ` });
 
-CUR = 'm05-50';
-addCh({ id: 'm05-50', nav: '实战·实现：RPC 网关', title: 'M04.9 实战·实现：高可用 RPC 网关与节点监控', desc: '核心代码、测试策略、部署运维、安全清单、里程碑与扩展方向', html: `
-<h1>M04.9 实战·实现：高可用 RPC 网关与节点监控</h1>
-${meta(['按上篇的设计，读懂并能复现本项目的核心代码。', '为项目制定测试策略：单元、集成、模糊与故障注入。', '完成部署、监控与安全清单，并按里程碑交付。'], '前置：<a href="#m05-10">M04.8 实战·设计</a>')}
-${call('info', '<p>本篇是项目的下篇。架构图、数据模型和接口定义都在<a href="#m05-10">上篇</a>，读代码时可以对照着看。</p>')}
+CUR = 'm05-5';
+addCh({ id: 'm05-5', nav: '收益金库与收益代币化', title: 'M05.5 收益金库与收益代币化：ERC-4626 与 Pendle 类协议', desc: 'ERC-4626 的接口与取整、Yearn 与 Morpho 式金库的费用和队列，以及 PT/YT 拆分', html: `
+<h1>M05.5 收益金库与收益代币化：ERC-4626 与 Pendle 类协议</h1>
+${meta(['说清 ERC-4626 的八个核心函数、份额价格和取整方向，并区分 convert 与 preview。', '讲清收益聚合金库的角色、业绩费、高水位线和取款队列，说出 Yearn v3 与 Morpho 金库的结构差别。', '解释 PT/YT 拆分、隐含年化与固定利率，并算出 PT 折价和 YT 的盈亏。'], '前置：<a href="#m05-3">M05.3 借贷协议深入</a>、<a href="#m02-5">M02.5 ERC-20 与授权</a>', ['ptyt'])}
+${beginner(`<p><strong>金库（Vault）</strong>：接收存款、把钱交给策略赚收益的合约。存款人拿到<strong>份额（Shares）</strong>作为凭证。</p>
+<p><strong>份额价格（Share price）</strong>：每份额值多少底层资产 = 总资产 ÷ 总份额。收益让它上升。</p>
+<p><strong>策略（Strategy）</strong>：把钱放到哪里赚收益的逻辑，例如借给借贷协议。</p>
+<p><strong>业绩费（Performance fee）</strong>：从收益里抽成。<strong>高水位线（High-water mark）</strong>：只对创新高的部分收费。</p>
+<p><strong>PT / YT</strong>：把一份生息资产拆开：PT 是到期可换回本金的部分，YT 是到期前领取收益的部分。</p>
+<p><strong>隐含年化（Implied APY）</strong>：市场价格里隐含的未来年化收益率。</p>`)}
 
-<h2>8. 核心代码</h2>
-${art('一图看懂：gw 包里 8 个部件，Forward 是总指挥', 660, 352, [
-  S.zone(10, 24, 640, 192, { t: '请求路径：每个请求都经过' }),
-  S.zone(10, 232, 640, 104, { t: '后台协程：定时运行，只更新上游状态' }),
-  S.box(24, 54, 132, 60, { k: 'tint', t: 'Auth / Meter', s: '§8.7\n鉴权·限流·计量', mono: 1 }),
-  S.box(184, 54, 132, 60, { k: 'tint', t: 'Classify', s: '§8.1\n方法分类', mono: 1 }),
-  S.box(344, 54, 132, 60, { k: 'key', t: 'Forward', s: '§8.5\n转发·重试·幂等', mono: 1 }),
-  S.box(504, 54, 132, 60, { k: 'tint', t: 'Router.Pick', s: '§8.4\n挑出候选上游', mono: 1 }),
-  S.box(24, 142, 292, 62, { k: 'idle', dash: 1, t: 'Gateway 结构体', s: '5 个方法都挂在它上面：Auth、Meter、\nForward、TTL、CheckConsistency', mono: 1 }),
-  S.box(344, 142, 132, 60, { k: 'info', t: 'TTL', s: '§8.6\n缓存存多久', mono: 1 }),
-  S.box(504, 142, 132, 60, { k: 'ok', t: 'Upstream', s: 'Breaker · Score()\n§8.2 §8.3', mono: 1 }),
-  S.box(314, 260, 162, 60, { k: 'info', t: 'CheckConsistency', s: '§8.8\n比对各上游的区块哈希', mono: 1 }),
-  S.box(504, 260, 132, 60, { k: 'info', t: 'HealthLoop', s: '§8.2\n每 2 秒探测落后', mono: 1 }),
-  S.text(24, 286, '后台只写状态：落后块数、熔断、可疑标记\n转发路径只读这些状态，不做同步探测', { size: 12, dim: 1, mw: 270 }),
-  S.arrow(158, 84, 182, 84), S.arrow(318, 84, 342, 84), S.arrow(478, 84, 502, 84),
-  S.arrow(410, 116, 410, 140), S.arrow(570, 116, 570, 140),
-  S.arrow(570, 260, 570, 204, { k: 'info', dash: 1 }),
-  S.route([[476, 290], [490, 290], [490, 172], [502, 172]], { k: 'info', dash: 1 })
+<h2>1. 一句话理解</h2>
+${one('金库把“怎样赚收益”封装成一个标准接口：存入换份额，收益让份额变贵。收益代币化再进一步，把“本金”和“收益”拆成两个可以单独交易的代币：想要确定收益的买 PT，想押收益会涨的买 YT。')}
+${call('analogy', `<p>金库像基金：你买份额，基金经理（策略）去投资，份额净值上升。PT/YT 像把一张附息债券拆开：本金券到期还你面值，今天打折买；利息券收到期前的所有利息，今天花一点钱买。</p>
+<p>比喻的局限：基金有监管和托管，金库只有合约和管理员权限。债券发行人违约有法律追索，而合约被攻击后钱就没了。</p>`)}
+${art('一图看懂：PT 是折价的本金，YT 是到期前收益的租约', 660, 320, [
+  S.box(10, 110, 150, 60, { k: 'info', icon: 'db', t: '生息资产', s: '例：1 份金库\n份额' }),
+  S.arrow(162, 140, 228, 140, { label: '存入' }),
+  S.box(230, 110, 150, 60, { k: 'key', icon: 'gear', t: '按到期日拆分', s: '拆出 PT 与 YT' }),
+  S.box(450, 40, 200, 60, { k: 'ok', icon: 'lock', t: 'PT 本金代币', s: '到期 1:1 换回底层' }),
+  S.box(450, 180, 200, 60, { k: 'warn', icon: 'bolt', t: 'YT 收益代币', s: '到期前领取全部收益' }),
+  S.arrow(382, 128, 448, 78),
+  S.arrow(382, 152, 448, 208),
+  S.text(555, 126, '折价买入\n到期补满', { size: 12, anchor: 'middle', dim: 1 }),
+  S.text(330, 290, '1 PT ＋ 1 YT ＝ 1 份生息资产；PT 价格 ＝ 1 ÷ (1 ＋ 隐含年化)^剩余年数（示例）', { size: 13, anchor: 'middle', mw: 620 })
 ], [
-  ['flow', '一个请求的顺序：Auth 鉴权限流，Classify 判断方法类别，Authorize（§8.7）按 Key 检查方法权限（debug_* 默认拒绝），Forward 调用 Router.Pick 取候选上游，逐个尝试，成功后由 TTL 决定结果缓存多久。'],
-  ['key', 'Forward 是总指挥：它决定重试几次、什么错误换上游、写请求怎样保证幂等。其他部件只回答一个小问题。'],
-  ['fail', 'Upstream 的健康分（Score）由落后块数、错误率、延迟和熔断器状态合成；熔断中的上游 Score 为 -1，Pick 直接跳过。'],
-  ['limit', 'HealthLoop 和 CheckConsistency 在后台协程里运行，只写状态；它们出问题不会拖慢转发，但会让健康表变旧。']
-], 'gw 包由八个部件组成：请求路径上有 Auth 和 Meter、Classify、Forward、Router.Pick、TTL 和 Upstream，后台有 HealthLoop 与 CheckConsistency 更新上游状态', 'm05-50')}
-<h3>8.1 方法分类：路由和缓存的基础</h3>
-<p>网关先把每个方法分成几类。分类决定它去哪个上游、能不能缓存、能不能重试。</p>
-${tbl(['类别', '方法举例', '路由', '缓存', '重试'], [
-  ['写', 'eth_sendRawTransaction', '写优先上游（自建 / 私有池），再异步广播', '不缓存', '只在“确定没送达”时换上游；已知交易错误视为成功'],
-  ['按哈希读', 'eth_getTransactionByHash、eth_getTransactionReceipt、eth_getBlockByHash', '任意健康上游；有粘滞先走粘滞', '区块：结果非 null 时长缓存；交易与回执：所在区块 ≤ 链头 − 64 时才长缓存', '可以'],
-  ['按区块号读', 'eth_getBlockByNumber(0x…)、eth_getLogs(固定范围)', '任意健康上游', '区块号 ≤ 链头 − 64 时长缓存', '可以'],
-  ['latest 读', 'eth_blockNumber、eth_call(latest)、eth_getBalance(latest)', '健康分最高的上游', '1–2 秒短缓存', '可以'],
-  ['重型', 'debug_*、trace_*（默认拒绝，只对授权的 Key 开放）、eth_getLogs(大范围)', '归档/追踪能力上游', '确认所在区块足够深后才长缓存；本篇代码不缓存', '可以，限并发'],
-  ['禁止', 'admin_*、personal_*、miner_*、engine_*', '直接拒绝', '—', '—']
+  ['flow', '同一份底层资产被拆成两个代币，到期日一到，PT 换回本金，YT 的收益流停止并归零。'],
+  ['key', 'PT 的折价就是固定收益：折价越深或到期越近，对应的固定年化不同；买入价和 1 的差就是你锁定的利息。'],
+  ['risk', 'YT 是带杠杆的收益敞口：底层收益大致低于市场隐含年化就亏（精确比较还要扣掉手续费和资金的机会成本），到期价值为零，没有回本机会。'],
+  ['limit', '图中的价格关系忽略了手续费、滑点和底层资产自身的风险。']
+], '把一份生息资产拆成 PT 与 YT：PT 折价买入，到期按本金赎回；YT 买入到期前的收益', 'm05-5')}
+
+<h2>2. ERC-4626：金库的标准接口</h2>
+<p>ERC-4626 是“代币化金库”的标准：金库本身是一个 ERC-20（份额），并规定统一的存取函数${cite('EIP-4626: Tokenized Vaults', 'https://eips.ethereum.org/EIPS/eip-4626')}。有了标准，前端、聚合器和借贷协议可以用同一套代码对接任意金库。</p>
+${tbl(['函数', '含义', '取整方向（对金库有利）'], [
+  ['<code>deposit(assets, receiver)</code>', '存入指定数量的资产，铸份额', '份额向下取整（用户少得）'],
+  ['<code>mint(shares, receiver)</code>', '铸指定数量的份额，扣资产', '资产向上取整（用户多付）'],
+  ['<code>withdraw(assets, receiver, owner)</code>', '取出指定数量的资产，销毁份额', '份额向上取整（用户多销）'],
+  ['<code>redeem(shares, receiver, owner)</code>', '销毁指定份额，取回资产', '资产向下取整（用户少得）'],
+  ['<code>convertToShares / convertToAssets</code>', '按当前比例估算，不含费用，用于展示', '都向下取整'],
+  ['<code>previewDeposit / previewMint / previewWithdraw / previewRedeem</code>', '模拟对应操作，含费用，结果应与真实调用一致或更差', '同对应的操作'],
+  ['<code>maxDeposit / maxMint / maxWithdraw / maxRedeem</code>', '当前上限，不得 revert', '返回低估值；无限制时返回 2^256−1']
 ])}
-${code('GO', `
-package gw
+<p>份额价格的公式是：</p>
+${code('TEXT', `
+份额价格 pps = totalAssets / totalSupply
+deposit(a)  → shares = floor(a × totalSupply / totalAssets)
+redeem(s)   → assets = floor(s × totalAssets / totalSupply)
+`)}
+<p>完整的数字推导（份额价格、业绩费铸份额、首位存款人通胀攻击和 OpenZeppelin 的虚拟份额防护）在 <a href="#m15-2">M15.2 设计：链上收益金库产品</a>，合约和测试在 <a href="#m15-3">M15.3 实现</a>。本篇不重复，只给三条使用原则：</p>
+<ul>
+<li>展示用 <code>convert</code>，真实下单前用 <code>preview</code>，因为 preview 包含费用。</li>
+<li>取整总是对金库有利，所以“存入再立刻取出”会少一点点，这是设计，不是 bug。</li>
+<li>别的协议若用你的 <code>convertToAssets</code> 给份额定价，要小心被“捐赠”操纵；这个风险在 M15.2 第 5.2 节有 Resupply 的实例。</li>
+</ul>
+${code('SOLIDITY', `
+// 与任意 ERC-4626 金库交互的最小示例（OpenZeppelin v5 接口）
+import {IERC4626} from "@openzeppelin/contracts/interfaces/IERC4626.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-import "strings"
-
-type Class int
-
-const (
-	ClassWrite Class = iota
-	ClassByHash
-	ClassByNumber
-	ClassLatest
-	ClassHeavy
-	ClassDenied
-)
-
-var exact = map[string]Class{
-	"eth_sendRawTransaction":    ClassWrite,
-	"eth_getTransactionByHash":  ClassByHash,
-	"eth_getTransactionReceipt": ClassByHash,
-	"eth_getBlockByHash":        ClassByHash,
-	"eth_getBlockByNumber":      ClassByNumber,
-	"eth_getLogs":               ClassByNumber,
-	"debug_traceTransaction":    ClassHeavy,
-}
-
-// Classify 按方法名分类；其他未知方法默认按 latest 读处理。
-// 分类只回答“这是哪类方法”；这个 Key 能不能调用，由 8.7 的 Authorize 判断
-func Classify(method string) Class {
-	for _, p := range []string{"admin_", "personal_", "miner_", "engine_"} {
-		if strings.HasPrefix(method, p) {
-			return ClassDenied // 管理与共识接口，任何 Key 都不能调用
-		}
-	}
-	if c, ok := exact[method]; ok {
-		return c
-	}
-	if isDebug(method) {
-		return ClassHeavy // 未列出的调试/追踪方法也按重型处理，权限默认拒绝
-	}
-	return ClassLatest
-}
-
-// isDebug 判断调试/追踪方法：默认拒绝，只对明确授权的 Key 开放
-func isDebug(method string) bool {
-	return strings.HasPrefix(method, "debug_") || strings.HasPrefix(method, "trace_")
+function depositToVault(IERC4626 vault, uint256 assets) external returns (uint256 shares) {
+    IERC20 token = IERC20(vault.asset());
+    token.approve(address(vault), assets);                  // 先授权（见 M02.5）
+    uint256 expected = vault.previewDeposit(assets);        // 先预览，含费用
+    shares = vault.deposit(assets, msg.sender);             // 份额铸给调用者
+    require(shares >= expected * 999 / 1000, "slippage");   // 防止状态在两次调用之间被改变
 }
 `)}
 
-<h3>8.2 上游与健康检查</h3>
-<p>健康检查器每 2 秒并发询问所有上游的 <code>eth_blockNumber</code>，算出“全局链头”（所有健康上游的最大值），再算每个上游的落后块数。结合滑动窗口内的错误率和延迟，得到一个健康分。</p>
-${code('GO', `
-package gw
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"net/http"
-	"strconv"
-	"sync"
-	"sync/atomic"
-	"time"
-)
-
-type Upstream struct {
-	Name     string
-	URL      string
-	Weight   int            // 配置的基础权重，自建节点更高
-	Client   *http.Client
-	head     atomic.Uint64  // 最近一次探测到的区块高度
-	lag      atomic.Int64   // 落后全局链头的块数
-	latEWMA  atomic.Int64   // 指数加权平均延迟（微秒）
-	Breaker  *Breaker
-	Stats    *Window        // 60 秒滑动窗口：请求数、错误数
-}
-
-type rpcReq struct {
-	JSONRPC string \`json:"jsonrpc"\`
-	ID      any    \`json:"id"\`
-	Method  string \`json:"method"\`
-	Params  []any  \`json:"params"\`
-}
-
-type rpcResp struct {
-	JSONRPC string          \`json:"jsonrpc"\`
-	ID      any             \`json:"id"\`
-	Result  json.RawMessage \`json:"result,omitempty"\`
-	Error   *rpcErr         \`json:"error,omitempty"\`
-}
-
-type rpcErr struct {
-	Code    int    \`json:"code"\`
-	Message string \`json:"message"\`
-}
-
-// probe 查询一个上游的区块高度并记录延迟
-func (u *Upstream) probe(ctx context.Context) (uint64, error) {
-	body, _ := json.Marshal(rpcReq{JSONRPC: "2.0", ID: 1, Method: "eth_blockNumber", Params: []any{}})
-	req, _ := http.NewRequestWithContext(ctx, "POST", u.URL, bytes.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	t0 := time.Now()
-	res, err := u.Client.Do(req)
-	if err != nil {
-		return 0, err
-	}
-	defer res.Body.Close()
-	var r rpcResp
-	if err := json.NewDecoder(res.Body).Decode(&r); err != nil || r.Error != nil {
-		return 0, errBadProbe
-	}
-	var hex string
-	_ = json.Unmarshal(r.Result, &hex)
-	h, err := strconv.ParseUint(hex[2:], 16, 64) // 去掉 0x 前缀
-	u.observeLatency(time.Since(t0))
-	return h, err
-}
-
-// HealthLoop 周期性探测全部上游，更新落后块数和熔断器
-func HealthLoop(ctx context.Context, ups []*Upstream, every time.Duration, maxLag int64) {
-	tk := time.NewTicker(every)
-	defer tk.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-tk.C:
-		}
-		var wg sync.WaitGroup
-		heads := make([]uint64, len(ups))
-		for i, u := range ups {
-			wg.Add(1)
-			go func(i int, u *Upstream) {
-				defer wg.Done()
-				c, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
-				defer cancel()
-				if h, err := u.probe(c); err == nil {
-					heads[i] = h
-					u.head.Store(h)
-				} else {
-					u.Breaker.Fail() // 探测失败也计入熔断
-				}
-			}(i, u)
-		}
-		wg.Wait()
-		var top uint64
-		for _, h := range heads {
-			if h > top {
-				top = h
-			}
-		}
-		for i, u := range ups {
-			lag := int64(top) - int64(heads[i])
-			u.lag.Store(lag)
-			metricHeadLag.WithLabelValues(u.Name).Set(float64(lag))
-			if heads[i] == 0 || lag > maxLag {
-				u.Breaker.ForceOpen("head_lag") // 落后太多：不再接收 latest 请求
-			}
-		}
-		globalHead.Store(top)
-	}
-}
-
-// Score 健康分：越高越好。落后、错误率、延迟都会扣分。
-// Score 只读，不改任何状态：同样的输入总得到同样的分数，便于单元测试和排序
-func (u *Upstream) Score() float64 {
-	if !u.Breaker.Ready() {
-		return -1
-	}
-	s := float64(u.Weight)
-	s -= 20 * float64(u.lag.Load())                // 每落后 1 块扣 20 分
-	s -= 200 * u.Stats.ErrorRate()                  // 错误率 10% 扣 20 分
-	s -= float64(u.latEWMA.Load()) / 1000 / 10      // 每 10 ms 扣 1 分
-	return s
-}
-`)}
-${call('deep', `<p>为什么用“所有健康上游的最大高度”做全局链头？因为单个上游可能卡住。只要有一个上游前进，其他上游的落后量就能算出来。代价是：如果某个上游返回了一个<strong>错误的、过高的</strong>高度，会让其他上游全部看起来“落后”。生产中可以取第二大值，或要求高度领先者在下一轮被另一上游确认。</p>`)}
-
-<h3>8.3 熔断器</h3>
-${code('GO', `
-package gw
-
-import (
-	"sync"
-	"time"
-)
-
-type state int
-
-const (
-	closed state = iota
-	open
-	halfOpen
-)
-
-type Breaker struct {
-	mu        sync.Mutex
-	st        state
-	openedAt  time.Time
-	okInHalf  int
-	cooldown  time.Duration // 例如 30 秒
-	needOK    int           // 半开转闭合需要的连续成功次数，例如 5
-	win       *Window
-	onChange  func(from, to state, reason string)
-}
-
-// Ready 只读判断：闭合、半开，或断开但冷却已过，都返回 true。不改状态，供 Score 使用
-func (b *Breaker) Ready() bool {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	return b.st != open || time.Since(b.openedAt) >= b.cooldown
-}
-
-// Allow 在真正发请求前调用：冷却已过就把断开转为半开（有副作用，只在 Forward 里调用）
-func (b *Breaker) Allow() bool {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.st == open && time.Since(b.openedAt) >= b.cooldown {
-		b.set(halfOpen, "cooldown")
-	}
-	return b.st != open
-}
-
-func (b *Breaker) Success() {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.st == halfOpen {
-		b.okInHalf++
-		if b.okInHalf >= b.needOK {
-			b.set(closed, "probe_ok")
-		}
-	}
-}
-
-func (b *Breaker) Fail() {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	switch b.st {
-	case halfOpen:
-		b.set(open, "probe_fail")
-	case closed:
-		// 至少 20 个请求且错误率超过 50% 才断开，避免低流量误判
-		if b.win.Total() >= 20 && b.win.ErrorRate() > 0.5 {
-			b.set(open, "error_rate")
-		}
-	}
-}
-
-func (b *Breaker) ForceOpen(reason string) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.st != open {
-		b.set(open, reason)
-	}
-}
-
-func (b *Breaker) set(to state, reason string) {
-	from := b.st
-	b.st, b.okInHalf = to, 0
-	if to == open {
-		b.openedAt = time.Now()
-	}
-	if b.onChange != nil {
-		go b.onChange(from, to, reason) // 写指标与 upstream_events 表，不阻塞
-	}
-}
-`)}
-
-<h3>8.4 路由：读写分离、方法级、粘滞</h3>
-${code('GO', `
-package gw
-
-import (
-	"context"
-	"sort"
-)
-
-type Router struct {
-	All      []*Upstream
-	WritePri []*Upstream // 写优先：自建节点、私有交易池
-	Heavy    []*Upstream // 支持 debug_/trace_ 的上游
-	Sticky   StickyStore // Redis 实现：Get/Set(key, upstreamName, ttl)
-}
-
-// Pick 返回按优先级排序的候选上游列表，调用方按顺序尝试
-func (r *Router) Pick(ctx context.Context, cls Class, stickyKey string) []*Upstream {
-	var pool []*Upstream
-	switch cls {
-	case ClassWrite:
-		pool = r.WritePri
-	case ClassHeavy:
-		pool = r.Heavy
-	default:
-		pool = r.All
-	}
-	cands := make([]*Upstream, 0, len(pool))
-	score := make(map[*Upstream]float64, len(pool)) // 先取一次快照，排序时分数不会变
-	for _, u := range pool {
-		if s := u.Score(); s >= 0 { // 熔断中的上游 Score 为 -1
-			score[u] = s
-			cands = append(cands, u)
-		}
-	}
-	sort.Slice(cands, func(i, j int) bool { return score[cands[i]] > score[cands[j]] })
-
-	// 粘滞：同一 txHash 或同一发送地址，优先使用上次的上游
-	if stickyKey != "" {
-		if name, ok := r.Sticky.Get(ctx, stickyKey); ok {
-			for i, u := range cands {
-				if u.Name == name {
-					cands[0], cands[i] = cands[i], cands[0]
-					break
-				}
-			}
-		}
-	}
-	if len(cands) == 0 {
-		return r.leastLagFallback(pool) // 全部熔断：兜底选落后最少的
-	}
-	return cands
-}
-`)}
-
-<h3>8.5 转发、重试与写请求的幂等处理</h3>
-${code('GO', `
-package gw
-
-import (
-	"context"
-	"errors"
-	"strings"
-	"time"
-)
-
-var errNoUpstream = errors.New("no upstream available")
-
-// 这些错误说明交易已经在内存池或已上链：对写请求来说等同成功
-func alreadyKnown(e *rpcErr) bool {
-	if e == nil {
-		return false
-	}
-	m := strings.ToLower(e.Message)
-	return strings.Contains(m, "already known") || strings.Contains(m, "known transaction")
-}
-
-// Forward 依次尝试候选上游，最多 maxTry 次
-func (g *Gateway) Forward(ctx context.Context, req rpcReq, cls Class, stickyKey string) (*rpcResp, string, error) {
-	cands := g.Router.Pick(ctx, cls, stickyKey)
-	maxTry := 3
-	if cls == ClassWrite {
-		maxTry = 2 // 写请求少重试：同一签名交易重复广播是安全的，但没必要放大流量
-	}
-	var lastErr error
-	for i := 0; i < len(cands) && i < maxTry; i++ {
-		u := cands[i]
-		// 状态转换只在真正发请求时做：冷却已过就从断开转为半开。
-		// Pick 已用 Ready 过滤；全部熔断时的兜底候选仍会被尝试
-		_ = u.Breaker.Allow()
-		c, cancel := context.WithTimeout(ctx, g.timeoutFor(cls)) // 例如 latest 3 秒，heavy 30 秒
-		t0 := time.Now()
-		resp, err := u.Call(c, req)
-		cancel()
-		metricUpstreamLatency.WithLabelValues(u.Name, req.Method).Observe(time.Since(t0).Seconds())
-
-		switch {
-		case err != nil: // 网络错误、超时、HTTP 5xx/429
-			u.Breaker.Fail()
-			u.Stats.Add(false)
-			metricRetries.WithLabelValues(u.Name, req.Method).Inc()
-			lastErr = err
-			continue
-		case cls == ClassWrite && alreadyKnown(resp.Error):
-			u.Breaker.Success()
-			return g.okTxHash(req), u.Name, nil // 返回本地算出的交易哈希
-		case resp.Error != nil && resp.Error.Code == -32000 && isNodeSide(resp.Error):
-			// 节点侧错误（如 header not found：上游还没同步到该块），换上游
-			u.Stats.Add(false)
-			lastErr = errors.New(resp.Error.Message)
-			continue
-		default:
-			// 业务错误（如 execution reverted）是正常结果，不重试、不扣分
-			u.Breaker.Success()
-			u.Stats.Add(true)
-			if cls == ClassWrite && resp.Error == nil {
-				g.afterWrite(ctx, req, resp, u) // 写粘滞表 + 异步广播到其他上游
-			}
-			return resp, u.Name, nil
-		}
-	}
-	if lastErr == nil {
-		lastErr = errNoUpstream
-	}
-	return nil, "", lastErr
-}
-`)}
-${call('warn', `<p><strong>不要重试业务错误。</strong><code>execution reverted</code>、<code>nonce too low</code>、<code>insufficient funds</code> 是确定性的结果，换哪个上游都一样。重试只会放大流量、拖慢响应。</p>
-<p><strong>写请求超时不等于失败。</strong>上游可能已经收到并广播了交易，只是响应丢了。网关应返回交易哈希（对签名交易的原始字节计算 keccak256 得到；类型化交易的原始字节包含类型前缀，如 0x02），让客户端用回执查询确认结果，而不是让客户端重新签一笔新 nonce 的交易。</p>`)}
-
-<h3>8.6 缓存：按“会不会变”分级</h3>
-<p>缓存规则只有一条：<strong>只有确定不会变的数据才能长缓存。</strong>链头附近的区块可能因重组被替换，所以“按区块号”的结果只有在足够深（例如链头 − 64，约 2 个 epoch，此时通常已最终确定）时才长缓存。按哈希读也一样要看深度：区块哈希唯一确定区块内容，可以直接长缓存；但交易和回执不行。一笔交易被重组掉后，可能被打包进另一个区块，回执里的区块号、日志甚至成功或失败都会变。所以交易和回执要先看它所在的区块够不够深，再决定是否长缓存。</p>
-${code('GO', `
-package gw
-
-import (
-	"encoding/json"
-	"strconv"
-	"strings"
-	"time"
-)
-
-// resultBlockNumber 从交易或回执结果中取出 blockNumber；pending 交易的 blockNumber 为 null
-func resultBlockNumber(raw json.RawMessage) (uint64, bool) {
-	var v struct {
-		BlockNumber *string \`json:"blockNumber"\`
-	}
-	if json.Unmarshal(raw, &v) != nil || v.BlockNumber == nil {
-		return 0, false
-	}
-	n, err := strconv.ParseUint(strings.TrimPrefix(*v.BlockNumber, "0x"), 16, 64)
-	return n, err == nil
-}
-
-// TTL 根据方法、参数和当前链头决定缓存时间；0 表示不缓存
-func (g *Gateway) TTL(req rpcReq, cls Class, resp *rpcResp) time.Duration {
-	if resp.Error != nil || string(resp.Result) == "null" {
-		return 0 // 错误和 null（例如回执还没出来）永不缓存
-	}
-	head := globalHead.Load()
-	switch cls {
-	case ClassByHash:
-		if req.Method == "eth_getBlockByHash" {
-			return 24 * time.Hour // 区块哈希唯一确定区块内容，重组不会改变它
-		}
-		// 交易和回执：被重组掉的交易可能被打包进另一个区块，
-		// blockNumber、blockHash、日志和执行状态都会变。所以也要按所在区块的深度判断
-		if n, ok := resultBlockNumber(resp.Result); ok && n+64 <= head {
-			return 24 * time.Hour
-		}
-		return 0 // pending 或仍在重组窗口内：不缓存
-	case ClassByNumber:
-		n, tag := blockParam(req) // 解析 "0x1234" 或 "latest"/"safe"/"finalized"
-		if tag != "" {
-			return time.Second // 标签类参数含义会变
-		}
-		if n+64 <= head { // 深度足够：视为不可变
-			return 24 * time.Hour
-		}
-		return 0 // 重组窗口内不缓存
-	case ClassLatest:
-		if req.Method == "eth_chainId" || req.Method == "net_version" {
-			return time.Hour
-		}
-		return 1500 * time.Millisecond // 小于一个 slot（12 秒），保证新鲜
-	case ClassHeavy:
-		// trace 结果同样随交易所在区块变化。要长缓存，先查回执确认区块足够深，做法同上。
-		// 这里为简单起见不缓存
-		return 0
-	}
-	return 0
-}
-`)}
-${call('analogy', `<p>算一算（示例）：DApp 前端有 2,000 个在线用户，每人每 4 秒调用一次 <code>eth_blockNumber</code>，即 500 RPS。</p>
-<ol><li>不缓存：上游收到 500 RPS，一天 500 × 86,400 = 43,200,000 次。</li>
-<li>缓存 1.5 秒、2 个网关实例：每个实例每 1.5 秒最多回源 1 次，两个实例合计 2 / 1.5 ≈ 1.33 RPS。</li>
-<li>回源比例 = 1.33 / 500 ≈ 0.27%，命中率约 99.7%。一天回源约 115,000 次，节省约 4,300 万次服务商请求。</li>
-<li>代价：用户看到的区块号最多旧 1.5 秒，远小于 12 秒出块间隔，可以接受。</li></ol>`, '算一算')}
-
-<h3>8.7 鉴权、限流与计量</h3>
-${code('GO', `
-package gw
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"net/http"
-	"sync"
-
-	"golang.org/x/time/rate"
-)
-
-type KeyInfo struct {
-	ID         int64
-	Team       string
-	RPS        int
-	DailyQuota int64
-	AllowWrite bool
-	Extra      map[string]bool // 额外授权的方法
-}
-
-type Limiter struct {
-	mu   sync.Mutex
-	per  map[int64]*rate.Limiter // 每个 Key 一个本地令牌桶
-}
-
-func (l *Limiter) get(k *KeyInfo) *rate.Limiter {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	lim, ok := l.per[k.ID]
-	if !ok {
-		// 每个网关实例分到 RPS/实例数，突发容量 2 倍
-		share := float64(k.RPS) / float64(instanceCount())
-		lim = rate.NewLimiter(rate.Limit(share), int(2*share)+1)
-		l.per[k.ID] = lim
-	}
-	return lim
-}
-
-// Auth 中间件：校验 Key、限流、检查当日配额
-func (g *Gateway) Auth(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		raw := r.Header.Get("X-Api-Key")
-		sum := sha256.Sum256([]byte(raw))
-		k, ok := g.Keys.Lookup(hex.EncodeToString(sum[:])) // 本地缓存 60 秒，未命中查 PostgreSQL
-		if raw == "" || !ok {
-			writeRPCError(w, nil, -32600, "invalid api key")
-			return
-		}
-		if !g.Limiter.get(k).Allow() {
-			metricRateLimited.WithLabelValues(k.Team).Inc()
-			w.Header().Set("Retry-After", "1")
-			writeRPCError(w, nil, -32005, "rate limit exceeded")
-			return
-		}
-		if g.Quota.Used(r.Context(), k.ID) >= k.DailyQuota { // Redis 读 q:{id}:{day}
-			writeRPCError(w, nil, -32005, "daily quota exceeded")
-			return
-		}
-		// 这里只认 Key；方法级权限要等解析出请求体后，由 Authorize 逐条检查
-		next.ServeHTTP(w, r.WithContext(withKey(r.Context(), k)))
-	})
-}
-
-// Authorize 检查这个 Key 能否调用该方法。在 Classify 之后、Forward 之前调用；
-// 批量请求的每条子请求都要单独检查。返回 nil 表示放行
-func Authorize(k *KeyInfo, method string, cls Class) *rpcErr {
-	switch {
-	case cls == ClassDenied:
-		return &rpcErr{Code: -32601, Message: "method not allowed"} // 任何 Key 都不放行
-	case cls == ClassWrite && !k.AllowWrite:
-		return &rpcErr{Code: -32601, Message: "write not allowed for this key"}
-	case isDebug(method) && !k.Extra[method]:
-		// 调试/追踪方法默认拒绝：只有 Extra（对应 api_keys.allow_methods）里明确列出的才放行
-		return &rpcErr{Code: -32601, Message: "method not allowed for this key"}
-	}
-	return nil
-}
-
-// Meter 在请求完成后累加计算单位；每分钟由后台任务刷入 usage_daily
-func (g *Gateway) Meter(k *KeyInfo, method string, hit bool, failed bool) {
-	cu := g.Weights.CU(method) // eth_blockNumber=1, eth_call=5, eth_getLogs=20（示例）
-	g.Quota.Incr(k.ID, method, cu, hit, failed)
-	metricCU.WithLabelValues(k.Team, method).Add(float64(cu))
-}
-`)}
-<p>计量按“计算单位（CU）”而不是请求数，因为 <code>eth_getLogs</code> 一次可能比 <code>eth_blockNumber</code> 贵几十倍。批量请求按其中每条子请求分别计量和限流，否则攻击者可以把 1,000 条请求塞进一个批量里绕过限流。</p>
-
-<h3>8.8 响应一致性校验</h3>
-<p>服务商也会出错：返回过期数据、错误的分叉、甚至被劫持的结果。网关用三种手段发现它们：</p>
-${steps([
-  '<strong>链头哈希比对（后台）</strong>：健康检查每 10 秒取各上游在同一高度（全局链头 − 2）的区块哈希。哈希不一致的上游计入 <code>rpcgw_consistency_mismatch_total</code>，连续 3 次不一致就熔断并告警。',
-  '<strong>抽样双读（在线）</strong>：对 1% 的长缓存候选请求（例如 eth_getBlockByNumber 深度区块），同时请求两个上游，比较结果哈希。不一致时不写缓存，记录事件。',
-  '<strong>写缓存前校验</strong>：长缓存的数据一旦写错会被服务 24 小时。所以长缓存只接受“熔断器闭合且最近无不一致”的上游的结果。'
-])}
-${code('GO', `
-// CheckConsistency 比较各上游在同一高度的区块哈希
-func (g *Gateway) CheckConsistency(ctx context.Context) {
-	h := globalHead.Load() - 2 // 留 2 个块的传播余量
-	votes := map[string][]string{} // 区块哈希 -> 上游名列表
-	for _, u := range g.Router.All {
-		if hash, err := u.BlockHash(ctx, h); err == nil {
-			votes[hash] = append(votes[hash], u.Name)
-		}
-	}
-	if len(votes) <= 1 {
-		return // 全部一致
-	}
-	// 多数派视为正确；少数派计入不一致
-	var major string
-	for hash, names := range votes {
-		if major == "" || len(names) > len(votes[major]) {
-			major = hash
-		}
-	}
-	for hash, names := range votes {
-		if hash != major {
-			for _, n := range names {
-				metricMismatch.WithLabelValues(n).Inc()
-				g.markSuspect(n, h, hash, major)
-			}
-		}
-	}
-}
-`)}
-
-<h3>8.9 配置</h3>
-${code('BASH', `
-# config.yaml（示例）。服务商 URL 中的密钥通过环境变量注入，不写进文件
-listen: ":8545"
-admin_listen: "127.0.0.1:9100"      # /metrics 与 /admin 只在内网
-chain: ethereum
-health:
-  interval: 2s
-  max_head_lag: 3                    # 落后超过 3 块熔断，与“正确性”验收标准一致
-  consistency_interval: 10s
-breaker:
-  window: 60s
-  min_requests: 20
-  error_rate: 0.5
-  cooldown: 30s
-  half_open_success: 5
-cache:
-  local_lru_entries: 200000
-  redis_addr: "redis:6379"
-  latest_ttl: 1500ms
-  immutable_ttl: 24h
-  reorg_depth: 64
-timeouts:
-  latest: 3s
-  heavy: 30s
-  write: 5s
-upstreams:
-  - name: self
-    url: "http://geth.internal:8545"
-    weight: 100
-    roles: [read, write, heavy]
-  - name: provider_a
-    url: "\${PROVIDER_A_URL}"
-    weight: 80
-    roles: [read, write]
-  - name: provider_b
-    url: "\${PROVIDER_B_URL}"
-    weight: 70
-    roles: [read, heavy]
-`)}
-
-<h2>9. 测试策略</h2>
-${tbl(['层级', '测试用例（示例）', '通过标准'], [
-  ['单元', 'Classify：admin_peers 返回 ClassDenied；eth_getLogs 返回 ClassByNumber；debug_traceCall 返回 ClassHeavy', '表驱动测试全部通过'],
-  ['单元', 'Authorize：Extra 为空的 Key 调 debug_traceTransaction 返回 -32601；Extra 含该方法的 Key 放行；AllowWrite=false 的 Key 发交易被拒', '同上'],
-  ['单元', 'TTL：区块号 = 链头 − 10 返回 0；链头 − 100 返回 24h；结果 null 返回 0；回执所在区块 = 链头 − 10 返回 0，链头 − 100 返回 24h', '同上'],
-  ['单元', 'Score：同一状态连续调用 100 次结果相同，熔断器状态不变', '同上'],
-  ['单元', '熔断器：19 次失败不断开；20 次中 11 次失败断开；冷却后半开；半开失败回到断开', '状态序列与预期一致'],
-  ['单元', '写请求遇到 already known 返回交易哈希而非错误', '同上'],
-  ['集成', '用 httptest 起 3 个假上游，一个延迟 2 秒、一个返回 500、一个正常', '所有请求成功，X-Upstream 均为正常上游'],
-  ['集成', '发交易后查回执，两次 X-Upstream 相同（粘滞）', '100 次全部相同'],
-  ['集成', '批量请求 100 条，其中 3 条为禁止方法', '97 条正常返回，3 条返回 -32601，顺序和 id 对应'],
-  ['模糊', 'go test -fuzz 输入任意 JSON 字节', '不 panic，不泄露上游 URL'],
-  ['压测', 'k6 恒定 3,000 RPS 10 分钟，方法比例按生产日志', 'P99 达标，错误率 &lt; 0.1%'],
-  ['故障注入', '压测中 kill 自建节点；用 tc 给服务商 A 加 500 ms 延迟；Redis 重启', '错误率峰值 &lt; 1% 且 30 秒内恢复'],
-  ['安全', '无 Key、错 Key、超额、调用 debug_ 未授权、URL 中带 Key', '全部被拒绝且日志中无明文 Key']
-])}
-${code('TYPESCRIPT', `
-// k6 压测脚本 load.js（示例）：k6 run load.js
-import http from 'k6/http';
-import { check } from 'k6';
-
-export const options = {
-  scenarios: {
-    steady: { executor: 'constant-arrival-rate', rate: 3000, timeUnit: '1s',
-              duration: '10m', preAllocatedVUs: 500, maxVUs: 2000 },
-  },
-  thresholds: {
-    http_req_failed: ['rate<0.001'],
-    http_req_duration: ['p(99)<150'],
-  },
-};
-
-// 方法比例来自生产日志抽样
-const calls = [
-  ['eth_blockNumber', [], 40],
-  ['eth_getBlockByNumber', ['0x1312D00', false], 25], // 固定历史区块，测缓存
-  ['eth_call', [{ to: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', data: '0x18160ddd' }, 'latest'], 25],
-  ['eth_getBalance', ['0x0000000000000000000000000000000000000000', 'latest'], 10],
-];
-const bag = calls.flatMap(([m, p, w]) => Array(w).fill([m, p]));
-
-export default function () {
-  const [method, params] = bag[Math.floor(Math.random() * bag.length)];
-  const res = http.post(__ENV.GW_URL, JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    { headers: { 'Content-Type': 'application/json', 'X-Api-Key': __ENV.GW_KEY } });
-  check(res, { 'no rpc error': r => r.status === 200 && !r.json('error') });
-}
-`)}
-${call('info', `<p>压测不要直接打服务商：你会烧掉额度，还可能违反对方服务条款。压测环境把服务商替换成“回放上游”（返回录制的响应、注入可控延迟），只对自建节点做真实压测。</p>`)}
-
-<h2>10. 部署与运维</h2>
-<h3>10.1 部署</h3>
-${art('一图看懂：部署后，流量、热数据、冷数据和监控各在哪里', 660, 372, [
-  S.zone(130, 24, 220, 336, { t: 'K8s 集群' }),
-  S.zone(380, 24, 270, 130, { t: '数据层：网关读写' }),
-  S.zone(380, 176, 270, 184, { t: '上游节点' }),
-  S.box(10, 52, 100, 74, { k: 'tint', t: '客户端', s: 'DApp 钱包\n充值监听' }),
-  S.box(144, 52, 192, 74, { k: 'key', t: 'rpcgw × 3', s: '跨可用区 · 滚动升级\n:8545 RPC · :9100 指标' }),
-  S.box(144, 180, 192, 48, { k: 'info', t: 'Prometheus', s: '拉取网关与节点指标' }),
-  S.box(144, 288, 192, 48, { k: 'info', t: 'Grafana 面板', s: 'Alertmanager 告警' }),
-  S.box(392, 50, 118, 86, { k: 'info', t: 'Redis', s: '共享缓存\n限流计数\n粘滞表' }),
-  S.box(522, 50, 118, 86, { k: 'info', t: 'PostgreSQL', s: 'API Key 哈希\n每日用量' }),
-  S.box(392, 202, 246, 44, { k: 'ok', t: '自建节点', s: 'StatefulSet / 独立物理机', tag: '首选' }),
-  S.box(392, 256, 246, 44, { k: 'idle', dash: 1, t: '服务商 A', s: '外部 · URL 来自 Secret' }),
-  S.box(392, 310, 246, 44, { k: 'idle', dash: 1, t: '服务商 B', s: '外部 · URL 来自 Secret' }),
-  S.arrow(112, 89, 142, 89),
-  S.arrow(338, 89, 378, 89, { both: 1 }),
-  S.route([[338, 112], [364, 112], [364, 226], [390, 226]]),
-  S.route([[364, 150], [364, 276], [390, 276]]),
-  S.route([[364, 150], [364, 330], [390, 330]]),
-  S.arrow(240, 180, 240, 128, { k: 'info', dash: 1 }),
-  S.arrow(240, 230, 240, 286, { k: 'info', dash: 1 })
-], [
-  ['flow', '客户端只访问 rpcgw；网关读写 Redis 和 PostgreSQL，再把请求转发给自建节点或服务商。'],
-  ['key', '网关本身无状态：缓存、限流计数、粘滞表在 Redis，API Key 和用量在 PostgreSQL，所以副本可以随意增减和滚动升级。'],
-  ['risk', '/metrics 和 :9100 只在内网暴露；服务商 URL 里的密钥来自 Secret，不写进镜像。'],
-  ['limit', '自建节点不放进网关的 Deployment：它是有状态服务，用 StatefulSet 加本地 NVMe 或独立物理机。']
-], '部署图：客户端访问 K8s 集群里的三个 rpcgw 副本，网关读写 Redis 与 PostgreSQL，并转发给自建节点和两家服务商；Prometheus 拉取指标，Grafana 和 Alertmanager 展示与告警', 'm05-50')}
-${code('BASH', `
-# Dockerfile（多阶段构建，最终镜像只含二进制）
-FROM golang:1.22 AS build
-WORKDIR /src
-COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /rpcgw ./cmd/rpcgw
-
-FROM gcr.io/distroless/static:nonroot
-COPY --from=build /rpcgw /rpcgw
-USER nonroot
-ENTRYPOINT ["/rpcgw", "-config", "/etc/rpcgw/config.yaml"]
-`)}
-${code('BASH', `
-# k8s/deployment.yaml 片段（示例）
-apiVersion: apps/v1
-kind: Deployment
-metadata: { name: rpcgw }
-spec:
-  replicas: 3
-  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
-  template:
-    spec:
-      topologySpreadConstraints:          # 副本分散到不同可用区
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: DoNotSchedule
-          labelSelector: { matchLabels: { app: rpcgw } }
-      containers:
-        - name: rpcgw
-          image: registry.example.com/rpcgw:1.4.2
-          ports: [{ containerPort: 8545 }, { containerPort: 9100 }]
-          envFrom: [{ secretRef: { name: rpcgw-providers } }]   # PROVIDER_A_URL 等
-          readinessProbe: { httpGet: { path: /readyz, port: 9100 }, periodSeconds: 5 }
-          livenessProbe:  { httpGet: { path: /healthz, port: 9100 }, periodSeconds: 10 }
-          resources: { requests: { cpu: "1", memory: 1Gi }, limits: { memory: 2Gi } }
-`)}
-<p>自建节点不放进同一个 Deployment。节点是有状态服务，用 StatefulSet + 本地 NVMe 或独立物理机，详见 <a href="#m05-6">M04.6</a>。CI/CD 流程：PR 跑单元测试和 <code>go vet</code>、<code>golangci-lint</code>；合并后构建镜像并签名；先发布到预发环境跑 10 分钟回放压测；再在生产灰度 1 个副本 30 分钟，观察错误率无上升后全量。</p>
-<h3>10.2 Prometheus 指标</h3>
-${tbl(['指标名', '类型', '标签', '用途'], [
-  ['<code>rpcgw_requests_total</code>', 'Counter', 'method, status, team', '请求量与错误率'],
-  ['<code>rpcgw_request_duration_seconds</code>', 'Histogram', 'method, cache', '对外延迟（区分命中与未命中）'],
-  ['<code>rpcgw_upstream_request_duration_seconds</code>', 'Histogram', 'upstream, method', '每个上游的延迟'],
-  ['<code>rpcgw_upstream_errors_total</code>', 'Counter', 'upstream, kind', '超时、5xx、429、节点侧错误'],
-  ['<code>rpcgw_upstream_head_lag_blocks</code>', 'Gauge', 'upstream', '落后全局链头的块数'],
-  ['<code>rpcgw_breaker_state</code>', 'Gauge', 'upstream', '0 闭合、1 半开、2 断开'],
-  ['<code>rpcgw_breaker_transitions_total</code>', 'Counter', 'upstream, to', '熔断抖动'],
-  ['<code>rpcgw_cache_hits_total</code> / <code>_misses_total</code>', 'Counter', 'class', '缓存命中率'],
-  ['<code>rpcgw_rate_limited_total</code>', 'Counter', 'team', '被限流的请求'],
-  ['<code>rpcgw_cu_total</code>', 'Counter', 'team, method', '计量与成本'],
-  ['<code>rpcgw_consistency_mismatch_total</code>', 'Counter', 'upstream', '数据不一致'],
-  ['<code>chain_head_block</code>（Geth 自带）、<code>p2p_peers</code>', 'Gauge', '—', '自建节点同步与对等节点数'],
-  ['<code>node_filesystem_avail_bytes</code>（node_exporter）', 'Gauge', 'mountpoint', '节点磁盘剩余']
-])}
-<p>Geth 用 <code>--metrics --metrics.addr 127.0.0.1 --metrics.port 6060</code> 暴露指标，抓取路径为 <code>/debug/metrics/prometheus</code>。Lighthouse 用 <code>--metrics</code> 暴露（默认端口 5054）。</p>
-<h3>10.3 Grafana 面板设计</h3>
-${tbl(['行', '面板', '查询（PromQL 示例）'], [
-  ['总览', '对外 QPS、错误率、P99', '<code>sum(rate(rpcgw_requests_total[1m]))</code>；<code>histogram_quantile(0.99, sum by (le) (rate(rpcgw_request_duration_seconds_bucket[5m])))</code>'],
-  ['总览', '缓存命中率', '<code>sum(rate(rpcgw_cache_hits_total[5m])) / (sum(rate(rpcgw_cache_hits_total[5m])) + sum(rate(rpcgw_cache_misses_total[5m])))</code>'],
-  ['上游', '每上游落后块数（折线）与熔断状态（状态时间线）', '<code>rpcgw_upstream_head_lag_blocks</code>；<code>rpcgw_breaker_state</code>'],
-  ['上游', '每上游 P99 与错误率', '<code>histogram_quantile(0.99, sum by (le, upstream) (rate(rpcgw_upstream_request_duration_seconds_bucket[5m])))</code>'],
-  ['方法', 'Top 10 方法耗时与 CU', '<code>topk(10, sum by (method) (rate(rpcgw_cu_total[1h])))</code>'],
-  ['租户', '每团队请求、限流次数、当日 CU', '<code>sum by (team) (rate(rpcgw_rate_limited_total[5m]))</code>'],
-  ['节点', '自建节点链头、对等节点数、磁盘剩余、CPU/IO', '<code>p2p_peers</code>；<code>node_filesystem_avail_bytes{mountpoint="/data"}</code>']
-])}
-<h3>10.4 告警规则</h3>
-${code('BASH', `
-# alerts.yaml（Prometheus 告警规则示例，阈值按业务调整）
-groups:
-  - name: rpcgw
-    rules:
-      - alert: RpcgwHighErrorRate
-        expr: sum(rate(rpcgw_requests_total{status="error"}[5m])) / sum(rate(rpcgw_requests_total[5m])) > 0.01
-        for: 5m
-        labels: { severity: page }
-        annotations: { summary: "网关对外错误率超过 1%" }
-      - alert: RpcgwHighLatency
-        expr: histogram_quantile(0.99, sum by (le) (rate(rpcgw_request_duration_seconds_bucket[5m]))) > 0.5
-        for: 10m
-        labels: { severity: ticket }
-      - alert: UpstreamLagging
-        expr: rpcgw_upstream_head_lag_blocks > 3   # 与熔断阈值一致；持续 3 分钟说明上游没能自己追上
-        for: 3m
-        labels: { severity: ticket }
-        annotations: { summary: "上游 {{ $labels.upstream }} 落后 {{ $value }} 个区块" }
-      - alert: AllUpstreamsDown
-        expr: min(rpcgw_breaker_state) == 2
-        for: 1m
-        labels: { severity: page }
-      - alert: UpstreamInconsistent
-        expr: increase(rpcgw_consistency_mismatch_total[10m]) >= 3
-        labels: { severity: page }
-  - name: node
-    rules:
-      - alert: NodeLowPeers
-        expr: p2p_peers < 10
-        for: 10m
-        labels: { severity: ticket }
-      - alert: NodeDiskFilling
-        expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/data"}[6h], 3 * 86400) < 0
-        labels: { severity: ticket }
-        annotations: { summary: "按当前速度，节点磁盘 3 天内写满" }
-`)}
-${call('warn', `<p>密钥管理：服务商 URL 里通常带着账户密钥，泄露后别人可以烧光你的额度。把它们放 Kubernetes Secret（最好接入 Vault 或云 KMS），日志中对 URL 做脱敏，按季度轮换。</p>`)}
-
-<h2>11. 安全清单与威胁模型</h2>
-${tbl(['威胁', '攻击方式', '防护', '怎么验证'], [
-  ['管理接口暴露', '调用 admin_addPeer、personal_unlockAccount', '方法黑名单 + 自建节点只开 eth,net,web3 命名空间（<code>--http.api</code>）', '安全测试用例'],
-  ['资源耗尽（DoS）', 'eth_getLogs 查 100 万个区块；debug_trace 大交易', '限制 getLogs 区块范围（例如 ≤ 2,000）、重型方法独立并发池与超时、CU 计量', '压测重型方法，其他方法 P99 不受影响'],
-  ['批量绕过限流', '一个 HTTP 请求塞 10,000 条', '批量上限（例如 100 条）+ 按子请求计量', '集成测试'],
-  ['Key 泄露', 'Key 写在前端代码或 URL', 'Key 放请求头；前端用单独低额度 Key + Origin 白名单；只存哈希', '代码扫描 + 日志检查'],
-  ['缓存投毒', '某上游返回错误数据被长缓存', '一致性校验、长缓存只收可信上游结果、可按前缀清缓存', '故障注入：假上游返回错误哈希'],
-  ['交易被窥探抢跑', '写请求经过第三方服务商', '敏感交易走私有交易池上游（<a href="#m05-7">M04.7</a>）', '配置审计'],
-  ['上游审查', '服务商拒绝广播某些交易', '写请求多路广播；自建节点兜底', '监控写请求的上游错误分布'],
-  ['内网横向', '攻击者进入集群访问 /admin', 'admin 端口仅 127.0.0.1 或 mTLS；NetworkPolicy', '渗透测试']
-])}
-
-${mm('RPC 网关的交付顺序：先能转发，再谈可靠', `
-flowchart LR
-  W1["第 1 周<br/>单上游转发与请求解析"]
-  W2["第 2 周<br/>多上游、健康检查与熔断"]
-  W3["第 3 周<br/>读写分离与重试策略"]
-  W4["第 4 周<br/>两级缓存与重组保护"]
-  W5["第 5 周<br/>鉴权、限流、计量与监控"]
-  W6["第 6 周<br/>压测、故障演练与灰度上线"]
-  W1 --> W2 --> W3 --> W4 --> W5 --> W6
-  class W1 key
-  class W6 ok
+<h2>3. 收益聚合与受托金库：Yearn v3 与 Morpho</h2>
+${mm('收益金库的资金与权力路径', `
+flowchart TB
+  U["存款人<br/>存入 USDC 得份额"] --> V["金库合约<br/>ERC-4626"]
+  V -->|"按配置分配"| S1["策略甲<br/>例：借给借贷协议"]
+  V -->|"按配置分配"| S2["策略乙<br/>例：做市或另一金库"]
+  S1 -->|"report：报告盈亏"| V
+  S2 -->|"report：报告盈亏"| V
+  V -->|"抽业绩费"| F["费用接收方"]
+  M["管理角色<br/>策略师 分配者 守护者"] -.->|"改参数 调分配"| V
+  U -->|"取款：先用闲置资金"| V
 `, [
-  ['flow', '每一周都在上一周可运行的网关上叠加一层能力；任何一周结束时都能演示。'],
-  ['key', '每周结束都要有可演示的交付物，而不是“写了一部分代码”。'],
-  ['limit', '6 周是单人或小团队的示例节奏，实际以团队规模和验收标准调整。']
+  ['flow', '存款进入金库，由分配者按策略比例下发。策略定期报告盈亏，金库据此更新份额价格并抽费。'],
+  ['risk', '管理角色决定钱放去哪。读金库先看谁能改策略、有没有时间锁、能否紧急撤出。'],
+  ['fail', '取款时闲置资金不够，就要从策略里赎回；底层流动性紧张时，取款会变慢或部分成功。'],
+  ['limit', '聚合金库不创造收益，只是把人工操作自动化；收益仍来自底层协议，风险也来自它们。']
 ])}
-<h2>12. 里程碑计划（6 周）</h2>
-${tbl(['周', '目标', '交付物'], [
-  ['第 1 周', '骨架与单上游转发', 'JSON-RPC 解析（含批量）、方法分类与黑名单、转发到自建节点；/healthz；单元测试'],
-  ['第 2 周', '多上游与健康检查', '3 个上游、健康检查循环、健康分、熔断器状态机、故障转移集成测试'],
-  ['第 3 周', '路由与写请求', '读写分离、方法级路由、Redis 粘滞会话、重试策略、already known 处理、异步多路广播'],
-  ['第 4 周', '缓存与一致性', '本地 LRU + Redis 两级缓存、TTL 规则、重组深度保护、链头哈希比对、抽样双读'],
-  ['第 5 周', '鉴权、限流、计量与监控', 'API Key 表、令牌桶 + Redis 配额、CU 计量入库、全部 Prometheus 指标、Grafana 面板 JSON、告警规则'],
-  ['第 6 周', '压测、故障演练与上线', 'k6 报告、故障注入记录、Helm Chart、运行手册（Runbook）、灰度上线与复盘文档']
+<p><strong>Yearn v3。</strong>官方文档把策略定义为遵循 TokenizedStrategy 模式的 ERC-4626 合约，既可以被个人直接存入，也可以被“分配者金库（allocator vault）”调用；分配者金库把资金分给多个策略，债务分配由独立的 Debt Allocator 合约优化${cite('Yearn 文档：V3 概览', 'https://docs.yearn.fi/developers/v3/overview')}。收益在每次 <code>report</code> 时确认，金库按报告的盈亏更新份额价格、收取费用，并在一段时间内逐步释放利润（profit unlocking），避免有人在报告前一刻存入、报告后立刻取出“偷”走新确认的收益。费用有两层：策略师设定的业绩费，以及协议对这笔费用再抽的一小部分，官方示例是 20% 业绩费、10% 协议费，100 利润里业绩费接收方拿 18、金库国库拿 2${cite('Yearn 文档：协议费', 'https://docs.yearn.fi/ai/raw/developers/v3/protocol_fees.md')}。具体费率因金库而异，要看该金库自己的设置。</p>
+<p><strong>Morpho 金库。</strong>下面先讲第一代金库（原名 MetaMorpho，官方文档现称 Morpho Vault V1）。Morpho 的金库把存款分配到底层的借贷市场，并把管理权拆成不同角色：<strong>Owner</strong>（设置策展人、分配者、费用与时间锁时长）、<strong>Curator</strong>（决定哪些市场、上限多少；提高上限要经时间锁）、<strong>Allocator</strong>（在策展人设的范围内调配资金、设置存入队列和取款队列）、<strong>Guardian</strong>（可以撤销待生效的危险改动）${cite('Morpho 文档：角色与权限', 'https://docs.morpho.org/curate/concepts/roles/')}。<strong>存入队列</strong>决定新存款依次进入哪些市场；<strong>取款队列</strong>决定用户取款时依次从哪些市场取钱，文档推荐的配置是闲置资金（Idle）排在第一位。因为队列由分配者设置，读一个受托金库时，“队列顺序和上限由谁决定”本身就是风险参数。</p>
+<p><strong>Vault V2。</strong>截至 2026 年 11 月，Morpho 官方文档的主线已是 Vault V2，结构有几处不同：没有存入队列和取款队列，存取都经过金库里的闲置资金，分配者可以指定一个“流动性适配器”接收新存款、补足取款；金库通过<strong>适配器（adapter）</strong>接入底层的 Morpho 市场或第一代金库；风险用按风险标识（如某种抵押品、某个预言机）设置的绝对上限和相对上限控制；角色变为 Owner、Curator、Allocator、<strong>Sentinel</strong>（相当于原来的 Guardian，可以撤销待生效的改动、降低上限、撤出资金）；流动性不足时任何人都可以调用 <code>forceDeallocate</code> 把资金从适配器撤回（可能收少量罚金）${cite('Morpho 文档：Vault V2', 'https://docs.morpho.org/learn/concepts/vault-v2/')}。读一个 Morpho 金库前，先确认它是 V1 还是 V2。</p>
+${tbl(['维度', 'Yearn v3', 'Morpho 金库'], [
+  ['金库与策略', '分配者金库 + 多个 ERC-4626 策略', '一个金库 + 多个 Morpho 借贷市场'],
+  ['谁决定资金去向', '角色（管理者、债务分配者）', 'Curator 定范围，Allocator 在范围内调配'],
+  ['风险隔离', '策略之间靠上限和审计隔离', '每个市场独立，策展人决定敞口上限'],
+  ['安全阀', '紧急停止、关停策略、利润释放', '时间锁 + Guardian 撤销（V2 中为 Sentinel）']
 ])}
-
-<h2>13. 扩展方向与面试/作品集要点</h2>
+<h3>3.1 业绩费与高水位线</h3>
+<p>业绩费只对“赚到的钱”收。如果不设高水位线，金库上下波动时会对同一段收益重复收费。<strong>高水位线</strong>记录历史最高的（扣费后）份额价格，只对超过它的部分收费。</p>
+<p><strong>算一算（示例）：</strong>业绩费 20%，初始份额价格 1.00，高水位线 1.00。</p>
 ${steps([
-  '<strong>多链</strong>：同一网关支持以太坊、Arbitrum、Base 等；注意 L2 的 safe/finalized 语义和重组深度不同（见 <a href="#m05-5">M04.5</a>）。',
-  '<strong>WebSocket 订阅高可用</strong>：上游断线后自动重订阅，并用 newHeads 的父哈希检测漏块与重组。',
-  '<strong>智能 getLogs</strong>：把大范围查询切成小段并发拉取，结果按区块号合并；或接入索引服务（见 <a href="#m05-9">M04.10</a>）。',
-  '<strong>分布式追踪</strong>：接入 OpenTelemetry，一条请求从网关到上游的全链路耗时可视化。',
-  '<strong>成本优化</strong>：按服务商价格和剩余额度动态调整权重。'
+  '第 1 次报告：毛价格 1.10。超过水位的部分 0.10，收费 0.10 × 20% = 0.02，净价格 1.08，高水位线更新为 1.08。',
+  '第 2 次报告：价格跌到 1.03（策略亏损）。低于水位，不收费。',
+  '第 3 次报告：价格回到 1.07。仍低于 1.08，不收费。没有水位线的金库会对 1.03 → 1.07 的 0.04 再收 0.008。',
+  '第 4 次报告：价格 1.12。超过水位 0.04，收费 0.04 × 20% = 0.008，净价格 1.112。'
 ])}
-${call('info', `<p>作品集展示建议：一页架构图 + 一张 Grafana 截图（演示 kill 自建节点后流量自动切走） + k6 报告 + README 写清“我做了哪些取舍”。面试常见追问：① 为什么不能缓存 latest 区块很久？② 写请求超时你怎么处理？③ 三个上游返回不同的区块哈希时你信谁？④ 批量请求怎么限流？这四个问题本篇都给了答案。</p>`)}
+${call('info', '<p>高水位线保护的是老用户。新用户在价格低于水位时存入，也不会被收费，直到价格回到水位以上，这对新用户略有利。具体怎样实现（按份额收费还是按价格收费）因金库而异，要读该金库的文档。</p>')}
 
+<h2>4. 收益代币化：PT、YT 与固定利率</h2>
+<p>Pendle 这类协议把生息资产（例如 wstETH、某个 ERC-4626 金库的份额）先包装成统一接口的 <strong>SY</strong>，再按到期日拆成 PT 和 YT。官方术语表的定义是：到期日（maturity）PT 可以换回底层，YT 停止产生收益；<strong>隐含年化 = (1 + YT 价格 ÷ PT 价格)^(365 ÷ 剩余天数) − 1</strong>；买 PT 锁定的固定年化等于隐含年化${cite('Pendle 文档：术语表', 'https://docs.pendle.finance/pendle-v2/ProtocolMechanics/Glossary')}。</p>
+<p><strong>算一算（示例）：</strong>某生息资产价值 1（以资产计价），距到期 180 天，市场隐含年化 6%。</p>
+${steps([
+  '剩余年数 t = 180 ÷ 365 ≈ 0.493。',
+  'PT 价格 = 1 ÷ 1.06^0.493 ≈ 0.9717，也就是折价约 2.83%。',
+  'YT 价格 = 1 − 0.9717 = 0.0283。',
+  '买 PT 持有到期：收益 = 1 ÷ 0.9717 − 1 ≈ 2.92%，折合年化 6%。这就是“固定利率借出”：你把钱借出去，到期固定拿回 1。',
+  '买 YT：每 0.0283 的投入买到 1 份资产的全部收益，杠杆约 1 ÷ 0.0283 ≈ 35 倍。若底层实际平均年化 9%，到期收益 ≈ 1.09^0.493 − 1 ≈ 4.34%，对应 YT 收益 4.34 ÷ 2.83 − 1 ≈ 53%；若实际只有 3%，收益 ≈ 1.03^0.493 − 1 ≈ 1.47% → YT 亏约 48%。'
+])}
+${lab('ptyt')}
+<p>在实验里把剩余天数缩到 30：PT 几乎等于 1，YT 价格趋近 0。把“实际年化”拖过隐含年化那条竖线，观察 YT 从亏损变盈利。</p>
+${mm('收益代币化的到期流程', `
+flowchart LR
+  A["存入生息资产"] --> B["拆成 PT 和 YT<br/>设定到期日"]
+  B --> C["到期前：YT 持续累计收益<br/>PT 和 YT 可单独交易"]
+  C --> D["PT 价格随时间<br/>向 1 靠拢"]
+  D --> E["到期日"]
+  E --> F["PT 按 1:1 换回底层"]:::ok
+  E --> G["YT 停止收益<br/>价值归零"]:::risk
+`, [
+  ['flow', '到期前 PT 和 YT 的价格之和约等于底层资产价值；到期后两者各归各位。'],
+  ['key', 'PT 的“固定收益”是买入价和 1 的差，不是协议给你的承诺利率；买得越晚、折价越小，锁定的总收益越少，但年化仍是买入时的隐含年化。'],
+  ['risk', '底层资产本身出问题（脱锚、被攻击），PT 也兑付不了足额的本金。固定利率是相对于底层资产的，不是相对于美元的。'],
+  ['fail', '到期后没有赎回的 YT 没有价值。YT 持有者要在到期前决定卖出或接受归零。']
+])}
+
+<h2>5. 风险清单</h2>
+${tbl(['风险', '表现', '怎么查 / 怎么降'], [
+  ['首位存款人通胀攻击', '空金库被“捐赠”抬高份额价格，后来者份额被取整成 0', '确认金库有虚拟份额或死份额；部署时由团队先存入；见 <a href="#m15-2">M15.2</a>'],
+  ['份额价格被当预言机', '借贷协议用 <code>convertToAssets</code> 给份额定价，被捐赠操纵', '做抵押的金库份额要用时间加权或有上限的价格；见 <a href="#m05-3">M05.3</a>'],
+  ['策略风险', '策略所在的底层协议被攻击、脱锚、清算', '读策略列表；看每个策略的敞口上限和审计'],
+  ['管理员风险', '策展人 / 分配者改配置，把资金放入高风险市场', '看时间锁时长、Guardian 是否存在、谁持有密钥'],
+  ['流动性风险', '资金放在流动性差的策略里，取款排队或失败', '看闲置比例、取款队列顺序、历史取款情况'],
+  ['到期与脱锚（PT/YT）', 'SY 的底层资产脱锚；YT 到期归零', '先评估底层资产，再看到期日；YT 只用能承受归零的资金']
+])}
+${tryit(`<p><strong>动手练习：</strong>读一个真实的 ERC-4626 金库，算出份额价格，再到 Pendle 看一个 PT 的隐含年化。</p>
+${steps([
+  '选一个 ERC-4626 金库：例如 Morpho 应用里任意金库的合约地址；或 sDAI（<code>0x83F20F44975D03b1b09e64809B757c47f942BEeA</code>，若已迁移请换别的）。',
+  '在 Etherscan 的 Contract → Read as Proxy（如有代理）调用 <code>asset</code>、<code>totalAssets</code>、<code>totalSupply</code>、<code>decimals</code>。',
+  '算 pps = totalAssets ÷ totalSupply（注意两者的小数位），再调用 <code>convertToAssets(1000000000000000000)</code> 对比，应当一致。',
+  '调用 <code>previewRedeem(1e18)</code>，与 convertToAssets 比较：有取款费的金库，前者更小。',
+  '用 cast 重复：<code>cast call &lt;VAULT&gt; "convertToAssets(uint256)(uint256)" 1000000000000000000 --rpc-url $RPC</code>。',
+  '打开 Pendle 应用，选一个临近到期的市场，记下 PT 价格、到期日和显示的隐含年化，用上文公式自己算一遍，核对是否接近。'
+])}
+<p>预期结果：你得到金库的份额价格，并能说明它与前一天相比涨了多少。Pendle 页面显示的数值会随市场变化，不要把示例数字当作当前行情。</p>`)}
+
+${exercises([
+  ['金库有 1,000,000 USDC 和 1,000,000 份额。用户存入 2,500 USDC，可得多少份额？再立刻 redeem 全部份额，拿回多少？', '<p>pps = 1，得 2,500 份额。立刻赎回得 2,500 USDC（pps 没变，取整可能少 1 个最小单位）。若策略刚报告了利润，pps 会略高。</p>'],
+  ['业绩费 20%、有高水位线。价格路径：1.00 → 1.10 → 1.05 → 1.12。三次报告各收多少费（以价格计）？', '<p>第 1 次：0.10 × 20% = 0.02，净价 1.08，水位 1.08。第 2 次：1.05 低于水位，0。第 3 次：1.12 − 1.08 = 0.04，收 0.008。合计 0.028。</p>'],
+  ['距到期 90 天，隐含年化 8%。PT 价格是多少？', '<p>t = 90 ÷ 365 ≈ 0.2466，PT = 1 ÷ 1.08^0.2466 ≈ 0.9812（折价约 1.88%）。</p>'],
+  ['为什么说“买 YT”不是“买入收益并长期持有”？', '<p>YT 到期价值为零，且杠杆很大。大致来说，实际收益低于隐含年化就会亏损（精确的盈亏平衡点还要算上手续费、滑点和资金的机会成本）；没有回本的机会，因为收益流有终点。</p>']
+])}
+${checklist([
+  '能写出 deposit、mint、withdraw、redeem 的取整方向，并区分 convert 与 preview。',
+  '能解释业绩费、高水位线和利润释放各自防的是什么。',
+  '能说出 Morpho 第一代金库里 Curator、Allocator、Guardian 的分工和存入、取款队列的含义，以及 Vault V2 的主要变化（适配器、上限、Sentinel）。',
+  '能算出 PT 价格、固定年化和 YT 的杠杆与盈亏。',
+  '能列出读一个金库时必查的风险：通胀攻击、份额预言机、策略、管理员、流动性。'
+])}
 ${mistakes([
-  ['用 Nginx 轮询多个节点就是高可用', 'Nginx 不懂 JSON-RPC，不知道节点落后多少块，也不能做方法级路由和缓存。落后节点会让用户看到“交易消失”。'],
-  ['所有请求失败都可以换上游重试', '只有网络错误、超时、HTTP 5xx/429 和节点侧错误（如 header not found）才换上游重试。execution reverted、nonce too low 是确定结果，重试只会放大流量。'],
-  ['按区块号的查询都可以长缓存', '链头附近的区块可能被重组替换。只有深度足够（例如链头 − 64 以下，或已最终确定）才长缓存。'],
-  ['写请求超时就是失败，让用户重新发', '交易可能已被广播。应返回交易哈希并查询回执；重签新交易可能导致重复支付。'],
-  ['服务商返回的数据一定正确', '服务商也会落后、分叉或出错。需要多上游比对链头哈希，长缓存只接受可信结果。']
+  ['金库的年化是保证的。', '年化来自策略，会变，也会亏。显示的是历史或估算。'],
+  ['previewRedeem 和 convertToAssets 是同一个东西。', 'convert 不含费用、用于展示；preview 含费用，应与真实调用一致。'],
+  ['固定利率就是无风险。', 'PT 的“固定”是相对底层资产的。底层脱锚或被攻击，本金也受损。'],
+  ['YT 便宜所以风险小。', '便宜意味着杠杆高。收益略低于预期就亏损，到期归零。'],
+  ['聚合金库自动分散了风险。', '分散的是策略，不是管理员和合约风险。要读角色、时间锁和上限。']
 ])}
 ${recap([
-  '网关 = 鉴权限流 → 方法分类 → 缓存 → 路由 → 熔断重试 → 上游；健康检查独立运行，转发路径只读健康表。',
-  '健康分由落后块数、错误率、延迟组成；熔断器有闭合、断开、半开三态，并设最少请求数防误判。',
-  '写请求走可信上游、粘滞会话、已知交易视为成功；业务错误不重试。',
-  '缓存按“会不会变”分级：区块哈希查询与深度区块长缓存；交易和回执按所在区块深度判断；latest 短缓存；null 与错误不缓存。',
-  '限流按 Key 和计算单位，批量请求逐条计量；指标、面板、告警与压测共同证明验收标准。'
+  'ERC-4626 用统一接口封装存取与份额价格；取整总是对金库有利。',
+  '展示用 convert，下单用 preview；份额价格不能直接当预言机。',
+  '聚合金库的价值在自动化，风险在管理角色和底层协议。看队列、上限、时间锁和费用。',
+  '高水位线避免对同一段收益重复收费；利润释放避免“存入即分润”的套利。',
+  'PT 折价买入、到期按本金赎回，固定年化等于隐含年化；YT 是带杠杆的收益押注，到期归零。'
 ])}
 ${quiz([
-  { q: '网关收到 <code>eth_getBlockByNumber("0x10")</code>，此时链头是 0x30（相差 32 块），重组保护深度配置为 64。应该怎么缓存？', o: ['缓存 24 小时', '不缓存（或只缓存很短时间）', '永久缓存', '缓存 1 小时'], a: 1, why: '解析：该区块距链头只有 32 块，小于 64 的保护深度，仍可能被重组替换，所以不长缓存。A、C、D 都可能把被替换的旧区块服务给用户。' },
-  { q: '写请求转发到上游后返回错误 “already known”。网关应该？', o: ['向客户端报错，让其重签', '换一个上游继续重试 5 次', '视为成功，返回交易哈希', '熔断该上游'], a: 2, why: '解析：already known 表示该交易已在节点内存池中，对广播来说等同成功。A 可能导致重复支付；B 放大流量；D 误伤健康上游。' },
-  { q: '三个上游在同一高度返回的区块哈希为 X、X、Y。网关合理的处理是？', o: ['立即全部熔断', '以多数派 X 为准，记录返回 Y 的上游不一致，连续多次则熔断并告警', '以最快返回的为准', '忽略，不影响业务'], a: 1, why: '解析：多数派投票加连续计数，既能发现异常上游，又避免一次传播延迟造成误判。A 过度反应；C 没有依据；D 会让缓存被错误数据污染。' }
+  { q: '按 ERC-4626，deposit 的份额取整方向是什么？', o: ['向上取整', '向下取整', '四舍五入', '由金库自行决定'], a: 1, why: 'deposit 用户少得份额（向下取整），对金库有利；mint 和 withdraw 则向上取整。' },
+  { q: '业绩费 20%、高水位线 1.08。价格从 1.03 回升到 1.07，会收费吗？', o: ['会，对 0.04 收费', '不会，仍低于水位', '只收一半', '取决于存款人数'], a: 1, why: '高水位线只对超过历史最高净价的部分收费。1.07 低于 1.08，不收。' },
+  { q: '距到期 180 天、隐含年化 6%，PT 价格大约是？', o: ['约 0.88', '约 0.94', '约 0.972', '约 1.03'], a: 2, why: '1 ÷ 1.06^(180/365) ≈ 0.9717。PT 价格始终低于 1，到期趋近 1。' },
+  { q: 'Morpho 第一代金库（Vault V1）里，谁负责设置存入队列和取款队列？', o: ['Guardian', 'Allocator', '存款人', '预言机'], a: 1, why: 'Allocator 在 Curator 设定的范围内调配资金并设置队列；Guardian 负责撤销危险的待生效改动。' },
+  { q: 'YT 到期后会怎样？', o: ['按 1:1 换回本金', '继续累计收益', '价值归零', '自动转成 PT'], a: 2, why: '到期日 YT 停止累计收益，价值归零；换回本金的是 PT。' }
 ])}
-${exercises([["计算题（示例）：DApp 有 1,000 个在线用户，每人每 2 秒调用一次 eth_blockNumber。latest 类缓存 1 秒，部署 3 个网关实例。回源比例和缓存命中率各是多少？一天回源多少次？", "<p>请求量：1,000 ÷ 2 = 500 RPS。每个实例每秒最多回源 1 次，3 个实例合计 3 RPS。</p><p>回源比例 = 3 ÷ 500 = 0.6%，命中率约 <strong>99.4%</strong>。一天回源 3 × 86,400 = <strong>259,200 次</strong>，而不缓存是 500 × 86,400 = 43,200,000 次。用户看到的区块号最多旧 1 秒，可以接受。</p>"], ["计算题（示例）：按文中健康分公式（基础权重 − 20 × 落后块数 − 200 × 错误率 − 延迟毫秒 ÷ 10）比较两个上游。自建节点：权重 100、落后 2 块、错误率 5%、延迟 80 ms。服务商 A：权重 80、落后 0 块、错误率 1%、延迟 150 ms。路由会优先选谁？", "<p>自建节点：100 − 40 − 10 − 8 = <strong>42</strong>。</p><p>服务商 A：80 − 0 − 2 − 15 = <strong>63</strong>。</p><p>服务商 A 分数更高，路由优先选它。落后块数扣分最重，所以一个落后的高权重节点也会被排到后面。</p>"], ["计算题（示例）：某 Key 的 RPS 上限是 50，部署 2 个网关实例。按文中本地令牌桶的写法，每个实例的速率和突发容量是多少？一个批量请求塞了 100 条子请求，并按子请求逐条限流，大约会发生什么？", "<p>每个实例分到 50 ÷ 2 = 25 RPS，突发容量 = int(2 × 25) + 1 = <strong>51</strong>。</p><p>令牌桶满时，前约 51 条子请求通过，其余约 49 条被拒绝并返回 -32005（忽略处理期间补充的少量令牌）。如果按整个批量只算 1 次，攻击者就能用批量绕过限流。</p>"]])}
-${checklist(["能写出 Classify 函数，把方法分成写、按哈希读、按区块号读、latest、重型、禁止六类。", "能用健康分公式比较多个上游，并说出落后、错误率、延迟各自怎么扣分。", "能说出缓存 TTL 规则：错误和 null 不缓存，距链头不足 64 块的区块不长缓存。", "能解释写请求遇到 already known 为什么视为成功，以及写请求超时该怎么处理。", "能为网关写出 Prometheus 指标和告警规则，并用故障注入验证告警会触发。"])}
 ${terms([
-  ['RPC 网关', 'RPC Gateway', '位于应用与节点之间，负责路由、缓存、限流和监控的代理服务'],
-  ['上游', 'Upstream', '网关背后实际处理请求的节点或服务商'],
-  ['健康分', 'Health Score', '综合落后块数、错误率、延迟给上游打的分，用于路由排序'],
-  ['熔断器', 'Circuit Breaker', '在上游持续出错时暂停向其转发、冷却后试探恢复的保护机制'],
-  ['粘滞会话', 'Sticky Session', '把相关请求（如同一交易哈希）固定路由到同一上游'],
-  ['计算单位', 'Compute Unit, CU', '按方法开销加权的计量单位，用于限流与计费'],
-  ['重组深度', 'Reorg Depth', '认为区块不会再被替换所需的距链头块数'],
-  ['P99 延迟', 'P99 Latency', '99% 请求都不超过的耗时，用来衡量尾部体验']
+  ['代币化金库', 'ERC-4626 Tokenized Vault', '用标准接口存取、以份额代币为凭证的金库。'],
+  ['份额价格', 'Share price / pps', '总资产除以总份额，收益使其上升。'],
+  ['策略', 'Strategy', '金库赚取收益的具体逻辑。'],
+  ['高水位线', 'High-water mark', '历史最高的扣费后份额价格，只对超过它的收益收费。'],
+  ['利润释放', 'Profit unlocking', '把已确认的利润在一段时间内逐步体现到份额价格里。'],
+  ['策展人', 'Curator', 'Morpho 金库里决定市场范围和上限的角色。'],
+  ['本金代币', 'PT (Principal Token)', '到期可按 1:1 换回底层的代币，到期前折价交易。'],
+  ['收益代币', 'YT (Yield Token)', '到期前享有底层全部收益的代币，到期归零。'],
+  ['隐含年化', 'Implied APY', '由 YT 与 PT 价格比推出的市场预期年化。']
+])}
+` });
+
+CUR = 'm05-8';
+addCh({ id: 'm05-8', nav: '项目研究与尽调', title: 'M05.8 项目研究与尽调：怎样读一个协议', desc: '一套可重复的研究方法：收入、团队、代币、安全、依赖、链上数据、红旗和备忘录', html: `
+<h1>M05.8 项目研究与尽调：怎样读一个协议</h1>
+${meta(['按“产品与收入、团队与治理、代币、安全、依赖、链上数据、法域”七个维度研究一个 DeFi 协议。', '区分真实收益与代币激励，识别 TVL 的常见陷阱，并说出至少八条红旗。', '用一页备忘录模板写出一份研究结论，并给每个判断附上证据来源。'], '前置：<a href="#m05-6">M05.6 代币经济设计</a>、<a href="#m02-10">M02.10 审计方法与工具链</a>', [])}
+${beginner(`<p><strong>尽调（Due diligence）</strong>：在投入时间或资金之前，系统地核实一个项目的事实和风险。</p>
+<p><strong>TVL（Total Value Locked，总锁仓价值）</strong>：协议合约里当前持有的资产价值，是规模指标，不是安全或盈利指标。</p>
+<p><strong>协议收入（Revenue）</strong>：协议自己留下的手续费；<strong>费用（Fees）</strong>是用户付出的全部手续费，其中一部分分给流动性提供者。</p>
+<p><strong>管理员密钥（Admin key）</strong>：能升级或改参数的权限，由某个地址、多签或治理合约持有。</p>
+<p><strong>红旗（Red flag）</strong>：一个值得警惕的信号，不是定罪，要继续查。</p>`)}
+${call('warn', '<p>本篇讲的是<strong>研究方法</strong>，不是投资建议。文中的所有数字、协议名和“示例协议”仅用于演示怎样做研究。不要因为本篇的任何内容买入或卖出任何资产；你的决定要由你自己的研究、风险承受能力和所在地的法律决定。</p>')}
+
+<h2>1. 一句话理解</h2>
+${one('读协议就是沿着四条线查：钱从哪来（收入）、人是谁（团队与治理）、代码谁能改（安全与权限）、依赖谁（预言机、稳定币、桥），最后把证据写成一页能被别人复查的备忘录。')}
+${call('analogy', `<p>像买二手房前的验房：看房产证（谁拥有）、看租金流水（收入从哪来）、找人验结构（审计）、问清楚物业和邻居（治理与依赖）。</p>
+<p>比喻的局限：房子的所有权有法律登记，而协议的“所有权”写在合约的权限里，需要你亲自去读。</p>`)}
+${art('一图看懂：沿着钱、人、代码、依赖四条线查，写成一页备忘录', 660, 340, [
+  S.box(10, 30, 190, 56, { k: 'info', icon: 'chart', t: '钱：收入来源', s: '真实收益 vs 代币激励' }),
+  S.box(460, 30, 190, 56, { k: 'info', icon: 'users', t: '人：团队与治理', s: '谁决定 谁能改' }),
+  S.box(240, 120, 180, 76, { k: 'key', icon: 'doc', t: '一页备忘录', s: '结论 证据 红旗\n待验证项' }),
+  S.box(10, 230, 190, 56, { k: 'warn', icon: 'shield', t: '代码：审计与权限', s: '升级 时间锁 密钥' }),
+  S.box(460, 230, 190, 56, { k: 'risk', icon: 'link', t: '依赖：预言机 桥', s: '稳定币 外部协议' }),
+  S.arrow(202, 66, 238, 126),
+  S.arrow(458, 66, 422, 126),
+  S.arrow(202, 250, 238, 190),
+  S.arrow(458, 250, 422, 190),
+  S.text(330, 322, '研究方法，不是投资建议；每条结论都要能指到一个来源', { size: 13, anchor: 'middle', mw: 620 })
+], [
+  ['flow', '四条线的证据汇到一页备忘录，每条判断都标出处，别人可以复查。'],
+  ['key', '先查权限和依赖，再看故事。权限决定“最坏能发生什么”，依赖决定“别人出事会不会连累它”。'],
+  ['risk', '只看 TVL 和年化的研究，最容易在激励结束或依赖出事时出错。'],
+  ['limit', '方法不能预测未来，只能让你知道自己承担的是哪些风险。']
+], '研究协议的四条线：收入、人与治理、代码与权限、依赖，汇成一页备忘录', 'm05-8')}
+
+<h2>2. 七个维度逐项查</h2>
+${mm('研究的工作流', `
+flowchart LR
+  A["选定协议<br/>读官方文档"] --> B["查权限与安全<br/>审计 升级 时间锁"]
+  B --> C["查收入与代币<br/>费用 激励 解锁"]
+  C --> D["查依赖与链上数据<br/>预言机 TVL 地址集中度"]
+  D --> E["列红旗与待验证项"]
+  E --> F["写一页备忘录<br/>每条附来源"]
+  E -->|"红旗累积"| G["停止并放弃"]:::risk
+`, [
+  ['flow', '先查最坏情况（权限与安全），再查收入，再查依赖和数据；每一步的发现都可能让你提前停止。'],
+  ['key', '“放弃”是合法的结论。红旗累积到一定程度，继续研究的成本高于收益。'],
+  ['fail', '只做最后一步（写故事）而跳过前面的核实，是最常见的研究失败。'],
+  ['limit', '流程保证你查过什么，不保证没有遗漏；备忘录里的待验证项就是这个局限的记录。']
+])}
+${tbl(['维度', '要回答的问题', '去哪里查', '好的信号 / 红旗'], [
+  ['产品与收入', '解决什么问题？谁付钱？协议自己留多少？收入有多少来自代币激励？', '官网、文档、DefiLlama 的 fees / revenue 页、Dune 看板', '好：有持续的手续费且和用户量挂钩。红旗：收益主要来自新代币排放'],
+  ['团队与治理', '团队是否公开？谁持有升级权限？提案和投票是否真实参与？', '官网、治理论坛、Snapshot、Tally、多签的 Safe 页面', '好：签名人公开、有时间锁。红旗：匿名且单人控制关键权限'],
+  ['代币', '总量、分配、解锁、价值捕获', '见 <a href="#m05-6">M05.6 代币经济设计</a>：解锁表和合约权限', '红旗：团队与投资人占比过高且解锁集中；代币可无限增发'],
+  ['安全', '审计、赏金、权限、升级、时间锁、历史事故', '审计报告、Etherscan 合约页、Immunefi 等赏金平台、见 <a href="#m02-10">M02.10</a>', '好：多家审计、赏金大且在线、时间锁足够长。红旗：从未审计、可立即升级'],
+  ['依赖', '预言机、稳定币、桥、被集成的其他协议', '文档、合约代码里的外部调用（Etherscan 的 Contract 标签）', '红旗：单点预言机、依赖一个脱锚风险高的资产、新桥'],
+  ['链上数据', '用户数、留存、资金流入流出、大户集中度', 'DefiLlama、Dune，见 <a href="#m12-4">M12.4 Dune 与链上 SQL</a>', '红旗：数据靠少数地址撑起；TVL 增长与用户数不同步'],
+  ['法域与合规', '协议或前端在哪些法域有风险？是否屏蔽受限地区？', '官网条款、法务披露，见 <a href="#m12-6">M12.6 主要法域</a>', '红旗：条款含糊却向受监管地区推广；承诺“保证收益”']
+])}
+
+<h2>3. 产品与收入：真实收益还是激励</h2>
+<p>读收入时分三层：用户支付的<strong>费用</strong>，扣掉分给流动性提供者之后协议留下的<strong>收入</strong>，再扣掉代币排放、运营成本之后的<strong>净结果</strong>。如果协议每天向用户发出的代币激励价值远高于它赚到的收入，说明用户是被“买来”的，激励一停就会离开。</p>
+<p><strong>算一算（示例，虚构协议 Foo Lend，非真实数据）：</strong></p>
+${steps([
+  '用户全年支付借款利息 1,000 万美元（费用）。',
+  '其中 90% 给存款人，协议留 10%：收入 100 万美元。',
+  '同期协议发放自家代币作为激励，按发放时的价格值 400 万美元。',
+  '净结果 = 100 − 400 = −300 万美元：每赚 1 美元收入，要花 4 美元买用户。',
+  '再看“真实年化”：存款人表面年化 8%，其中 2% 来自借款利息，6% 来自代币激励。激励停止后只剩 2%，资金很可能迁走。'
+])}
+${call('info', '<p>“有激励”不等于“不好”。早期协议用激励启动是常见做法。关键是看<strong>激励递减后，收入能否独立存活</strong>：把激励归零重算一遍，看看还剩多少用户和收入。</p>')}
+
+<h2>4. 安全与权限：最坏能发生什么</h2>
+<p>安全维度只回答一个问题：<strong>最坏情况下谁能拿走用户的钱？</strong>按这个顺序查：</p>
+${steps([
+  '<strong>审计</strong>：读审计报告里的严重问题是否已修复；审计范围是否覆盖你要用的合约；审计后代码有没有改（对比提交哈希）。审计方法见 <a href="#m02-10">M02.10</a>。',
+  '<strong>赏金</strong>：看是否有在线的漏洞赏金，以及最高奖励是否与 TVL 相称。',
+  '<strong>可升级性</strong>：在 Etherscan 看合约是否是代理。读 EIP-1967 的实现槽和管理槽，找出谁能升级。',
+  '<strong>权限持有者</strong>：升级权限是 EOA、多签还是治理合约？多签的门限是多少、签名人是谁？',
+  '<strong>时间锁</strong>：升级前是否强制等待？等待多久？用户能否在升级生效前退出？',
+  '<strong>紧急开关</strong>：暂停是否会锁住用户的钱？谁能触发？'
+])}
+${code('BASH', `
+# 读 EIP-1967 代理的实现地址和管理员地址（把 $PROXY 和 $RPC 换成你的）
+cast storage $PROXY 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc --rpc-url $RPC   # implementation 槽
+cast storage $PROXY 0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103 --rpc-url $RPC   # admin 槽
+# 如果管理员是 TimelockController，再读它的最小延迟（秒）
+cast call $TIMELOCK "getMinDelay()(uint256)" --rpc-url $RPC
+# 如果管理员是 Safe 多签，读门限和签名人
+cast call $SAFE "getThreshold()(uint256)" --rpc-url $RPC
+cast call $SAFE "getOwners()(address[])" --rpc-url $RPC
+`)}
+${call('warn', '<p>“已审计”不是“安全”。审计是一次时间点上的代码审查。要看的是：审计之后的升级有没有再审、权限是否集中、依赖是否出事。许多事故发生在已审计的协议上，原因是权限被盗、依赖出问题或审计范围之外的合约。</p>')}
+
+<h2>5. 依赖与链上数据</h2>
+<p><strong>依赖。</strong>画出这个协议“如果它出事，谁会受伤”和“如果谁出事，它会受伤”两张图：它用谁的价格、抵押什么资产、跨链用哪座桥、利润放在哪个外部协议。依赖越多，攻击面越大。稳定币的类型和风险见 <a href="#m05-1">M05.1 稳定币</a>，借贷与预言机见 <a href="#m05-3">M05.3</a>，收益金库的策略风险见 <a href="#m05-5">M05.5</a>。</p>
+<p><strong>TVL 的陷阱。</strong>DefiLlama 的收录规则就体现了这些陷阱：协议自己的代币质押、借出的存款、未发行的代币、锁在别的协议里的衍生资产，都可能被计入或被分别展示，而链外资产、协议原生代币的网络质押等则不计入${cite('DefiLlama 文档：哪些应计入 TVL', 'https://docs.llama.fi/list-your-project/what-to-include-as-tvl')}。读 TVL 时注意：</p>
+${tbl(['陷阱', '表现', '怎么对付'], [
+  ['重复计算', '同一笔资金存进 A，换成凭证再存进 B，两处都算 TVL', '看协议页是否分开展示，或用“排除重复”视图'],
+  ['价格效应', 'TVL 上涨只是代币价格上涨，资产数量没变', '同时看资产数量（以 ETH 或 USD 稳定币计）'],
+  ['激励驱动', '排放期 TVL 暴涨，激励停止后暴跌', '看激励前后和不同激励阶段的变化'],
+  ['自家代币占比', '协议把自己的代币当抵押或质押，TVL 虚高', '把自家代币从 TVL 中剔除重算'],
+  ['TVL ≠ 收入', '锁仓大但费用少，说明资金闲置', '看 fees / TVL 比例（资本效率）']
+])}
+<p>Dune 可以回答“有多少独立用户”“资金集中在多少地址”这类问题。下面是一个按天统计某代币转账量的起点（表和字段以 Dune 当前的 <code>tokens.transfers</code> 为准，写法详见 <a href="#m12-4">M12.4</a>）：</p>
+${code('SQL', `
+-- DuneSQL：某 ERC-20 过去 30 天每日转账的地址数与金额（示例，需要替换合约地址）
+SELECT
+  block_date,
+  COUNT(DISTINCT "from") AS senders,
+  COUNT(*)               AS transfers,
+  SUM(amount_usd)        AS volume_usd
+FROM tokens.transfers
+WHERE blockchain = 'ethereum'
+  AND contract_address = 0x0000000000000000000000000000000000000000  -- 换成要研究的代币
+  AND block_date >= CURRENT_DATE - INTERVAL '30' DAY
+GROUP BY 1
+ORDER BY 1
+`)}
+
+<h2>6. 红旗清单</h2>
+${tbl(['类别', '红旗', '为什么'], [
+  ['权限', '单个 EOA 或门限很低（如 2/3 及以下）的匿名多签能立即升级合约', '密钥被盗或作恶即可拿走全部资金'],
+  ['权限', '没有时间锁，或时间锁可被管理员改成 0', '用户来不及退出'],
+  ['代币', '代币合约有不受限的增发或黑名单权限', '持有人的价值随时被稀释或冻结'],
+  ['收益', '年化远高于同类、来源说不清（“AI 套利”“独家策略”）', '高收益通常来自高风险、激励或庞氏结构'],
+  ['安全', '无审计，或审计只覆盖旧版本', '上线的代码没有被审查'],
+  ['依赖', '价格来自单一低流动性池，或单一外部预言机无保护', '可被闪电贷操纵，见 <a href="#m02-9">M02.9 合约安全 II</a>'],
+  ['数据', '用户数极少而 TVL 极大；多数资金来自少数地址', '一个大户撤出就能让协议失血'],
+  ['沟通', '匿名团队 + 承诺保证收益 + 倒计时营销', '典型的骗局特征'],
+  ['合规', '面向受制裁或受限地区推广，条款含糊', '前端被封、资金被冻的法域风险，见 <a href="#m12-6">M12.6</a>']
+])}
+<p>红旗要<strong>累加看</strong>。一个红旗可能有合理解释，三个以上同时出现，就应当停止研究并放弃。</p>
+
+<h2>7. 一页备忘录模板</h2>
+<p>把结论写成一页，让别人不必信你，只需要检查你的证据。</p>
+${code('TEXT', `
+# 研究备忘录：<协议名>        日期：<YYYY-MM-DD>     作者：<你>
+声明：研究方法练习，不是投资建议。数据截至上面的日期。
+
+1. 一句话结论（≤ 2 行）：愿意 / 不愿意使用，以及最大的一条理由。
+2. 它做什么：<2 句话> ；主要用户：<谁>。
+3. 收入：费用 <$>，协议收入 <$>，激励 <$>；激励归零后能否存活：<是 / 否 / 不确定>。来源：<链接>
+4. 团队与治理：团队 <公开 / 匿名>；升级权限 <地址、门限、时间锁>；近期提案 <摘要>。来源：<链接>
+5. 代币：总量 <>，流通 <>，未来 12 个月解锁 <>，价值捕获 <>。来源：<链接>
+6. 安全：审计 <谁 日期 范围>；赏金 <平台 金额>；历史事故 <有 / 无>。来源：<链接>
+7. 依赖：预言机 <>；抵押资产 <>；桥 <>；外部协议 <>。
+8. 链上数据：TVL <> 与 fees <>；活跃地址 <>；前 10 地址占比 <>。来源：<DefiLlama / Dune 链接>
+9. 法域：<主要风险一句话>。
+10. 红旗（逐条列）：<>
+11. 待验证问题（还不知道的）：<>
+12. 我会怎样用 / 不用：<例如：只用小额试用；不用于抵押；等审计后再看>
+`)}
+<p><strong>示例结论（虚构，Foo Lend）：</strong>“有持续的借款利息，但协议收入只覆盖约四分之一的激励成本；升级权限是 3/5 匿名多签，时间锁 24 小时；已有一家审计，无赏金。结论：不愿意存入大额；可以关注激励归零后的数据。待验证：多签签名人身份。”注意这个结论没有说“会涨”或“会跌”，它说的是证据和使用边界。</p>
+${tryit(`<p><strong>动手练习：</strong>为你选的一个真实协议写一份一页备忘录（建议选一个规模适中的借贷或 DEX 协议，不要选自己持有很多的代币）。</p>
+${steps([
+  '在 DefiLlama 找到该协议页：记下 TVL、fees、revenue 和近 90 天趋势，截图并写下日期。',
+  '在官方文档找到合约地址表。在 Etherscan 打开核心合约，看 Contract 标签：是否已验证源码、是否是代理，读出实现槽和管理槽（上文的 cast 命令）。',
+  '找出管理员地址的类型：EOA、Safe 多签还是时间锁。若是 Safe，记下门限和签名人数；若是时间锁，读 <code>getMinDelay()</code>。',
+  '找到审计报告：读摘要里的严重和高危问题数量及“已修复”状态；对比审计日期与合约最近一次升级日期。',
+  '在治理论坛读最近三个提案：谁提的、谁投了票、参与率多少。',
+  '用上面的模板写成一页。写完后自己标出：哪些结论有证据，哪些是推测（用“待验证”标出）。'
+])}
+<p>预期结果：你得到一份每条判断都附链接的备忘录。把它交给另一个人，他应当能在 30 分钟内复查你的主要结论。</p>`)}
+
+${exercises([
+  ['某协议年费用 2,000 万美元，协议留 15%，同期发放代币激励价值 500 万美元。它的收入和净结果是多少？', '<p>收入 = 2,000 × 15% = 300 万美元。净结果 = 300 − 500 = −200 万美元。每 1 美元收入花了约 1.67 美元激励，激励归零后要看用户是否留下。</p>'],
+  ['TVL 一周从 10 亿美元涨到 15 亿美元，同期 ETH 价格涨了 50%。协议真的吸引了更多资金吗？', '<p>不一定。如果 TVL 里大部分是 ETH，价格涨 50% 就能解释全部增长。要看以 ETH 计的数量。</p>'],
+  ['合约是代理，管理员是 2/3 的匿名多签，没有时间锁。最坏情况是什么？', '<p>只要 2 个签名人被盗或串通，就能升级成恶意实现并取走资金，用户来不及退出。这是严重红旗。</p>'],
+  ['为什么备忘录里一定要有“待验证问题”？', '<p>因为研究永远有未知。写出来能防止把推测当成事实，也让复查的人知道该查什么。</p>']
+])}
+${checklist([
+  '能按七个维度列出一个协议的研究提纲，并写出每项的来源。',
+  '能区分费用、收入和激励，并算出激励归零后的收入。',
+  '能在 Etherscan 判断合约是否是代理、谁是管理员、是否有时间锁。',
+  '能说出 TVL 的至少四种陷阱，并用 DefiLlama 或 Dune 验证。',
+  '能写出一页备忘录，每条结论附链接，并说明这是研究方法而非投资建议。'
+])}
+${mistakes([
+  ['TVL 越高越安全。', 'TVL 是规模，不是安全。大额锁仓反而让攻击更有利可图。'],
+  ['已审计就可以放心。', '审计是时间点上的检查。要看审计之后的升级、权限和依赖。'],
+  ['年化越高越好。', '要拆成费用收益和激励收益。激励归零后的收益才是底座。'],
+  ['社区热度代表项目质量。', '热度可以被买来。要看链上数据和权限设计。'],
+  ['研究完就能预测涨跌。', '研究只能让你知道自己承担什么风险，不能预测价格。']
+])}
+${recap([
+  '研究一个协议，沿着钱、人、代码、依赖四条线查，七个维度逐项过。',
+  '把收益拆成费用、收入、激励；激励归零重算，才看得到底座。',
+  '安全先问“最坏谁能拿走钱”：权限持有者、时间锁、升级方式比“已审计”更重要。',
+  'TVL 是规模指标，常见陷阱有重复计算、价格效应、激励驱动、自家代币占比，而且 TVL 不等于收入。',
+  '红旗要累加看；结论写成一页备忘录，每条判断附来源，并保留待验证项。研究方法不等于投资建议。'
+])}
+${quiz([
+  { q: '协议收入 100 万美元，同期激励价值 400 万美元。最合理的判断是？', o: ['协议很赚钱', '用户被激励“买来”，要看激励归零后的情况', '激励不重要', '收入一定会增长'], a: 1, why: '激励远高于收入说明增长靠补贴。把激励归零重算，才知道协议能否独立存活。' },
+  { q: '合约是 EIP-1967 代理，管理员是 EOA，无时间锁。最大的风险是？', o: ['Gas 偏高', '管理员可以立即升级合约并取走资金', '前端加载慢', '没有审计的赏金'], a: 1, why: '代理加单一管理员，意味着一把密钥就能改变合约逻辑。时间锁和多签是缓解方式。' },
+  { q: '以下哪项不是 TVL 的常见陷阱？', o: ['重复计算', '价格上涨带来的增长', '协议自家代币占比', '区块时间变短'], a: 3, why: '区块时间与 TVL 的可信度无关，前三项都会让 TVL 失真。' },
+  { q: '为什么备忘录要写“待验证问题”？', o: ['为了凑篇幅', '防止把推测当事实，并让复查者知道该查什么', '因为每个协议都有问题', '为了回避责任'], a: 1, why: '研究总有未知。明确列出才能区分证据与推测。' },
+  { q: '以下哪句话最符合本篇的态度？', o: ['按备忘录结论直接买入', '备忘录是研究方法的练习，不是投资建议', '只要无红旗就可以重仓', '审计报告足以决定一切'], a: 1, why: '本篇讲方法。是否使用或投入要由个人的研究、风险承受能力和所在法域的规定决定。' }
+])}
+${terms([
+  ['尽调', 'Due diligence', '投入前系统核实项目事实与风险的过程。'],
+  ['总锁仓价值', 'TVL', '协议合约中资产的当前价值，是规模指标。'],
+  ['协议收入', 'Protocol revenue', '协议自己留下的手续费，不含分给流动性提供者的部分。'],
+  ['管理员密钥', 'Admin key', '能升级合约或改参数的权限。'],
+  ['时间锁', 'Timelock', '操作生效前强制等待的合约，让用户有时间退出。'],
+  ['红旗', 'Red flag', '值得警惕的信号，需要继续核实。'],
+  ['漏洞赏金', 'Bug bounty', '向白帽黑客公开悬赏发现漏洞的计划。'],
+  ['备忘录', 'Research memo', '把结论、证据、红旗和待验证项写成一页的研究文档。']
 ])}
 ` });
 })();

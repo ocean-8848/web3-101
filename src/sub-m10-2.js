@@ -1,990 +1,494 @@
-/* ---------- M07 零知识证明与隐私（2）：m10-5 隐私协议 · m10-6 MPC/FHE/TEE · m10-7 ★ 实战 ---------- */
+/* ---------- M10 零知识证明与隐私计算（2/5）：M10.1–2 ---------- */
 (() => {
-CUR = 'm10-5';
-addCh({ id: 'm10-5', nav: '隐私协议与合规', title: 'M07.5 隐私协议与合规边界：从 Zcash、Tornado Cash 到 Privacy Pools', desc: '屏蔽池、混币器、隐私池与隐身地址怎么工作，制裁与判决划出了哪些边界', html: `
-<h1>M07.5 隐私协议与合规边界：从 Zcash、Tornado Cash 到 Privacy Pools</h1>
-${meta(['用“承诺、Merkle 树、nullifier、提款证明”四个部件，讲清 Zcash 屏蔽池和 Tornado Cash 怎样切断存款与取款的链接。', '按时间线说出 Tornado Cash 从 2022 年被制裁、2024 年第五巡回法院判决、2025 年被移出制裁名单到开发者刑事案的关键节点，并说清每一步的法律范围。', '比较 Privacy Pools、Railgun、Aztec 和隐身地址（ERC-5564）的设计，判断一个隐私功能“该做”还是“不该做”。'], '前置：<a href="#m10-1">M07.1 零知识证明直觉</a>、<a href="#m10-3">M07.3 第一个电路：Circom 到链上验证</a>')}
-${beginner(`<p><strong>承诺（Commitment）</strong>：把一个秘密值和随机数一起哈希，得到一个公开的“封口信封”。别人看不到里面的值，你以后也不能改口。</p>
-<p><strong>Nullifier（作废标记）</strong>：从秘密派生出的一个值。花掉一笔隐私资金时公开它，合约记下来，同一笔钱就不能再花第二次。别人无法从 nullifier 反推是哪一笔存款。</p>
-<p><strong>匿名集（Anonymity set）</strong>：观察者无法区分的候选人集合。匿名集越大，越难猜出“取款的人是谁”。</p>
-<p><strong>制裁（Sanctions）</strong>：政府禁止本国人与特定个人、实体或财产做交易的法律措施。美国由财政部下属的 OFAC（外国资产控制办公室）执行。</p>
-<p><strong>隐身地址（Stealth address）</strong>：收款人每次收款都用一个新的一次性地址，旁观者无法把这些地址和收款人的公开身份联系起来。</p>`)}
+CUR = 'm10-1';
+addCh({ id: 'm10-1', nav: 'DEX 全景', title: 'M10.1 DEX 全景：AMM、链上订单簿、RFQ 与意图拍卖', desc: '四种撮合设计：谁出流动性、在哪撮合、在哪结算、MEV 与失败点', html: `
+<h1>M10.1 DEX 全景：AMM、链上订单簿、RFQ 与意图拍卖</h1>
+${meta(['说出 AMM、链上订单簿、RFQ、意图拍卖四种设计里，谁提供流动性、在哪撮合、在哪结算。', '比较四种设计的 MEV 暴露、延迟和典型失败方式。', '用数字比较同一笔交易在 AMM 和 RFQ 上的成本，并为一个交易场景选择撮合设计。'], '前置：<a href="#m09-1">M09.1 CEX 与 DEX 总对照</a>、<a href="#m05-2">M05.2 AMM 深入</a>')}
+${beginner(`<p><strong>流动性（Liquidity）</strong>：市场上可以立即成交的资金量。流动性越多，大单成交时价格变化越小。</p>
+<p><strong>做市商（Market Maker）</strong>：持续给出买价和卖价、赚取价差的专业交易方。</p>
+<p><strong>RFQ（Request for Quote，询价）</strong>：用户先问“我要换这么多，你给什么价”，做市商回一个签了名的确定报价。</p>
+<p><strong>意图（Intent）</strong>：用户只签名说明“想要什么结果”（例如“用 1 ETH 换至少 2,950 USDC”），不指定具体路径，由别人负责完成。</p>
+<p><strong>求解器 / 填单者（Solver / Filler）</strong>：竞争完成用户意图的第三方，自己出 gas、自己找流动性。</p>
+<p><strong>应用链（App-chain）</strong>：专门为一个应用运行的区块链，例如专门跑一个交易所。</p>`)}
 
 <h2>1. 一句话理解</h2>
-${one('链上隐私协议用同一套部件工作：存款时只公开一个承诺，把它放进 Merkle 树；取款时用零知识证明说“我知道树里某个承诺的秘密”，并公开一个 nullifier 防止重复取款。技术能切断链接，法律决定谁可以用、谁可以运营、开发者要承担什么。')}
-${call('analogy', `<p>想象一个大衣帽间。存衣服时你只拿到一个号码牌的“指纹”，指纹贴在公告墙上。取衣服时你证明“我手里有墙上某一张指纹对应的号码牌”，但不说是哪一张；你交出的号码牌会被打孔作废。衣帽间里存的人越多，越难猜出你是谁。</p>
-<p>比喻的局限：真实的衣帽间有服务员，他能记住你的脸。链上协议没有服务员，但有你的 IP、存取时间、金额和 Gas 付款地址，这些都会泄露你。</p>`)}
-${art('一图看懂：存款只公开承诺，取款只公开证明，两者之间没有可见的联系', 660, 320, [
-  S.text(112, 24, '存款：你只公开承诺', { size: 13.5, b: 1, anchor: 'middle' }),
-  S.text(328, 24, '链上合约', { size: 13.5, b: 1, anchor: 'middle' }),
-  S.text(545, 24, '取款：你只公开证明', { size: 13.5, b: 1, anchor: 'middle' }),
-  S.box(10, 40, 205, 66, { k: 'warn', icon: 'key', t: '秘密', s: 'nullifier + secret\n只留在你本地' }),
-  S.box(10, 140, 205, 66, { k: 'tint', t: '承诺 commitment', s: 'Pedersen(nullifier‖secret)\n像封口信封，不能改口' }),
-  S.arrow(112, 108, 112, 138),
-  S.box(245, 40, 165, 112, { k: 'tint', icon: 'block', t: 'Merkle 树', s: '叶子是所有存款的承诺\n你的只是其中一片\n链上只存根' }),
-  S.box(245, 180, 165, 76, { k: 'risk', t: '已用 nullifier 表', s: '见过一次就拒绝\n同一笔钱不能取两次' }),
-  S.route([[217, 173], [231, 173], [231, 96], [243, 96]]),
-  S.box(440, 40, 210, 80, { k: 'key', icon: 'shield', t: '零知识证明', s: '我知道树里某个\n承诺的秘密' }),
-  S.box(440, 150, 210, 106, { k: 'info', t: '公开信号', s: 'root 根\nnullifierHash 作废标记\n收款地址 · 中继 · 手续费' }),
-  S.arrow(438, 80, 412, 80),
-  S.arrow(438, 218, 412, 218),
-  S.text(330, 296, '存款地址与取款地址之间，唯一的联系是一个不指明“是哪片叶子”的证明', { size: 13.5, anchor: 'middle', mw: 620 })
+${one('DEX 的核心差别在“订单怎么相遇”：AMM 让你和公式交易，订单簿让买卖单互相匹配，RFQ 让你和一个做市商签约，意图拍卖让一群求解器竞争替你成交。')}
+${call('analogy', `<p>想象你要换外币。AMM 是机场的自动兑换机：随时可用，价格按机器里的余量自动算，换得越多越贵。订单簿是外汇集市：买家和卖家各自报价，价格对上就成交。RFQ 是打电话给一家银行的交易员：他报一个价，五秒内有效，你点头就按这个价成交。意图拍卖是你在网上发一条“我要换 1 万美元，谁给的日元最多”，几家兑换商竞价，出价最高的一家负责把钱送到。</p>
+<p>比喻的局限：链上的这些机制都要在区块链上最终结算，每一种都会遇到“交易公开、等待出块”的问题，现实的兑换柜台没有。</p>`)}
+${art('一图看懂：四种 DEX 撮合设计，区别在谁决定价格，结算都在链上', 660, 348, [
+  S.box(10, 34, 148, 58, { k: 'info', icon: 'chart', t: 'AMM 资金池', s: '和公式交易' }),
+  S.box(174, 34, 148, 58, { k: 'info', icon: 'scale', t: '订单簿', s: '买卖单互相匹配' }),
+  S.box(338, 34, 148, 58, { k: 'info', icon: 'phone', t: 'RFQ 询价', s: '和一个做市商签约' }),
+  S.box(502, 34, 148, 58, { k: 'info', icon: 'bot', t: '意图拍卖', s: '求解器竞争成交' }),
+  S.text(10, 116, '价格由谁决定？', { size: 13, b: 1 }),
+  S.box(10, 124, 148, 50, { k: 'key', t: '池子公式', s: '换得越多越贵' }),
+  S.box(174, 124, 148, 50, { k: 'key', t: '对手方挂单', s: '价格对上就成交' }),
+  S.box(338, 124, 148, 50, { k: 'key', t: '做市商报价', s: '签名报价，限时有效' }),
+  S.box(502, 124, 148, 50, { k: 'key', t: '求解器竞价', s: '出价最高者执行' }),
+  S.text(10, 198, '在哪里撮合？', { size: 13, b: 1 }),
+  S.box(10, 206, 148, 50, { k: 'tint', t: '链上合约', s: '同一笔交易内' }),
+  S.box(174, 206, 148, 50, { k: 'tint', t: '链上或验证者', s: '撮合引擎在内存' }),
+  S.box(338, 206, 148, 50, { k: 'tint', t: '链下询价', s: '链上验签转账' }),
+  S.box(502, 206, 148, 50, { k: 'tint', t: '链下拍卖', s: '链上校验结果' }),
+  S.zone(10, 282, 640, 56, { t: '链上结算：四种设计共同的最后一步' }),
+  S.arrow(84, 258, 84, 280), S.arrow(248, 258, 248, 280), S.arrow(412, 258, 412, 280), S.arrow(576, 258, 576, 280),
+  S.text(330, 322, '验证 → 转账 → 要么全部成功，要么整笔回滚', { size: 13, anchor: 'middle' })
 ], [
-  ['flow', '存款时只有承诺进树；取款时合约核对证明、检查根，再记下 nullifier。两次操作之间没有可见的链接。'],
-  ['key', 'nullifier 由秘密派生，公开后合约就能拒绝重复取款，旁观者却无法由它反推出是哪一笔存款。'],
-  ['risk', '匿名集不等于树的容量。存完马上取、取到旧地址、用旧地址付 Gas、IP 泄露，都能把“2,000 选 1”缩成“1 选 1”。'],
-  ['limit', '协议只切断链接，不判断谁来用。诚实用户和黑客共用一个匿名集，是 Tornado Cash 惹上制裁的根源（见第 5、6 节）。']
-], '左侧：秘密算出承诺并放进链上的 Merkle 树；右侧：取款时用零知识证明说明知道树里某个承诺的秘密，并公开 nullifier；合约记下已用的 nullifier，防止重复取款。', 'm10-5')}
+  ['flow', '从上到下看每一列：先是什么玩法，再看价格由谁决定，最后看撮合发生在链上还是链下。'],
+  ['key', '看中间那一排（强调色）：公式、挂单、做市商、求解器，决定了价格从哪来。'],
+  ['risk', '撮合越往链下移，越要信任链下的那一方，但链上合约会校验结果，不合规则就回滚。'],
+  ['limit', '真实产品常混合使用：聚合器同时查 AMM 和 RFQ，求解器也会去 AMM 里找流动性。']
+], '四列分别是 AMM、订单簿、RFQ、意图拍卖，对比各自的价格决定者和撮合位置，底部说明四种设计的结算都在链上', 'm10-1')}
 
-<h2>2. 为什么公链需要隐私，又为什么隐私难</h2>
-${recall('<p>公链的每一笔转账都公开、永久保存，任何人都能用区块浏览器追踪资金流向。追踪方法在 <a href="#m05-67">M12.5 链上取证与资金追踪</a> 里展开；本篇反过来讲：协议怎样让追踪变难，以及法律怎样限制这种能力。</p>')}
-<p>透明账本对审计有利，但对普通用户不友好：你给咖啡店付一次款，店主就能看到你的全部余额和历史。所以隐私需求是真实的。下表列出“隐私”在链上通常指哪几件事。</p>
-${tbl(['要隐藏的内容', '例子', '典型技术'], [
-  ['发送方与接收方的链接', '谁给谁转了钱', '屏蔽池、混币器（Tornado Cash）、Privacy Pools'],
-  ['接收方身份', '捐款地址不暴露收款人的主地址', '隐身地址（ERC-5564）'],
-  ['金额', '工资、交易规模', 'Zcash 屏蔽交易、Railgun、Aztec、FHE 代币（见 <a href="#m10-6">M07.6</a>）'],
-  ['合约状态与逻辑输入', '投标价、投票内容', 'Aztec 私有函数、FHE、TEE（见 <a href="#m10-6">M07.6</a>）']
-])}
-<p>隐私可能在四层泄露：<strong>密码学层</strong>（电路漏洞、可信设置）、<strong>协议层</strong>（匿名集太小、非固定面额）、<strong>使用习惯层</strong>（存完马上取、取到旧地址、用同一地址付 Gas）、<strong>网络层</strong>（IP、浏览器指纹、中继日志）。零知识证明只保护第一层，最常见的去匿名化发生在后两层。用自己的旧地址付 Gas 去取款，等于在链上签名“这笔取款是我”，这就是中继（Relayer）存在的原因。</p>
-
-<h2>3. Zcash：协议层内置的屏蔽池</h2>
-<p>Zcash 是一条独立的公链，它把隐私写进了协议本身。Zcash 有两类地址：<strong>透明地址</strong>的工作方式和比特币一样，完全公开；<strong>屏蔽地址</strong>的资金存放在<strong>屏蔽池（Shielded pool）</strong>里。屏蔽交易在链上只留下三样东西：新票据的承诺、被花掉票据的 nullifier、一个零知识证明。金额、发送方和接收方都不公开。</p>
-${steps([
-  '<strong>票据（Note）</strong>：一笔屏蔽资金。它包含金额、接收方地址和随机数，链上只保存它的承诺。',
-  '<strong>花费</strong>：花一张票据时，钱包证明“我拥有某张已存在的票据，输入金额等于输出金额”，并公开这张票据的 nullifier。',
-  '<strong>查看密钥（Viewing key）</strong>：用户可以把它交给审计方或税务顾问，让对方只读地看到自己的屏蔽交易，而不给出花钱的权限。这是“选择性披露”的早期形态。'
-])}
-<p>Zcash 的屏蔽池有三代：Sprout、Sapling 和 Orchard。Sprout 2016 年上线时用 BCTV14（基于 PHGR13）证明，2018 年 Sapling 升级后两者都改用 Groth16（BLS12-381 曲线），均需要可信设置；2022 年 5 月 31 日激活的 NU5 升级引入了 Orchard 池，它使用 Halo 2 证明系统，不再需要可信设置${cite('Electric Coin Co.：NU5 activates on mainnet, eliminating trusted setup', 'https://electriccoin.co/blog/nu5-activates-on-mainnet-eliminating-trusted-setup-and-launching-a-new-era-for-zcash')}。可信设置和 Groth16 的关系见 <a href="#m10-2">M07.2 SNARK 与 STARK</a>。</p>
-
-<h2>4. Tornado Cash：以太坊上的混币合约</h2>
-<p>Tornado Cash 是一组以太坊智能合约。和 Zcash 不同，它不是一条链，而是在公开的 EVM 上用零知识证明实现“存进去、过一段时间、从另一个地址取出来”。下面的细节来自它公开的源代码 tornado-core${cite('GitHub：tornadocash/tornado-core', 'https://github.com/tornadocash/tornado-core')}。</p>
-${steps2('Tornado Cash 的存款与取款', [
-  { t: '① 生成秘密', d: '浏览器随机生成 nullifier 和 secret 两个 31 字节的随机数，打包成一张“存款凭据”，用户自己保存。' },
-  { t: '② 存款', d: '计算承诺 commitment = Pedersen(nullifier ‖ secret)，连同固定面额的 ETH 一起发给合约。', kind: 'key' },
-  { t: '③ 进树', d: '合约把承诺插入一棵 20 层的 Merkle 树（节点哈希用 MiMC），并更新根。' },
-  { t: '④ 等待', d: '其他人继续存款，匿名集变大。用户等待越久、存款越多，越难被匹配。' },
-  { t: '⑤ 取款证明', d: '用户在本地生成 zk-SNARK：我知道树里某个承诺的 nullifier 和 secret；公开 nullifierHash = Pedersen(nullifier)，以及收款地址、中继地址和手续费。', kind: 'key' },
-  { t: '⑥ 合约检查', d: '根在最近 30 个根之内；nullifierHash 没用过；证明有效。通过后记下 nullifierHash 并转账。', kind: 'risk' }
+<h2>2. 四种设计一张图</h2>
+${layers('四种 DEX 撮合设计：从“和公式交易”到“让别人替你交易”', [
+  { name: 'AMM 资金池', sub: '和公式交易', chips: ['流动性：LP 存入池子', '撮合：合约按公式', '结算：同一笔链上交易', '例：Uniswap、Curve'], kind: 'l1' },
+  { name: '订单簿', sub: '买卖单互相匹配', chips: ['流动性：挂单的做市商和用户', '撮合：链上或验证者内存', '结算：链上', '例：Hyperliquid、dYdX v4'], kind: '' },
+  { name: 'RFQ 询价', sub: '和一个做市商签约', chips: ['流动性：做市商自有库存', '撮合：链下询价', '结算：链上验签转账', '例：0x RFQ、Hashflow'], kind: '' },
+  { name: '意图拍卖', sub: '让求解器竞争替你成交', chips: ['流动性：任何来源', '撮合：链下拍卖', '结算：链上合约校验结果', '例：UniswapX、CoW Protocol'], kind: 'key' }
 ], [
-  ['flow', '存款地址和取款地址之间唯一的“联系”是一个零知识证明，而证明不透露用的是哪个承诺。'],
-  ['key', '收款地址、中继地址、手续费是证明的公开输入。别人在内存池里复制这份证明、改掉收款地址，证明就会失效。这是防抢跑的关键设计。'],
-  ['risk', '合约只接受最近 30 个根。用户在根更新很快的时候生成证明，提交时根可能已经过期，需要重新生成。'],
-  ['limit', '固定面额（例如 1 ETH、10 ETH）是为了防止按金额匹配。如果每个池子允许任意金额，匿名集会碎成很多小块。']
-])}
-<p>注意：<code>recipient</code>、<code>relayer</code>、<code>fee</code>、<code>refund</code> 在电路里不参与计算，只各做一次平方约束，目的就是把它们绑进证明。<a href="#m10-7">M07.7 实战</a> 会照搬这个做法。</p>
-<p><strong>算一算（示例）：匿名集到底有多大？</strong></p>
-${steps([
-  '容量：20 层的 Merkle 树最多放 2<sup>20</sup> = 1,048,576 个承诺。容量不等于匿名集。',
-  '假设某个 10 ETH 池子到你取款时一共有 2,000 笔存款，其中 1,400 笔已经取走。观察者只能把你的取款对应到“还没取走的存款”上吗？不是。nullifier 不暴露是哪一笔，所以理论上 2,000 笔都是候选。',
-  '现实中观察者会用启发式规则缩小范围（示例）：你在存款后 10 分钟内取款，而这 10 分钟里只有 4 笔存款进入池子 → 候选从 2,000 缩到 4。',
-  '如果取款地址又和其中一个存款地址在同一天与同一个交易所账户交互过 → 候选缩到 1。',
-  '结论：协议给的是“最多 2,000 选 1”，用户习惯可能把它降到“1 选 1”。取证方的方法见 <a href="#m05-67">M12.5 链上取证与资金追踪</a>。'
-])}
-${call('warn', '<p>零知识电路本身也会出错。2019 年，安全研究者在 Tornado Cash 使用的 MiMC 哈希电路里发现一个缺陷：代码只给输出赋值，没有加约束，攻击者理论上可以伪造 Merkle 根取款。团队随后修复并迁移了合约。这类“只赋值不约束”的漏洞见 Trail of Bits 的分析' + cite('Trail of Bits：It pays to be Circomspect', 'https://blog.trailofbits.com/2022/09/15/it-pays-to-be-circomspect/') + '，<a href="#m10-7">M07.7</a> 的威胁模型会再讲。</p>')}
+  ['flow', '从上到下，撮合越来越多地移到链下，链上只负责“验证并结算”。'],
+  ['key', '四种设计的结算最后都在链上。区别在于价格是谁决定的：公式、对手方挂单、做市商，还是竞价。'],
+  ['limit', '真实产品经常混合使用：聚合器同时查 AMM 和 RFQ，意图拍卖的求解器也会去 AMM 里找流动性。']
+], ['撮合移向链下', '只给价格', '只给结果'])}
 
-<h2>5. 制裁、判决与刑事案：一条时间线</h2>
-${call('warn', '<p><strong>本节不是法律建议。</strong>下面只描述公开的政府文件和法院判决。不同国家的规则不同；同一国家的判决也只在特定范围内有效。做任何隐私相关产品之前，先咨询有资质的律师。合规框架见 <a href="#m11-1">M12.1 合规全景</a> 和 <a href="#m11-2">M12.2 KYC、AML 与制裁筛查</a>。</p>')}
-${mm('Tornado Cash 的法律时间线（截至 2026 年公开资料）', `
-flowchart TB
-  A["2022-08-08<br/>OFAC 把 Tornado Cash 列入 SDN 制裁名单"]:::risk --> B["2022 起诉 · 2023 一审<br/>Van Loon 诉财政部<br/>一审支持政府"]
-  B --> C["2024-11-26<br/>第五巡回法院：不可变智能合约<br/>不是 IEEPA 意义上的财产"]:::key
-  C --> D["2025-03-21<br/>财政部宣布解除对 Tornado Cash 的制裁"]:::ok
-  A --> E["2023<br/>开发者 Roman Storm 被起诉"]
-  E --> F["2025-08-06<br/>陪审团：无牌汇款共谋罪成立<br/>洗钱与违反制裁两项未达成一致"]:::warn
-  F --> G["2026<br/>检方申请重审未决罪名<br/>重审日期延后"]
-`, [
-  ['flow', '两条线并行：左边是“合约能不能被制裁”（民事/行政），右边是“开发者有没有犯罪”（刑事）。'],
-  ['key', '第五巡回法院只回答了一个窄问题：不可变的智能合约不是 IEEPA 下可以被冻结的“财产”。它没有说“隐私协议都合法”。'],
-  ['risk', '解除制裁之后，开发者的刑事案仍在继续。“不可变合约不是 IEEPA 下可冻结的财产”和“运营者不承担责任”是两件事。该判决明确未处理可变合约，也只约束第五巡回区。'],
-  ['limit', '图中只有美国。欧盟等其他法域有自己的规则，见下文。']
-])}
-<p>每个节点的原始来源如下：</p>
+<h2>3. AMM 与订单簿</h2>
+<h3>3.1 AMM：和公式交易</h3>
+${recall('<p>AMM（自动做市商）的池子里放着两种代币，交易按 x·y=k 之类的公式定价。交易越大，价格移动越多（价格影响）。LP 存入资金赚手续费，承担无常损失。集中流动性（Uniswap V3）让 LP 把资金放在一段价格区间里。完整推导见 <a href="#m05-2">M05.2 AMM 深入</a>，可以在 <a href="#lab-amm">AMM 实验</a> 里试。</p>')}
 <ul>
-  <li><strong>2022 年 8 月 8 日</strong>：美国财政部宣布制裁 Tornado Cash，称它自 2019 年以来被用于洗钱的虚拟货币超过 70 亿美元，其中包括朝鲜黑客组织 Lazarus Group 盗取的 4.55 亿美元以上${cite('美国财政部：U.S. Treasury Sanctions Notorious Virtual Currency Mixer Tornado Cash（2022-08-08）', 'https://home.treasury.gov/news/press-releases/jy0916')}。</li>
-  <li><strong>2024 年 11 月 26 日</strong>：美国联邦第五巡回上诉法院在 Van Loon v. Department of the Treasury 案中判定，Tornado Cash 的不可变智能合约不是 IEEPA（《国际紧急经济权力法》）所说的“财产”，OFAC 冻结它们超出了法定权限${cite('美国第五巡回上诉法院：Van Loon v. Department of the Treasury, No. 23-50669', 'https://www.ca5.uscourts.gov/Opinions/pub/23/23-50669-CV0.pdf')}。</li>
-  <li><strong>2025 年 3 月 21 日</strong>：财政部宣布解除对 Tornado Cash 的经济制裁，同时表示仍然高度关注朝鲜的黑客与洗钱活动${cite('美国财政部：Tornado Cash Delisting（2025-03-21）', 'https://home.treasury.gov/news/press-releases/sb0057')}。</li>
-  <li><strong>2025 年 8 月 6 日</strong>：纽约联邦法院的陪审团认定开发者 Roman Storm 共谋经营无牌汇款业务罪名成立，对共谋洗钱和共谋违反制裁两项罪名未能达成一致${cite('The Block：Tornado Cash creator Roman Storm found guilty on money transmitting charge', 'https://www.theblock.co/post/364948/tornado-cash-creator-roman-storm-found-guilty-on-money-transmitting-charge-but-not-guilty-on-sanctions-charge-inner-city-press')}。2026 年检方申请重审未决罪名；据 2026 年 8 月的报道，重审被延后到 2027 年 4 月${cite('Decrypt：Roman Storm’s Tornado Cash retrial pushed to April 2027', 'https://decrypt.co/376577/roman-storms-tornado-cash-retrial-pushed-to-april-2027')}。</li>
+  <li><strong>谁提供流动性</strong>：任何人都可以当 LP，存入两种代币。</li>
+  <li><strong>在哪撮合</strong>：不需要对手方，合约按公式直接算出成交量。</li>
+  <li><strong>在哪结算</strong>：在执行 swap 的同一笔交易里。</li>
+  <li><strong>MEV 暴露</strong>：高。交易在公开内存池里，可被三明治攻击；池子价格偏离外部市场时，套利者会先把它拉回来。</li>
+  <li><strong>延迟</strong>：一个区块（以太坊约 12 秒，L2 更短）。</li>
+  <li><strong>典型失败</strong>：大单价格影响过大；池子太浅被操纵价格；把池子现价当预言机用被闪电贷攻击。</li>
 </ul>
-<p>美国以外，欧盟的反洗钱条例（Regulation (EU) 2024/1624，AMLR）第 79 条禁止信贷机构、金融机构和加密资产服务商保有匿名账户，包括通过“增强匿名性的币种”实现匿名的账户；条例从 2027 年 7 月 10 日起适用${cite('EUR-Lex：Regulation (EU) 2024/1624', 'https://eur-lex.europa.eu/eli/reg/2024/1624/oj')}${cite('Springlex：AMLR Article 79 条文', 'https://www.springlex.eu/en/packages/aml/amlr-regulation/article-79/')}。这条规则约束的是服务商，不是个人持有者；它直接影响交易所能否上架隐私币和接收混币资金。各法域的细节见 <a href="#m11-4">M12.6 主要法域</a>。</p>
-
-<h2>6. 合规友好的隐私设计</h2>
-<p>Tornado Cash 的问题不是“用了零知识证明”，而是“诚实用户和黑客在同一个匿名集里，诚实用户无法证明自己和黑客无关”。2023 年起出现的新设计都在回答同一个问题：怎样在保留隐私的同时，让诚实用户能主动证明自己干净。</p>
-${compare('四种隐私方案', [
-  { name: 'Privacy Pools', tag: '关联集证明', kind: 'key', points: ['取款时额外证明：我的存款属于某个“关联集”', '关联集由 ASP（关联集提供方）维护，例如排除已知黑客存款', '诚实用户可以证明“我不在黑名单里”，不暴露是哪笔存款', '0xbow 于 2025 年在以太坊主网上线'] },
-  { name: 'Railgun', tag: 'EVM 上的屏蔽余额', kind: 'info', points: ['资金进入合约后变成加密的 UTXO 式票据', '可以在屏蔽状态下与 DeFi 交互', 'PPOI：证明代币不在列表提供方的标记数据集里', '运行在以太坊等多条 EVM 链上'] },
-  { name: 'Aztec', tag: '隐私 L2', kind: 'info', points: ['一条以太坊二层网络，合约可以有私有函数和私有状态', '用户在本地生成证明，链上只看到承诺与 nullifier', '可编程隐私，不只是转账', '2025 年 11 月上线 Ignition 主网阶段'] },
-  { name: '隐身地址', tag: 'ERC-5564', kind: '', points: ['只隐藏“收款人是谁”', '不隐藏金额，也不切断发送方', '无需新合约托管资金，钱包层即可实现', '适合捐款、工资、商户收款'] }
-], [
-  ['key', 'Privacy Pools 和 Railgun PPOI 的思路一致：让用户主动出示“清白证明”，而不是交出全部交易历史。'],
-  ['risk', '关联集由谁维护、按什么标准、能否撤销，决定了这个“清白”有多可信，也带来了新的中心化点。'],
-  ['limit', '隐身地址不是混币：发送方地址和金额依然公开，取证方仍可以从资金来源追踪。']
-])}
-<h3>6.1 Privacy Pools：关联集</h3>
-<p>Privacy Pools 来自 Vitalik Buterin、Jacob Illum、Matthias Nadler、Fabian Schär 和 Ameen Soleimani 2023 年的论文《Blockchain Privacy and Regulatory Compliance: Towards a Practical Equilibrium》${cite('Buterin 等：Blockchain Privacy and Regulatory Compliance: Towards a Practical Equilibrium', 'https://doi.org/10.1016/j.bcra.2023.100176')}。核心想法是在 Tornado Cash 式的证明里多加一条陈述：</p>
-${steps([
-  '普通证明：我的存款在“全部存款”这棵树里。',
-  'Privacy Pools 证明：我的存款在“全部存款”树里，<strong>并且</strong>也在“关联集”这棵树里。关联集是全部存款的一个子集，例如“去掉所有来自已知被盗资金的存款”。',
-  '诚实用户选择一个干净的关联集出示证明；黑客的存款不在任何干净的关联集里，于是被“分离”出来。论文把这种状态叫做分离均衡（separating equilibrium）。'
-])}
-<p>0xbow 团队按这个设计做的 Privacy Pools 于 2025 年 3 月 31 日在以太坊主网上线。它的 ASP 在存款进入关联集之前审查每笔存款，也可以事后撤销已批准的存款${cite('The Block：0xbow unveils Privacy Pools', 'https://www.theblock.co/post/348959/privacy-pools-vitalik-buterin')}${cite('L2BEAT：Privacy Pools', 'https://l2beat.com/privacy/projects/privacy-pools')}。被拒绝的用户仍然可以“公开退出”：把钱原路取回到存款地址，只是不能匿名取款。</p>
-<h3>6.2 Railgun 与 Aztec</h3>
-<p>Railgun 的资金以加密票据的形式保存在合约的 Merkle 树里，每次花费都是一个 zk-SNARK 证明。它的 Private Proofs of Innocence（PPOI）是一层独立的检查：代币进入屏蔽系统时开始，证明这些代币不在列表提供方标记的数据集里，并在后续交互中一路携带${cite('Railgun 文档：Private Proofs of Innocence', 'https://docs.railgun.org/wiki/assurance/private-proofs-of-innocence')}。</p>
-<p>Aztec 是以太坊上的隐私二层网络。它的合约可以同时有公开函数和私有函数，私有函数在用户本地执行并生成证明。Aztec 于 2025 年 11 月 19 日在以太坊主网启动 Ignition Chain，第一阶段主要验证去中心化出块和治理，功能分阶段开放${cite('The Block：Aztec launches privacy-focused L2 Ignition Chain on mainnet', 'https://www.theblock.co/post/379592/aztec-launches-ignition-chain-mainnet')}。Rollup 的基本原理见 <a href="#m05-5">M04.5 Rollup 深入</a>，zkEVM 见 <a href="#m10-4">M07.4</a>。</p>
-<h3>6.3 隐身地址（ERC-5564）</h3>
-<p>ERC-5564 是一个已定稿（Final）的标准${cite('EIP 文档：ERC-5564 Stealth Addresses', 'https://eips.ethereum.org/EIPS/eip-5564')}。收款人公开一个<strong>隐身元地址</strong>（包含“花费公钥”和“查看公钥”），可以登记在 ERC-6538 注册表里。付款流程如下：</p>
-${steps([
-  '付款人生成一个临时私钥，用它和收款人的查看公钥算出共享秘密，再哈希。',
-  '付款人用“哈希后的共享秘密 × 生成元 + 花费公钥”得到一个新公钥，由它推出一次性的隐身地址，把钱转到这个地址。',
-  '付款人调用单例合约 ERC5564Announcer（地址 <code>0x55649E01B5Df198D18D95b5cc5051630cfD45564</code>），发出 <code>Announcement</code> 事件，里面有临时公钥和元数据。元数据第一个字节是<strong>查看标签（view tag）</strong>：哈希后共享秘密的第一个字节。',
-  '收款人扫描所有 Announcement，用自己的查看私钥算出共享秘密。查看标签不匹配就跳过（约 255/256 的公告在这一步被排除）；匹配再做完整计算，确认地址属于自己，并算出花费私钥。'
-])}
-
-
-<h2>7. 开发者的边界：该做什么，不该做什么</h2>
-${tbl(['方向', '建议', '理由'], [
-  ['给自己的应用加选择性披露（查看密钥、证明某个属性）', '可以做，优先做', '保护用户数据，同时保留审计路径。成员证明、年龄证明、资格证明都属于这一类（见 <a href="#m10-7">M07.7 实战</a>）'],
-  ['隐身地址收款、私密投票、匿名空投', '可以做，评估滥用场景', '隐藏的是身份关联，而不是资金来源；仍要对入金做制裁筛查'],
-  ['接入隐私池的合规机制（关联集、PPOI）', '可以做，写清 ASP 的规则与治理', '让诚实用户能证明清白；ASP 的标准、撤销权和数据来源要公开'],
-  ['运营一个接收任意资金、任意金额的混币服务，并收取手续费', '先咨询律师，多数情况下不要做', 'Storm 案显示，运营者可能被按无牌汇款等罪名起诉；欧盟 AMLR 限制服务商处理匿名资金'],
-  ['帮用户规避制裁筛查、设计“过检测”路径', '不做', '这是协助违法，不是隐私保护'],
-  ['在中继或前端记录 IP 与取款地址的对应关系', '不做（或最小化并公开说明）', '日志会抵消协议给的隐私']
-])}
-${mm('上线一个隐私功能前的判断流程', `
+<h3>3.2 订单簿：买卖单互相匹配</h3>
+<p>订单簿就是 <a href="#m09-5">M09.5 订单与撮合</a> 里讲的价格档位加先来后到的队列。难点在于：在以太坊主网上，每次挂单、撤单都要付 gas，做市商每秒要改很多次报价，成本承受不了。所以链上订单簿 DEX 通常<strong>自建一条专用链</strong>，让撮合跟上做市的频率。</p>
+${mm('两种订单簿 DEX：撮合在哪里发生', `
 flowchart TB
-  Q1{"功能隐藏的是什么？"} -->|"身份关联 / 属性"| Q2{"资金是否进入<br/>你控制的池子？"}
-  Q1 -->|"资金来源"| R1["高风险：先做法律评估<br/>设计关联集或清白证明"]:::risk
-  Q2 -->|"否"| OK1["较低风险：做制裁筛查与<br/>滥用评估后可上线"]:::ok
-  Q2 -->|"是"| Q3{"你是否收费、<br/>能否升级或冻结？"}
-  Q3 -->|"是"| R2["你可能被视为运营者<br/>按金融服务的标准评估"]:::warn
-  Q3 -->|"否，合约不可变"| R3["仍需评估：前端、中继、<br/>治理和你的地域"]:::warn
+  subgraph H["Hyperliquid 型：订单簿是链上状态"]
+    H1["用户签名下单"] --> H2["专用 L1 验证者"]
+    H2 --> H3["订单簿作为链状态<br/>每个区块内撮合"]
+    H3 --> H4["成交和余额变化<br/>随区块最终确认"]:::ok
+  end
+  subgraph D["dYdX v4 型：短期订单在验证者内存"]
+    D1["用户签名下单"] --> D2["Cosmos 应用链验证者"]
+    D2 --> D3["每个验证者在内存里<br/>维护短期订单 链下撮合"]
+    D3 --> D4["出块者把成交写进区块<br/>链上结算"]:::ok
+  end
 `, [
-  ['flow', '先问“隐藏的是什么”，再问“谁控制资金”，最后问“谁能改代码、谁收钱”。'],
-  ['key', '控制权和收费是判断“运营者”的关键线索；不可变合约降低了风险，但前端、中继、治理仍然是你在运营。'],
-  ['limit', '这张图是工程上的初筛，不是法律结论。每个法域的答案可能不同。'],
-  ['risk', '只要涉及第三方资金的匿名化，就把法律评估放在写代码之前。']
+  ['flow', 'Hyperliquid 运行自己的 L1，订单簿本身就是链的状态，下单、撤单、成交都由共识确认。' + cite('Hyperliquid 文档：HyperCore 概览', 'https://hyperliquid.gitbook.io/hyperliquid-docs/hypercore/overview') + 'dYdX v4 是 Cosmos 应用链，短期订单保存在每个验证者的内存里、不写入链上状态，只有成交结果进入区块结算；长期单、条件单这类“有状态订单”则记录在链上（截至 2026-11，以官方文档为准）。' + cite('dYdX 文档：架构概览', 'https://docs.dydx.xyz/concepts/architecture/overview') + cite('dYdX 文档：订单类型', 'https://docs.dydx.xyz/concepts/trading/orders')],
+  ['key', '两者都把“撮合频率”从通用公链的出块节奏里解放出来，得到接近 CEX 的体验。'],
+  ['risk', '验证者或出块者能看到订单流，理论上可以调整订单顺序。专用链的验证者集合通常比以太坊小，去中心化程度更低。'],
+  ['limit', '这类设计主要用于永续合约。保证金、强平和对手方的细节见 <a href="#m11-10">M11.10 Perp DEX 架构对比</a>。']
 ])}
-${tryit(`<p><strong>动手练习：</strong>在区块浏览器里读一条隐身地址付款公告（只读，不需要转账）。</p>
-${steps([
-  '在 Etherscan 打开 ERC5564Announcer 合约：<code>0x55649E01B5Df198D18D95b5cc5051630cfD45564</code>。',
-  '进入 Events 标签，找一条 <code>Announcement</code> 事件。读出 schemeId（1 表示 secp256k1）、stealthAddress、caller、ephemeralPubKey 和 metadata。',
-  '记下 metadata 的第一个字节，它就是查看标签。打开 stealthAddress，看它收到了什么资产，以及之后是否有转出。',
-  '思考：caller 是谁？如果付款人用自己的主地址调用 announce，观察者能知道什么？'
-])}
-<p>预期结果：你能指出一条公告里每个字段的含义，并说清隐身地址隐藏了什么（收款人身份），没隐藏什么（发送方、金额、caller）。</p>`)}
-${exercises([
-  ['Tornado Cash 的取款证明把 recipient 和 fee 作为公开输入。如果去掉它们，攻击者可以怎样做？', '<p>攻击者在内存池里看到别人的取款交易，复制其中的证明、根和 nullifierHash，把收款地址换成自己的，再用更高的 Gas 抢先上链。证明仍然有效，因为它没有绑定收款地址；合约记下 nullifierHash，原用户的交易随后失败。绑定公开输入后，改动任何一个字段都会让证明验证失败。抢跑原理见 <a href="#m05-7">M04.7 MEV</a>。</p>'],
-  ['用一句话区分 Van Loon 案和 Storm 案分别回答了什么问题。', '<p>Van Loon 案回答“OFAC 能不能把不可变智能合约当作财产来制裁”（第五巡回法院：不能）；Storm 案回答“开发并运营这个服务的人是否犯罪”（陪审团认定无牌汇款共谋成立，另两项未决）。前者是行政权限问题，后者是个人刑事责任问题。</p>'],
-  ['Privacy Pools 的 ASP 拒绝了你的存款。你还能把钱拿回来吗？这个设计有什么代价？', '<p>可以通过“公开退出”把资金取回原存款地址，只是不能匿名取款。代价是 ASP 成为一个有权决定谁能获得隐私的中心化角色；它的审查标准、数据来源和撤销权需要透明和可问责，否则会出现误伤或审查。</p>']
-])}
-${checklist([
-  '能画出“承诺 → Merkle 树 → 取款证明 → nullifier”的流程，并说出每一步公开了什么。',
-  '能解释为什么取款证明要绑定收款地址、中继地址和手续费。',
-  '能按时间线复述 2022 制裁、2024 判决、2025 解除制裁和 Storm 案，并说明各自的法律范围。',
-  '能说出 Privacy Pools、Railgun PPOI、Aztec、隐身地址各自隐藏什么、不隐藏什么。',
-  '能在 Etherscan 上读懂一条 ERC-5564 Announcement 事件。',
-  '能用判断流程给一个隐私功能做初步风险分级，并知道哪一步必须找律师。'
-])}
-${mistakes([
-  ['零知识证明保证了完全匿名。', '证明只保护密码学层。存取时间、金额、Gas 付款地址、IP 和取款后的去向都可能暴露身份。'],
-  ['第五巡回法院判决说明混币服务在美国合法。', '判决只认定不可变智能合约不是 IEEPA 下可冻结的财产。开发者的刑事案在判决和解除制裁之后仍在继续。'],
-  ['隐身地址就是混币器。', '隐身地址只隐藏收款人身份，发送方和金额依然公开，也不切断资金来源。'],
-  ['合约不可升级，我作为开发者就没有任何责任。', '前端、中继、治理、收费都可能让你被视为运营者。是否承担责任要按所在法域评估。']
-])}
-${recap([
-  '隐私协议的四个部件：承诺、Merkle 树、nullifier、零知识证明；Zcash 在协议层实现，Tornado Cash 在 EVM 合约里实现。',
-  '取款证明要把收款地址、中继和手续费作为公开输入绑定进去，防止证明被复制抢跑。',
-  '匿名集的理论大小常被用户习惯（时间、金额、地址复用、网络层）缩小到很小。',
-  '美国时间线：2022 制裁 → 2024 第五巡回判决不可变合约不是财产 → 2025 解除制裁；开发者刑事案独立进行。欧盟 AMLR 从 2027 年 7 月起限制服务商处理匿名资金。',
-  'Privacy Pools、Railgun PPOI 用“清白证明”分离诚实用户；Aztec 提供可编程隐私；ERC-5564 只隐藏收款人。',
-  '开发者优先做选择性披露类功能；运营接收第三方资金的匿名化服务前必须做法律评估。本篇不是法律建议。'
-])}
-${quiz([
-  { q: 'Tornado Cash 取款时，合约用什么防止同一笔存款被取两次？', o: ['检查存款地址', '记录已用的 nullifierHash', '要求取款人签名', '限制每个地址只能取一次'], a: 1, why: '每笔存款的 nullifier 唯一，取款时公开它的哈希，合约记下后不再接受相同值。存款地址在取款时根本不出现，所以 A、D 做不到。' },
-  { q: '为什么 Tornado Cash 的电路要对 recipient、fee 这些“用不到”的输入做平方约束？', o: ['为了让证明更短', '为了加快验证', '为了把它们绑定进证明，防止被篡改后重放', '这是 Circom 的语法要求'], a: 2, why: '没有约束的公开输入可以被任意替换而证明仍然有效。平方约束把它们绑进证明，改动即失效。' },
-  { q: '2024 年 11 月第五巡回法院在 Van Loon 案中的核心结论是？', o: ['Tornado Cash 的开发者无罪', '所有隐私协议都合法', '不可变智能合约不是 IEEPA 下 OFAC 可冻结的财产', 'OFAC 无权制裁任何加密项目'], a: 2, why: '判决范围很窄，只涉及不可变智能合约是否属于“财产”。它没有处理开发者刑事责任，也没有一般性地评价隐私协议。' },
-  { q: '关于 ERC-5564 隐身地址，下面哪项正确？', o: ['它隐藏转账金额', '它让收款人每次用一次性地址收款，查看标签帮助快速过滤公告', '它需要一个托管资金的混币合约', '它切断了发送方和资金来源的联系'], a: 1, why: '隐身地址只隐藏收款人身份。金额和发送方仍公开，资金也直接到一次性地址，不经过托管池。' },
-  { q: 'Privacy Pools 中的“关联集”起什么作用？', o: ['让用户证明自己的存款属于某个被认可的子集，从而与已知非法存款分离', '保存每个用户的身份信息', '加快 Merkle 树更新', '决定池子的面额'], a: 0, why: '用户额外证明存款在 ASP 维护的关联集里，不暴露是哪一笔。关联集不保存身份信息。' }
-])}
-${terms([
-  ['屏蔽池', 'Shielded pool', 'Zcash 中金额、发送方和接收方都加密、只公开承诺与 nullifier 的资金池。'],
-  ['查看密钥', 'Viewing key', '只能查看屏蔽交易、不能花费资金的密钥，用于选择性披露。'],
-  ['匿名集', 'Anonymity set', '观察者无法区分的候选者集合，决定隐私强度。'],
-  ['混币器', 'Mixer', '把多人的资金汇集后再分发，以切断存取链接的服务或合约。'],
-  ['根历史', 'Root history', '合约记住的最近若干个 Merkle 根，允许用户基于稍旧的根生成证明。'],
-  ['关联集', 'Association set', 'Privacy Pools 中由 ASP 维护的存款子集，用户证明自己的存款属于它。'],
-  ['关联集提供方', 'ASP, Association Set Provider', '审查存款、维护关联集并可撤销批准的角色。'],
-  ['清白证明', 'Proof of innocence', '证明资金不属于某个被标记集合、但不暴露交易细节的零知识证明。'],
-  ['隐身地址', 'Stealth address', '付款人为收款人临时推导的一次性地址，外人无法关联到收款人公开身份。'],
-  ['查看标签', 'View tag', 'ERC-5564 公告元数据的第一个字节，让收款人快速跳过不属于自己的公告。']
-])}
-` });
-
-CUR = 'm10-6';
-addCh({ id: 'm10-6', nav: 'MPC、FHE 与 TEE', title: 'M07.6 MPC、FHE 与 TEE：另外三种隐私计算', desc: '多方计算、全同态加密、可信执行环境各信任什么、多快、在 Web3 里用在哪', html: `
-<h1>M07.6 MPC、FHE 与 TEE：另外三种隐私计算</h1>
-${meta(['用一句话说出 MPC、FHE、TEE 各自“在谁手里计算、信任什么”，并和零知识证明做对比。', '读懂 Zama FHEVM 的架构（宿主链、协处理器、ACL、KMS、网关），写出一个加密计数器的关键代码。', '说出 TEE 在 Web3 里的用途（BuilderNet、Secret Network）和已公开的攻击（SGX.Fail、TEE.Fail），并按场景选择技术组合。'], '前置：<a href="#m10-1">M07.1 零知识证明直觉</a>、<a href="#m03-5">M08.5 MPC 与门限签名</a>')}
-${beginner(`<p><strong>隐私计算（Privacy-enhancing computation）</strong>：在不暴露原始数据的前提下，对数据做计算的一类技术的总称。</p>
-<p><strong>多方安全计算（MPC, Multi-Party Computation）</strong>：几方各持一部分秘密，一起算出结果，任何一方都看不到别人的输入。</p>
-<p><strong>全同态加密（FHE, Fully Homomorphic Encryption）</strong>：一种加密方式，可以直接在密文上做加法和乘法，解密后得到的结果和在明文上计算一样。</p>
-<p><strong>可信执行环境（TEE, Trusted Execution Environment）</strong>：CPU 里一块被硬件隔离的区域。操作系统和云厂商的管理员都看不到里面的内存。</p>
-<p><strong>远程证明（Remote attestation）</strong>：TEE 用芯片里的密钥签一份报告，证明“我是真硬件，正在运行这份代码”。</p>`)}
-
-<h2>1. 一句话理解</h2>
-${one('零知识证明让你“证明一件事而不暴露数据”；MPC 让“几个人一起算、谁也看不到别人的数据”；FHE 让“别人在密文上替你算”；TEE 让“在一个连机器主人都看不到的硬件保险箱里算”。前三种信任数学和参与方的不合谋，TEE 信任芯片厂商和物理安全。')}
-${call('analogy', `<p>四个人要算平均工资但不想公开自己的工资。<strong>ZK</strong>：每人公开一个证明“我的工资在 1 万到 5 万之间”，但不说具体数。<strong>MPC</strong>：每人把工资拆成几张随机纸条分给别人，大家把手里纸条加起来，最后合并出总和。<strong>FHE</strong>：每人把工资锁进透明的手套箱交给会计，会计隔着手套箱做加法，只有拿钥匙的人能打开结果。<strong>TEE</strong>：大家把工资交给一个关在封闭房间里的会计，房间由制造商担保“没人能偷看”。</p>
-<p>比喻的局限：真实的 MPC 和 FHE 都有大量网络通信或计算开销；真实的 TEE 房间曾多次被人从墙缝里偷看（见第 5 节）。</p>`)}
-${art('一图看懂：四种隐私计算，区别在“谁能看到明文、你要信任谁”', 660, 350, [
-  S.box(10, 36, 148, 54, { k: 'info', icon: 'shield', t: 'ZK', s: '证明，不暴露' }),
-  S.box(174, 36, 148, 54, { k: 'info', icon: 'users', t: 'MPC', s: '大家一起算' }),
-  S.box(338, 36, 148, 54, { k: 'info', icon: 'lock', t: 'FHE', s: '在密文上算' }),
-  S.box(502, 36, 148, 54, { k: 'risk', icon: 'cpu', t: 'TEE', s: '硬件保险箱' }),
-  S.box(10, 100, 148, 196, { k: 'tint' }),
-  S.box(174, 100, 148, 196, { k: 'tint' }),
-  S.box(338, 100, 148, 196, { k: 'tint' }),
-  S.box(502, 100, 148, 196, { k: 'risk', dash: 1 }),
-  S.text(22, 122, '谁看到明文', { size: 11.5, b: 1, dim: 1 }),
-  S.text(22, 140, '只有证明者', { size: 12.5, mw: 124 }),
-  S.text(22, 186, '信任谁', { size: 11.5, b: 1, dim: 1 }),
-  S.text(22, 204, '数学\n部分需可信设置', { size: 12.5, mw: 124 }),
-  S.text(22, 250, '最坏情况', { size: 11.5, b: 1, k: 'risk' }),
-  S.text(22, 268, '电路漏洞\n伪造证明', { size: 12.5, mw: 124 }),
-  S.text(186, 122, '谁看到明文', { size: 11.5, b: 1, dim: 1 }),
-  S.text(186, 140, '没人看到\n完整输入', { size: 12.5, mw: 124 }),
-  S.text(186, 186, '信任谁', { size: 11.5, b: 1, dim: 1 }),
-  S.text(186, 204, '不超过门限数的\n参与方不合谋', { size: 12.5, mw: 124 }),
-  S.text(186, 250, '最坏情况', { size: 11.5, b: 1, k: 'risk' }),
-  S.text(186, 268, '门限数量的\n节点合谋', { size: 12.5, mw: 124 }),
-  S.text(350, 122, '谁看到明文', { size: 11.5, b: 1, dim: 1 }),
-  S.text(350, 140, '没人看到\n除非解密', { size: 12.5, mw: 124 }),
-  S.text(350, 186, '信任谁', { size: 11.5, b: 1, dim: 1 }),
-  S.text(350, 204, '数学\n解密密钥保管方', { size: 12.5, mw: 124 }),
-  S.text(350, 250, '最坏情况', { size: 11.5, b: 1, k: 'risk' }),
-  S.text(350, 268, '解密密钥\n泄露', { size: 12.5, mw: 124 }),
-  S.text(514, 122, '谁看到明文', { size: 11.5, b: 1, dim: 1 }),
-  S.text(514, 140, 'TEE 内部\n的代码', { size: 12.5, mw: 124 }),
-  S.text(514, 186, '信任谁', { size: 11.5, b: 1, dim: 1 }),
-  S.text(514, 204, '芯片厂商\n固件 · 物理安全', { size: 12.5, mw: 124 }),
-  S.text(514, 250, '最坏情况', { size: 11.5, b: 1, k: 'risk' }),
-  S.text(514, 268, '硬件漏洞\n提取数据和密钥', { size: 12.5, mw: 124 }),
-  S.text(336, 330, '它们常组合使用：MPC 保管 FHE 的解密密钥 · TEE 跑 MPC 节点 · ZK 证明计算正确', { size: 13, anchor: 'middle', mw: 630 })
-], [
-  ['key', 'TEE 是四种里唯一在计算时数据以明文存在的方案，它信任的不是数学，而是芯片厂商和物理安全。'],
-  ['flow', 'ZK 解决“验证”；MPC、FHE、TEE 解决“在私有数据上计算”，分别信任参与方不合谋、数学加密钥保管方、硬件。'],
-  ['risk', '每一列最下面是“出事时长什么样”：选型时先问最坏情况能不能接受，再问快不快。'],
-  ['limit', '一张图只能比较信任假设，性能和成本的对比见第 6 节的表格和决策流程。']
-], '四列分别是 ZK、MPC、FHE、TEE，每列写明谁能看到明文、信任什么、最坏情况是什么；TEE 是唯一计算时数据以明文存在的方案。', 'm10-6')}
-
-<h2>2. 四种技术先放在一起看</h2>
-<p>一句话区分：<strong>ZK</strong> 解决“验证”，证明者知道全部数据，验证者什么都不知道；<strong>MPC</strong>、<strong>FHE</strong>、<strong>TEE</strong> 解决“在私有数据上计算”，分别信任“参与方不合谋”“数学与解密密钥保管方”“芯片厂商与物理安全”。TEE 是唯一一个在计算时数据以明文存在的方案。它们经常组合使用：用 MPC 保管 FHE 的解密密钥，用 TEE 跑 MPC 节点，用 ZK 证明计算正确。第 6 节给出完整对比表。</p>
-
-<h2>3. MPC：钱包之外还能做什么</h2>
-${recall('<p>MPC 在钱包里的用法——秘密分享、分布式密钥生成（DKG）、门限 ECDSA 签名、密钥刷新——在 <a href="#m03-5">M08.5 MPC 与门限签名</a> 里已经完整讲过，企业钱包里的部署见 <a href="#m03-8">M08.9 企业钱包系统设计</a>。本节只讲 MPC 作为“通用隐私计算”的一面。</p>')}
-<p>MPC 有两大类构造：一类基于<strong>秘密分享</strong>，把每个输入拆成多份，各方在分片上做运算；另一类基于<strong>混淆电路（Garbled circuits）</strong>，一方把函数加密成一张“查表电路”，另一方在不知道表内容的情况下求值。门限签名就是第一类的一个特例：要计算的函数是“签名”。</p>
-<p><strong>算一算（示例）：三方用加法秘密分享算平均工资。</strong>为了好算，用模 1000 的整数（单位：百元）。</p>
-${steps([
-  'A 的工资 120，拆成 3 个随机数：(500, 300, 320)，三数之和 1120 ≡ 120（mod 1000）。B 的工资 90，拆成 (210, 640, 240)，和 1090 ≡ 90。C 的工资 150，拆成 (700, 100, 350)，和 1150 ≡ 150。',
-  '每人把第 1 份给 A、第 2 份给 B、第 3 份给 C（自己留自己那份）。单独一份是均匀随机数，看不出任何信息。',
-  'A 把收到的第 1 份相加：500 + 210 + 700 = 1410 ≡ 410。B：300 + 640 + 100 = 1040 ≡ 40。C：320 + 240 + 350 = 910。',
-  '三人公开各自的部分和：410 + 40 + 910 = 1360 ≡ 360（mod 1000）。总工资 = 360，平均 = 120。三人都没看到别人的工资。',
-  '代价：每个输入都要发给其他两方，通信量随参与方数量增长；乘法比加法难得多，需要额外的交互轮次。'
-])}
-<p>Web3 里 MPC 的用途：钱包与托管（最成熟）、FHE 网络的门限解密（见下一节 Zama KMS）、跨链桥和预言机的门限签名委员会。它的信任假设始终是“不超过门限数量的节点合谋”；如果节点由同一家公司运营，这个假设就变弱了。桥的委员会被攻破的案例见 <a href="#m05-8">M06.12 跨链桥</a>。</p>
-
-<h2>4. FHE：在密文上运行智能合约</h2>
-<p>FHE 的密文里带有“噪声”。每做一次运算，噪声都会增长；噪声太大，解密就会出错。<strong>自举（Bootstrapping）</strong>是一种在不解密的情况下“清洗”噪声的操作，它让无限次运算成为可能，也是 FHE 慢的主要原因。</p>
-<p>把 FHE 用到区块链上，还要解决一个问题：<strong>谁持有解密密钥？</strong>如果一个人持有，他就能看到所有人的数据。Zama 的 FHEVM 给出的答案是把密钥交给一个门限 MPC 网络。下面的架构来自 Zama 协议的 litepaper${cite('Zama：Zama Protocol Litepaper', 'https://docs.zama.org/protocol/zama-protocol-litepaper')}。</p>
-${mm('Zama FHEVM：一次加密加法的流程', `
-flowchart LR
-  U["用户<br/>本地加密输入<br/>附带输入证明"] --> HC["宿主链上的合约<br/>调用 FHE.add"]
-  HC -->|"只发事件<br/>密文是句柄"| CP["协处理器<br/>真正执行 FHE 运算"]
-  CP -->|"存密文结果"| CP
-  HC --> ACL["ACL 合约<br/>谁能用 谁能解密"]
-  ACL --> GW["网关<br/>专用 Arbitrum rollup"]
-  GW --> KMS["KMS<br/>门限 MPC 节点<br/>运行在 Nitro Enclave"]:::key
-  KMS -->|"授权后门限解密"| U
-`, [
-  ['flow', '宿主链（例如以太坊）上不做 FHE 运算，合约里的密文只是句柄（指针），真正的计算在协处理器里，多个协处理器的结果按多数一致。'],
-  ['key', '解密密钥被拆分到 KMS 节点。litepaper 写的是 13 个节点、2/3 多数，节点运行在 AWS Nitro Enclaves 里：这是 FHE + MPC + TEE 的组合。'],
-  ['risk', 'ACL 写错就会把密文的解密权授予错误的人。FHE 合约里的访问控制和普通合约里的权限一样关键。'],
-  ['limit', '公开解密请求本身是公开的：谁在什么时候请求解密，链上可见。']
-])}
-${code('SOLIDITY', `
-// SPDX-License-Identifier: BSD-3-Clause-Clear
-pragma solidity ^0.8.24;
-
-// 摘自 Zama 官方 fhevm-hardhat-template 的 FHECounter.sol（结构相同，注释为本书所加）
-import {FHE, euint32, externalEuint32} from "@fhevm/solidity/lib/FHE.sol";
-import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
-
-contract FHECounter is ZamaEthereumConfig {
-    euint32 private _count; // 加密的计数器：链上只存一个句柄
-
-    function getCount() external view returns (euint32) {
-        return _count; // 返回的是密文句柄，不是数字
-    }
-
-    // inputEuint32 是用户在本地加密的输入，inputProof 证明这个密文格式正确、由调用者生成
-    function increment(externalEuint32 inputEuint32, bytes calldata inputProof) external {
-        euint32 v = FHE.fromExternal(inputEuint32, inputProof); // 校验并导入外部密文
-        _count = FHE.add(_count, v);                            // 密文加法：合约看不到明文
-        FHE.allowThis(_count);                                  // 允许本合约以后继续使用这个密文
-        FHE.allow(_count, msg.sender);                          // 允许调用者申请解密
-    }
-}
-`)}
-<p>写 FHE 合约时，思维方式要变：<strong>不能对密文做 if 判断</strong>，因为 if 需要知道明文。比较的结果是一个加密布尔值 <code>ebool</code>，分支要用 <code>FHE.select(cond, a, b)</code> 同时算出两边再选择。例如“余额不足就转 0”是用 select 实现的，而不是 revert——revert 会泄露“余额不足”这一信息。</p>
-<p><strong>性能（截至 2026 年公开资料）：</strong>据 Zama 的 litepaper，基于 CPU 的吞吐量已从最早的 0.2 TPS 提升到每条链 20 多 TPS；计划在 2026 年底前改用 GPU，预计每条链 500–1000 TPS，并以专用 FHE 芯片为长期方向${cite('Zama：Zama Protocol Litepaper', 'https://docs.zama.org/protocol/zama-protocol-litepaper')}。对比：普通 EVM 链的 TPS 至少高一到两个数量级。所以 FHE 适合“值得付高价的隐私”，例如密封竞价、机密代币余额、私密投票，不适合高频交易。</p>
-<p><strong>上线状态：</strong>Zama 协议已于 2025 年 12 月底在以太坊主网上线，首笔交易是一笔机密 USDT（cUSDT）转账；其他 EVM 链按路线图后续接入（截至 2026 年）${cite('The Block：Zama launches token, debuts privacy metric', 'https://www.theblock.co/post/387982/zama-lists-token-debuts-privacy-metric')}。</p>
-
-<h2>5. TEE：最快、也最依赖硬件的方案</h2>
-<p>主流 TEE 有三类：Intel SGX（进程级飞地 enclave）、Intel TDX 和 AMD SEV-SNP（整台虚拟机级别的“机密虚拟机”），以及 AWS Nitro Enclaves（云厂商提供的隔离环境）。它们的共同点是：数据进入隔离区后以明文运算，内存在离开 CPU 时被加密；外部通过远程证明确认里面运行的是哪份代码。</p>
-${steps2('TEE 远程证明的信任链', [
-  { t: '① 芯片出厂', d: '厂商在芯片里写入密钥，并为它签发证书。' },
-  { t: '② 加载代码', d: 'TEE 启动时测量（哈希）加载的代码和配置，得到一个“度量值”。' },
-  { t: '③ 签发报告', d: '芯片用出厂密钥签名：度量值 + 用户提供的随机数 + TEE 内生成的公钥。', kind: 'key' },
-  { t: '④ 外部验证', d: '用户检查签名链到厂商根证书，检查度量值等于自己审计过的代码构建结果。' },
-  { t: '⑤ 建立通道', d: '用户用报告里的公钥加密数据发给 TEE。只有这份代码能解密。', kind: 'risk' }
-], [
-  ['key', '远程证明的价值在于“度量值 = 你审计过的代码”。如果代码不开源或构建不可复现，证明只能说明“它是某个 TEE”，说明不了“它在做什么”。'],
-  ['risk', '整条链的根是芯片厂商的密钥。厂商密钥或某颗芯片的证明密钥泄露，攻击者就能伪造“真 TEE”的报告。'],
-  ['fail', '厂商发布安全更新后，旧固件的报告应当被拒绝。应用要跟踪 TCB（可信计算基）状态，否则仍会接受有漏洞的节点。']
-])}
-<p>证明服务本身也会变：Intel 基于 EPID 的远程证明服务（IAS）已于 2025-04-02 停止服务，SGX 远程证明改用 DCAP（基于 ECDSA，由运营者或云厂商自建验证服务）。还在调用 IAS 的老系统需要迁移。</p>
-<p>TEE 在可验证 AI 推理中的用法见 <a href="#m06-60">M13.8 AI × Crypto 全景</a> 第 4 节。</p>
-<h3>5.1 Web3 里的 TEE</h3>
 <ul>
-  <li><strong>私有订单流与区块构建。</strong>Flashbots 在 2022 年提出 SUAVE，目标是一个加密的、去中心化的内存池和区块构建网络${cite('Flashbots：The Future of MEV is SUAVE', 'https://writings.flashbots.net/the-future-of-mev-is-suave')}。2024 年 11 月 18 日，Flashbots、Beaverbuild 和 Nethermind 联合推出 BuilderNet：每个运营者在 TEE 里运行区块构建实例，订单流提供方在发送加密订单流之前验证这些实例${cite('BuilderNet：Introducing BuilderNet', 'https://buildernet.org/blog/introducing-buildernet')}。MEV 的背景见 <a href="#m05-7">M04.7 MEV</a>。</li>
-  <li><strong>机密智能合约。</strong>Secret Network 用 SGX 运行加密状态的合约，网络的“共识种子”是所有私密交易的主密钥。</li>
-  <li><strong>托管与密钥服务。</strong>MPC 节点放在 TEE 里（见 <a href="#m03-5">M08.5</a> 的部署图），FHE 的 KMS 节点也放在 Nitro Enclave 里。这里 TEE 是“第二道防线”，不是唯一防线。</li>
+  <li><strong>谁提供流动性</strong>：挂限价单的做市商和用户。</li>
+  <li><strong>MEV 暴露</strong>：中。没有公开的以太坊内存池，但订单顺序由验证者或出块者决定。</li>
+  <li><strong>延迟</strong>：亚秒到秒级（取决于专用链的出块时间）。</li>
+  <li><strong>典型失败</strong>：做市商撤单导致深度骤降；专用链停机；跨链桥（把资产转进专用链的通道）出问题。</li>
 </ul>
-<h3>5.2 已公开的 TEE 攻击</h3>
-${cases([
-  ['SGX.Fail：提取 Secret Network 的共识种子', '2022', '<p>多所大学的研究者利用 2022 年 8 月 9 日公开的 xAPIC 和 MMIO 漏洞，在一台购买来的、仍未修补的机器上运行 Secret Network 节点，从密封存储中提取出主网和测试网的共识种子。拿到种子就能事后解密过去的私密交易。研究者对主网种子只发布了签名的证明，随后销毁密钥材料。Secret Network 于 2022 年 10 月 4 日冻结新节点注册。链的完整性和资金没有受损，但过去交易的隐私无法完全保证。</p><p>启示：TEE 的漏洞一旦公开，到所有节点完成修补之间有一个窗口；隐私是“可以被事后破解”的。</p>', [['SGX.Fail 项目页', 'https://sgx.fail/']]],
-  ['TEE.Fail：用 DDR5 内存总线插桩攻破 TDX 与 SEV-SNP', '2025', '<p>研究者在 DDR5 内存条和主板之间加了一个插桩设备，成本不到 1,000 美元。由于 Intel 和 AMD 的内存加密使用确定性的 AES-XTS 模式，相同明文得到相同密文，攻击者可以比较密文推断数据。他们从 Intel 的 Provisioning Certification Enclave 中提取了证明密钥，可以伪造 SGX 和 TDX 的远程证明报告；在 AMD SEV-SNP 虚拟机里提取了 OpenSSL 的签名私钥；同一攻击还直接从 SGX 里提取了 Secret Network 的共识种子。受影响的是第 4 代及以后、使用 DDR5 的 Xeon 可扩展处理器，以及 Zen 4/5 架构的 EPYC。项目页还分析了对 BuilderNet 的影响：一个恶意运营者可以获得配置秘密、解密机密订单流。Intel 和 AMD 都表示物理攻击不在它们的威胁模型之内。</p><p>启示：TEE 防的是“机器上的其他软件和远程管理员”，不防“能碰到机器的人”。在 Web3 里，运营节点的人往往就是潜在攻击者。</p>', [['TEE.Fail 项目页', 'https://tee.fail/'], ['The Hacker News 报道', 'https://thehackernews.com/2025/10/new-teefail-side-channel-attack.html']]],
-  ['WireTap 与 Battering RAM：DDR4 上的内存插桩', '2025', '<p>2025 年 9–10 月公开的两项研究也用内存插桩攻破了 TEE。WireTap 在 DDR4 内存总线上插桩，整套设备不到 1,000 美元，提取 SGX 的证明密钥后伪造证明报告，在 Secret Network 测试网上以“假 SGX 节点”拿到共识种子（主密钥）。Battering RAM 用不到 50 美元的插桩设备制造内存地址别名，攻破了 SGX 和 AMD SEV-SNP 的隔离。</p><p>启示：物理攻击的门槛已经降到普通人买得起的程度，DDR4 和 DDR5 平台都受影响。</p>', [['WireTap 项目页', 'https://wiretap.fail/'], ['Battering RAM 项目页', 'https://batteringram.eu/'], ['The Hacker News：WireTap', 'https://thehackernews.com/2025/10/new-wiretap-attack-extracts-intel-sgx.html']]]
-], 'h3')}
 
-<h2>6. 选型：一张对比表和一个决策流程</h2>
-${tbl(['维度', 'ZK', 'MPC', 'FHE', 'TEE'], [
-  ['谁看到明文', '只有证明者', '没有人看到完整输入', '没有人（除非解密）', 'TEE 内部的代码'],
-  ['主要信任假设', '数学；部分方案需可信设置', '不超过门限数量的参与方合谋', '数学 + 解密密钥保管方', '芯片厂商、固件、物理安全'],
-  ['性能瓶颈', '证明生成（秒到分钟级）', '网络轮次与带宽', '密文运算与自举', '接近原生，侧信道防护有开销'],
-  ['能否让多方共享状态', '不能直接（每人只能证明自己的数据）', '能，但参与方固定', '能：任何人都可以在密文上计算', '能'],
-  ['链上验证', '便宜：验证一个证明', '通常输出一个签名或结果', '依赖解密网络', '验证远程证明报告'],
-  ['Web3 典型用途', 'Rollup、隐私支付、成员证明', '托管钱包、门限签名、门限解密', '机密代币、密封竞价、私密投票', '私有订单流、区块构建、密钥服务'],
-  ['最坏情况', '电路漏洞导致伪造证明', '门限数量节点合谋', '解密密钥泄露', '硬件漏洞导致数据和密钥被提取']
-])}
-${mm('按需求选择隐私计算技术', `
-flowchart TB
-  S{"要做的是？"} -->|"证明我的数据满足条件"| ZK["ZK<br/>成员证明 年龄证明 Rollup"]:::ok
-  S -->|"在别人的私有数据上计算"| Q2{"参与方固定<br/>且数量少？"}
-  Q2 -->|"是"| MPC["MPC<br/>联合计算 门限签名"]:::ok
-  Q2 -->|"否，任何人都要能参与"| Q3{"能接受<br/>高延迟与高成本？"}
-  Q3 -->|"是"| FHE["FHE<br/>机密代币 密封竞价"]:::ok
-  Q3 -->|"否，要接近原生速度"| TEE["TEE<br/>订单流 区块构建"]:::warn
-  TEE --> MIX["加防线：MPC 分散密钥<br/>ZK 证明结果 多厂商硬件"]:::key
-`, [
-  ['flow', '先区分“证明”和“计算”；计算再按参与方是否固定、性能要求高低来分。'],
-  ['key', '选 TEE 时默认补一道防线：密钥用 MPC 分散，关键结果用 ZK 或多数一致校验，避免单一硬件漏洞导致全部失守。'],
-  ['limit', '真实系统经常是组合：Zama 是 FHE + MPC + TEE，BuilderNet 是 TEE + 多运营者。'],
-  ['risk', '只用 TEE 保护长期秘密（例如共识主密钥），一旦被提取就无法补救，SGX.Fail 就是例子。']
-])}
-${tryit(`<p><strong>动手练习：</strong>在本地跑通一个 FHE 合约（使用 Zama 官方 Hardhat 模板，本地模拟模式不需要真实网络）。</p>
-${steps([
-  '准备 Node.js 20 或更高版本。运行 <code>git clone https://github.com/zama-ai/fhevm-hardhat-template</code>，进入目录后运行 <code>npm install</code>。',
-  '运行 <code>npm run compile</code> 编译，再运行 <code>npm run test</code>。测试在本地模拟环境里加密输入、调用 increment、再解密结果。',
-  '打开 <code>contracts/FHECounter.sol</code>，找到 FHE.fromExternal、FHE.add、FHE.allowThis、FHE.allow 四个调用，对照本篇的注释理解每一步。',
-  '尝试修改：删掉 <code>FHE.allow(_count, msg.sender)</code> 再跑测试，观察解密那一步失败。这就是 ACL 的作用。'
-])}
-<p>预期结果：测试通过；删掉 allow 后，测试在解密时报错。你能说出“密文句柄”和“谁有权解密”分别在哪里管理。</p>`)}
-${exercises([
-  ['一个链上密封竞价拍卖：10,000 人出价，出价在结束前必须保密，结束后公布最高价。你会选 ZK、MPC、FHE 还是 TEE？说明理由和代价。', '<p>参与方多且不固定，任何人都要能提交，排除少数固定参与方的 MPC。FHE 适合：出价加密上链，合约在密文上比较得出最高价，结束后门限解密。代价是成本高、延迟高。若对速度要求高，可以用 TEE，但要接受硬件信任，并用多运营者和远程证明降低风险。ZK 单独做不到：每个出价者只能证明自己的出价合规，不能在别人的出价上计算最大值（除非有一方看到全部明文再证明结果）。</p>'],
-  ['为什么在 FHE 合约里“余额不足就 revert”会泄露信息？应该怎么写？', '<p>revert 是公开可见的：观察者看到交易失败，就知道发送方余额小于转账额，这是从密文里泄露出来的一比特信息。应该用 <code>FHE.le</code> 得到加密布尔值，再用 <code>FHE.select</code> 选择“转账额”或“0”，让交易总是成功，外人无法区分。</p>'],
-  ['BuilderNet 的节点都运行在 TDX 里。TEE.Fail 之后，你作为订单流提供方要额外检查什么？', '<p>检查节点运营者是否可信、硬件放在哪里（谁有物理接触）、远程证明是否用最新 TCB 状态、是否有多运营者和多厂商硬件分散风险；评估订单流泄露后的最坏损失，敏感订单可以考虑其他保护方式。</p>']
-])}
-${checklist([
-  '能用一句话分别说出 ZK、MPC、FHE、TEE 各自信任什么。',
-  '能手算一个三方加法秘密分享的求和例子。',
-  '能画出 Zama FHEVM 的宿主链、协处理器、ACL、网关、KMS 的关系。',
-  '能解释 FHE 合约里为什么要用 select 而不是 if/revert。',
-  '能说出 SGX.Fail 和 TEE.Fail 各提取了什么，以及对 Web3 项目的影响。',
-  '能用决策流程为一个具体需求选出技术组合并说明代价。'
-])}
-${mistakes([
-  ['TEE 和 FHE 一样安全，只是更快。', 'TEE 里数据以明文运算，安全依赖硬件和厂商；FHE 的计算方始终只见到密文。两者的信任假设完全不同。'],
-  ['FHE 合约里所有数据都对所有人保密，包括合约开发者。', '谁能解密由 ACL 决定。开发者写错 FHE.allow，就会把解密权给错误的人。'],
-  ['MPC 钱包就是 MPC 的全部用途。', '门限签名只是 MPC 的一个特例。MPC 还能做联合统计、门限解密、私有集合求交等通用计算。'],
-  ['有了远程证明，就能信任 TEE 里的程序。', '远程证明只说明“某份代码运行在某种 TEE 里”。代码是否开源可复现、硬件是否有已知漏洞、谁能物理接触机器，都要另外判断。'],
-  ['ZK 能替代其他三种技术。', 'ZK 擅长证明自己的数据满足条件，但不能直接在多人的私有数据上计算共享状态。']
-])}
-${recap([
-  'ZK 解决“证明”，MPC、FHE、TEE 解决“在私有数据上计算”；真实系统常常组合使用。',
-  'MPC 信任“不超过门限数量的参与方合谋”，钱包是它最成熟的用途，详见 M08.5。',
-  'FHE 在密文上计算，最大问题是性能和解密密钥保管；Zama 用门限 MPC 的 KMS 保管密钥，并用 ACL 管理解密权。',
-  'TEE 接近原生速度，但信任芯片厂商和物理安全；SGX.Fail 和 TEE.Fail 都提取出了关键密钥。',
-  '选型先看“证明还是计算”，再看参与方是否固定、性能要求；选 TEE 时默认加 MPC 或 ZK 的第二道防线。'
-])}
-${quiz([
-  { q: '下面哪种技术在计算时数据以明文形式存在于某处？', o: ['FHE', 'TEE', 'MPC（加法秘密分享）', 'ZK 的验证者一侧'], a: 1, why: 'TEE 在隔离区内以明文运算，只在内存离开 CPU 时加密。FHE 始终是密文；MPC 每方只有随机分片；ZK 验证者看不到明文。' },
-  { q: '三方加法秘密分享求和：三人公开的部分和是 410、40、910（模 1000）。总和是？', o: ['1360', '360', '120', '无法计算'], a: 1, why: '410 + 40 + 910 = 1360，模 1000 得 360。120 是平均值，不是总和。' },
-  { q: '在 Zama FHEVM 里，谁保管全局解密密钥？', o: ['部署合约的开发者', '协处理器', '一组运行门限 MPC 的 KMS 节点', '每个用户各自保管'], a: 2, why: 'litepaper 描述 KMS 是运行门限 MPC 的节点集合，任何单一方都没有完整密钥。协处理器只做密文运算。' },
-  { q: 'TEE.Fail 攻击需要什么条件？', o: ['只需远程访问云服务器', '物理接触机器，在 DDR5 内存总线上加插桩设备', '用户泄露私钥', '修改智能合约'], a: 1, why: 'TEE.Fail 是物理攻击：在内存条和主板之间插入设备，利用确定性内存加密推断数据。它不需要远程漏洞。' },
-  { q: 'FHE 合约里为什么不应该在“余额不足”时 revert？', o: ['revert 消耗太多 Gas', 'FHE 不支持 revert', '交易失败本身公开可见，会泄露余额与金额的大小关系', 'revert 会让密文损坏'], a: 2, why: '失败或成功是公开信息，相当于泄露了一比特明文比较结果。应当用 select 让交易总是成功。' }
-])}
-${terms([
-  ['多方安全计算', 'MPC, Multi-Party Computation', '多方在不暴露各自输入的情况下共同计算一个函数的技术。'],
-  ['混淆电路', 'Garbled circuits', '一种双方 MPC 构造：一方把函数加密成查表电路，另一方在不知道内容的情况下求值。'],
-  ['全同态加密', 'FHE, Fully Homomorphic Encryption', '支持在密文上做任意加法和乘法的加密方式。'],
-  ['自举', 'Bootstrapping', '在不解密的情况下降低 FHE 密文噪声，使计算可以继续的操作。'],
-  ['协处理器', 'Coprocessor', '在链下执行重计算（如 FHE 运算）、把结果交回链上的组件。'],
-  ['可信执行环境', 'TEE, Trusted Execution Environment', 'CPU 提供的硬件隔离区，外部软件和管理员看不到其中内存。'],
-  ['远程证明', 'Remote attestation', 'TEE 用芯片密钥签名的报告，证明它运行着特定度量值的代码。'],
-  ['可信计算基', 'TCB, Trusted Computing Base', '系统安全所依赖的全部硬件、固件和软件；厂商据此标记节点是否已修补。']
-])}
-` });
-
-CUR = 'm10-7';
-addCh({ id: 'm10-7', nav: '★ 实战：成员证明', title: 'M07.7 ★ 实战：Merkle 成员证明（匿名领取 / 投票）', desc: '身份承诺 + Poseidon Merkle 组 + nullifier，从电路、合约、浏览器证明到中继', html: `
-<h1>M07.7 ★ 实战：Merkle 成员证明（匿名领取 / 投票）</h1>
-${meta(['设计并实现一个 Semaphore 式的匿名领取 / 投票系统：身份承诺、Poseidon Merkle 组、nullifier、Circom 电路、Solidity 验证与领取合约、浏览器端 snarkjs 证明、Gas 中继。', '按威胁模型逐条防御：证明被抢跑、nullifier 复用、根历史窗口、电路欠约束、可信设置、域溢出、匿名集过小。', '写出测试清单和 4–6 周的里程碑，并知道生产环境什么时候应该直接用 Semaphore V4。'], '前置：<a href="#m10-3">M07.3 第一个电路：Circom 到链上验证</a>、<a href="#m10-5">M07.5 隐私协议与合规边界</a>、<a href="#m01-2">M01.2 默克尔树与轻节点</a>', ['zkmember'])}
-${beginner(`<p><strong>身份承诺（Identity commitment）</strong>：成员的秘密 secret 的哈希。它可以公开放进组里，别人不能从它反推 secret。</p>
-<p><strong>组（Group）</strong>：所有身份承诺作为叶子组成的一棵 Merkle 树。链上只需要记住它的根。</p>
-<p><strong>scope（作用域）</strong>：一次活动的标识，例如“空投第 1 轮”或“提案 42”。同一个人在同一个 scope 里只能行动一次。</p>
-<p><strong>Poseidon</strong>：一种专门为零知识电路设计的哈希函数。在电路里它的约束数量比 SHA-256 或 Keccak 少得多。</p>
-<p><strong>中继（Relayer）</strong>：替用户把交易发上链、垫付 Gas 的服务。用户不用拿自己的有钱地址付 Gas，避免暴露身份。</p>`)}
-
-<h2>1. 一句话理解</h2>
-${one('每个成员在本地保存一个 secret，把它的哈希（身份承诺）交给组；行动时，成员在浏览器里生成一个零知识证明：“我知道组里某个承诺的 secret”，同时公开 nullifier = Poseidon(scope, secret)。合约检查证明和根，并记住 nullifier：同一个 scope 里同一个人第二次出现就会被拒绝，但没人知道他是谁。')}
-${call('analogy', `<p>公司年会抽奖：每个员工有一张只有自己知道号码的工牌，人事部只公布“工牌号码的指纹清单”。领奖时你在一个黑箱里证明“我的工牌指纹在清单上”，再交出一张这次活动专用的兑奖券。兑奖券由你的工牌号码和活动名一起算出，同一个人在同一个活动里只能算出同一张券，所以领不了第二次；换一个活动，券就不同。</p>
-<p>比喻的局限：黑箱是数学证明，不需要信任任何人；但“谁能进清单”仍然由人事部（组管理员）决定，这是系统里需要监督的地方。</p>`)}
-${art('一图看懂：成员证明 = 私有的 secret 与路径，对上公开的树根，再公开一个 nullifier', 660, 330, [
-  S.text(185, 24, '组：一棵 Merkle 树（示意：4 个成员）', { size: 13.5, b: 1, anchor: 'middle' }),
-  S.line(185, 76, 105, 110), S.line(185, 76, 265, 110),
-  S.line(105, 150, 50, 184), S.line(105, 150, 140, 184),
-  S.line(265, 150, 230, 184), S.line(265, 150, 320, 184),
-  S.box(130, 36, 110, 40, { k: 'tint', t: '根 root', ts: 13 }),
-  S.box(50, 110, 110, 40, { k: 'info', t: '哈希', ts: 13 }),
-  S.box(210, 110, 110, 40, { k: 'tint', t: '哈希', ts: 13 }),
-  S.box(10, 184, 80, 40, { k: 'tint', t: '承诺 1', ts: 12 }),
-  S.box(100, 184, 80, 40, { k: 'tint', t: '承诺 2', ts: 12 }),
-  S.box(190, 184, 80, 40, { k: 'key', t: '我的承诺', ts: 12 }),
-  S.box(280, 184, 80, 40, { k: 'info', t: '承诺 4', ts: 12 }),
-  S.text(185, 252, '强调色 = 我的叶子 = Poseidon(secret)\n蓝色 = 路径上的兄弟节点，是私有输入\n真实项目深度 20，可容纳 1,048,576 个成员', { size: 12, anchor: 'middle', dim: 1, mw: 350 }),
-  S.box(395, 36, 255, 78, { k: 'warn', icon: 'lock', t: '私有输入：不出浏览器', s: 'secret\n兄弟节点 siblings · 左右方向' }),
-  S.arrow(522, 116, 522, 146),
-  S.box(395, 148, 255, 60, { k: 'key', icon: 'shield', t: '零知识证明', s: '我的叶子能算回这个根' }),
-  S.arrow(522, 210, 522, 240),
-  S.box(395, 242, 255, 62, { k: 'info', icon: 'eye', t: '公开信号：合约看得见', s: 'root · nullifier · scope · message' }),
-  S.text(330, 322, 'nullifier = Poseidon(scope, secret)：同一人在同一 scope 只算得出同一个值', { size: 13, anchor: 'middle', mw: 630, mono: 0 })
-], [
-  ['flow', '成员在浏览器里用 secret 和认证路径算出根，生成证明；合约只拿到根、nullifier、scope 和 message。'],
-  ['key', 'secret 与路径永远不出浏览器；公开的 nullifier 让合约认出“同一个人第二次来”，却不知道他是谁。'],
-  ['risk', '谁能进组由管理员决定：组服务加入假成员，就能多领。公开成员列表、时间锁就是用来复核这一点的。'],
-  ['limit', '换一个 scope，同一个 secret 算出的 nullifier 就不同，所以不同活动之间互不关联。']
-], '左侧是一棵 Merkle 树，我的承诺是其中一片叶子；右侧上方是只在浏览器里的私有输入，中间是零知识证明，下方是合约能看到的公开信号：根、nullifier、scope 和 message。', 'm10-7')}
-
-<h2>2. 项目目标与验收标准</h2>
-<p>我们要做的产品：一个<strong>匿名空投 + 匿名投票</strong>的通用组件。管理员维护一个成员组（例如活动参与者、DAO 成员、持有某个凭证的人），成员可以在不暴露身份的情况下领取代币或投票，每个 scope 一人一次。</p>
-${tbl(['类别', '验收标准（示例）', '怎么验证'], [
-  ['功能', '成员能领取 / 投票；非成员被拒绝；同一 scope 第二次被拒绝；不同 scope 互不影响', 'Foundry 测试 + 浏览器端到端测试'],
-  ['隐私', '链上和中继日志都无法把领取交易对应到某个身份承诺；领取地址可以是全新地址', '审查事件字段、中继日志字段；做一次“取证演练”'],
-  ['性能', '深度 20 的组（约 100 万成员），桌面浏览器生成证明 ≤ 10 秒，手机 ≤ 30 秒', '在 3 台设备上测 20 次取 P95'],
-  ['成本', '链上 claim 一次的 Gas ≤ 35 万（Groth16 验证 + 存储 nullifier + 转账）', 'forge test --gas-report'],
-  ['可用性', '中继可用性 ≥ 99.5%；中继宕机时用户能自己直接提交', '健康检查 + 降级路径演练'],
-  ['安全', '电路通过 circomspect 静态检查无高危；合约通过 Slither；全部威胁模型条目有测试', 'CI 报告']
-])}
-
-<h2>3. 需求拆解与用户故事</h2>
-${steps([
-  '作为成员，我在网页里点“生成身份”，浏览器生成 secret 并只保存在本地；我把身份承诺提交给组管理员（或通过凭证自动加入）。',
-  '作为管理员，我把新成员的承诺加入组，发布新的根和完整成员列表，任何人都能复核根。',
-  '作为成员，我在活动页面输入一个全新的收款地址，浏览器生成证明；我选择通过中继提交，不需要这个地址里有 ETH。',
-  '作为审计者，我能根据公开的成员列表重建 Merkle 根，确认管理员没有偷偷加入假成员。'
-])}
-
-<h2>4. 系统架构、调用链与状态机</h2>
-${mm('系统架构', `
-flowchart LR
-  subgraph B["用户浏览器"]
-    ID["身份模块<br/>生成并保存 secret"]
-    PV["证明模块<br/>snarkjs + wasm + zkey"]
-  end
-  subgraph S["链下服务"]
-    GS["组服务<br/>成员列表 与 Merkle 树"]
-    RL["中继<br/>校验证明 垫付 Gas"]:::key
-    IX["索引器<br/>监听 RootAdded 与 Claimed"]
-  end
-  subgraph C["链上合约"]
-    AC["AnonClaim<br/>根历史 nullifier 表"]:::key
-    VF["Groth16Verifier<br/>snarkjs 生成"]
-    TK["奖励代币 或 投票计数"]
-  end
-  ID -->|"身份承诺"| GS
-  GS -->|"成员列表 与 路径"| PV
-  GS -->|"addRoot"| AC
-  PV -->|"证明 与 公开信号"| RL
-  RL -->|"claim 交易"| AC
-  PV -.->|"降级：用户自己提交"| AC
-  AC --> VF
-  AC --> TK
-  AC --> IX
-  IX --> GS
-`, [
-  ['flow', 'secret 从不离开浏览器。组服务只知道身份承诺；中继只知道证明和收款地址；合约只知道根和 nullifier。'],
-  ['key', '组服务可以是中心化的，因为任何人都能用公开的成员列表复核根。中继也可以是中心化的，因为它改不了证明绑定的收款地址。'],
-  ['risk', '组服务能加入假成员（给自己多领）；中继能拒绝服务或记录 IP。前者用公开成员列表和时间锁防，后者用降级路径和日志策略防。'],
-  ['limit', '本项目的组由管理员维护根。若要完全无需信任管理员，就用链上增量 Merkle 树（Semaphore 的做法），代价是每次加成员都要付 Gas。']
-])}
-${mm('一次匿名领取的调用链', `
+<h2>4. RFQ 与意图拍卖</h2>
+<h3>4.1 RFQ：做市商签一个确定报价</h3>
+<p>RFQ 把“定价”交给专业做市商，把“结算”留在链上。做市商在链下算价格，用自己的私钥给报价签名；用户或协议把这个签名报价提交给链上结算合约，合约验证签名和有效期后，在同一笔交易里把双方的代币互转。</p>
+${mm('一次 RFQ 成交', `
 sequenceDiagram
-  participant U as 用户浏览器
-  participant G as 组服务
-  participant R as 中继
-  participant A as AnonClaim 合约
-  participant V as Verifier
-  U->>G: 请求我的叶子路径 只发送叶子序号或下载整棵树
-  G-->>U: siblings 与 pathIndices 与当前 root
-  U->>U: 计算 nullifier 并生成 Groth16 证明
-  U->>R: POST 证明 root nullifier recipient
-  R->>R: 本地验证证明 查 nullifier 未使用 模拟交易
-  R->>A: claim 交易 由中继付 Gas
-  A->>A: 检查 root 在历史内 nullifier 未使用
-  A->>V: verifyProof 公开信号含 root nullifier scope recipient
-  V-->>A: true
-  A->>A: 记录 nullifier 然后发放奖励
-  A-->>R: 事件 Claimed
-  R-->>U: 交易哈希
+  participant U as 用户
+  participant API as 报价服务
+  participant MM as 做市商
+  participant S as 结算合约
+  U->>API: 询价 卖 50 ETH 换 USDC
+  API->>MM: 转发询价
+  MM-->>API: 签名报价 2982 有效期很短
+  API-->>U: 展示报价和过期时间
+  U->>S: 提交报价和签名
+  S->>S: 验签 检查过期和是否已用过
+  S-->>U: 原子互换 ETH 与 USDC
 `, [
-  ['flow', '用户请求路径时只暴露“叶子序号”也会泄露身份。更好的做法是下载整个成员列表在本地建树（100 万个 32 字节叶子约 32 MB，可分片或用快照）。'],
-  ['key', 'recipient 是证明的公开输入。中继或内存池里的任何人修改 recipient，验证都会失败。'],
-  ['fail', 'root 在用户生成证明后被新根挤出历史窗口，交易会失败；前端要提示重新生成证明。'],
-  ['risk', '中继在“本地验证”这一步能看到 nullifier 和 recipient，但看不到 secret。中继若同时记录用户 IP，就能把 IP 和 recipient 关联起来。']
+  ['flow', '询价和定价在链下完成，链上只做三件事：验签名、查有效期和防重放、原子转账。'],
+  ['key', '报价是确定的（firm quote）：只要在有效期内提交，用户拿到的就是报价上的数量，没有价格影响和三明治空间。'],
+  ['fail', '报价过期、做市商链上余额或授权不足时，交易失败。用户签名太慢，报价就失效，需要重新询价。'],
+  ['risk', '做市商只在对自己有利时报价：市场剧烈波动时可能拒绝报价或报很宽的价。']
 ])}
-${mm('一个 nullifier 的状态机', `
-stateDiagram-v2
-  state "未出现" as Unseen
-  state "中继排队中" as Pending
-  state "链上已使用" as Used
-  state "失败可重试" as Failed
-  [*] --> Unseen
-  Unseen --> Pending: 中继接收并通过本地验证
-  Pending --> Used: claim 交易成功
-  Pending --> Failed: 根过期或交易回滚
-  Failed --> Pending: 用户用新根重新生成证明
-  Unseen --> Used: 用户绕过中继直接提交
-  Used --> [*]
-`, [
-  ['key', 'Used 是终态：合约里的 nullifierUsed 一旦为 true，永远不会回到 false。'],
-  ['fail', '中继要把 Pending 的 nullifier 锁住，防止同一个证明被重复提交浪费 Gas；但不能把它当作“已使用”，最终以链上为准。'],
-  ['limit', '同一用户在同一 scope 只能有一个 nullifier；换收款地址重新生成证明，nullifier 不变，仍会被拒绝。']
-])}
-
-<h2>5. 先动手：看清证明“说的是什么数据”</h2>
-<p>写代码之前，先在实验里把所有数据摊开看一遍。实验用 SHA-256 代替 Poseidon，这样不需要任何库；结构和真实系统一样。先做：选中一个成员，看 3 个兄弟节点怎样把叶子算回根。再观察：同一 scope 第二次领取被拒绝，换一个 scope 就允许；改一个叶子，根立刻改变。</p>
-${lab('zkmember')}
-<p><strong>算一算（示例）：树要多深、证明多大？</strong></p>
-${steps([
-  '成员上限 100 万：2<sup>20</sup> = 1,048,576 ≥ 1,000,000，所以深度取 20。每条认证路径有 20 个兄弟节点。',
-  '约束数量估算：电路的主要成本是哈希。Poseidon(2) 在 circomlib 里约 240 个约束 ' + tag('推断') + '，20 层路径约 4,800，加上身份承诺和 nullifier 两次哈希，总数约 5,500 个约束。用 SHA-256 做同样的事，一个 512 位压缩块约 3 万个约束；两个 256 位输入加上填充要两个块，每次哈希约 6 万个约束，仅 20 层路径就约 120 万，是 Poseidon 的两百多倍。',
-  'Groth16 的可信设置需要 2 的幂个约束的 Powers of Tau 文件：5,500 &lt; 2<sup>13</sup> = 8,192，用 13 次方（或更大）的 ptau 文件即可。',
-  '证明大小固定：Groth16 证明是 3 个椭圆曲线点（a、b、c），以太坊上的 calldata 是 8 个 256 位整数 = 256 字节，与组大小无关。',
-  '公开信号 4 个：root、nullifier、scope、message。合约验证一次 Groth16 的成本主要是固定的配对运算（4 次，不随公开信号变），另加与公开信号数量成正比的一部分（每个信号一次椭圆曲线乘加 ecMul + ecAdd），具体 Gas 以 forge 报告为准。'
-])}
-
-<h2>6. 技术选型</h2>
-${tbl(['组件', '选型', '备选', '理由'], [
-  ['电路语言', 'Circom 2', 'Noir、Halo2', '与 snarkjs、circomlib 生态配套；M07.3 已学过'],
-  ['证明系统', 'Groth16（snarkjs）', 'PLONK、fflonk', '证明最小、链上验证最便宜；代价是每个电路要做一次 phase 2 可信设置'],
-  ['哈希', 'Poseidon（circomlib + poseidon-lite）', 'MiMC、SHA-256', '电路里约束最少；链下 JS 和电路必须用同一实现和同一参数'],
-  ['组结构', '固定深度 20 的 Merkle 树，空叶子为 0', 'LeanIMT（Semaphore V4）', '固定深度最容易理解和测试；LeanIMT 深度可变、链上插入更省'],
-  ['合约框架', 'Foundry', 'Hardhat', '测试快、内置模糊测试和 Gas 报告，见 <a href="#m02-4">M02.4 开发工具链</a>'],
-  ['前端', 'TypeScript + viem + snarkjs（浏览器）', 'ethers', '与 M03 前端模块一致，见 <a href="#m07-2">M03.2 连接钱包</a>'],
-  ['中继', 'Node.js + viem + PostgreSQL', 'OpenZeppelin Defender 之类的托管中继', '逻辑简单，需要自己控制日志策略'],
-  ['生产替代', 'Semaphore V4', '自研', '已审计、有链上组管理和根有效期；学习用自研，上线优先用库']
-])}
-
-<h2>7. 数据模型</h2>
-<p><strong>合约存储：</strong>verifier、token、scope、amount、admin 都是 immutable；<code>roots[30]</code> + <code>rootIndex</code> 组成根的环形缓冲区；<code>rootAddedAt</code> 记录每个根的加入时间（用于旧根有效期）；<code>nullifierUsed</code> 记录已用的 nullifier。完整定义见第 9.3 节。</p>
-<p><strong>链下数据库（组服务 + 中继）：</strong></p>
-${code('SQL', `
--- 组成员：只存身份承诺，绝不存 secret
-CREATE TABLE members (
-  leaf_index  INT PRIMARY KEY,
-  commitment  NUMERIC(78,0) NOT NULL UNIQUE,
-  added_at    TIMESTAMP NOT NULL DEFAULT now()
-);
--- 每个根对应一个成员列表快照，供任何人复核
-CREATE TABLE roots (
-  root          NUMERIC(78,0) PRIMARY KEY,
-  member_count  INT NOT NULL,
-  snapshot_cid  VARCHAR(80) NOT NULL
-);
--- 中继任务：nullifier 做主键，天然去重；不存 IP 和请求头
-CREATE TABLE relay_jobs (
-  nullifier  NUMERIC(78,0) PRIMARY KEY,
-  recipient  VARCHAR(42) NOT NULL,
-  status     VARCHAR(16) NOT NULL,   -- pending / sent / used / failed
-  tx_hash    VARCHAR(66)
-);
-`)}
-
-<h2>8. 接口设计</h2>
-${tbl(['接口', '定义', '说明'], [
-  ['合约 <code>addRoot(uint256 root)</code>', 'onlyAdmin，发出 <code>RootAdded(root)</code>', 'admin 设为“多签 + 时间锁”合约，给社区留出复核时间'],
-  ['合约 <code>claim(uint256 root, uint256 nullifier, address recipient, uint256[2] a, uint256[2][2] b, uint256[2] c)</code>', '任何人可调用', '中继或用户本人提交；成功发出 <code>Claimed(nullifier, recipient)</code>'],
-  ['HTTP <code>GET /group/snapshot</code>', '返回最新根与成员列表快照地址', '浏览器下载全部成员在本地建树，不暴露自己是哪片叶子'],
-  ['HTTP <code>POST /relay</code>', 'body：root、nullifier、recipient、proof、publicSignals', '返回 jobId；重复 nullifier 返回 409']
-])}
-
-<h2>9. 核心代码</h2>
-${art('一图看懂：本项目的文件怎样串起来：电路 → 验证合约 → 浏览器与中继', 660, 300, [
-  S.zone(10, 30, 200, 232, { t: '编译期（一次性）' }),
-  S.zone(230, 30, 200, 232, { t: '链上' }),
-  S.zone(450, 30, 200, 232, { t: '链下：浏览器与中继' }),
-  S.box(16, 62, 188, 72, { k: 'tint', t: 'anon_claim.circom', s: 'AnonClaim(20) 电路\nPoseidon + Merkle 路径', mono: 1, ts: 12 }),
-  S.box(16, 170, 188, 72, { k: 'tint', t: 'anon_claim_final.zkey', s: 'phase 2 可信设置\n2–3 人贡献随机数', mono: 1, ts: 12 }),
-  S.box(236, 62, 188, 72, { k: 'idle', dash: 1, t: 'Groth16Verifier.sol', s: 'snarkjs 自动导出\nverifyProof(a, b, c, pub)', mono: 1, ts: 12 }),
-  S.box(236, 170, 188, 72, { k: 'key', t: 'AnonClaim', s: 'claim · addRoot\nroots[30] · nullifierUsed', mono: 1, ts: 13 }),
-  S.box(456, 62, 188, 72, { k: 'tint', t: 'proveClaim()', s: 'buildPath() 建树取路径\n浏览器里加载 wasm + zkey', mono: 1, ts: 13 }),
-  S.box(456, 170, 188, 72, { k: 'tint', t: '中继 POST /relay', s: '五步检查后 writeContract\n垫付 Gas', ts: 13 }),
-  S.arrow(110, 136, 110, 168),
-  S.route([[204, 206], [220, 206], [220, 98], [234, 98]], { dash: 1 }),
-  S.arrow(330, 168, 330, 136),
-  S.arrow(550, 136, 550, 168),
-  S.arrow(454, 206, 426, 206),
-  S.text(330, 286, '改了电路，就必须重做 phase 2 可信设置，并重新部署验证合约', { size: 13, anchor: 'middle', mw: 620 })
-], [
-  ['flow', '编译电路 → 可信设置得到 zkey → 导出验证合约；运行时浏览器用 zkey 生成证明，经中继调用 AnonClaim.claim。'],
-  ['key', 'AnonClaim 只做两件事：检查根在历史里、nullifier 没用过；证明本身交给 Groth16Verifier。'],
-  ['risk', 'zkey 要在前端加载时校验哈希，防止被替换成别人生成的文件。'],
-  ['limit', 'Groth16Verifier.sol 是生成物，不要手改；电路一变，它和 zkey 都要重新生成。']
-], '三列依次是编译期、链上、链下。anon_claim.circom 经可信设置得到 zkey，导出 Groth16Verifier.sol；AnonClaim 合约调用它；浏览器里的 proveClaim 生成证明，交给中继，中继调用 AnonClaim。', 'm10-7')}
-<h3>9.1 Circom 电路</h3>
-<p>依赖：circom 2.x 编译器、<code>npm install circomlib snarkjs</code>。编译：<code>circom anon_claim.circom --r1cs --wasm --sym -l node_modules</code>；<code>snarkjs r1cs info anon_claim.r1cs</code> 查看约束数量。</p>
-${code('CIRCOM', `
-pragma circom 2.1.6;
-include "circomlib/circuits/poseidon.circom";
-
-// 固定深度的 Merkle 成员检查：叶子 + 路径 => 根
-template MerkleInclusion(DEPTH) {
-    signal input leaf;
-    signal input siblings[DEPTH];
-    signal input pathIndices[DEPTH];   // 0：当前节点在左；1：当前节点在右
-    signal output root;
-
-    signal cur[DEPTH + 1];
-    signal left[DEPTH];
-    signal right[DEPTH];
-    component h[DEPTH];
-    cur[0] <== leaf;
-
-    for (var i = 0; i < DEPTH; i++) {
-        // 关键约束：pathIndices 必须是 0 或 1。漏掉这一行，攻击者可以填别的数，伪造路径
-        pathIndices[i] * (pathIndices[i] - 1) === 0;
-        left[i]  <== cur[i] + pathIndices[i] * (siblings[i] - cur[i]);
-        right[i] <== siblings[i] + pathIndices[i] * (cur[i] - siblings[i]);
-        h[i] = Poseidon(2);
-        h[i].inputs[0] <== left[i];
-        h[i].inputs[1] <== right[i];
-        cur[i + 1] <== h[i].out;
-    }
-    root <== cur[DEPTH];
-}
-
-template AnonClaim(DEPTH) {
-    signal input secret;                 // 私有：成员秘密
-    signal input siblings[DEPTH];        // 私有：认证路径
-    signal input pathIndices[DEPTH];     // 私有：左右方向
-    signal input scope;                  // 公开：活动标识
-    signal input message;                // 公开：收款地址或投票选项
-    signal output root;                  // 公开：组的根
-    signal output nullifier;             // 公开：作废标记
-
-    // 身份承诺 = Poseidon(secret)（Semaphore V4 用公钥哈希，这里简化）
-    component idc = Poseidon(1);
-    idc.inputs[0] <== secret;
-
-    component tree = MerkleInclusion(DEPTH);
-    tree.leaf <== idc.out;
-    for (var i = 0; i < DEPTH; i++) {
-        tree.siblings[i] <== siblings[i];
-        tree.pathIndices[i] <== pathIndices[i];
-    }
-    root <== tree.root;
-
-    // nullifier = Poseidon(scope, secret)：同一人同一 scope 唯一，不同 scope 互不关联
-    component nf = Poseidon(2);
-    nf.inputs[0] <== scope;
-    nf.inputs[1] <== secret;
-    nullifier <== nf.out;
-
-    // 把 message 绑进证明：不参与计算，但加一个约束，改动 message 证明就失效
-    signal messageSquare;
-    messageSquare <== message * message;
-}
-
-// snarkjs 的公开信号顺序：先输出，再公开输入 => [root, nullifier, scope, message]
-component main { public [scope, message] } = AnonClaim(20);
-`)}
-${call('warn', '<p>电路里只能用 <code>&lt;==</code>（赋值并约束）或 <code>===</code>（约束），不要用 <code>&lt;--</code>（只赋值）去计算会影响安全的信号。<code>&lt;--</code> 算出的值不受约束，恶意证明者可以填任意值。2019 年 Tornado Cash 的 MiMC 电路缺陷就是这一类“只赋值不约束”的问题' + cite('Trail of Bits：It pays to be Circomspect', 'https://blog.trailofbits.com/2022/09/15/it-pays-to-be-circomspect/') + '。用 circomspect 静态检查能发现大部分此类问题。</p>')}
-<h3>9.2 可信设置与导出验证合约</h3>
-${code('BASH', `
-# phase 1：使用公开仪式产生的 Powers of Tau 文件（下载官方 ptau，不要自己生成用于生产）
-# phase 2：为本电路做专用设置，至少 2–3 个独立参与者贡献随机数
-snarkjs groth16 setup anon_claim.r1cs pot14_final.ptau anon_claim_0000.zkey
-snarkjs zkey contribute anon_claim_0000.zkey anon_claim_0001.zkey --name="contributor 1" -v
-snarkjs zkey contribute anon_claim_0001.zkey anon_claim_final.zkey --name="contributor 2" -v
-snarkjs zkey verify anon_claim.r1cs pot14_final.ptau anon_claim_final.zkey
-snarkjs zkey export verificationkey anon_claim_final.zkey verification_key.json
-snarkjs zkey export solidityverifier anon_claim_final.zkey contracts/Groth16Verifier.sol
-`)}
-<h3>9.3 Solidity：领取合约</h3>
-${code('SOLIDITY', `
-// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.24;
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-
-interface IGroth16Verifier { // snarkjs 导出，4 个公开信号
-    function verifyProof(uint256[2] calldata a, uint256[2][2] calldata b, uint256[2] calldata c, uint256[4] calldata pub)
-        external view returns (bool);
-}
-
-contract AnonClaim {
-    using SafeERC20 for IERC20;
-    uint256 internal constant SNARK_FIELD = // BN254 标量域大小
-        21888242871839275222246405745257275088548364400416034343698204186575808495617;
-    uint8 public constant ROOT_HISTORY = 30;
-    uint64 public constant ROOT_TTL = 7 days;      // 旧根有效期（示例）
-
-    IGroth16Verifier public immutable verifier;
-    IERC20 public immutable token;
-    uint256 public immutable scope;                // 一个合约一个 scope，调用方不能自选
-    uint256 public immutable amount;
-    address public immutable admin;                // 建议：多签 + 时间锁合约
-
-    uint256[30] public roots;
-    uint8 public rootIndex;
-    mapping(uint256 => uint64) public rootAddedAt;
-    mapping(uint256 => bool) public nullifierUsed;
-
-    event RootAdded(uint256 indexed root);
-    event Claimed(uint256 indexed nullifier, address indexed recipient);
-    error NotAdmin(); error UnknownRoot(); error NullifierUsed(); error InvalidProof(); error NotInField();
-
-    constructor(IGroth16Verifier v, IERC20 t, string memory scopeName, uint256 amt, address adm) {
-        verifier = v; token = t; amount = amt; admin = adm;
-        scope = uint256(keccak256(bytes(scopeName))) >> 8; // 右移 8 位，保证小于 SNARK_FIELD
-    }
-
-    function addRoot(uint256 root) external {
-        if (msg.sender != admin) revert NotAdmin();
-        if (root >= SNARK_FIELD) revert NotInField();
-        rootIndex = uint8((rootIndex + 1) % ROOT_HISTORY);
-        roots[rootIndex] = root;                   // 环形缓冲区：最老的根被挤出
-        rootAddedAt[root] = uint64(block.timestamp);
-        emit RootAdded(root);
-    }
-
-    function isKnownRoot(uint256 root) public view returns (bool) {
-        if (root == 0) return false;
-        for (uint8 i = 0; i < ROOT_HISTORY; i++) {
-            if (roots[i] == root) // 最新根永远有效；旧根只在 TTL 内有效
-                return i == rootIndex || block.timestamp <= rootAddedAt[root] + ROOT_TTL;
-        }
-        return false;
-    }
-
-    function claim(uint256 root, uint256 nullifier, address recipient,
-                   uint256[2] calldata a, uint256[2][2] calldata b, uint256[2] calldata c) external {
-        if (!isKnownRoot(root)) revert UnknownRoot();
-        if (nullifier >= SNARK_FIELD) revert NotInField();   // 防止 n 与 n + p 被当成两个键
-        if (nullifierUsed[nullifier]) revert NullifierUsed();
-        // 顺序必须与电路一致：[root, nullifier, scope, message]
-        uint256[4] memory pub = [root, nullifier, scope, uint256(uint160(recipient))];
-        if (!verifier.verifyProof(a, b, c, pub)) revert InvalidProof();
-        nullifierUsed[nullifier] = true;                     // 先写状态，再转账
-        emit Claimed(nullifier, recipient);
-        token.safeTransfer(recipient, amount);
-    }
-}
-`)}
-<p>投票版本只改最后两行：message 改成“选项编号”（或 Poseidon(提案号, 选项)），合约里把 <code>votes[option]++</code> 代替转账。投票时 scope 用提案号，所以每个提案一人一票。</p>
-<h3>9.4 TypeScript：浏览器里建树与生成证明</h3>
-${code('TYPESCRIPT', `
-import * as snarkjs from "snarkjs";
-import { poseidon1, poseidon2 } from "poseidon-lite";   // 与 circomlib Poseidon 参数一致
-
-const DEPTH = 20;
-
-// 1) 身份：secret = 31 字节随机数，只存本设备（生产中加密存 IndexedDB 并提示备份）
-export const commitmentOf = (secret: bigint) => poseidon1([secret]);
-
-// 2) 固定深度的稀疏 Merkle 树：空位用每层的“零哈希”填充，和电路一致
-function zeroHashes(): bigint[] {
-  const z = [0n];
-  for (let i = 1; i <= DEPTH; i++) z.push(poseidon2([z[i - 1], z[i - 1]]));
-  return z;
-}
-export function buildPath(leaves: bigint[], index: number) {
-  const z = zeroHashes();
-  let level = leaves.slice();
-  const siblings: bigint[] = [], pathIndices: number[] = [];
-  for (let d = 0; d < DEPTH; d++) {
-    const isRight = index & 1;
-    const sib = isRight ? level[index - 1] : (level[index + 1] ?? z[d]);
-    siblings.push(sib);
-    pathIndices.push(isRight);
-    const next: bigint[] = [];
-    for (let j = 0; j < Math.ceil(level.length / 2); j++) {
-      next.push(poseidon2([level[2 * j], level[2 * j + 1] ?? z[d]]));
-    }
-    level = next.length ? next : [z[d + 1]];
-    index >>= 1;
-  }
-  return { root: level[0], siblings, pathIndices };
-}
-
-// 3) 生成证明：成员列表整份下载到本地，不向服务器透露自己的叶子序号
-export async function proveClaim(secret: bigint, members: bigint[], scope: bigint, recipient: \`0x\${string}\`) {
-  const index = members.indexOf(commitmentOf(secret));
-  if (index < 0) throw new Error("你不在这个组里");
-  const { root, siblings, pathIndices } = buildPath(members, index);
-  const message = BigInt(recipient);                         // 地址 160 位，小于域大小
-  const input = {
-    secret: secret.toString(), scope: scope.toString(), message: message.toString(),
-    siblings: siblings.map(String), pathIndices: pathIndices.map(String),
-  };
-  // wasm 与 zkey 由前端静态托管；zkey 文件要校验哈希，防止被替换
-  const { proof, publicSignals } = await snarkjs.groth16.fullProve(input, "/zk/anon_claim.wasm", "/zk/anon_claim_final.zkey");
-  // publicSignals = [root, nullifier, scope, message]
-  if (BigInt(publicSignals[0]) !== root) throw new Error("本地根与电路输出不一致");
-  const calldata = await snarkjs.groth16.exportSolidityCallData(proof, publicSignals);
-  const [a, b, c] = JSON.parse("[" + calldata + "]");
-  return { a, b, c, root, nullifier: BigInt(publicSignals[1]), recipient };
-}
-`)}
-${call('info', '<p>证明生成很耗 CPU。把 <code>fullProve</code> 放进 Web Worker，主线程只显示进度；zkey 文件可能有几 MB 到几十 MB，要用 CDN 缓存并校验 SHA-256。私钥和 secret 的存储风险与 XSS 防护见 <a href="#m07-8">M03.8 前端安全</a>。</p>')}
-<h3>9.5 中继</h3>
-<p>中继用 viem 连接 RPC，收到 <code>POST /relay</code> 后按顺序做五件事，任何一步失败都直接返回错误、不花 Gas：</p>
-${steps([
-  '<strong>公开信号自洽：</strong>把 publicSignals 解析成 [root, nullifier, scope, message]，检查 message 等于请求里的 recipient，scope 等于合约里的 scope。',
-  '<strong>链下验证：</strong>调用 <code>snarkjs.groth16.verify(vKey, publicSignals, proof)</code>，便宜地挡掉垃圾请求。',
-  '<strong>去重：</strong>向 relay_jobs 插入以 nullifier 为主键的记录，冲突即返回 409；再用 <code>readContract</code> 查链上 <code>nullifierUsed</code>。',
-  '<strong>模拟：</strong>用 <code>exportSolidityCallData</code> 得到 a、b、c，调用 <code>simulateContract</code> 模拟 claim，确认不会回滚。',
-  '<strong>发送：</strong><code>writeContract(request)</code> 返回交易哈希，任务状态改为 sent；索引器看到 Claimed 事件后改为 used。'
-])}
-<p>中继的 Gas 由项目方（空投方）承担，所以用户不需要任何 ETH。若要让用户付中继费，就把 <code>relayer</code> 和 <code>fee</code> 也作为公开输入绑进电路，和 Tornado Cash 一样。中继的私钥管理和 Nonce 处理见 <a href="#m03-6">M08.6 Nonce 管理</a>。</p>
-<h3>9.6 生产选项：Semaphore V4</h3>
-<p>本项目的结构和 Semaphore 一致。Semaphore V4 规范里，身份承诺是 Poseidon(公钥 x, 公钥 y)（公钥在 Baby Jubjub 曲线上），nullifier = Poseidon(scope, secret)，组是用 Poseidon 的 LeanIMT 树；电路的公开输入是 message 和 scope，输出是 merkleRoot 和 nullifier${cite('Semaphore V4 规范（zkspecs）', 'https://github.com/zkspecs/zkspecs/blob/main/specs/3-semaphore-v4/README.md')}。链上合约提供 <code>createGroup</code>、<code>addMember</code>、<code>addMembers</code>、<code>validateProof(groupId, proof)</code>，并内置“根已过期”“nullifier 重复使用”等检查，组可以设置旧根的有效期${cite('Semaphore 源码：ISemaphore.sol', 'https://github.com/semaphore-protocol/semaphore/blob/main/packages/contracts/contracts/interfaces/ISemaphore.sol')}。</p>
-<p>对应的 SDK 用法是：<code>new Identity()</code> 生成身份，<code>new Group([commitment, …])</code> 建组，<code>generateProof(identity, group, message, scope)</code> 生成证明，<code>verifyProof(proof)</code> 链下验证；链上调用 <code>semaphore.validateProof(groupId, proof)</code>。包名是 <code>@semaphore-protocol/identity</code>、<code>/group</code>、<code>/proof</code>，截至 2026 年 npm 上为 4.x 版本。</p>
-<p>这些调用方式来自 Semaphore 官方文档${cite('Semaphore 文档：Proofs', 'https://docs.semaphore.pse.dev/guides/proofs')}。上线前请核对你安装的版本的 API 和已部署合约地址。</p>
-
-<h2>10. 测试策略</h2>
-${tbl(['层级', '用例', '工具'], [
-  ['电路单元', '合法成员通过；非成员无法生成见证；pathIndices 填 2 失败；改 message 后验证失败（另用 circomspect 做静态检查）', 'circom_tester'],
-  ['电路一致性', 'JS 的 poseidon-lite 与电路 Poseidon 对 100 组随机输入输出相同；JS 建树的根等于电路输出的根', 'Mocha / Vitest'],
-  ['合约单元', '未知根被拒；过期旧根被拒；nullifier 重复被拒；nullifier ≥ 域大小被拒；恶意改 recipient 被拒；时间锁未到不能激活根', 'Foundry（用预先生成的证明作为 fixture）'],
-  ['合约模糊', '随机 root、nullifier、证明字节：除 fixture 外全部回滚，且 nullifierUsed 不变', 'forge fuzz + invariant'],
-  ['集成', '浏览器生成证明 → 中继 → 本地链 anvil → Claimed 事件 → 索引器入库', 'Playwright + anvil'],
-  ['抢跑', '在 anvil 里截获 claim 交易，改 recipient 重发：必须失败', 'Foundry 脚本'],
-  ['压测', '中继 50 RPS 提交（含 30% 重复 nullifier）：重复请求全部 409，无重复上链', 'k6'],
-  ['故障注入', 'RPC 超时、中继重启、证明生成期间根更新：用户能看懂提示并重试', '混沌脚本']
-])}
-
-<h2>11. 部署与运维</h2>
-${steps([
-  '<strong>环境：</strong>本地 anvil → Sepolia → 主网或 L2（L2 上验证更便宜）。',
-  '<strong>CI/CD：</strong>每次提交运行电路编译、circomspect、Foundry 测试、Slither。电路有任何改动，都必须重新做 phase 2 可信设置并重新部署验证合约。把 zkey 的哈希写进仓库，前端加载时校验。',
-  '<strong>密钥：</strong>管理员用多签（见 <a href="#m03-4">M08.4 多签钱包</a>）；中继热钱包只放够几天用的 Gas，余额低于阈值告警并由冷钱包补充。',
-  '<strong>监控指标（示例）：</strong><code>relay_requests_total{status}</code>、<code>relay_proof_invalid_ratio</code>（> 20% 告警，可能是攻击或前端 bug）、<code>relay_wallet_balance_eth</code>（低于 0.2 ETH 告警）、<code>claim_tx_revert_ratio</code>（> 5% 告警）、<code>root_age_seconds</code>（接近 ROOT_TTL 告警）。',
-  '<strong>日志策略：</strong>网关层不记录 IP 与请求体；应用日志只记 nullifier 前 8 位和状态。把日志策略写进隐私说明并对外公开。'
-])}
-
-<h2>12. 安全清单与威胁模型</h2>
-${tbl(['威胁', '攻击方式', '防御', '验证方法'], [
-  ['证明被抢跑', '在内存池复制证明，改收款地址后抢先上链', 'recipient 作为公开输入（message）绑进证明；合约用 msg 数据重建公开信号', '抢跑测试用例'],
-  ['nullifier 复用', '同一人多次领取', 'nullifierUsed 映射；scope 固定在合约里，调用方不能自选', '重复领取测试'],
-  ['跨活动关联', '同一 nullifier 在多个活动出现，把行为串起来', 'nullifier 包含 scope；不同活动必须用不同 scope', '检查各合约 scope 互不相同'],
-  ['域溢出 / 别名', '提交 nullifier + p，绕过“已使用”检查', '所有公开信号检查 &lt; SNARK_FIELD；snarkjs 导出的验证合约也做域检查', '提交 n + p 的测试'],
-  ['根历史窗口', '被移出组的人继续用旧根证明；或根更新太快导致正常用户失败', '旧根 TTL；环形缓冲区大小与加成员频率匹配', '时间推进测试'],
-  ['电路欠约束', 'pathIndices 非 0/1、&lt;-- 未约束信号，导致伪造路径或 nullifier', '布尔约束；只用 &lt;== 和 ===；circomspect；外部电路审计', '负面见证测试'],
-  ['可信设置被操纵', 'phase 2 唯一参与者保留了有毒废料，可伪造证明', '多方独立贡献；公开贡献记录；或改用无需逐电路设置的方案', 'snarkjs zkey verify'],
-  ['管理员加入假成员', '管理员把自己控制的承诺加进组，多领奖励', '公开成员列表快照；新根时间锁；多签管理员', '独立脚本复核根'],
-  ['匿名集太小', '组只有 10 个人，靠时间和金额就能猜出是谁', '设置最小成员数才开放领取；提示用户延迟领取', '上线检查项'],
-  ['网络层去匿名', '中继或 RPC 记录 IP 与 recipient', '日志策略；允许用户自建中继或直接提交；建议使用隐私网络', '日志审计'],
-  ['secret 泄露', 'XSS、恶意浏览器扩展读取本地存储', 'CSP、依赖锁定、secret 加密存储与备份提示', '前端安全扫描']
-])}
-${call('warn', '<p><strong>合规边界：</strong>本项目隐藏的是“组内哪一个成员在行动”，不是资金来源；奖励由项目方发放，不汇集第三方资金，所以不属于混币服务。上线前仍要对收款地址做制裁筛查，并确认你所在法域对空投和投票的要求。见 <a href="#m10-5">M07.5 隐私协议与合规边界</a> 和 <a href="#m11-2">M12.2 KYC、AML 与制裁筛查</a>。本书内容不是法律建议。</p>')}
-
-<h2>13. 里程碑计划（5 周示例）</h2>
-${tbl(['周', '目标', '交付物'], [
-  ['第 1 周', '电路与离线证明', 'anon_claim.circom；约束数报告；JS 与电路一致性测试；circomspect 无高危'],
-  ['第 2 周', '合约与可信设置', 'Groth16Verifier.sol、AnonClaim.sol；多人 phase 2 记录；Foundry 单元 + 模糊测试；Gas 报告'],
-  ['第 3 周', '浏览器端', '身份生成与备份；下载成员快照建树；Web Worker 证明；手机与桌面性能测试表'],
-  ['第 4 周', '中继与组服务', 'POST /relay、GET /group/snapshot；PostgreSQL 表；去重与模拟；日志策略文档；监控面板'],
-  ['第 5 周', '测试网上线与安全复盘', 'Sepolia 部署；抢跑、根过期、故障注入演练报告；威胁模型逐条打勾；投票版本演示'],
-  ['可选第 6 周', '迁移到 Semaphore V4', '用 Semaphore 合约与 SDK 替换自研部分，对比 Gas 与开发量']
-])}
-
-<h2>14. 扩展方向与作品集要点</h2>
 <ul>
-  <li><strong>与凭证结合：</strong>成员资格来自链上凭证或 EAS 证明（见 <a href="#m09-1">M14.1 链上身份</a>），实现“持有凭证的人匿名投票”。</li>
-  <li><strong>关联集：</strong>参考 <a href="#m10-5">M07.5</a> 的 Privacy Pools，在成员证明之外再证明“我也在某个子集里”。</li>
-  <li><strong>反女巫：</strong>成员证明只保证“一个承诺一次”。一个人有多个承诺就能多领，所以入组环节要有独立的身份或凭证检查。</li>
-  <li><strong>面试要点：</strong>能讲清为什么 nullifier 要包含 scope、为什么 recipient 要绑进证明、根历史窗口的权衡、你做了哪些负面测试来防欠约束。</li>
+  <li><strong>谁提供流动性</strong>：做市商自己的资金，不需要 LP。</li>
+  <li><strong>MEV 暴露</strong>：低。价格写死在签名里，夹击无利可图。</li>
+  <li><strong>延迟</strong>：询价几百毫秒，加上一个区块的结算。</li>
+  <li><strong>典型失败</strong>：报价过期；做市商余额不足；只有少数做市商时，报价不一定比 AMM 好。</li>
 </ul>
-${tryit(`<p><strong>动手练习：</strong>用 circom 和 snarkjs 跑通一个深度为 2 的迷你版本（4 个成员）。</p>
+<h3>4.2 意图拍卖：让求解器替你成交</h3>
+<p>意图交易更进一步：用户连“和谁成交”都不指定，只签名说明想要的结果和底线。一群求解器（或叫填单者）竞争完成它，自己找流动性、自己付 gas。两个代表：</p>
+<ul>
+  <li><strong>UniswapX</strong>：用户签名一个链下订单，价格按<strong>荷兰式拍卖</strong>从最高值随时间降到最低值，填单者竞争，谁先觉得有利可图谁就成交并支付 gas。按截至 2026-11 的官方文档，各支持链都用“RFQ 报价 + 独占期 + 荷兰式拍卖”（Dutch V2/V3），区别只在计时：以太坊按时间衰减，Arbitrum、Base 等链按区块衰减；Base、Unichain 早先的优先费拍卖已不再推荐。这只是举例，以官方文档为准。来源：<a href="https://docs.uniswap.org/contracts/uniswapx/overview" target="_blank" rel="noopener noreferrer">UniswapX 官方文档</a>、<a href="https://developers.uniswap.org/docs/liquidity/uniswapx/filling/overview" target="_blank" rel="noopener noreferrer">UniswapX 填单者概览</a>。</li>
+  <li><strong>CoW Protocol</strong>：把一段时间内的订单收集成一个<strong>批次</strong>，求解器提交结算方案，得分最高的方案胜出。经典设计里同一批次每个代币只有一个统一清算价；现行的公平组合拍卖改为同一批次中<strong>同一代币对、同一方向</strong>的订单按同一价格成交，一批也可能由多个求解器分别结算（截至 2026-11，以官方文档为准）。来源：<a href="https://docs.cow.fi/overview/batch-auctions" target="_blank" rel="noopener noreferrer">CoW Protocol 批量拍卖文档</a>、<a href="https://docs.cow.fi/cow-protocol/concepts/introduction/fair-combinatorial-auction" target="_blank" rel="noopener noreferrer">公平组合拍卖</a>。</li>
+</ul>
+<p>拍卖机制、求解器如何赚钱、如何防作恶，见 <a href="#m10-4">M10.4 意图交易与 Solver</a>。</p>
+<ul>
+  <li><strong>谁提供流动性</strong>：任何来源：AMM、做市商库存、同一批次里方向相反的其他用户（CoW，Coincidence of Wants）。</li>
+  <li><strong>MEV 暴露</strong>：低到中。用户不直接把交易放进公开内存池；风险转移为“求解器之间的竞争是否充分”。</li>
+  <li><strong>延迟</strong>：秒到分钟级（拍卖时长或批次时长）。</li>
+  <li><strong>典型失败</strong>：没有求解器接单，订单过期；求解器太少，竞争不充分，用户只拿到接近底线的价格。</li>
+</ul>
+
+<h2>5. 五个维度的对比，与一次算账</h2>
+${tbl(['维度', 'AMM', '链上订单簿（专用链）', 'RFQ', '意图拍卖'], [
+  ['谁提供流动性', 'LP 存入池子', '挂单的做市商和用户', '做市商自有资金', '任何来源，由求解器整合'],
+  ['在哪撮合', '链上合约按公式', '专用链：链上状态或验证者内存', '链下询价', '链下拍卖或批次'],
+  ['在哪结算', '链上，同一笔交易', '专用链上', '链上，验签后原子互换', '链上，合约校验用户底线'],
+  ['MEV 暴露', '高', '中（出块者排序）', '低', '低到中'],
+  ['延迟', '一个区块', '亚秒到秒级', '询价 + 一个区块', '秒到分钟级'],
+  ['典型失败', '价格影响大、池子被操纵', '深度骤降、专用链停机', '报价过期、做市商拒报', '无人接单、竞争不足'],
+  ['长尾代币', '最好：任何人都能建池', '需要上市流程', '差：做市商只报主流币', '取决于求解器能否找到流动性']
+])}
+<p><strong>算一算（示例）：</strong>ETH 中间价 3,000 USDC。比较“卖出 ETH 换 USDC”在 AMM 和 RFQ 上的到手数量。AMM 池子 1,000 ETH / 3,000,000 USDC，手续费 0.3%。做市商报价随单子大小变宽：卖 1 ETH 报 2,985，卖 50 ETH 报 2,982（都是示例）。</p>
 ${steps([
-  '把本篇电路最后一行改成 <code>AnonClaim(2)</code>，运行 <code>circom anon_claim.circom --r1cs --wasm -l node_modules</code>，再运行 <code>snarkjs r1cs info anon_claim.r1cs</code>，记下约束数量。',
-  '用 poseidon-lite 算出 4 个 secret 的身份承诺，用 buildPath（把 DEPTH 改为 2）得到第 3 个成员的路径，写成 input.json。',
-  '运行 <code>snarkjs groth16 setup</code> 和一次 <code>zkey contribute</code>（测试用 ptau 可以下载小规模的官方文件），再运行 <code>snarkjs groth16 fullprove input.json anon_claim_js/anon_claim.wasm anon_claim_final.zkey proof.json public.json</code>。',
-  '运行 <code>snarkjs groth16 verify verification_key.json public.json proof.json</code>，预期输出 OK。',
-  '把 public.json 里的第 4 个值（message）改掉一位，再验证：预期失败。把 input.json 里一个 pathIndices 改成 2，重新生成见证：预期失败。'
+  'AMM 卖 50 ETH：扣费后输入 50 × 0.997 = 49.85 ETH。输出 = 3,000,000 × 49.85 ÷ (1,000 + 49.85) = 149,550,000 ÷ 1,049.85 ≈ <strong>142,448.92 USDC</strong>，均价约 2,848.98。',
+  '拆开看这 5.03% 的损失：不收手续费时输出 = 3,000,000 × 50 ÷ 1,050 ≈ 142,857.14，价格影响约 50 ÷ 1,050 ≈ 4.76%；剩下约 0.3% 是手续费。',
+  'RFQ 卖 50 ETH：50 × 2,982 = <strong>149,100.00 USDC</strong>。比 AMM 多 149,100.00 − 142,448.92 = 6,651.08 USDC。',
+  'AMM 卖 1 ETH：3,000,000 × 0.997 ÷ 1,000.997 ≈ <strong>2,988.02 USDC</strong>。RFQ 卖 1 ETH：<strong>2,985.00 USDC</strong>。这次 AMM 多 3.02 USDC。',
+  '结论：小单时，AMM 的价格影响很小，0.3% 手续费就是主要成本；大单时，AMM 的价格影响按“交易量 ÷ 池子深度”增长，做市商的确定报价更划算。两笔的结算 gas 量级相近，这里没有计入。'
 ])}
-<p>预期结果：你亲手确认了三件事：合法证明通过；公开输入被绑定；路径方向被约束。</p>`)}
-${exercises([
-  ['如果 nullifier 只用 Poseidon(secret)，不包含 scope，会出现什么问题？', '<p>同一个人在所有活动里的 nullifier 都相同：第一，他领过一次空投后，所有后续活动都会把他当作“已领取”；第二，观察者可以把同一个 nullifier 在不同活动里的行为串起来，逐步缩小他的身份范围。包含 scope 后，每个活动的 nullifier 互不相关。</p>'],
-  ['ROOT_HISTORY 设为 1（只接受最新根）有什么问题？设为 1,000 又有什么问题？', '<p>设为 1：每次加入新成员，所有正在生成或已提交的证明都会失效，用户体验很差，还可能被人用“频繁加成员”的方式拒绝服务。设为 1,000 且没有 TTL：被移出组的人可以长期用旧根证明成员资格；isKnownRoot 的循环也更耗 Gas。合理做法是中等大小的环形缓冲区加旧根 TTL。</p>'],
-  ['攻击者提交的 nullifier 等于 n + p（p 是域大小），合约没有做范围检查，会发生什么？', '<p>在电路的域里 n + p 和 n 是同一个元素，验证合约做模运算后证明仍可能通过；但 Solidity 映射把 n 和 n + p 当作两个不同的键，于是同一个人可以领两次。所以合约要检查所有公开信号小于域大小（snarkjs 导出的验证合约也会检查）。</p>']
+${call('info', '<p>真实的主流交易对通常有多个池子和集中流动性，深度远大于这个例子。所以更实际的做法不是二选一，而是让聚合器同时询问多个 AMM 池子和做市商，取到手最多的组合，见 <a href="#m10-2">M10.2 报价与路由</a>。</p>')}
+${exq([
+  ['把 AMM 池子加深到 10,000 ETH / 30,000,000 USDC，再算卖 50 ETH 的输出。RFQ 的 2,982 还更好吗？', '<p>输出 = 30,000,000 × 49.85 ÷ 10,049.85 ≈ 148,808.19 USDC，均价约 2,976.16。RFQ 的 149,100 仍多约 291.81 USDC，但差距从 6,651 缩小到不到 300。</p>']
 ])}
-${checklist([
-  '能画出系统架构图，并说出 secret、身份承诺、nullifier、recipient 分别出现在哪些组件里。',
-  '能写出 MerkleInclusion 电路，并解释 pathIndices 布尔约束和 message 平方约束的作用。',
-  '能完成多方 phase 2 设置，导出验证合约，并在 Foundry 里用 fixture 测试 claim。',
-  '能在浏览器里用 snarkjs 生成证明，并通过中继提交到测试网。',
-  '能逐条讲解威胁模型中的 11 个威胁，并为每一条写出至少一个测试。',
-  '能说出什么时候应直接使用 Semaphore V4，以及它的 API 和本项目的对应关系。'
+
+<h2>6. 怎么选撮合设计</h2>
+${mm('为一笔交易或一个产品选择撮合设计', `
+flowchart TB
+  S["要交易或要设计的产品"] --> Q1{"是新发行的长尾代币吗"}
+  Q1 -->|"是"| A["AMM 资金池"]:::ok
+  Q1 -->|"否"| Q2{"需要毫秒级挂撤单<br/>例如永续合约做市"}
+  Q2 -->|"是"| B["专用链订单簿"]
+  Q2 -->|"否"| Q3{"单笔金额相对池子深度大吗"}
+  Q3 -->|"否"| A2["AMM 或聚合器"]:::ok
+  Q3 -->|"是"| Q4{"能接受等待几秒到几分钟吗"}
+  Q4 -->|"是"| I["意图拍卖"]:::key
+  Q4 -->|"否"| R["RFQ 或聚合器拆单"]:::key
+`, [
+  ['flow', '先看资产（长尾代币只有 AMM 能马上支持），再看速度要求，最后看金额。'],
+  ['key', '金额越大，越值得离开单一 AMM 池子：拆单、询价或拍卖都是在减少价格影响。'],
+  ['risk', '长尾代币的 AMM 池子可能很浅，也可能是骗局代币。先核对合约地址和池子深度，再设紧一点的最小输出。'],
+  ['limit', '这张图只看成交质量。产品设计还要考虑监管、去中心化程度、做市商关系和用户体验。']
 ])}
+${tryit(`<p><strong>动手练习：</strong>在区块浏览器里分辨两种结算方式。</p>
+${steps([
+  '在 Etherscan 打开一笔经过 Uniswap V2 或 V3 池子的普通兑换交易，在 Logs 里找到池子发出的 Swap 事件，记下池子地址。',
+  '在 UniswapX 或 CoW Protocol 的浏览器里（CoW 有官方的 CoW Explorer）打开一笔已成交订单，找到对应的链上结算交易。',
+  '对比两笔交易：谁是交易的发送者（From）？普通兑换由用户自己发送；意图订单由填单者或求解器发送，用户不付 gas。',
+  '在结算交易里看代币转账列表，找出用户收到代币的那一条，对照订单里写的最低数量。'
+])}
+<p>预期结果：你能说清“谁发了交易、谁付了 gas、价格由谁决定”这三点在两种设计里的不同。</p>`)}
+
 ${mistakes([
-  ['零知识证明会隐藏收款地址。', 'recipient 是公开输入，链上可见。隐藏的是“组内哪个成员”。收款地址要用新地址，并通过中继提交。'],
-  ['同一个人换一个收款地址就能再领一次。', 'nullifier 只由 secret 和 scope 决定，与收款地址无关，换地址后 nullifier 不变，仍被拒绝。'],
-  ['电路里用 &lt;-- 计算中间值更方便，没有关系。', '&lt;-- 只赋值不约束，恶意证明者可以填任意值。影响安全的信号必须用 &lt;== 或 ===。'],
-  ['链上只存根就够了，成员列表不用公开。', '不公开成员列表，没人能复核根，管理员可以偷偷加入假成员。'],
-  ['成员证明能防女巫攻击。', '它只保证“一个承诺一次”。一个人拿到多个承诺就能多次行动，反女巫要在入组环节解决。']
+  ['链上订单簿 DEX 都把每个挂单写进以太坊主网。', '主网 gas 太贵，频繁挂撤单承受不了。主流做法是自建专用链：Hyperliquid 的订单簿是自己 L1 的状态；dYdX v4 的短期订单保存在验证者内存里，只把成交写进区块，长期单和条件单记录在链上（以官方文档为准）。'],
+  ['RFQ 报价是链下的，所以要信任做市商会把钱给你。', '结算发生在链上合约里：合约验证签名后在同一笔交易里互换代币。做市商可以不报价，签了的报价不能改价；只有报价过期或做市商余额、授权不足时，整笔交易回滚，用户资金不受损。'],
+  ['意图交易不经过 AMM。', '求解器会从任何来源找流动性，包括 AMM 池子、做市商库存和同一批次里方向相反的订单。'],
+  ['AMM 永远比 RFQ 差。', '小单时 AMM 价格影响很小，做市商为覆盖固定成本可能报得更宽，AMM 反而更好。'],
+  ['用了意图交易就完全没有 MEV。', '用户的订单不进公开内存池，三明治风险大幅降低；但价格好坏取决于求解器竞争是否充分。']
 ])}
 ${recap([
-  '三件套：身份承诺 = Poseidon(secret) 放进 Merkle 组；证明“我知道组里某个承诺的 secret”；公开 nullifier = Poseidon(scope, secret) 防止同一 scope 重复。',
-  '电路关键约束：pathIndices 必须是 0/1；message（收款地址或投票选项）用平方约束绑进证明；全部用 &lt;== 和 ===。',
-  '合约关键检查：根在历史窗口且未过期；nullifier 小于域大小且未使用；公开信号顺序与电路一致；先写状态再转账。',
-  '浏览器端下载完整成员列表在本地建树；中继垫付 Gas，改不了绑定的收款地址；日志不记录 IP。',
-  '威胁模型覆盖抢跑、nullifier 复用、根窗口、欠约束、可信设置、域溢出、匿名集、网络层和管理员作恶；生产环境优先用 Semaphore V4。'
+  '四种设计的结算都在链上，差别在价格由谁决定：公式、挂单、做市商或竞价。',
+  'AMM 随时可用、支持长尾代币，但大单价格影响大、MEV 暴露高。',
+  '订单簿 DEX 通常自建专用链，以跟上做市频率；Hyperliquid 把订单簿放在链状态里，dYdX v4 把短期订单放在验证者内存里（长期单和条件单仍记录在链上）。',
+  'RFQ 用做市商签名的确定报价，没有价格影响和三明治空间，但报价有效期很短。',
+  '意图拍卖让求解器竞争完成用户签名的目标，细节见 M10.4。'
 ])}
 ${quiz([
-  { q: '在本项目中，为什么同一个人换一个新收款地址后仍然不能在同一轮再领一次？', o: ['合约记录了他的旧地址', 'nullifier 只由 secret 和 scope 决定，与收款地址无关', '中继记住了他的 IP', '证明里包含他的身份承诺'], a: 1, why: 'nullifier = Poseidon(scope, secret)。换收款地址只改变 message，nullifier 不变，合约查表即拒绝。证明并不公开身份承诺。' },
-  { q: '电路里的 <code>pathIndices[i] * (pathIndices[i] - 1) === 0</code> 起什么作用？', o: ['让证明更短', '约束 pathIndices 只能是 0 或 1，防止伪造路径', '计算 nullifier', '把 message 绑进证明'], a: 1, why: '没有这条约束，pathIndices 可以取任意域元素，选择公式会产生非预期的左右组合，攻击者可能借此算出指定的根。' },
-  { q: '合约对 nullifier 做 <code>nullifier &lt; SNARK_FIELD</code> 检查，防的是什么？', o: ['Gas 过高', '重入攻击', 'n 与 n + p 在电路里相同、在映射里不同造成的重复领取', '根过期'], a: 2, why: '域元素的别名问题：验证可能接受 n + p，但映射把它当新键。范围检查把每个 nullifier 限制为唯一表示。' },
-  { q: '下面哪项<strong>不是</strong>中继能做到的事？', o: ['拒绝为某些请求付 Gas', '记录请求者的 IP', '把证明里的收款地址改成自己的', '延迟提交交易'], a: 2, why: '收款地址是证明的公开输入，改动后验证失败。中继能审查、能记录、能拖延，所以要有日志策略和降级路径。' },
-  { q: '根历史窗口设置过长且没有 TTL，主要风险是？', o: ['新成员无法加入', '被移出组的人可以长期用旧根证明成员资格', '证明会变大', 'nullifier 会重复'], a: 1, why: '旧根里仍包含被移出的成员。窗口越长、没有 TTL，他们能证明的时间越久。Semaphore 用根有效期解决这个问题。' }
+  { q: '在 RFQ 模式里，价格是由什么决定的？', o: ['池子里两种代币的比例', '做市商在链下签名的报价', '验证者内存里的订单簿', '一个批次里的统一清算价'], a: 1, why: 'RFQ 的价格写在做市商的签名报价里，链上合约只验证签名、有效期并原子互换。A 是 AMM，C 是 dYdX v4 的短期订单，D 是 CoW 批量拍卖。' },
+  { q: '为什么链上订单簿 DEX 通常运行在专用链上？', o: ['以太坊不支持订单簿数据结构', '做市商频繁挂撤单，通用公链的 gas 和出块速度承受不了', '专用链不需要共识', '为了避免使用智能合约'], a: 1, why: '做市需要每秒多次改报价。专用链可以把撮合频率和成本做到接近 CEX。' },
+  { q: '池子 1,000 ETH / 3,000,000 USDC、手续费 0.3%，卖出 50 ETH 大约得到多少 USDC？', o: ['150,000', '149,550', '142,857', '142,449'], a: 3, why: '3,000,000 × 49.85 ÷ 1,049.85 ≈ 142,448.92。150,000 是按中间价算；142,857 是不扣手续费的结果；149,550 只扣了手续费、忽略了价格影响。' },
+  { q: '哪种设计最适合一个刚发行、没有做市商关注的代币？', o: ['AMM 资金池', 'RFQ', '专用链订单簿', '意图拍卖'], a: 0, why: '任何人都能为新代币建 AMM 池子。做市商通常只报主流币；订单簿需要上市流程；意图拍卖的求解器也需要能找到流动性。' },
+  { q: '在 UniswapX 的荷兰式拍卖里，价格怎么变化？', o: ['从最低值随时间涨到最高值', '从对用户最有利的价格随时间降到用户的底线', '每个区块随机变化', '固定不变'], a: 1, why: '价格从最高值（对用户最有利）随时间衰减到最低值。填单者在觉得有利可图时成交，竞争让成交尽量早。' }
+])}
+${exercises([
+  ['一个 DAO 要每周卖出 500 ETH 换 USDC 支付开支，不急，但希望价格好、不被夹。你会用哪种设计？为什么？', '<p>首选意图拍卖（例如 CoW Protocol 或 UniswapX）或 RFQ。意图拍卖让多个求解器竞争，订单不进公开内存池，能减少三明治；DAO 不急，可以接受几分钟的拍卖。也可以把 500 ETH 分几次卖，每次设置合理的最低价格。直接砸进单个 AMM 池子价格影响最大。</p>'],
+  ['你要设计一个面向专业交易员的永续合约 DEX，需要毫秒级挂撤单。列出选择专用链订单簿后要额外解决的三个问题。', '<p>① 资产如何进出专用链：需要一个安全的跨链桥或原生发行，桥是主要风险点。② 验证者集合与订单排序：验证者能看到订单流，需要排序规则和惩罚机制。③ 做市商激励：没有 LP 池，深度完全依赖做市商挂单，需要返佣或做市计划。参考 <a href="#m11-10">M11.10</a>。</p>']
+])}
+${checklist([
+  '能对四种设计各说出：谁出流动性、在哪撮合、在哪结算。',
+  '能手算一笔 AMM 卖单的输出，并拆出价格影响和手续费两部分。',
+  '能解释为什么大单时 RFQ 或意图交易可能比 AMM 更好，小单时可能相反。',
+  '能为一个具体场景选出撮合设计，并说出它的主要失败方式。'
 ])}
 ${terms([
-  ['身份承诺', 'Identity commitment', '成员 secret 的哈希，作为 Merkle 组的叶子公开。'],
-  ['作用域', 'Scope', '一次活动的标识，参与计算 nullifier，使同一人在同一活动只能行动一次。'],
-  ['认证路径', 'Authentication path', '从叶子到根所需的全部兄弟节点及左右方向。'],
-  ['欠约束', 'Under-constrained circuit', '电路缺少必要约束，导致恶意证明者可以构造不应成立的证明。'],
-  ['公开信号', 'Public signals', 'Groth16 证明中验证者可见的输入与输出，顺序必须与电路一致。'],
-  ['Poseidon', 'Poseidon hash', '为零知识电路设计、约束数量很少的哈希函数。'],
-  ['Semaphore', 'Semaphore', '以太坊上的匿名信号协议，提供身份、组、证明的库和合约。']
+  ['自动做市商', 'Automated Market Maker (AMM)', '用公式和资金池定价、不需要对手方挂单的交易机制。'],
+  ['订单簿', 'Order book', '按价格和时间排列的买卖挂单列表，价格对上即成交。'],
+  ['应用链', 'App-chain', '专门为一个应用运行的区块链。'],
+  ['询价', 'Request for Quote (RFQ)', '用户询价、做市商回签名确定报价、链上验签结算的交易方式。'],
+  ['确定报价', 'Firm quote', '在有效期内提交就必须按报价成交的报价。'],
+  ['意图', 'Intent', '用户签名表达的目标结果和底线，不指定执行路径。'],
+  ['求解器', 'Solver / Filler', '竞争完成用户意图、自己找流动性并支付 gas 的第三方。'],
+  ['荷兰式拍卖', 'Dutch auction', '价格从高到低随时间下降，第一个接受的人成交。'],
+  ['批量拍卖', 'Batch auction', '把一段时间内的订单合在一起结算。CoW Protocol 现行规则是同一批次中同一代币对、同一方向的订单统一价（以官方文档为准）。']
+])}
+` });
+
+CUR = 'm10-2';
+addCh({ id: 'm10-2', nav: '报价与路由', title: 'M10.2 报价与路由：池子状态、多跳与拆单', desc: '池子状态同步、代币图多跳、边际价格拆单、扣 gas 净输出与报价有效期', html: `
+<h1>M10.2 报价与路由：池子状态、多跳与拆单</h1>
+${meta(['说清一个报价包含什么，以及路由服务怎样用快照加事件保持池子状态新鲜、处理重组。', '在代币图上找多跳路径，用“边际价格相等”和贪心小块分配把一笔大单拆到多个池子。', '按“扣掉 gas 后的净输出”选路由，设置有效期、最小输出和截止时间，并在签名前用 eth_call 模拟。'], '前置：<a href="#m10-1">M10.1 DEX 全景</a>、<a href="#m05-2">M05.2 AMM 深入</a>、<a href="#m03-3">M03.3 读合约</a>', ['route'])}
+${beginner(`<p><strong>报价（Quote）</strong>：路由服务回答“你投入这么多，预计能拿到多少、走哪条路”。</p>
+<p><strong>路由（Routing）</strong>：决定一笔兑换经过哪些池子、每个池子分多少。</p>
+<p><strong>多跳（Multi-hop）</strong>：A 换 C 没有直接的池子，先 A 换 B，再 B 换 C。每经过一个池子叫一跳。</p>
+<p><strong>拆单（Split）</strong>：把一笔大单分成几份，分别交给不同的池子，降低每个池子的价格影响。</p>
+<p><strong>边际价格（Marginal price）</strong>：再多投入“一点点”时，每单位能换到多少。池子越被你买，边际价格越差。</p>
+<p><strong>eth_call</strong>：以太坊节点的 RPC 方法，在不发送交易、不花 gas 的情况下模拟执行一次调用。</p>`)}
+
+<h2>1. 一句话理解</h2>
+${one('路由就是在“很多池子的最新状态”上做一道优化题：在所有路径和拆分方式里，找出扣掉 gas 后到手最多的那一种，并在状态变化之前把它送上链。')}
+${call('analogy', `<p>像用导航开车：地图（池子状态）要实时更新，否则会把你导进已经堵死的路；导航会比较“走高速多付过路费”和“走小路多花时间”，算的是总成本；车多的时候，它还会把一个车队分到几条路上，避免一起堵在同一条路上。</p>
+<p>比喻的局限：链上的“路况”每个区块都会变，而且别人能看到你的路线后抢在你前面，所以报价必须带有效期和最小输出保护。</p>`)}
+${art('一图看懂：一份报价 = 拆单方案 + 扣 gas 的净输出 + 最少收到的底线', 660, 350, [
+  S.box(10, 118, 170, 76, { k: 'info', icon: 'wallet', t: '卖 100 ETH', s: '换成 USDC', mono: 1 }),
+  S.box(250, 38, 170, 66, { k: 'tint', icon: 'db', t: '池 A · 分 67%', s: '约 66.67 ETH', mono: 1 }),
+  S.box(250, 208, 170, 66, { k: 'tint', icon: 'db', t: '池 B · 分 33%', s: '约 33.33 ETH', mono: 1 }),
+  S.arrow(182, 140, 248, 76), S.arrow(182, 172, 248, 238),
+  S.box(490, 96, 160, 84, { k: 'key', icon: 'chart', t: '预计输出', s: '280,458 USDC\n区块 N 的状态', mono: 1 }),
+  S.arrow(422, 72, 488, 118), S.arrow(422, 240, 488, 158),
+  S.box(490, 204, 160, 44, { k: 'risk', t: '− gas 13.8 USDC', mono: 1 }),
+  S.box(490, 276, 160, 48, { k: 'ok', icon: 'shield', t: '最少收到 279,055', s: '滑点 0.5% 的底线', mono: 1 }),
+  S.arrow(570, 182, 570, 202), S.arrow(570, 250, 570, 274),
+  S.text(10, 232, '同一个区块里，把大单拆给两个池子，\n让两边的边际价格相等', { size: 12, dim: 1, mw: 220 }),
+  S.text(330, 342, '选路由看净输出（预计输出 − gas 成本）；报价只是“某个区块的照片”（数字为示例）', { size: 13, anchor: 'middle', mw: 630 })
+], [
+  ['flow', '一笔订单先拆给几个池子，各池的输出加起来是预计输出，再扣掉 gas 才是净输出。'],
+  ['key', '比较路由比的是净输出，不是单看哪条路径价格好。拆得越细，gas 越多。'],
+  ['risk', '报价对应的是区块 N 的池子状态，过了几个区块就可能失效，所以要带 deadline 和最少收到的底线。'],
+  ['limit', '小额订单拆单省下的钱可能抵不过多出来的 gas，这时不拆。']
+], '100 ETH 被拆给池 A 和池 B，输出合计为预计输出，扣除 gas 后得到净输出，再按滑点算出最少收到的数量', 'm10-2')}
+
+<h2>2. 报价是什么</h2>
+<p>一个报价不是一个数字，而是一份带条件的承诺。下面是一个聚合器报价接口的典型返回（字段名为示例）：</p>
+${code('JSON', `
+{
+  "tokenIn": "WETH", "tokenOut": "USDC",
+  "amountIn": "100000000000000000000",
+  "amountOut": "280458016277",
+  "minAmountOut": "279055726195",
+  "gasEstimate": 230000,
+  "gasCostInOut": "13800000",
+  "route": [
+    { "pool": "0xPoolA", "share": "0.67", "path": ["WETH", "USDC"] },
+    { "pool": "0xPoolB", "share": "0.33", "path": ["WETH", "USDC"] }
+  ],
+  "blockNumber": 21000000,
+  "slippageBps": 50,
+  "deadline": 1767225600
+}
+`)}
+<ul>
+  <li><strong>amountOut</strong>：按 <code>blockNumber</code> 那个区块的池子状态算出的预计输出（最小单位，USDC 是 6 位小数）。</li>
+  <li><strong>minAmountOut</strong>：amountOut × (1 − 滑点容忍度)。这里 280,458.016277 × (1 − 0.005) ≈ 279,055.73。链上实际输出低于它就回滚。</li>
+  <li><strong>gasEstimate / gasCostInOut</strong>：预计 gas，以及把 gas 换算成输出代币后的成本，用来比较不同路由。</li>
+  <li><strong>deadline</strong>：截止时间（Unix 秒）。交易在这之后才被打包就回滚，防止“几小时后按旧报价成交”。</li>
+</ul>
+
+<h2>3. 让池子状态保持新鲜</h2>
+<p>报价的质量取决于池子状态的新鲜程度。逐个调用每个池子的读函数太慢，所以路由服务用“快照 + 事件增量”的方式维护一份本地状态。</p>
+${recall('<p>“先全量快照，再按区块消费事件，遇到重组就回滚”的模式，和 <a href="#m01-8">M01.8 索引器工程</a> 里的索引器完全一样。读合约的基本方法见 <a href="#m03-3">M03.3 读合约</a>。</p>')}
+${mm('池子状态同步：快照、事件与重组', `
+flowchart TB
+  A["启动：从工厂合约列出所有池子"] --> B["用 Multicall 批量读取<br/>V2 getReserves 或 V3 slot0 和 liquidity"]
+  B --> C["记录快照对应的区块号 N"]
+  C --> D["订阅 N 之后每个区块的日志"]
+  D --> E{"事件类型"}
+  E -->|"V2 Sync"| F["直接覆盖两边储备"]
+  E -->|"V3 Swap"| G["更新价格 tick 和活跃流动性"]
+  E -->|"Mint 或 Burn"| H["更新对应价格区间的流动性"]
+  F --> I["写入本地状态 并记录区块哈希"]
+  G --> I
+  H --> I
+  I --> J{"新区块的父哈希<br/>和本地记录一致吗"}
+  J -->|"一致"| D
+  J -->|"不一致 发生重组"| K["回滚到分叉点<br/>重放新链上的事件"]:::risk
+  K --> D
+`, [
+  ['flow', 'Uniswap V2 的池子每次储备变化都会发出 <code>Sync</code> 事件，里面就是最新的两边储备，直接覆盖即可。V3 要从 <code>Swap</code>、<code>Mint</code>、<code>Burn</code> 事件里更新价格和各区间的流动性。'],
+  ['key', '每份状态都要带“它属于哪个区块”。报价时把区块号一起返回，下游才能判断它是否过期。'],
+  ['fail', '漏掉一个区块的事件，本地状态就永远是错的。定期用 Multicall 抽查池子状态，与本地对比，不一致就重建该池子。'],
+  ['risk', '重组时不回滚，就会给出基于“不存在的交易”的报价，用户的交易会因为输出不足而失败。']
+])}
+<p>工程要点：只跟踪流动性或成交额超过门槛的池子；按（区块号、日志序号）去重，让事件处理幂等；报价用最新区块，对账用已最终确认区块；每个池子记录 <code>lastUpdatedBlock</code>，太久没更新的池子不参与报价。</p>
+
+<h2>4. 代币图与多跳路径</h2>
+<p>把每种代币当成一个点，每个池子当成连接两个点的一条边，就得到一张<strong>代币图</strong>。两种代币之间往往有很多条路：直连池子、经过 WETH 或 USDC 这类“枢纽代币”的两跳路径，以及更长的路径。</p>
+${mm('代币图：从 LINK 换 DAI 的候选路径', `
+flowchart LR
+  LINK["LINK"] -->|"池 1 0.3%"| WETH["WETH"]
+  LINK -->|"池 2 0.3% 很浅"| DAI["DAI"]
+  WETH -->|"池 3 0.05%"| USDC["USDC"]
+  WETH -->|"池 4 0.3%"| DAI
+  USDC -->|"池 5 0.01%"| DAI
+  LINK -->|"池 6 1%"| USDC
+`, [
+  ['flow', '候选路径：池 2 直连（1 跳）；池 1 → 池 4（2 跳）；池 1 → 池 3 → 池 5（3 跳）；池 6 → 池 5（2 跳）。'],
+  ['key', '跳数不是越少越好。直连池子很浅时，经过深池子的两跳路径输出更多，尽管手续费付了两次。'],
+  ['limit', '路径数随跳数指数增长。生产系统通常把跳数限制在 3 以内，并只在枢纽代币之间展开。'],
+  ['fail', '同一个池子在一条路径里出现两次时，第二次要用第一次交易后的储备计算，否则结果偏乐观。']
+])}
+<p>多跳的计算很直接：第一跳的输出就是第二跳的输入。每一跳都要付该池子的手续费，并产生价格影响。找路径的常见做法：</p>
+${steps([
+  '从输入代币出发做有界的广度优先搜索（跳数 ≤ 3），列出所有到达输出代币的路径。',
+  '剪枝：去掉经过流动性低于门槛的池子的路径；同一对代币只保留几个最深的池子。',
+  '用小额输入估算每条路径的输出，保留前 K 条（例如 K = 5）进入下一步的拆单计算。'
+])}
+
+<h2>5. 拆单：让每个池子的边际价格相等</h2>
+<p>一笔大单全部打进一个池子，最后一小部分的成交价会很差。把一部分挪到另一个池子，那个池子的前几份成交价更好。只要两个池子的边际价格不相等，挪动就有利可图。所以<strong>最优拆单的条件是：所有被使用的池子，交易后的边际价格相等</strong>。</p>
+<p><strong>算一算（示例）：</strong>卖 100 ETH 换 USDC。池 A：1,000 ETH / 3,000,000 USDC；池 B：500 ETH / 1,500,000 USDC。两个池子现价都是 3,000，手续费都是 0.3%。</p>
+${steps([
+  '全给 A：输出 = 3,000,000 × 99.7 ÷ (1,000 + 99.7) = 299,100,000 ÷ 1,099.7 ≈ <strong>271,983.27 USDC</strong>。',
+  '全给 B：输出 = 1,500,000 × 99.7 ÷ (500 + 99.7) = 149,550,000 ÷ 599.7 ≈ <strong>249,374.69 USDC</strong>。',
+  '两个池子价格相同，按储备比例 2 : 1 拆分时边际价格保持相等：A 分 66.67 ETH，B 分 33.33 ETH。总输出等于一个 1,500 ETH / 4,500,000 USDC 的池子：4,500,000 × 99.7 ÷ 1,599.7 = 448,650,000 ÷ 1,599.7 ≈ <strong>280,458.84 USDC</strong>（A 约 186,972.56 + B 约 93,486.28）。',
+  '验证边际价格：交易后 A 的价格 = (3,000,000 − 186,972.56) ÷ 1,066.67 ≈ 2,637.21；B 的价格 = (1,500,000 − 93,486.28) ÷ 533.33 ≈ 2,637.21。两者相等，再挪动任何一份都不会更好。',
+  '扣 gas：多用一个池子多一次 swap，约 100,000 gas × 20 gwei = 0.002 ETH ≈ 6 USDC（示例）。拆单净多得 280,458.84 − 6 − 271,983.27 ≈ <strong>8,469.57 USDC</strong>，远大于 gas。',
+  '反例：只卖 1 ETH 时，全给 A 得 2,988.02；最优拆分得约 2,989.01，只多 0.99 USDC，小于 6 USDC 的额外 gas，所以<strong>不拆</strong>。'
+])}
+<h3>5.1 实用算法：贪心小块分配</h3>
+<p>池子类型多（V2、V3 区间、稳定币曲线），很难对每种组合写出解析解。实用算法是<strong>贪心</strong>：把订单切成 N 份，每一份交给“此刻多给最多输出”的池子。因为每个池子的输出随输入增加而增长变慢（凹函数），这种做法在块足够小时接近最优。</p>
+<p>例：切成 10 块、每块 10 ETH。第 1 块给 A 多得 29,614.74、给 B 多得 29,325.25，分给 A；第 2 块 A 只多得 29,035.77，不如 B 的 29,325.25，分给 B；如此往复。</p>
+<p>10 块时得到 70 / 30，输出约 280,376.63 USDC，比最优少约 82 USDC。切成 100 块时得到 67 / 33，输出约 280,458.02 USDC，与最优只差约 0.82。块数越多越精确，计算量也越大，生产系统通常取 20–100 块。</p>
+${code('TYPESCRIPT', `
+// 金额都用最小单位的整数（bigint），和链上一致
+export type Pool = { name: string; reserveIn: bigint; reserveOut: bigint; feeBps: bigint };
+
+// Uniswap V2 风格的 getAmountOut：先扣手续费，再按 x·y=k 计算，结果向下取整
+export function getAmountOut(amountIn: bigint, reserveIn: bigint, reserveOut: bigint, feeBps = 30n): bigint {
+  if (amountIn <= 0n) return 0n;
+  if (reserveIn <= 0n || reserveOut <= 0n) throw new Error('empty pool');
+  const inWithFee = amountIn * (10_000n - feeBps); // 30 bps = 0.3%，等价于 V2 的 997/1000
+  return (inWithFee * reserveOut) / (reserveIn * 10_000n + inWithFee);
+}
+
+// 贪心拆单：把 amountIn 切成 chunks 块，每块交给“多给最多输出”的池子
+export function greedySplit(amountIn: bigint, pools: Pool[], chunks = 100) {
+  const alloc = pools.map(() => 0n); // 每个池子分到的输入
+  const outs = pools.map(() => 0n);  // 每个池子按当前分配的总输出
+  const base = amountIn / BigInt(chunks);
+  let left = amountIn;
+  for (let i = 0; i < chunks; i++) {
+    const step = i === chunks - 1 ? left : base; // 最后一块吃掉除不尽的余数
+    let best = 0, bestGain = -1n, bestOut = 0n;
+    pools.forEach((p, j) => {
+      // 池子 j 的输入从 alloc[j] 增加到 alloc[j] + step 时，总输出增加多少
+      const o = getAmountOut(alloc[j] + step, p.reserveIn, p.reserveOut, p.feeBps);
+      if (o - outs[j] > bestGain) { best = j; bestGain = o - outs[j]; bestOut = o; }
+    });
+    alloc[best] += step; outs[best] = bestOut; left -= step;
+  }
+  return { alloc, gross: outs.reduce((a, b) => a + b, 0n) };
+}
+
+// 扣掉 gas 后再比较：每多用一个池子，多一次 swap 的 gas（已换算成输出代币）
+export function bestRoute(amountIn: bigint, pools: Pool[], gasPerSwapOut: bigint, chunks = 100) {
+  const plans = pools.map((p, j) => {
+    const alloc = pools.map((_, k) => (k === j ? amountIn : 0n));
+    const gross = getAmountOut(amountIn, p.reserveIn, p.reserveOut, p.feeBps);
+    return { label: 'all-in ' + p.name, alloc, gross, net: gross - gasPerSwapOut };
+  });
+  const s = greedySplit(amountIn, pools, chunks);
+  const used = BigInt(s.alloc.filter(a => a > 0n).length);
+  plans.push({ label: 'split', alloc: s.alloc, gross: s.gross, net: s.gross - gasPerSwapOut * used });
+  return plans.reduce((a, b) => (b.net > a.net ? b : a));
+}
+
+// 示例：卖 100 ETH 换 USDC（ETH 18 位小数，USDC 6 位小数）
+const E = 10n ** 18n, U = 10n ** 6n;
+const pools: Pool[] = [
+  { name: 'A', reserveIn: 1_000n * E, reserveOut: 3_000_000n * U, feeBps: 30n },
+  { name: 'B', reserveIn: 500n * E, reserveOut: 1_500_000n * U, feeBps: 30n },
+];
+const r = bestRoute(100n * E, pools, 6n * U); // 假设多一次 swap 约 6 USDC 的 gas（示例）
+console.log(r.label, r.alloc.map(a => a / E), r.gross, r.net);
+// 输出：split [ 67n, 33n ] 280458016277n 280446016277n
+`)}
+${call('info', '<p>这段代码可以用 <code>node --experimental-strip-types route.ts</code>（Node 22.6 及以上）直接运行。它只处理 V2 型池子；V3 池子的 getAmountOut 要按价格区间逐段计算，接口相同，换掉函数即可。贪心只对“同一方向、互不相同的池子”成立；如果两条多跳路径共用一个池子，要按共用池子的累计输入重新计算。</p>')}
+<h3>5.2 动手试：两个池子的拆单</h3>
+<p>先用默认值（与上面的例子相同）观察最优比例约 67%。然后：把交易量拖到 1 ETH，看“不拆”何时胜出；把池 B 的 USDC 储备调高（B 的价格更好），看最优比例怎样偏向 B；把 gas 调到 100 USDC，看曲线两端的跳变。</p>
+${lab('route')}
+
+<h2>6. 从报价到成交：净输出、有效期与模拟</h2>
+<h3>6.1 按净输出选路由</h3>
+<p>每多一跳、多拆一个池子，交易的 gas 都会增加。比较路由时要把 gas 换算成<strong>输出代币</strong>再扣掉：</p>
+<p><strong>gas 成本（输出代币）= gasEstimate × gasPrice × 原生币兑输出代币的价格。</strong>例：230,000 gas × 20 gwei = 0.0046 ETH；ETH 价格 3,000 USDC 时 = 13.80 USDC。在 L2 上同样的 gas 可能只值几美分，所以 L2 上的路由更愿意拆单和多跳。</p>
+<h3>6.2 报价有效期</h3>
+${steps2('一个报价从生成到上链的检查点', [
+  { t: '生成报价', d: '记录区块号 N、各池子状态、预计输出', kind: 'key' },
+  { t: '用户确认前', d: '报价超过几个区块（例如 2 个）没确认就自动重新报价', kind: 'warn' },
+  { t: '签名前模拟', d: '用 eth_call 在最新区块上执行完整路由，拿到真实输出和 gas', kind: 'ok' },
+  { t: '设置保护', d: 'minAmountOut = 模拟输出 × (1 − 滑点)，deadline = 现在 + 几分钟', kind: 'sign' },
+  { t: '上链执行', d: '实际输出低于 minAmountOut 或超过 deadline 就整笔回滚', kind: 'risk' }
+], [
+  ['flow', '报价是“某个区块的照片”。从生成到上链，每一步都在检查这张照片是否还可信。'],
+  ['key', '签名前的 eth_call 模拟是最后一道防线：它会暴露授权不足、代币转账收费、池子状态变化等问题。'],
+  ['risk', '滑点容忍度设太大，三明治攻击者可以把你的价格推到底线，见 <a href="#m04-7">M04.7 MEV</a>。'],
+  ['fail', '模拟成功不等于上链成功：模拟和打包之间可能隔了几个区块。所以仍然需要 minAmountOut。']
+])}
+<p>实现上，用 viem 的 <code>client.call({ account, to: router, data })</code> 做模拟、<code>client.estimateGas(...)</code> 估 gas：调用会回滚时，call 直接抛错并带回回滚原因，前端可以据此提示“报价已过期，请重新报价”。</p>
+<h3>6.3 常见 bug</h3>
+${tbl(['bug', '现象', '修复'], [
+  ['池子状态过期', '报价很好，上链总是因输出不足回滚', '报价带区块号；漏事件定期抽查；超过阈值的池子不参与报价'],
+  ['转账收费代币（fee-on-transfer）', '池子实际收到的数量少于转入数量，公式算出的输出偏多，交易回滚', '模拟时检测实收数量；使用支持这类代币的兑换函数，例如 V2 Router 的 <code>swapExactTokensForTokensSupportingFeeOnTransferTokens</code>'],
+  ['小数位（decimals）搞错', 'USDC 按 18 位处理，金额差 10<sup>12</sup> 倍', '从代币合约读取 decimals 并缓存；内部只用最小单位整数，见 <a href="#m03-4">M03.4 单位与精度</a>'],
+  ['舍入方向错误', '链下算出的输出比链上多 1 个最小单位，minAmountOut 卡死', '与合约一致：输出向下取整，输入向上取整；用 bigint，不用浮点数'],
+  ['重组未处理', '偶发地基于“已消失的交易”报价', '记录区块哈希，父哈希不一致时回滚并重放'],
+  ['忽略 gas', '拆成 5 份的路由毛输出最高，净输出反而最低', '一律按扣 gas 后的净输出排序']
+])}
+
+${tryit(`<p><strong>动手练习：</strong>用 curl 读一个真实池子的储备，并手算报价。</p>
+${steps([
+  '在 Etherscan 上找到 Uniswap V2 的 USDC/WETH 交易对合约地址（在 Uniswap V2 Factory 的 getPair 里查，或搜索 “Uniswap V2: USDC”）。',
+  `用 JSON-RPC 调用 <code>getReserves()</code>：<code>curl -s -X POST $RPC_URL -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{"to":"交易对地址","data":"0x0902f1ac"},"latest"]}'</code>。<code>0x0902f1ac</code> 是 getReserves 的函数选择器。`,
+  '返回值的前两个 32 字节分别是 reserve0 和 reserve1。在合约页面的 Read Contract 里查 token0 是 USDC 还是 WETH，并按各自的 decimals 换算。',
+  '用本文的 getAmountOut 公式，手算卖出 1 WETH 能得到多少 USDC，再和 Uniswap 网页对同一池子的报价对比。'
+])}
+<p>预期结果：两个数字接近。若差别大，检查 token0 / token1 顺序、小数位，以及网页是否走了别的池子或拆单。</p>`)}
+
+${mistakes([
+  ['报价就是成交价。', '报价是某个区块状态下的估算。真正保证的是 minAmountOut；签名前要重新模拟，过期要重新报价。'],
+  ['拆得越细越好。', '每多一个池子或一跳都要多付 gas。只有拆单增加的输出大于额外 gas 时才值得拆。'],
+  ['跳数越少输出越多。', '直连池子很浅时，经过深池子的两跳路径常常更好，尽管手续费付了两次。'],
+  ['用浮点数算报价就够了。', '链上用整数并向下取整。链下用浮点数会多出最小单位的误差，导致 minAmountOut 卡死。用 bigint 并照抄合约的舍入方向。'],
+  ['订阅了事件，状态就永远正确。', '漏块、重组、节点断线都会让状态出错。需要区块哈希校验、回滚重放和定期抽查。']
+])}
+${recap([
+  '报价是带条件的承诺：预计输出、最小输出、路线、gas、区块号和截止时间。',
+  '池子状态用“Multicall 快照 + 按区块消费 Sync、Swap、Mint、Burn 事件 + 重组回滚”维持。',
+  '在代币图上做跳数 ≤ 3 的搜索找候选路径，深池子的多跳可能胜过浅池子的直连。',
+  '最优拆单让所有被使用池子的边际价格相等；实践中用贪心小块分配逼近。',
+  '一律按扣掉 gas（换算成输出代币）后的净输出选路由，签名前用 eth_call 模拟。'
+])}
+${quiz([
+  { q: 'Uniswap V2 池子的哪个事件直接给出交易后的两边储备？', o: ['Transfer', 'Swap', 'Sync', 'Approval'], a: 2, why: 'V2 池子每次储备变化都会发出 Sync(reserve0, reserve1)，路由服务可以直接用它覆盖本地储备。Swap 只给出这一次的进出数量。' },
+  { q: '两个池子拆单达到最优时，满足什么条件？', o: ['两个池子分到的输入相等', '两个池子交易后的边际价格相等', '两个池子的手续费相等', '所有输入都给储备更大的池子'], a: 1, why: '边际价格不相等时，把一份输入从差的池子挪到好的池子就能多得。只有相等时才无法改进。' },
+  { q: '池 A 1,000 ETH / 3,000,000 USDC，池 B 500 ETH / 1,500,000 USDC，手续费都是 0.3%，卖 100 ETH。最优拆分时 A 大约分到多少 ETH？', o: ['50', '66.67', '80', '100'], a: 1, why: '两个池子价格相同，按储备比例 2 : 1 拆分可以保持边际价格相等，A 分 100 × 2/3 ≈ 66.67 ETH。' },
+  { q: '同样两个池子，只卖 1 ETH，多一次 swap 要多付约 6 USDC 的 gas。应该怎么做？', o: ['全部给池 A，不拆', '按 2 : 1 拆单', '全部给池 B', '拆成 100 份'], a: 0, why: '最优拆分只比全给 A 多约 0.99 USDC，小于 6 USDC 的额外 gas。按净输出，全给更深的池 A 最好。' },
+  { q: '链下用浮点数算出的输出比链上多 1 个最小单位，最可能导致什么问题？', o: ['手续费变高', '交易因为输出达不到 minAmountOut 而回滚', '代币小数位变化', '交易被重组'], a: 1, why: '链上整数除法向下取整。链下算多了，minAmountOut 可能高于链上实际输出，在滑点设得很紧时交易会回滚。' }
+])}
+${exercises([
+  ['池 A 1,000 ETH / 3,000,000 USDC，池 B 1,000 ETH / 3,030,000 USDC（B 的价格高 1%），手续费都是 0.3%，卖 10 ETH。全给 B 和拆单，哪个更好？', '<p>全给 B：3,030,000 × 9.97 ÷ 1,009.97 ≈ 29,910.89 USDC。全给 A：3,000,000 × 9.97 ÷ 1,009.97 ≈ 29,614.74。拆单时，先在 B 卖约 5 ETH，把 B 的价格从 3,030 压到约 3,000（1,000 × √1.01 ≈ 1,004.99），之后两个池子深度相近，剩下约 5 ETH 两边各分一半。最终约 B 7.5 ETH、A 2.5 ETH，总输出约 29,947.57，比全给 B 多约 36.69 USDC。额外 gas 6 USDC 时拆单仍然更好；额外 gas 超过约 36 USDC 时就该全给 B。可以在本文实验里调出来验证。</p>'],
+  ['你的路由服务上线后，报价经常比链上实际输出高 0.5%，交易大量回滚。列出你会按顺序检查的四件事。', '<p>① 本地池子状态的区块号和最新区块差多少，是否漏了事件或没处理重组。② 涉及的代币是否收转账费，或是 rebase 代币。③ 计算是否用了浮点数、舍入方向是否和合约一致、decimals 是否正确。④ 报价到上链的时间：是否超过有效期仍在使用旧报价，签名前是否做了 eth_call 模拟。</p>']
+])}
+${checklist([
+  '能说出一个报价里的 6 个关键字段，并解释 minAmountOut 和 deadline 的作用。',
+  '能画出“快照 + 事件 + 重组回滚”的池子状态同步流程。',
+  '能手算两个 V2 池子的单池输出和按比例拆分的输出，并验证边际价格相等。',
+  '能写出 getAmountOut 和贪心拆单的代码，并按扣 gas 后的净输出选路由。',
+  '能列出至少 4 种导致报价与链上结果不一致的 bug 及修复方法。'
+])}
+${terms([
+  ['报价', 'Quote', '基于某个区块状态算出的预计输出、路线和成本。'],
+  ['路由', 'Routing', '为一笔兑换选择经过的池子和各池子的分配比例。'],
+  ['多跳', 'Multi-hop', '经过两个及以上池子完成的兑换，上一跳的输出是下一跳的输入。'],
+  ['拆单', 'Order splitting', '把一笔订单分配到多个池子或路径上执行。'],
+  ['边际价格', 'Marginal price', '再投入极小一份输入时得到的单位输出。'],
+  ['最小输出', 'Minimum amount out', '链上执行时必须达到的最低输出，不达到就回滚。'],
+  ['截止时间', 'Deadline', '交易必须在此时间之前被打包，否则回滚。'],
+  ['转账收费代币', 'Fee-on-transfer token', '每次转账都扣一部分的代币，接收方实收少于转出数量。'],
+  ['Multicall', 'Multicall', '把多个只读调用打包成一次 RPC 请求的合约和方法。']
 ])}
 ` });
 })();

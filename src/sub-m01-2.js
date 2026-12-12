@@ -1,4 +1,4 @@
-/* ---------- M01 子文章（2/5）：交易全解、节点与 JSON-RPC ---------- */
+/* ---------- M01 区块链基础 & Go 后端（2/5）：M01.4–5 ---------- */
 (() => {
 CUR = 'm01-4';
 addCh({ id: 'm01-4', nav: '交易全解', title: 'M01.4 交易全解：字段、编码、签名、交易池与回执', desc: '逐字段拆解以太坊五类交易（type 0–4），逐字节解码一笔 ERC-20 转账。', html: `
@@ -24,7 +24,7 @@ ${tbl(['类型', '引入', '核心变化', '典型用途'], [
   ['1 EIP-2930', '2021 柏林升级', '增加 accessList（预声明要访问的地址和存储槽）', '少量需要降低冷访问成本的调用'],
   ['2 EIP-1559', '2021 伦敦升级', 'gasPrice 拆成 maxFeePerGas 与 maxPriorityFeePerGas', '当前主流，钱包默认'],
   ['3 EIP-4844', '2024 Dencun 升级', '携带 blob 数据（每个 128 KB），增加 maxFeePerBlobGas、blobVersionedHashes', 'Rollup 向 L1 发布数据'],
-  ['4 EIP-7702', '2025 Pectra 升级', '增加 authorizationList，让普通账户设置代码委托（持续有效，直到被替换或清除）', '账户抽象，见 <a href="#m06-5">M08.8</a>']
+  ['4 EIP-7702', '2025 Pectra 升级', '增加 authorizationList，让普通账户设置代码委托（持续有效，直到被替换或清除）', '账户抽象，见 <a href="#m08-8">M08.8</a>']
 ])}
 <h3>2.1 字段逐一讲解（以 type 2 为主）</h3>
 ${tbl(['字段', '类型', '含义', '常见坑'], [
@@ -108,7 +108,7 @@ stateDiagram-v2
   ['key', '替换规则（以 Geth 默认值为例）：同一发送者、同一 nonce，新交易的 maxFee 和 maxPriorityFee 都要比旧交易高至少 10%。blob 交易要求更高（100%）。'],
   ['fail', '常见卡单：nonce 5 的费用设太低一直不打包，nonce 6、7 全部排队。解决：用 nonce 5 发一笔费用更高的替换交易。'],
   ['limit', '每个节点的交易池独立。你的交易在节点 A 里，不代表它在出块者的节点里。'],
-  ['risk', '公开交易池里的交易能被所有人看到，可能被抢跑或夹击。见 <a href="#m05-7">M04.7 MEV</a>。']
+  ['risk', '公开交易池里的交易能被所有人看到，可能被抢跑或夹击。见 <a href="#m04-7">M04.7 MEV</a>。']
 ])}
 ${steps([
   '<strong>加速</strong>：用同一 nonce、相同内容、提高费用（至少 +10%）重新签名并广播。',
@@ -266,7 +266,7 @@ flowchart LR
   ['flow', '后端不直接绑死一个节点，而是经过网关。网关负责负载均衡、失败切换、按方法路由（历史查询发给归档节点）。'],
   ['fail', '负载均衡后的多个节点进度不同：同一请求两次可能返回不同高度。扫块时要固定节点或做高度对齐。'],
   ['limit', '公共免费 RPC 有严格限流，不适合生产。'],
-  ['key', '生产环境至少 2 个独立数据源，关键数据（区块哈希）交叉校验。<a href="#m05-6">M04.6 节点运维与 RPC</a> 会深入。']
+  ['key', '生产环境至少 2 个独立数据源，关键数据（区块哈希）交叉校验。<a href="#m04-6">M04.6 节点运维与 RPC</a> 会深入。']
 ])}
 
 <h2>3. JSON-RPC 协议格式</h2>
@@ -385,7 +385,7 @@ ${tbl(['标签', '含义', '可能被重组吗', '适合'], [
   ['<code>earliest</code>', '创世块', '否', '很少使用']
 ])}
 <p><strong>算一算（示例）</strong>：一个 epoch = 32 × 12 秒 = 384 秒。finalized 一般落后 latest 约 2–3 个 epoch，即 64–96 个区块、约 12.8–19.2 分钟。</p>
-${call('warn', `<p><strong>查 nonce 要用 pending</strong>：<code>eth_getTransactionCount(addr, "pending")</code> 包含交易池里还没打包的交易；用 "latest" 会拿到已打包的数量，连续发交易时会产生重复 nonce。<a href="#m03-6">M08.6 Nonce 管理</a>详细讲。</p>`)}
+${call('warn', `<p><strong>查 nonce 要用 pending</strong>：<code>eth_getTransactionCount(addr, "pending")</code> 包含交易池里还没打包的交易；用 "latest" 会拿到已打包的数量，连续发交易时会产生重复 nonce。<a href="#m08-6">M08.6 Nonce 管理</a>详细讲。</p>`)}
 
 <h2>6. WebSocket 订阅</h2>
 ${code('BASH', `

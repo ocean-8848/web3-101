@@ -2,7 +2,7 @@
 (() => {
 
 addLab('blindsign', {
-  ch: 'm02-67', title: '多签盲签排雷模拟器', desc: '模拟 Safe 多签签名人的真实决策场景：对比“网页前端展示内容”与“独立解码的原始交易参数 / 硬件屏哈希”，识别隐藏的 DELEGATECALL 替换与钓鱼授权。',
+  ch: 'm02-12', title: '多签盲签排雷模拟器', desc: '模拟 Safe 多签签名人的真实决策场景：对比“网页前端展示内容”与“独立解码的原始交易参数 / 硬件屏哈希”，识别隐藏的 DELEGATECALL 替换与钓鱼授权。',
   mount(el, p) {
     el.innerHTML = `<div class="try"><b>试一试：</b>① 依次切换 4 个真实感多签待签场景。② 对比“网页 UI 展示”和“独立工具解码的真实 calldata + 硬件屏哈希”。③ 先自己判断该“批准签名”还是“立刻拒绝”，再点击下方按钮验证结果。</div>
     <div class="row-btns">${segHtml('sc', [

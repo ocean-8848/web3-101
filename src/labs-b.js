@@ -1,7 +1,7 @@
 /* ---------- Labs B: threshold, eip1559, orderbook, finality, rollup ---------- */
 
 addLab('threshold', {
-  ch: 'm03', title: '门限签名：丢失 vs 被盗', desc: 'n 个持有人，任意 m 个签名即可动用资金。点击每个持有人切换状态：正常 → 丢失 → 被盗。观察“你还能签吗”和“攻击者能签吗”。',
+  ch: 'm08', title: '门限签名：丢失 vs 被盗', desc: 'n 个持有人，任意 m 个签名即可动用资金。点击每个持有人切换状态：正常 → 丢失 → 被盗。观察“你还能签吗”和“攻击者能签吗”。',
   mount(el, p) {
     const NAMES = ['CEO 硬件钱包', 'CFO 手机', '服务器 A', '服务器 B', '托管商', '备份保险柜', '审计方'];
     let st = Array(7).fill('ok'), mode = 'mpc';
@@ -36,7 +36,7 @@ addLab('threshold', {
 });
 
 addLab('eip1559', {
-  ch: 'm03', title: 'EIP-1559 Gas 费市场', desc: '设定当前基础费和区块拥堵程度。观察未来 20 个区块的基础费走势，以及你的交易能否被打包、实际付多少。',
+  ch: 'm08', title: 'EIP-1559 Gas 费市场', desc: '设定当前基础费和区块拥堵程度。观察未来 20 个区块的基础费走势，以及你的交易能否被打包、实际付多少。',
   mount(el, p) {
     el.innerHTML = `<div class="try"><b>试一试：</b>① 区块使用率 100%：每块基础费 +12.5%。② 使用率 50%：基础费不变。③ 把 maxFee 设成 2 倍基础费，连续满块时，第几个区块后你的交易打不进去？</div>
     <div class="ctrls">${rng(p, 'base', '当前基础费 (gwei)', 1, 200, 1, 20)}${rng(p, 'used', '区块 Gas 使用率', 0, 100, 5, 100)}${rng(p, 'tip', '你的小费 priority (gwei)', 0, 10, 0.5, 2)}${rng(p, 'max', '你的上限 maxFee (gwei)', 1, 400, 1, 42)}</div>
@@ -65,7 +65,7 @@ addLab('eip1559', {
 });
 
 addLab('orderbook', {
-  ch: 'm04', title: '订单簿撮合引擎', desc: 'BTC/USDT 订单簿。提交限价单或市价单，引擎按“价格优先、时间优先”撮合。成交价取挂单方（Maker）价格。',
+  ch: 'm09', title: '订单簿撮合引擎', desc: 'BTC/USDT 订单簿。提交限价单或市价单，引擎按“价格优先、时间优先”撮合。成交价取挂单方（Maker）价格。',
   mount(el, p) {
     let seq = 0;
     const mk = (side, price, qty, who) => ({ id: ++seq, side, price, qty, who });
@@ -128,7 +128,7 @@ addLab('orderbook', {
 });
 
 addLab('finality', {
-  ch: 'm05', title: 'PoS 最终性与不活跃泄漏', desc: '100 个验证者，质押相等。调整离线和作恶比例，然后逐个 epoch 运行。观察何时能最终确定，以及不活跃泄漏如何让链自我恢复。泄漏速度为教学示例，真实协议更慢。',
+  ch: 'm04', title: 'PoS 最终性与不活跃泄漏', desc: '100 个验证者，质押相等。调整离线和作恶比例，然后逐个 epoch 运行。观察何时能最终确定，以及不活跃泄漏如何让链自我恢复。泄漏速度为教学示例，真实协议更慢。',
   mount(el, p) {
     let stake = [], epoch = 0, fin = 0, timer = null;
     el.innerHTML = `<div class="try"><b>试一试：</b>① 离线 20%：每个 epoch 都能最终确定。② 离线 45%：无法最终确定。点“自动运行”，看离线验证者的质押被逐步扣减，直到在线质押重新超过 2/3。③ 作恶 34%：作恶者拒绝投票，可以阻止最终性。</div>
@@ -174,7 +174,7 @@ addLab('finality', {
 });
 
 addLab('rollup', {
-  ch: 'm05', title: 'Rollup 成本分摊', desc: '比较 L1 直接转账和 L2 转账的成本。L2 把一批交易的数据发布到 L1，固定开销被批内交易分摊。数据可以放在 calldata 或 EIP-4844 blob 里。',
+  ch: 'm04', title: 'Rollup 成本分摊', desc: '比较 L1 直接转账和 L2 转账的成本。L2 把一批交易的数据发布到 L1，固定开销被批内交易分摊。数据可以放在 calldata 或 EIP-4844 blob 里。',
   mount(el, p) {
     let mode = 'blob';
     el.innerHTML = `<div class="try"><b>试一试：</b>① 每批 10 笔 vs 1,000 笔，看单笔成本。② 切换 calldata / blob，对比数据成本。③ 把 L1 Gas 调到 100 gwei（拥堵），看 L1 和 L2 的差距如何放大。</div>

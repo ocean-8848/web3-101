@@ -44,9 +44,9 @@ ${JOB_DOMAINS.map(d => `<h2>${d.name}</h2><p>${d.what}典型雇主：${d.who}。
 <h2>跨领域：Web3 产品经理</h2>
 <p>选赛道、定方案，平衡体验、安全与合规。本手册没有单独的题库，但下面几项能力是产品岗面试的高频话题：</p>
 <ul><li>说清主要应用赛道的商业模式和依赖的基础设施</li><li>判断一个功能会带来哪些合规义务</li><li>读懂代币经济、治理和激励设计</li><li>和工程团队一起写威胁模型与上线清单</li></ul>
-<p class="small muted">在哪学：${Ls(['m00', 'm13', 'm09', 'm11'])}；作品：${Ls(['m12-1'])}</p>
+<p class="small muted">在哪学：${Ls(['m00', 'm05', 'm14', 'm12'])}；作品：${Ls(['m15-1'])}</p>
 <h2>所有岗位的共同底座</h2>
-<ul><li>${Ls(['m00', 'm01'])}：信任模型、哈希、签名、交易与节点。</li><li>${Ls(['m00-6'])}：安全第一课。所有岗位都会接触私钥或资金。</li><li>${Ls(['m12'])}：用毕业项目把多个模块串起来，这是最有说服力的作品。</li></ul>`;
+<ul><li>${Ls(['m00', 'm01'])}：信任模型、哈希、签名、交易与节点。</li><li>${Ls(['m00-6'])}：安全第一课。所有岗位都会接触私钥或资金。</li><li>${Ls(['m15'])}：用毕业项目把多个模块串起来，这是最有说服力的作品。</li></ul>`;
 }, after(view) {
   $$('[data-role-track]', view).forEach(b => b.addEventListener('click', () => { setTrack(b.dataset.roleTrack); b.textContent = '✓ 已切换'; }));
   $$('[data-jump]', view).forEach(a => a.addEventListener('click', e => { e.preventDefault(); const h = $$('h3', view).find(x => x.textContent === a.dataset.jump); if (h) { h.style.scrollMarginTop = '72px'; h.scrollIntoView({ block: 'start' }); } }));

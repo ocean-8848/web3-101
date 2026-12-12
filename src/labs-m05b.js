@@ -10,7 +10,7 @@ const PAY_OUT = 31; // 收款人输出：固定按 P2WPKH 计
 const WALLET = [1200000, 850000, 420000, 300000, 152000, 95000, 30000, 4000]; // 预填钱包（sat）
 
 addLab('utxo', {
-  ch: 'm05-60', title: 'UTXO 选币与手续费', desc: '一个装着 8 个 UTXO 的钱包。设定付款金额、费率和地址类型，比较“最大优先 / 最小优先 / 精确匹配（类 BnB）”三种选币策略：用了哪些输入、交易多大、手续费多少、找零是否变成粉尘。',
+  ch: 'm06-1', title: 'UTXO 选币与手续费', desc: '一个装着 8 个 UTXO 的钱包。设定付款金额、费率和地址类型，比较“最大优先 / 最小优先 / 精确匹配（类 BnB）”三种选币策略：用了哪些输入、交易多大、手续费多少、找零是否变成粉尘。',
   mount(el, p) {
     let typ = 'p2wpkh', strat = 'bnb';
     el.innerHTML = `<div class="try"><b>试一试：</b>① 默认值（付 1,000,000 sat、20 sat/vB）下切换三种策略：精确匹配找到 3 个输入、不需要找零的组合；比较三者的输入个数、手续费和找零。② 把付款金额调到 500,000，精确匹配找不到组合，回退到最大优先。③ 把费率拉到 150 sat/vB，看 4,000 sat 那个小 UTXO 变成“不经济”（花它的手续费比它本身还贵）。④ 切换到 P2PKH，看同样的交易手续费变多少。</div>
@@ -103,7 +103,7 @@ addLab('utxo', {
 
 /* ---------- lnchan：双方通道 + 三跳路由 ---------- */
 addLab('lnchan', {
-  ch: 'm05-62', title: '闪电通道与多跳路由', desc: '上半部分：Alice 与 Bob 的一条通道，双向付款，看余额条和承诺交易编号怎样变化。下半部分：A → B → C → D 三跳路由，按每跳手续费反推每段 HTLC 金额，并看某一跳流动性不足时付款在哪里失败。',
+  ch: 'm06-3', title: '闪电通道与多跳路由', desc: '上半部分：Alice 与 Bob 的一条通道，双向付款，看余额条和承诺交易编号怎样变化。下半部分：A → B → C → D 三跳路由，按每跳手续费反推每段 HTLC 金额，并看某一跳流动性不足时付款在哪里失败。',
   mount(el, p) {
     const bar = (a, b, cap) => { const pa = cap ? a / cap * 100 : 0; return `<div style="display:flex;height:22px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;font-size:12px;line-height:22px"><div style="width:${pa}%;background:var(--accent-soft);color:var(--ink);padding-left:6px;white-space:nowrap;overflow:hidden">${fmtN(a, 0)}</div><div style="flex:1;background:var(--ok-soft);color:var(--ink);text-align:right;padding-right:6px;white-space:nowrap;overflow:hidden">${fmtN(b, 0)}</div></div>`; };
     el.innerHTML = `<div class="try"><b>试一试：</b>① 点几次“Alice → Bob”，看余额条移动、承诺交易编号增加、作废的旧状态越来越多。② 把付款额调大到超过 Alice 可用余额，付款被拒。③ 下半部分默认能成功：核对每一跳的金额和手续费。④ 把“C → D 方向可用余额”拉到 50,000 以下，付款在 C 失败，错误一路退回给 A。</div>

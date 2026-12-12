@@ -99,7 +99,7 @@ addLab('confirm', {
 });
 
 addLab('amm', {
-  ch: 'm13', title: 'AMM 兑换模拟器（x·y=k）', desc: '一个 ETH/USDC 池子，初始价格 3,000 USDC。调节池子深度和交易量，看成交均价、价格影响和曲线上的移动。',
+  ch: 'm05', title: 'AMM 兑换模拟器（x·y=k）', desc: '一个 ETH/USDC 池子，初始价格 3,000 USDC。调节池子深度和交易量，看成交均价、价格影响和曲线上的移动。',
   mount(el, p) {
     let dir = 'sell';
     el.innerHTML = `<div class="try"><b>试一试：</b>① 池子 1,000 ETH，卖出 10 ETH：价格影响约 1%。② 卖出 300 ETH：价格影响超过 20%。③ 把池子调到 10,000 ETH 再卖 300 ETH，对比结果。</div>
@@ -131,7 +131,7 @@ addLab('amm', {
 });
 
 addLab('il', {
-  ch: 'm13', title: '无常损失计算器', desc: '你以 3,000 USDC/ETH 的价格存入 1 ETH + 3,000 USDC（共 6,000 美元）。拖动价格，比较“做 LP”和“单纯持有”的价值，再加上手续费收入。',
+  ch: 'm05', title: '无常损失计算器', desc: '你以 3,000 USDC/ETH 的价格存入 1 ETH + 3,000 USDC（共 6,000 美元）。拖动价格，比较“做 LP”和“单纯持有”的价值，再加上手续费收入。',
   mount(el, p) {
     el.innerHTML = `<div class="try"><b>试一试：</b>① 价格涨到 2 倍：IL 约 −5.7%。② 跌到 0.5 倍：IL 也是 −5.7%（对称）。③ 设定价格 4 倍，调整手续费年化和天数，找到打平点。</div>
     <div class="ctrls">${rng(p, 'lr', '价格变化倍数 r', -2.3, 2.3, 0.01, 0.69)}${rng(p, 'apr', '手续费年化收益', 0, 100, 1, 20)}${rng(p, 'days', '持有天数', 1, 365, 1, 90)}</div>
@@ -153,7 +153,7 @@ addLab('il', {
 });
 
 addLab('lending', {
-  ch: 'm13', title: '借贷健康因子与清算', desc: '抵押 ETH 借 USDC。清算阈值 82.5%、清算奖励 5%、单次最多清算 50% 债务（均为示例）。拖动 ETH 价格或点“模拟暴跌”。',
+  ch: 'm05', title: '借贷健康因子与清算', desc: '抵押 ETH 借 USDC。清算阈值 82.5%、清算奖励 5%、单次最多清算 50% 债务（均为示例）。拖动 ETH 价格或点“模拟暴跌”。',
   mount(el, p) {
     el.innerHTML = `<div class="try"><b>试一试：</b>① 记下当前清算价。② 点“模拟暴跌 −40%”，观察健康因子跌破 1 的时刻。③ 把借款调高到 7,500，清算价上升多少？</div>
     <div class="ctrls">${rng(p, 'col', '抵押 ETH 数量', 1, 10, 0.5, 3)}${rng(p, 'debt', '借款 USDC', 500, 9000, 100, 5000)}${rng(p, 'price', 'ETH 价格', 500, 5000, 10, 3000)}</div>

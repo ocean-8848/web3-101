@@ -8,7 +8,7 @@
     #root .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   </style>
   <!-- 场景 quiz5，id 前缀 q5- -->
-  <div id="root" data-composition-id="quiz5" data-duration="65.29" data-width="1920" data-height="1080">
+  <div id="root" data-composition-id="quiz5" data-duration="57.63" data-width="1920" data-height="1080">
     <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="q5-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -20,11 +20,10 @@
           <rect x="70" y="70" width="190" height="60" rx="14" fill="#FF9F43" />
           <text x="165" y="112" font-size="32" font-weight="700" fill="#0f1117" text-anchor="middle">第 5 题</text>
         </g>
-        <clipPath id="q5-qclip"><rect id="q5-qcr1" x="60" y="190" width="0" height="68" /><rect id="q5-qcr2" x="60" y="258" width="0" height="66" /></clipPath>
-        <g id="q5-q" class="h" clip-path="url(#q5-qclip)">
-          <text x="70" y="240" font-size="40" fill="#e8e6df">桥 A：<tspan fill="#B48EF0">9 个签名者</tspan>里任意 5 个签名；桥 B：IBC 轻客户端。</text>
-          <text x="70" y="300" font-size="40" fill="#e8e6df">攻击者控制 A 的 5 个签名者、B 的<tspan fill="#FF9F43">全部中继者</tspan>。结果？</text>
-        </g>
+        <clipPath id="q5-qclip1"><rect id="q5-qcr1" x="60" y="200" width="0" height="64" /></clipPath>
+        <clipPath id="q5-qclip2"><rect id="q5-qcr2" x="60" y="266" width="0" height="64" /></clipPath>
+        <text id="q5-q1" class="h" x="70" y="250" font-size="40" fill="#e8e6df" clip-path="url(#q5-qclip1)">用 EAS 凭证决定谁能调用<tspan fill="#FF9F43">付费合约</tspan>、谁能看<tspan fill="#FF9F43">付费页面</tspan></text>
+        <text id="q5-q2" class="h" x="70" y="310" font-size="40" fill="#e8e6df" clip-path="url(#q5-qclip2)">哪个设计对？</text>
         <g id="q5-pause" class="h">
           <rect x="1570" y="195" width="18" height="60" rx="4" fill="#FF9F43" />
           <rect x="1602" y="195" width="18" height="60" rx="4" fill="#FF9F43" />
@@ -37,9 +36,9 @@
           <g id="q5-oA-dim">
             <circle id="q5-oA-c" cx="130" cy="437.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
             <text id="q5-oA-l" x="130" y="449" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">A</text>
-            <text id="q5-oA-t" x="190" y="449" font-size="32" fill="#e8e6df">两座桥都会被伪造铸币</text>
+            <text id="q5-oA-t" x="190" y="449" font-size="32" fill="#e8e6df">两处都查 GraphQL 索引，省掉 RPC</text>
           </g>
-          <text id="q5-oA-n" class="h" x="190" y="477" font-size="28" fill="#FC6255">高估了中继者：改过的包，证明对不上</text>
+          <text id="q5-oA-n" class="h" x="190" y="477" font-size="28" fill="#FC6255">把放行交给了索引</text>
         </g>
         <g id="q5-oB" class="h">
           <rect id="q5-oB-box" x="70" y="515" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
@@ -47,9 +46,9 @@
           <g id="q5-oB-dim">
             <circle id="q5-oB-c" cx="130" cy="572.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
             <text id="q5-oB-l" x="130" y="584" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">B</text>
-            <text id="q5-oB-t1" x="190" y="563" font-size="30" fill="#e8e6df">桥 A 能用伪造消息铸币；</text>
-            <text id="q5-oB-t2" x="190" y="605" font-size="30" fill="#e8e6df">桥 B 只会延迟，伪造包通不过轻客户端校验</text>
+            <text id="q5-oB-t" x="190" y="584" font-size="32" fill="#e8e6df">两处都只查凭证编号存在</text>
           </g>
+          <text id="q5-oB-n" class="h" x="190" y="612" font-size="28" fill="#FC6255">任意格式、错误签发方、已撤销都能混过</text>
         </g>
         <g id="q5-oC" class="h">
           <rect id="q5-oC-box" x="70" y="650" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
@@ -57,9 +56,9 @@
           <g id="q5-oC-dim">
             <circle id="q5-oC-c" cx="130" cy="707.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
             <text id="q5-oC-l" x="130" y="719" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">C</text>
-            <text id="q5-oC-t" x="190" y="719" font-size="32" fill="#e8e6df">桥 B 更危险，中继者能改数据包金额</text>
+            <text id="q5-oC-t" x="190" y="719" font-size="32" fill="#e8e6df">合约查索引，页面读合约</text>
           </g>
-          <text id="q5-oC-n" class="h" x="190" y="747" font-size="28" fill="#FC6255">改过的数据包，证明对不上</text>
+          <text id="q5-oC-n" class="h" x="190" y="747" font-size="28" fill="#FC6255">把放行交给了索引 · 合约也读不到链下索引</text>
         </g>
         <g id="q5-oD" class="h">
           <rect id="q5-oD-box" x="70" y="785" width="1030" height="115" rx="18" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
@@ -67,67 +66,66 @@
           <g id="q5-oD-dim">
             <circle id="q5-oD-c" cx="130" cy="842.5" r="32" fill="#0f1117" stroke="#8a8f99" stroke-width="3" />
             <text id="q5-oD-l" x="130" y="854" font-size="32" font-weight="700" fill="#e8e6df" text-anchor="middle">D</text>
-            <text id="q5-oD-t" x="190" y="854" font-size="32" fill="#e8e6df">两座桥都只是延迟，不会丢钱</text>
-          </g>
-          <text id="q5-oD-n" class="h" x="190" y="882" font-size="28" fill="#FC6255">低估了多签：5 把私钥 = 铸币权</text>
-        </g>
-        <!-- 右侧示意区 x 1160–1850：上 桥 A，下 桥 B -->
-        <text id="q5-la" class="h" x="1170" y="425" font-size="30" fill="#8a8f99">桥 A · 9 选 5 多签</text>
-        <g id="q5-dots" class="h">
-          <circle id="q5-d0" cx="1230" cy="475" r="20" fill="#B48EF0" stroke="#0f1117" stroke-width="2" />
-          <circle id="q5-d1" cx="1290" cy="475" r="20" fill="#B48EF0" stroke="#0f1117" stroke-width="2" />
-          <circle id="q5-d2" cx="1350" cy="475" r="20" fill="#B48EF0" stroke="#0f1117" stroke-width="2" />
-          <circle id="q5-d3" cx="1410" cy="475" r="20" fill="#B48EF0" stroke="#0f1117" stroke-width="2" />
-          <circle id="q5-d4" cx="1470" cy="475" r="20" fill="#B48EF0" stroke="#0f1117" stroke-width="2" />
-          <circle id="q5-d5" cx="1530" cy="475" r="20" fill="#B48EF0" stroke="#0f1117" stroke-width="2" />
-          <circle id="q5-d6" cx="1590" cy="475" r="20" fill="#B48EF0" stroke="#0f1117" stroke-width="2" />
-          <circle id="q5-d7" cx="1650" cy="475" r="20" fill="#B48EF0" stroke="#0f1117" stroke-width="2" />
-          <circle id="q5-d8" cx="1710" cy="475" r="20" fill="#B48EF0" stroke="#0f1117" stroke-width="2" />
-        </g>
-        <path id="q5-fa" class="dr h" pathLength="1" d="M1350 502 L1350 542" fill="none" stroke="#FC6255" stroke-width="4" marker-end="url(#q5-arr)" />
-        <g id="q5-mint" class="h">
-          <rect x="1250" y="548" width="200" height="60" rx="12" fill="#161a22" stroke="#FC6255" stroke-width="3" />
-          <text x="1350" y="589" font-size="30" fill="#FC6255" text-anchor="middle">伪造铸币</text>
-        </g>
-        <text id="q5-lb" class="h" x="1170" y="668" font-size="30" fill="#8a8f99">桥 B · IBC</text>
-        <g id="q5-ch1" class="h">
-          <rect x="1170" y="690" width="210" height="122" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
-          <text x="1275" y="728" font-size="30" fill="#e8e6df" text-anchor="middle">源链</text>
-          <rect x="1185" y="742" width="180" height="58" rx="10" fill="none" stroke="#83C167" stroke-width="2" />
-          <text x="1275" y="781" font-size="28" fill="#83C167" text-anchor="middle">轻客户端</text>
-        </g>
-        <g id="q5-ch2" class="h">
-          <rect x="1640" y="690" width="210" height="122" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="2.5" />
-          <text x="1745" y="728" font-size="30" fill="#e8e6df" text-anchor="middle">目标链</text>
-          <rect x="1655" y="742" width="180" height="58" rx="10" fill="none" stroke="#83C167" stroke-width="2" />
-          <text x="1745" y="781" font-size="28" fill="#83C167" text-anchor="middle">轻客户端</text>
-        </g>
-        <g id="q5-rel" class="h">
-          <circle cx="1510" cy="768" r="13" fill="none" stroke="#FC6255" stroke-width="4" />
-          <path d="M1486 808 Q1510 776 1534 808" fill="none" stroke="#FC6255" stroke-width="4" stroke-linecap="round" />
-          <text x="1510" y="850" font-size="28" fill="#FC6255" text-anchor="middle">中继者</text>
-        </g>
-        <rect id="q5-pk" class="h" x="1392" y="700" width="44" height="30" rx="5" fill="#58C4DD" />
-        <g id="q5-sh" class="h">
-          <g id="q5-shi">
-            <path d="M1614 690 L1634 698 V718 C1634 732 1624 742 1614 748 C1604 742 1594 732 1594 718 V698 Z" fill="#83C167" fill-opacity="0.3" stroke="#83C167" stroke-width="3" />
+            <text id="q5-oD-t" x="190" y="854" font-size="32" fill="#e8e6df">都直读 EAS 合约查五项；索引只用来展示</text>
           </g>
         </g>
-        <g id="q5-tm" class="h">
-          <circle cx="1192" cy="880" r="18" fill="none" stroke="#F0B90B" stroke-width="3" />
-          <path id="q5-hand" d="M1192 880 L1192 868" stroke="#F0B90B" stroke-width="3" stroke-linecap="round" />
-          <text x="1224" y="890" font-size="28" fill="#F0B90B">超时 → 退款</text>
+        <!-- 右侧示意区：两道门 → 凭证 -->
+        <g id="q5-panel">
+          <g id="q5-g1" class="h">
+            <rect id="q5-g1-r" x="1180" y="370" width="210" height="80" rx="14" fill="#161a22" stroke="#58C4DD" stroke-width="3" />
+            <text x="1285" y="421" font-size="30" font-weight="700" fill="#58C4DD" text-anchor="middle">付费合约</text>
+          </g>
+          <g id="q5-g2" class="h">
+            <rect id="q5-g2-r" x="1180" y="490" width="210" height="80" rx="14" fill="#161a22" stroke="#8a8f99" stroke-width="3" />
+            <text x="1285" y="541" font-size="30" font-weight="700" fill="#b8c0cc" text-anchor="middle">付费页面</text>
+          </g>
+          <line id="q5-l1" class="dr" pathLength="1" x1="1392" y1="410" x2="1598" y2="452" stroke="#8a8f99" stroke-width="3" />
+          <line id="q5-l2" class="dr" pathLength="1" x1="1392" y1="530" x2="1598" y2="490" stroke="#8a8f99" stroke-width="3" />
+          <line id="q5-gl1" class="dr" pathLength="1" x1="1392" y1="410" x2="1598" y2="452" stroke="#83C167" stroke-width="5" />
+          <line id="q5-gl2" class="dr" pathLength="1" x1="1392" y1="530" x2="1598" y2="490" stroke="#83C167" stroke-width="5" />
+          <g id="q5-cred" class="h">
+            <rect id="q5-cred-r" x="1600" y="420" width="220" height="100" rx="12" fill="#17252d" stroke="#58C4DD" stroke-width="3" />
+            <text x="1710" y="481" font-size="30" font-weight="700" fill="#58C4DD" text-anchor="middle">凭证</text>
+          </g>
+          <text id="q5-eas" class="h" x="1710" y="400" font-size="28" font-weight="700" fill="#58C4DD" text-anchor="middle">EAS 合约</text>
+          <line id="q5-il1" class="h" x1="1392" y1="440" x2="1500" y2="618" stroke="#FF9F43" stroke-width="3" stroke-dasharray="10 8" />
+          <line id="q5-il2" class="h" x1="1392" y1="560" x2="1530" y2="618" stroke="#FF9F43" stroke-width="3" stroke-dasharray="10 8" />
+          <g id="q5-idxm">
+            <g id="q5-idx" class="h">
+              <rect id="q5-idx-r" x="1420" y="620" width="240" height="64" rx="12" fill="#161a22" stroke="#FF9F43" stroke-width="3" />
+              <text x="1540" y="663" font-size="28" fill="#FF9F43" text-anchor="middle">GraphQL 索引</text>
+            </g>
+          </g>
+          <text id="q5-show" class="h" x="1440" y="900" font-size="28" fill="#8a8f99">只用于展示</text>
+          <text id="q5-down" class="h" x="1620" y="900" font-size="28" fill="#FC6255">延迟 / 宕机</text>
+          <!-- 五项检查 -->
+          <g id="q5-chk">
+            <g id="q5-k0" class="h"><rect id="q5-k0-r" x="1228" y="730" width="36" height="36" rx="6" fill="none" stroke="#8a8f99" stroke-width="3" /><text x="1246" y="814" font-size="28" fill="#e8e6df" text-anchor="middle">格式</text></g>
+            <g id="q5-k1" class="h"><rect id="q5-k1-r" x="1360" y="730" width="36" height="36" rx="6" fill="none" stroke="#8a8f99" stroke-width="3" /><text x="1378" y="814" font-size="28" fill="#e8e6df" text-anchor="middle">接收人</text></g>
+            <g id="q5-k2" class="h"><rect id="q5-k2-r" x="1492" y="730" width="36" height="36" rx="6" fill="none" stroke="#8a8f99" stroke-width="3" /><text x="1510" y="814" font-size="28" fill="#e8e6df" text-anchor="middle">签发方</text></g>
+            <g id="q5-k3" class="h"><rect id="q5-k3-r" x="1624" y="730" width="36" height="36" rx="6" fill="none" stroke="#8a8f99" stroke-width="3" /><text x="1642" y="814" font-size="28" fill="#e8e6df" text-anchor="middle">撤销</text></g>
+            <g id="q5-k4" class="h"><rect id="q5-k4-r" x="1756" y="730" width="36" height="36" rx="6" fill="none" stroke="#8a8f99" stroke-width="3" /><text x="1774" y="814" font-size="28" fill="#e8e6df" text-anchor="middle">过期</text></g>
+            <path id="q5-v0" class="dr" pathLength="1" d="M1236 748 L1244 758 L1258 738" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+            <path id="q5-v1" class="dr" pathLength="1" d="M1368 748 L1376 758 L1390 738" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+            <path id="q5-v2" class="dr" pathLength="1" d="M1500 748 L1508 758 L1522 738" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+            <path id="q5-v3" class="dr" pathLength="1" d="M1632 748 L1640 758 L1654 738" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+            <path id="q5-v4" class="dr" pathLength="1" d="M1764 748 L1772 758 L1786 738" fill="none" stroke="#83C167" stroke-width="5" stroke-linecap="round" />
+          </g>
         </g>
-        <!-- L5 左侧：轻客户端的前提 -->
-        <text id="q5-pre" class="h" x="120" y="470" font-size="34" font-weight="700" fill="#83C167">轻客户端的前提</text>
-        <g id="q5-p1" class="h">
-          <circle cx="134" cy="548" r="9" fill="#FF9F43" />
-          <text x="160" y="559" font-size="32" fill="#FF9F43">对方链 &gt; 2/3 质押诚实</text>
+        <!-- L6 白名单（干扰项淡出后放在左侧 y 380–770） -->
+        <g id="q5-wl" class="h">
+          <rect x="100" y="400" width="420" height="270" rx="16" fill="#161a22" stroke="#8a8f99" stroke-width="2.5" />
+          <text x="130" y="452" font-size="30" font-weight="700" fill="#e8e6df">签发方白名单</text>
+          <text x="130" y="535" font-size="30" fill="#83C167">当前签发方</text>
+          <text id="q5-old" x="130" y="615" font-size="30" fill="#e8e6df">旧签发方</text>
+          <line id="q5-strike" class="dr" pathLength="1" x1="124" y1="604" x2="256" y2="604" stroke="#FC6255" stroke-width="4" />
         </g>
-        <g id="q5-p2" class="h">
-          <circle cx="134" cy="628" r="9" fill="#FF9F43" />
-          <text x="160" y="639" font-size="32" fill="#FF9F43">校验代码没有漏洞</text>
-        </g>
+        <path id="q5-wline" class="dr" pathLength="1" d="M276 604 L590 520" fill="none" stroke="#8a8f99" stroke-width="3" stroke-dasharray="1" />
+        <g id="q5-oc0" class="h"><rect id="q5-oc0-r" x="600" y="470" width="120" height="84" rx="10" fill="#17252d" stroke="#58C4DD" stroke-width="3" /><text x="660" y="522" font-size="28" fill="#58C4DD" text-anchor="middle">凭证</text></g>
+        <g id="q5-oc1" class="h"><rect id="q5-oc1-r" x="740" y="470" width="120" height="84" rx="10" fill="#17252d" stroke="#58C4DD" stroke-width="3" /><text x="800" y="522" font-size="28" fill="#58C4DD" text-anchor="middle">凭证</text></g>
+        <g id="q5-oc2" class="h"><rect id="q5-oc2-r" x="880" y="470" width="120" height="84" rx="10" fill="#17252d" stroke="#58C4DD" stroke-width="3" /><text x="940" y="522" font-size="28" fill="#58C4DD" text-anchor="middle">凭证</text></g>
+        <text id="q5-ocx" class="h" x="800" y="620" font-size="30" font-weight="700" fill="#FC6255" text-anchor="middle">老凭证一起失效</text>
+        <text id="q5-rot" class="h" x="100" y="735" font-size="32" fill="#FF9F43">轮换前先想好老凭证</text>
       </g>
     </svg>
   </div>
@@ -139,29 +137,42 @@
       const IN = (s, t, d = 0.7, from = {}, to = {}) => tl.fromTo(s, { opacity: 0, ...from }, { opacity: 1, duration: d, ease: "power3.out", ...to }, t);
       const OUT = (s, t, d = 0.4) => tl.to(s, { opacity: 0, duration: d, ease: "power2.in" }, t);
       const DRAW = (s, t, d = 0.8) => tl.fromTo(s, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
-      // 带 marker-end 的箭头：class="dr h"，用 ARROW 同时画线并显形
       const ARROW = (s, t, d = 0.6) => { tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); DRAW(s, t, d); };
       const COUNT = (sel, from, to, t, d = 1.2, fmt = v => Math.round(v)) => {
         const o = { v: from }, el = document.querySelector(sel);
         tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
       };
 
-      // ===== 测验版式（同 EP009 quiz1）=====
       const Y0 = { A: 380, B: 515, C: 650, D: 785 };
+      // L0 题号 + 两行题干；两道门连向凭证
       IN("#q5-badge", at(0, 0.0), 0.5, { x: -20 }, { x: 0 });
-      IN("#q5-q", at(0, 0.03), 0.01);
-      tl.fromTo("#q5-qcr1", { attr: { width: 0 } }, { attr: { width: 1480 }, duration: 2.8, ease: "none" }, at(0, 0.04));
-      tl.fromTo("#q5-qcr2", { attr: { width: 0 } }, { attr: { width: 1480 }, duration: 2.4, ease: "none" }, at(0, 0.04) + 2.8);
+      IN("#q5-q1", at(0, 0.04), 0.01);
+      tl.fromTo("#q5-qcr1", { attr: { width: 0 } }, { attr: { width: 1300 }, duration: 3.0, ease: "none" }, at(0, 0.06));
+      IN("#q5-q2", at(0, 0.7), 0.01);
+      tl.fromTo("#q5-qcr2", { attr: { width: 0 } }, { attr: { width: 400 }, duration: 0.8, ease: "none" }, at(0, 0.72));
+      IN("#q5-cred", at(0, 0.15), 0.5, { scale: 0.8, svgOrigin: "1710 470" }, { scale: 1, svgOrigin: "1710 470" });
+      IN("#q5-g1", at(0, 0.4), 0.5, { x: -20 }, { x: 0 });
+      DRAW("#q5-l1", at(0, 0.45), 0.6);
+      IN("#q5-g2", at(0, 0.55), 0.5, { x: -20 }, { x: 0 });
+      DRAW("#q5-l2", at(0, 0.6), 0.6);
+      // L1 选项；念 A 时出现索引，念“查格式…”时五格空框
       const SHOW = (k, t) => {
         IN(`#q5-o${k}`, t, 0.5, { x: -40 }, { x: 0 });
         tl.to(`#q5-o${k}-box`, { stroke: "#e8e6df", duration: 0.25 }, t);
-        tl.to(`#q5-o${k}-box`, { stroke: "#8a8f99", duration: 0.4 }, t + 2.0);
+        tl.to(`#q5-o${k}-box`, { stroke: "#8a8f99", duration: 0.4 }, t + 2.4);
       };
-      SHOW("A", at(1, 0.0)); SHOW("B", at(1, 0.12)); SHOW("C", at(1, 0.52)); SHOW("D", at(1, 0.8));
+      SHOW("A", at(1, 0.0)); SHOW("B", at(1, 0.26)); SHOW("C", at(1, 0.41)); SHOW("D", at(1, 0.56));
+      IN("#q5-idx", at(1, 0.06), 0.5, { y: 20 }, { y: 0 });
+      IN("#q5-il1", at(1, 0.1), 0.4); IN("#q5-il2", at(1, 0.13), 0.4);
+      [0, 1, 2, 3, 4].forEach(j => IN(`#q5-k${j}`, at(1, 0.73) + j * 0.25, 0.4, { y: 15 }, { y: 0 }));
+      tl.to("#q5-idx-r", { strokeWidth: 6, duration: 0.3, yoyo: true, repeat: 1 }, at(1, 0.92));
+      [0, 1, 2, 3, 4].forEach(j => tl.to(`#q5-k${j}`, { y: -10, duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 1 }, at(1, 0.84) + j * 0.3));
+      tl.to("#q5-oD-box", { stroke: "#e8e6df", duration: 0.3, yoyo: true, repeat: 1 }, at(1, 0.95));
+      // L2 暂停
       IN("#q5-pause", at(2, 0.0), 0.3);
       tl.fromTo("#q5-ring", { strokeDashoffset: 0 }, { strokeDashoffset: 1, duration: L[3][0] - L[2][0], ease: "none", immediateRender: false }, at(2, 0.0));
       OUT("#q5-pause", at(3, 0.0), 0.3);
-      OUT("#q5-badge", at(3, 0.0), 0.3);
+      tl.to("#q5-cred-r", { strokeWidth: 6, duration: 0.3, yoyo: true, repeat: 1 }, at(3, 0.3));
       const RIGHT = (k, t) => {
         tl.to(`#q5-o${k}-box`, { stroke: "#83C167", strokeWidth: 4, duration: 0.3 }, t);
         tl.to(`#q5-o${k}-c`, { stroke: "#83C167", fill: "#83C167", duration: 0.3 }, t);
@@ -175,48 +186,39 @@
         tl.to(`#q5-o${k}-t`, { attr: { y: Y0[k] + 50 }, duration: 0.4, ease: "power2.out" }, t);
         IN(`#q5-o${k}-n`, t + 0.3, 0.5);
       };
-
-      // L0 两座桥
-      IN("#q5-la", at(0, 0.05), 0.4);
-      IN("#q5-dots", at(0, 0.08), 0.6, { y: -10 }, { y: 0 });
-      IN("#q5-lb", at(0, 0.3), 0.4);
-      IN("#q5-ch1", at(0, 0.34), 0.5, { x: -20 }, { x: 0 });
-      IN("#q5-ch2", at(0, 0.38), 0.5, { x: 20 }, { x: 0 });
-      [0, 1, 2, 3, 4].forEach((i, j) => tl.to(`#q5-d${i}`, { fill: "#FC6255", duration: 0.25 }, at(0, 0.62) + j * 0.15));
-      IN("#q5-rel", at(0, 0.82), 0.5, { y: 10 }, { y: 0 });
-      // L1 读到 B 时让桥 B 轻闪
-      tl.to("#q5-ch2", { opacity: 0.5, duration: 0.3, yoyo: true, repeat: 1 }, at(1, 0.2));
-      tl.to("#q5-la", { fill: "#e8e6df", duration: 0.3 }, at(1, 0.18));
-      tl.to("#q5-la", { fill: "#8a8f99", duration: 0.3 }, at(1, 0.32));
-      tl.to("#q5-lb", { fill: "#e8e6df", duration: 0.3 }, at(1, 0.32));
-      tl.to("#q5-ch1 rect:nth-of-type(2), #q5-ch2 rect:nth-of-type(2)", { fill: "#83C167", fillOpacity: 0.18, duration: 0.3 }, at(1, 0.43));
-      tl.to("#q5-ch1 rect:nth-of-type(2), #q5-ch2 rect:nth-of-type(2)", { fillOpacity: 0, duration: 0.3 }, at(1, 0.52));
-      tl.to("#q5-lb", { fill: "#8a8f99", duration: 0.3 }, at(1, 0.52));
-      // L3 揭晓 B
-      RIGHT("B", at(3, 0.03));
-      ARROW("#q5-fa", at(3, 0.12), 0.4);
-      IN("#q5-mint", at(3, 0.16), 0.5, { y: -10 }, { y: 0 });
-      IN("#q5-pk", at(3, 0.4), 0.3);
-      tl.to("#q5-pk", { fill: "#FC6255", duration: 0.3 }, at(3, 0.44));
-      tl.to("#q5-pk", { attr: { x: 1546 }, duration: 0.9, ease: "power1.in" }, at(3, 0.47));
-      IN("#q5-sh", at(3, 0.5), 0.3);
-      tl.to("#q5-shi", { scale: 1.25, svgOrigin: "1614 718", duration: 0.2, yoyo: true, repeat: 1 }, at(3, 0.47) + 0.9);
-      tl.to("#q5-pk", { attr: { x: 1440 }, opacity: 0, duration: 0.7, ease: "power2.out" }, at(3, 0.47) + 0.9);
-      tl.to("#q5-rel", { opacity: 0.4, duration: 0.4 }, at(3, 0.78));
-      IN("#q5-tm", at(3, 0.8), 0.4);
-      tl.to("#q5-hand", { rotation: 360, svgOrigin: "1192 880", duration: 1.6, ease: "none" }, at(3, 0.82));
-      // L4 干扰项
-      WRONG("A", at(4, 0.02));
-      WRONG("C", at(4, 0.1));
-      tl.to("#q5-shi", { scale: 1.25, svgOrigin: "1614 718", duration: 0.25, yoyo: true, repeat: 1 }, at(4, 0.3));
-      WRONG("D", at(4, 0.55));
-      tl.to("#q5-mint", { opacity: 0.4, duration: 0.25, yoyo: true, repeat: 1 }, at(4, 0.75));
-      // L5 选项淡出；两条前提
-      OUT("#q5-oA, #q5-oB, #q5-oC, #q5-oD", at(5, 0.0), 0.4);
-      IN("#q5-pre", at(5, 0.1), 0.5);
-      IN("#q5-p1", at(5, 0.25), 0.5, { x: -20 }, { x: 0 });
-      IN("#q5-p2", at(5, 0.62), 0.5, { x: -20 }, { x: 0 });
-      tl.to("#q5-shi", { scale: 1.3, svgOrigin: "1614 718", duration: 0.3, yoyo: true, repeat: 1 }, at(5, 0.3));
+      // L4 D 正确：两道门绿线直连 EAS 合约；索引挪到一旁；五项打勾
+      RIGHT("D", at(4, 0.02));
+      OUT("#q5-il1, #q5-il2", at(4, 0.08), 0.3);
+      DRAW("#q5-gl1", at(4, 0.12), 0.5); DRAW("#q5-gl2", at(4, 0.16), 0.5);
+      IN("#q5-eas", at(4, 0.2), 0.4);
+      tl.to("#q5-idxm", { opacity: 0, duration: 0.3 }, at(4, 0.3));
+      tl.set("#q5-idxm", { x: -240, y: 240 }, at(4, 0.3) + 0.3);
+      tl.to("#q5-idxm", { opacity: 1, duration: 0.4 }, at(4, 0.3) + 0.35);
+      IN("#q5-show", at(4, 0.42), 0.4);
+      [0, 1, 2, 3, 4].forEach(j => {
+        DRAW(`#q5-v${j}`, at(4, 0.55) + j * 0.3, 0.3);
+        tl.to(`#q5-k${j}-r`, { stroke: "#83C167", duration: 0.2 }, at(4, 0.55) + j * 0.3);
+      });
+      // L5 干扰项；索引闪红
+      WRONG("A", at(5, 0.02));
+      WRONG("C", at(5, 0.12));
+      tl.to("#q5-idx-r", { stroke: "#FC6255", duration: 0.25, yoyo: true, repeat: 3 }, at(5, 0.32));
+      IN("#q5-down", at(5, 0.34), 0.4);
+      WRONG("B", at(5, 0.51));
+      [0, 1, 2, 3, 4].forEach(j => tl.to(`#q5-k${j}`, { y: -10, duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 1 }, at(5, 0.66) + j * 0.3));
+      tl.to("#q5-down", { opacity: 0.4, duration: 0.3, yoyo: true, repeat: 3 }, at(5, 0.85));
+      // L6 干扰项淡出；白名单移除旧签发方 → 老凭证一起失效
+      OUT("#q5-oA, #q5-oB, #q5-oC", at(6, 0.0), 0.4);
+      IN("#q5-wl", at(6, 0.08), 0.5, { y: 15 }, { y: 0 });
+      DRAW("#q5-wline", at(6, 0.2), 0.5);
+      [0, 1, 2].forEach(j => IN(`#q5-oc${j}`, at(6, 0.25) + j * 0.15, 0.4, { x: -20 }, { x: 0 }));
+      DRAW("#q5-strike", at(6, 0.5), 0.4);
+      tl.to("#q5-old", { fill: "#8a8f99", duration: 0.3 }, at(6, 0.5));
+      tl.to("#q5-oc0, #q5-oc1, #q5-oc2", { opacity: 0.35, duration: 0.5 }, at(6, 0.6));
+      tl.to("#q5-oc0-r, #q5-oc1-r, #q5-oc2-r", { stroke: "#8a8f99", duration: 0.5 }, at(6, 0.6));
+      tl.to("#q5-wline", { opacity: 0.35, duration: 0.5 }, at(6, 0.6));
+      IN("#q5-ocx", at(6, 0.66), 0.4);
+      IN("#q5-rot", at(6, 0.78), 0.5, { x: -15 }, { x: 0 });
 
       tl.to("#q5-all", { opacity: 0, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, C.d - 0.5);
       window.__timelines["quiz5"] = tl;

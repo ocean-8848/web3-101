@@ -1,445 +1,691 @@
-/* ---------- M13 子文章（3/4）：m06-7 ~ m06-8 ---------- */
+/* ---------- M06 Agent & Web3（3/9）：M06.5 ---------- */
 (() => {
-CUR = 'm06-7';
-addCh({ id: 'm06-7', nav: 'Agent 支付', title: 'M13.6 Agent 支付：稳定币微支付、x402 与预算控制', desc: '为什么 Agent 需要原生支付，x402 流程、支付通道、服务市场、预算与合规', html: `
-<h1>M13.6 Agent 支付：稳定币微支付、x402 与预算控制</h1>
-${meta(['解释 Agent 为什么需要机器原生的支付方式，以及稳定币微支付相比银行卡的优势。', '画出 x402 的“请求 → 402 → 签名支付 → 重试 → 结算”流程，并说明支付通道和批量结算的取舍。', '为 Agent 设计预算与费用控制，并列出 Agent 支付的合规要点。'], '前置：<a href="#m06-4">M13.4 Agent 写链与钱包</a>、<a href="#m02">M02 智能合约开发</a>、<a href="#m13">M05 DeFi 协议</a>（稳定币）')}
-${beginner(`<p><strong>稳定币（Stablecoin）</strong>：价格锚定法币（通常 1 美元）的代币，例如 USDC。链上转账像发消息一样快，金额又不像 ETH 那样波动。</p>
-<p><strong>微支付（Micropayment）</strong>：金额很小（几美分甚至更低）的付款，例如每次 API 调用付 0.001 美元。</p>
-<p><strong>HTTP 状态码</strong>：网站对请求的回答代码。200 = 成功，404 = 找不到，402 = Payment Required（需要付款）。402 在 HTTP 标准里保留了几十年，一直没有统一用法。</p>
-<p><strong>EIP-3009</strong>：一种代币扩展标准，允许持有人离线签一张“授权转账”的签名，由别人提交上链完成转账。USDC 实现了它。</p>
-<p><strong>结算（Settlement）</strong>：钱真正从付款方转到收款方的那一步。</p>`)}
+CUR = 'm06-5';
+addCh({ id: 'm06-5', nav: 'Rust 快速入门', title: 'M06.5 Rust 快速入门：写 Solana 程序需要的全部基础', desc: '工具链与版本配对、所有权与借用、溢出安全的金额计算、Anchor 宏与 Borsh 空间计算，代码都能直接运行。', html: `
+<h1>M06.5 Rust 快速入门：写 Solana 程序需要的全部基础</h1>
+${meta(['装好 rustup、cargo、Solana CLI 与 Anchor，并避开版本不配对的坑；掌握变量、整数、结构体、枚举、match、Option 与 Result。', '读懂所有权、借用和生命周期，能看懂 <code>&amp;mut ctx.accounts.x</code> 与 <code>Context&lt;Initialize&gt;</code>、<code>Account&lt;&#39;info, T&gt;</code>，并修好常见的借用检查报错。', '说清 <code>#[program]</code>、<code>#[account]</code>、<code>#[derive(Accounts)]</code>、<code>#[error_code]</code> 各自生成了什么；会算 Borsh 账户空间，会用 checked 运算和 cargo test 写安全的金额计算。'], '<a href="#m01-6">M01.6 Go 快速入门</a>、<a href="#m02-2">M02.2 Solidity 基础 I</a>（会一点任意编程语言即可；M06.1–M06.4 比特币篇与本篇无依赖）')}
+${beginner(`<p><strong>crate</strong>：Rust 的编译单位和发布单位，相当于 Go 的 module。一个 crate 编译成一个库或一个可执行文件。第三方 crate 发布在 crates.io。</p>
+<p><strong>cargo</strong>：Rust 官方的构建与包管理工具。建项目、加依赖、编译、测试都用它，相当于 <code>go</code> 命令。</p>
+<p><strong>所有权（ownership）</strong>：Rust 管理内存的规则。每个值只有一个“主人”变量；主人离开作用域，值就被释放。Rust 没有垃圾回收（GC）。</p>
+<p><strong>借用（borrow）/ 引用（reference）</strong>：不拿走所有权，只临时使用一个值。<code>&amp;x</code> 是只读借用，<code>&amp;mut x</code> 是可写借用。</p>
+<p><strong>trait</strong>：一组方法签名，相当于 Go 的 interface，但必须显式写 <code>impl Trait for Type</code>。</p>
+<p><strong>宏（macro）</strong>：在编译期生成代码的代码。名字后面带 <code>!</code>（如 <code>println!</code>）或写成属性 <code>#[...]</code>。Anchor 的 <code>#[program]</code>、<code>#[account]</code> 都是宏。</p>`)}
 
 <h2>1. 一句话理解</h2>
-${one('Agent 要自己买 API、算力和数据，就需要一种不用注册账号、不用银行卡、能按次付几分钱的支付方式。稳定币 + HTTP 原生的支付协议（例如 x402）正是为此设计的。')}
-${call('analogy', `<p>传统 API 订阅像健身房年卡：先办卡、填资料、绑信用卡，不管用多少都按月付费。Agent 支付像投币自动售货机：走到哪台机器前，投币就能拿东西，不用认识老板。</p>
-<p><strong>类比的局限</strong>：售货机吞了你的钱，你可以找人投诉；链上付款发出后通常不可撤销。所以 Agent 付款前必须确认价格、收款方和预算。</p>`)}
-${art('一图看懂：x402 = HTTP 402 报价 + Agent 签一张支付授权', 660, 330, [
-  S.box(10, 44, 112, 80, { k: 'info', icon: 'bot', t: 'Agent', s: '预算 · 私钥' }),
-  S.box(186, 44, 112, 80, { k: 'tint', t: 'API 服务', s: '标价 0.01 USDC' }),
-  S.box(362, 44, 112, 80, { k: 'tint', icon: 'check', t: 'Facilitator', s: '验证·提交' }),
-  S.box(538, 44, 112, 80, { k: 'info', icon: 'block', t: 'Base 链', s: 'USDC 转账' }),
-  S.arrow(122, 84, 186, 84, { both: 1, label: '402' }),
-  S.arrow(298, 84, 362, 84, { label: '验证' }),
-  S.arrow(474, 84, 538, 84, { label: '上链' }),
-  S.box(10, 190, 340, 100, { k: 'key', icon: 'doc', t: 'EIP-3009 支付授权（Agent 离线签名）', s: 'from Agent → to API 服务\nvalue 10000（= 0.01 USDC）\nvalidBefore 过期时间 · nonce 随机数', mono: 1, left: 1 }),
-  S.box(380, 190, 270, 100, { k: 'warn', icon: 'shield', t: '签名前先过预算检查', s: '金额上限 · 收款方白名单\n每日预算 · 价格是否合理' }),
-  S.arrow(66, 124, 66, 190, { label: '签' }),
-  S.arrow(380, 240, 350, 240),
-  S.text(330, 316, 'Agent 不用持有 ETH：Gas 由 Facilitator 代付；金额均为示例', { size: 13.5, anchor: 'middle', mw: 620 })
+${one('Rust = 编译期检查内存和并发安全（所有权 + 借用检查器）+ 没有 GC 的性能 + 强大的宏。Solana 程序要在资源很紧的虚拟机里运行，又直接管理用户资产，所以官方选 Rust；Anchor 框架再用宏把账户校验和序列化代码替你生成出来。')}
+${call('analogy', `<p>Go 的编译器像一个宽松的门卫：语法对就放行，内存问题交给运行时的 GC。Rust 的编译器像一个严格的仓库管理员：每件物品（值）只能登记在一个人名下；借出去时登记“只读借给多人”或“可写只借一人”；借条到期前，原主人不能乱动。手续繁琐，但仓库从不丢东西、不会两个人同时改一份账。</p>
+<p><strong>类比的局限</strong>：管理员只管“内存”这一种安全。整数溢出、权限漏检、舍入方向这类业务错误，编译器不会替你发现，后面第 4 节和第 10 节专门讲。</p>`)}
+${art('一图看懂：你写的 Rust + Anchor 宏，编译成链上程序和 IDL', 660, 336, [
+  S.zone(10, 28, 200, 252, { t: '你写的代码（lib.rs）' }),
+  S.box(20, 56, 180, 44, { k: 'tint', mono: 1, t: '#[program]', s: '指令函数' }),
+  S.box(20, 112, 180, 44, { k: 'tint', mono: 1, t: '#[derive(Accounts)]', s: '账户约束' }),
+  S.box(20, 168, 180, 44, { k: 'tint', mono: 1, t: '#[account]', s: '账户里存的数据' }),
+  S.box(20, 224, 180, 44, { k: 'tint', mono: 1, t: '#[error_code]', s: '自定义错误' }),
+  S.box(236, 112, 132, 96, { k: 'key', t: '宏展开', s: '生成分发、校验\n序列化、错误码' }),
+  S.box(392, 112, 124, 96, { k: 'warn', t: 'rustc 编译', s: '类型检查\n借用检查\n目标 SBF' }),
+  S.box(540, 68, 110, 72, { k: 'ok', t: '程序 .so', s: '部署到链上' }),
+  S.box(540, 180, 110, 72, { k: 'info', t: 'IDL JSON', s: '客户端据此调用' }),
+  S.arrow(212, 160, 234, 160),
+  S.arrow(370, 160, 390, 160),
+  S.arrow(518, 150, 538, 112),
+  S.arrow(518, 170, 538, 214),
+  S.text(330, 306, '宏在编译期生成看不见但真实存在的 Rust 代码；编译器检查的是展开后的全部代码', { size: 13, anchor: 'middle', mw: 620 }),
+  S.text(330, 326, '借用检查和类型检查通过，才会产出 .so；没通过就没有程序可部署', { size: 12, dim: 1, anchor: 'middle', mw: 620 })
 ], [
-  ['flow', '一次付费请求 = 两次 HTTP 往返：先拿到 402 报价，再带着签好的授权重试。'],
-  ['key', '签名本身不上链，是一张“允许把 X 个 USDC 转给 payTo”的授权单，由 Facilitator 提交。'],
-  ['risk', '恶意服务器可以在 402 里报高价或换收款地址，Agent 签名前必须检查上限和白名单。'],
-  ['limit', '每次请求都结算一笔链上交易，高频小额要靠批量或支付通道。']
-], 'Agent 向 API 服务请求资源，得到 402 报价；经预算检查后签一张 EIP-3009 支付授权，重试请求；Facilitator 验证后提交上链，USDC 从 Agent 转给 API 服务。', 'm06-7')}
+  ['flow', '左边四个带 # 的属性都是宏。编译时它们先展开成普通 Rust 代码，再和你的业务代码一起交给 rustc 编译。'],
+  ['key', '产物有两个：部署到链上的 .so 程序文件，和给客户端用的 IDL（作用类似以太坊的 ABI）。'],
+  ['fail', '宏展开后的代码报错时，错误位置会指向宏所在的行。看不懂时用 <code>cargo expand</code> 查看展开结果。'],
+  ['limit', '编译器只保证内存安全和类型正确，不保证业务逻辑正确：账户约束少写一条，照样能编译通过。']
+], '左侧是你写的四类 Anchor 宏代码，经宏展开和 rustc 编译，产出链上程序 .so 文件和客户端用的 IDL', 'm06-5')}
 
-<h2>2. 为什么 Agent 需要原生支付</h2>
-${tbl(['需求', '银行卡 / 订阅的问题', '稳定币的做法'], [
-  ['即用即付，不注册账号', '每个服务都要注册、KYC、绑卡，Agent 做不了', '收款方只需要一个地址；付款方签名即付'],
-  ['单笔 0.001 美元级', '卡组织手续费常见为固定费 + 百分比，几美分的交易不划算', 'L2 上一笔转账成本可低于 0.01 美元，批量结算还能更低'],
-  ['机器之间自动结算', '需要人工开票、对账', '链上记录即凭证，可自动对账'],
-  ['全球、7×24', '跨境费用高、到账慢', '全球统一、几秒确认'],
-  ['可编程的预算', '信用卡额度粗糙', '智能账户可在链上限额、限收款方（见 <a href="#m06-5">M08.8 账户抽象深入</a>）']
+<h2>2. 工具链：rustup、cargo、Solana CLI 与 Anchor 版本配对</h2>
+<p>Go 只有一个 <code>go</code> 命令。Rust 的 Solana 开发要装四样东西，并且它们的版本要互相配对：</p>
+${tbl(['工具', '作用', '对照 Go / Solidity'], [
+  ['<code>rustup</code>', '安装和切换 Rust 编译器版本（stable、指定版本）', '类似用 brew / gvm 管理多个 Go 版本'],
+  ['<code>cargo</code>', '建项目、管依赖、编译、测试、格式化、静态检查', '<code>go mod</code> + <code>go build</code> + <code>go test</code> + <code>go vet</code>'],
+  ['Solana CLI（Agave）', '钱包、本地验证节点、部署；自带 <code>cargo build-sbf</code> 和 platform-tools（一套专门编译到 Solana 虚拟机的 Rust 编译器）', '类似 Foundry 里的 anvil + cast'],
+  ['Anchor CLI（用 <code>avm</code> 管理版本）', '在 cargo 之上封装：建 Anchor 项目、编译、生成 IDL、跑测试、部署', '类似 Foundry 的 forge']
 ])}
-<p>人向商户付款的稳定币收款链路（EIP-3009 签名授权、代付 Gas、跨境结算）见 <a href="#m09-4">M14.4 RWA 与链上支付</a>。</p>
-<h3>2.1 算一算：为什么卡支付做不了微支付（示例）</h3>
+${code('BASH', `
+# 1. 安装 Rust（rustup 会同时装好 cargo、rustfmt、clippy）
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustc --version && cargo --version
+
+# 2. 安装 Solana CLI（Anza 发布的 Agave 版本；安装命令以 Solana 官方文档为准）
+sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+solana --version
+
+# 3. 用 avm（Anchor Version Manager）安装并固定 Anchor 版本（版本号是示例）
+cargo install --git https://github.com/coral-xyz/anchor avm --force
+avm install 0.31.1 && avm use 0.31.1
+anchor --version
+
+# 4. 不用 Anchor 的纯 Rust 练习项目
+cargo new rustintro          # 可执行项目：src/main.rs
+cargo new --lib token_math   # 库项目：src/lib.rs
+cd rustintro && cargo run
+`)}
 ${steps([
-  '假设一张卡的手续费 = 0.30 美元固定费 + 2.9%（常见量级，示例）。',
-  '一次 API 调用价格 0.01 美元。卡手续费 = 0.30 + 0.01 × 2.9% ≈ 0.3003 美元，是价格的 <strong>30 倍</strong>。',
-  '在一条 L2 上转一笔 USDC，Gas 成本假设 0.002 美元（示例，随网络拥堵变化）。成本是价格的 20%。',
-  '如果服务商把 100 次调用的授权签名攒起来一次结算（批量结算），每次调用分摊 0.002 ÷ 100 = 0.00002 美元，成本降到价格的 <strong>0.2%</strong>。',
-  '结论：单笔链上转账让 0.01 美元级支付变得可行；批量结算或支付通道让 0.001 美元以下也可行。'
+  '日常命令：<code>cargo run</code> 运行；<code>cargo build --release</code> 优化编译；<code>cargo test</code> 测试；<code>cargo fmt</code> 格式化；<code>cargo clippy</code> 静态检查；<code>cargo add 包名</code> 加依赖。',
+  '依赖写在 <code>Cargo.toml</code>，精确版本锁在 <code>Cargo.lock</code>。程序项目要提交 <code>Cargo.lock</code>，作用和 Go 的 <code>go.sum</code> 一样：任何机器编译出同样的依赖。',
+  'Anchor 项目：<code>anchor init 项目名</code> 建项目，<code>anchor build</code> 编译，<code>anchor test</code> 本地测试，<code>anchor deploy</code> 部署（详见 <a href="#m06-7">M06.7 Solana 动手</a>）。',
+  '在项目根目录的 <code>Anchor.toml</code> 里写死版本，让团队和 CI 用同一套工具（见下方配置）。'
+])}
+${code('TOML', `
+# Anchor.toml（节选）：把工具版本写进仓库，版本号仅为示例
+[toolchain]
+anchor_version = "0.31.1"   # anchor 命令会按这里切换 avm 版本
+solana_version = "2.1.0"    # 与该 Anchor 版本配套测试过的 Solana CLI
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+`)}
+${call('warn', `<p><strong>版本不配对是新手第一大坑。</strong>Anchor 的每个版本都对应一段 Solana CLI 版本和 Rust 版本。例如（截至撰写时的示例，<strong>以 Anchor 官方 release notes 为准</strong>）：Anchor 0.30.x 配 Solana 1.18.x；Anchor 0.31.x 配 Solana（Agave）2.1.x。版本不配对时，常见现象是：<code>anchor build</code> 报 <code>cargo build-sbf</code> 找不到、依赖解析失败、某个 crate 要求更新的 rustc；或者 <code>Cargo.toml</code> 里 <code>anchor-lang</code> 的版本和 CLI 版本不一致，导致生成的 IDL 客户端读不了。排查顺序：① <code>anchor --version</code>、<code>solana --version</code>、<code>rustc --version</code> 三个都打印出来；② 和 <code>Anchor.toml</code>、<code>Cargo.toml</code> 里写的版本对照；③ 查官方的版本对照说明后统一升级或降级。</p>`)}
+${mm('从源码到链上程序：一次 anchor build / test / deploy 做了什么', `
+flowchart LR
+  SRC["lib.rs 等源码<br/>带 Anchor 宏"] --> EXP["宏展开<br/>生成校验和序列化代码"]
+  EXP --> SBF["cargo build-sbf<br/>platform-tools 编译"]
+  EXP --> IDLB["IDL 生成<br/>用本机 rustup 工具链"]
+  SBF --> SO["target/deploy/名字.so<br/>和程序密钥对"]
+  IDLB --> IDL["target/idl/名字.json<br/>target/types/名字.ts"]
+  SO --> T["anchor test<br/>本地验证节点"]
+  IDL --> T
+  T -->|"通过"| DEP["anchor deploy<br/>写入程序账户"]
+  T -->|"失败"| FIX["改代码后重来"]
+  SBF -->|"版本不配对"| VER["编译失败<br/>核对三个版本号"]
+`, [
+  ['flow', '一份源码走两条路：编译成链上执行的 .so，同时生成 IDL 和 TypeScript 类型给客户端用。'],
+  ['key', '链上程序由 Solana 的 platform-tools 编译；IDL 生成和 <code>cargo test</code> 用你本机 rustup 装的编译器。两套编译器版本不同，是很多“本机能测、build 报错”问题的根源。'],
+  ['fail', '版本不配对时，失败通常出现在 cargo build-sbf 这一步，报错信息往往指向某个依赖 crate，而不是你的代码。'],
+  ['limit', '本地验证节点测试通过，不代表 devnet / 主网行为一致：计算单元预算、账户大小上限和真实 RPC 限流只有在真实网络上才完全暴露。']
 ])}
 
-<h2>3. x402：把付款塞进 HTTP</h2>
-<p><strong>x402</strong> 是 Coinbase 在 2025 年 5 月（6 日）发布的开放支付协议。${cite('Coinbase：Introducing x402', 'https://www.coinbase.com/developer-platform/discover/launches/x402')}它复用 HTTP 402 状态码：服务端用 402 告诉客户端“这个资源要付多少、付给谁、用什么币”；客户端签一张支付授权，放在请求头里重试；服务端验证并结算后返回资源。整个过程不需要账号、API Key 或跳转页面。</p>
-${mm('x402 支付流程（以 USDC + EIP-3009 为例）', `
+<h2>3. 基本语法：变量、整数、结构体、枚举、match、Option 与 Result</h2>
+<p>下面是一个完整的 <code>src/main.rs</code>。它用一个“金库存取款”的例子展示 Solana 程序会用到的全部基础语法，可以直接 <code>cargo run</code>。</p>
+${code('RUST', `
+// 一个文件演示 Solana 程序会用到的全部基础语法：cargo run 直接运行
+use std::collections::HashMap;
+use std::fmt;
+
+// 结构体 + derive：自动生成打印（Debug）、复制（Clone）、比较（PartialEq）
+#[derive(Debug, Clone, PartialEq)]
+struct Vault {
+    owner: String,
+    balance: u64, // 链上金额：无符号 64 位整数，和 SPL Token 一致
+    paused: bool,
+}
+
+// 枚举：每个变体可以带不同的数据（Solidity 的 enum 做不到）
+#[derive(Debug)]
+enum Instruction {
+    Deposit { amount: u64 },
+    Withdraw { amount: u64 },
+    Pause,
+}
+
+// 自定义错误枚举
+#[derive(Debug, PartialEq)]
+enum VaultError {
+    Paused,
+    Overflow,
+    InsufficientFunds,
+}
+
+// trait 实现：让 VaultError 可以用 {} 打印
+impl fmt::Display for VaultError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            VaultError::Paused => write!(f, "vault is paused"),
+            VaultError::Overflow => write!(f, "math overflow"),
+            VaultError::InsufficientFunds => write!(f, "insufficient funds"),
+        }
+    }
+}
+
+// impl 块：给 Vault 定义方法
+impl Vault {
+    // 关联函数（没有 self），相当于构造函数
+    fn new(owner: &str) -> Self {
+        Vault { owner: owner.to_string(), balance: 0, paused: false }
+    }
+
+    // &mut self：要修改自己；返回 Result
+    fn apply(&mut self, ix: &Instruction) -> Result<u64, VaultError> {
+        if self.paused {
+            return Err(VaultError::Paused);
+        }
+        match ix {
+            // match 必须覆盖所有变体，漏一个就编译不过
+            Instruction::Deposit { amount } => {
+                self.balance = self.balance.checked_add(*amount).ok_or(VaultError::Overflow)?;
+            }
+            Instruction::Withdraw { amount } => {
+                self.balance = self
+                    .balance
+                    .checked_sub(*amount)
+                    .ok_or(VaultError::InsufficientFunds)?;
+            }
+            Instruction::Pause => self.paused = true,
+        }
+        Ok(self.balance)
+    }
+}
+
+// Option：可能没有值。'a 是生命周期标注：返回的引用不能比 vaults 活得更久
+fn find_vault<'a>(vaults: &'a HashMap<String, Vault>, owner: &str) -> Option<&'a Vault> {
+    vaults.get(owner)
+}
+
+fn main() {
+    // 1. 变量默认不可变，要改必须写 mut
+    let decimals: u8 = 6;
+    let mut v = Vault::new("alice");
+
+    // 2. 枚举 + match + Result
+    let ixs = vec![
+        Instruction::Deposit { amount: 5_000_000 },
+        Instruction::Withdraw { amount: 7_000_000 }, // 余额不足
+        Instruction::Pause,
+        Instruction::Deposit { amount: 1 }, // 已暂停
+    ];
+    for ix in &ixs {
+        match v.apply(ix) {
+            Ok(bal) => println!("{:?} -> balance {}", ix, bal),
+            Err(e) => println!("{:?} -> error: {}", ix, e),
+        }
+    }
+
+    // 3. 整数溢出：checked / wrapping / saturating 三种显式写法
+    let max = u64::MAX;
+    println!("checked_add  = {:?}", max.checked_add(1)); // None
+    println!("wrapping_add = {}", max.wrapping_add(1)); // 0
+    println!("saturating   = {}", max.saturating_add(1)); // 18446744073709551615
+
+    // 4. as 转换会静默截断
+    let big: u128 = 300;
+    println!("300 as u8 = {}", big as u8); // 44
+    println!("u8::try_from(300) = {:?}", u8::try_from(big)); // Err(..)
+
+    // 5. 所有权：String 赋值是移动（move），之后原变量不能再用
+    let a = String::from("alice");
+    let b = a.clone(); // 想保留 a，就显式 clone
+    let mut vaults = HashMap::new();
+    vaults.insert(a, v.clone()); // a 被移动进 map
+    // println!("{}", a);        // 再用 a 会报 E0382: borrow of moved value
+    println!("found: {:?}", find_vault(&vaults, &b).map(|x| x.balance));
+    println!("missing: {:?}", find_vault(&vaults, "bob"));
+
+    // 6. 借用：同一时刻可以有多个 &，或者只有一个 &mut
+    let r1 = &v;
+    let r2 = &v;
+    println!("two shared refs: {} {}", r1.balance, r2.balance);
+    let w = &mut v; // r1、r2 之后不再使用，所以这里合法
+    w.paused = false;
+    println!("unpaused, decimals = {}", decimals);
+}
+`)}
+<p>运行结果（前四行）：<code>Deposit { amount: 5000000 } -&gt; balance 5000000</code>、<code>Withdraw { amount: 7000000 } -&gt; error: insufficient funds</code>、<code>Pause -&gt; balance 5000000</code>、<code>Deposit { amount: 1 } -&gt; error: vault is paused</code>。</p>
+${tbl(['语法点', 'Rust 写法', '对照 Go / Solidity', '要点'], [
+  ['变量', '<code>let x = 1;</code> / <code>let mut x = 1;</code>', 'Go 的 <code>x := 1</code> 默认可改', 'Rust 默认<strong>不可变</strong>，要改必须写 <code>mut</code>；改不可变变量报 E0384'],
+  ['整数', '<code>u8 u16 u32 u64 u128</code>、<code>i64</code>、<code>usize</code>', 'Solidity 有 <code>uint256</code>；Go 用 <code>*big.Int</code>', 'Rust 没有内置 256 位整数。SPL Token 金额是 <code>u64</code>，中间计算用 <code>u128</code>'],
+  ['结构体与方法', '<code>struct</code> + <code>impl</code> 块', 'Go 的 struct + 方法接收者', '<code>&amp;self</code> 只读，<code>&amp;mut self</code> 可写，<code>self</code> 拿走所有权'],
+  ['枚举', '<code>enum Ix { Deposit { amount: u64 }, Pause }</code>', 'Solidity enum 只是整数', 'Rust 枚举的每个变体可以带数据，Anchor 的指令参数、错误码都靠它'],
+  ['match', '<code>match x { A =&gt; …, B =&gt; … }</code>', 'Go 的 switch', '必须穷尽所有情况，漏一个变体就编译失败'],
+  ['Option', '<code>Some(v)</code> / <code>None</code>', 'Go 的 <code>v, ok := m[k]</code>', '没有 null。<code>checked_add</code> 溢出时返回 <code>None</code>'],
+  ['Result 与 ?', '<code>Ok(v)</code> / <code>Err(e)</code>，<code>f()?</code>', 'Go 的 <code>if err != nil { return err }</code>', '<code>?</code> 遇到 Err 立刻向上返回，并按 <code>From</code> 自动转换错误类型'],
+  ['错误终止', '<code>panic!</code>、<code>unwrap()</code>', 'Solidity 的 <code>revert</code>', '链上程序里 panic 会让整笔交易失败，但没有可读的错误码，见第 10 节']
+])}
+${call('info', `<p><strong><code>?</code> 运算符的两种用法</strong>：① 用在 <code>Result</code> 上：<code>Err(e)</code> 时立刻返回 <code>Err(From::from(e))</code>。② 用在 <code>Option</code> 上：<code>None</code> 时立刻返回 <code>None</code>。Option 不能直接在返回 Result 的函数里用 <code>?</code>，要先用 <code>.ok_or(错误)</code> 转成 Result。所以 Anchor 代码里到处是 <code>x.checked_add(y).ok_or(MyError::Overflow)?</code> 这种写法。</p>`)}
+
+<h2>4. 整数溢出：为什么代币金额必须用 checked 运算</h2>
+<p>Solidity 0.8 以后，加减乘溢出会自动 revert。Rust 不一样：<strong>debug 编译时溢出会 panic，release 编译时默认静默回绕（wrap）</strong>，除非在 <code>Cargo.toml</code> 里打开 <code>overflow-checks</code>。链上部署的是 release 版本。</p>
+${code('TOML', `
+# 工作区根目录 Cargo.toml。anchor init 生成的模板默认带这一段：release 版也检查溢出
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+`)}
+<p><strong>算一算（示例）</strong></p>
+${steps([
+  '<code>u64::MAX</code> = 18,446,744,073,709,551,615 ≈ 1.84 × 10<sup>19</sup>。',
+  '一个 9 位小数的代币（SOL 本身也是 9 位：1 SOL = 10<sup>9</sup> lamports）。<code>u64</code> 最多表示 1.84 × 10<sup>19</sup> ÷ 10<sup>9</sup> ≈ 184 亿枚。总量 200 亿枚、9 位小数的代币，总量本身就放不进 <code>u64</code>。',
+  '计算价值：数量 5,000 枚 = 5 × 10<sup>12</sup> 最小单位，价格 4.000000 用 6 位精度存成 4,000,000。两者相乘 = 2 × 10<sup>19</sup>，<strong>超过 u64::MAX</strong>。',
+  '如果用 <code>wrapping</code> 语义，结果变成 2 × 10<sup>19</sup> − 2<sup>64</sup> = 1,553,255,926,290,448,384，一个看起来正常、实际完全错误的数。',
+  '正确做法：先转成 <code>u128</code>（最大约 3.4 × 10<sup>38</sup>）再相乘，除以 10<sup>6</sup> 得到 2 × 10<sup>13</sup>，最后用 <code>u64::try_from</code> 安全转回 <code>u64</code>。'
+])}
+${tbl(['写法', '溢出时的结果', '什么时候用'], [
+  ['<code>a + b</code>', '取决于编译配置：panic 或静默回绕', '链上金额计算里<strong>不要用</strong>'],
+  ['<code>a.checked_add(b)</code>', '返回 <code>None</code>，你决定返回哪个错误', '<strong>默认选择</strong>：余额、份额、手续费'],
+  ['<code>a.saturating_sub(b)</code> / <code>saturating_add</code>', '减法停在 0，加法停在 MAX', '只用于显示或统计；用在余额上会把“余额不足”藏成 0'],
+  ['<code>a.wrapping_add(b)</code>', '按 2<sup>64</sup> 取模回绕', '只用于哈希、计数器回绕等明确需要模运算的场景'],
+  ['<code>u64::try_from(x)</code>', '超出范围返回 <code>Err</code>', '从 <code>u128</code> / <code>i64</code> 转回 <code>u64</code>'],
+  ['<code>x as u64</code>', '<strong>静默截断</strong>高位；负数变成巨大的正数', '只用于“一定不会越界”的扩宽转换，例如 <code>u32 as u64</code>']
+])}
+${call('warn', `<p><strong>溢出会直接丢钱。</strong>2018 年以太坊上的 BEC 代币事件就是乘法溢出：攻击者让 <code>数量 × 人数</code> 回绕成一个很小的数，通过余额检查后给自己转出了天量代币。Rust 程序里，一个没检查的 <code>amount * price</code> 或一个 <code>as u64</code> 截断，可以造成同样的后果。规则：<strong>链上金额只用 checked 系列运算；中间结果用 u128；转回 u64 用 try_from。</strong></p>`)}
+
+<h2>5. 所有权、借用与生命周期：读懂 &amp;mut 和 Context&lt;&#39;info&gt;</h2>
+<p>Go 有 GC：变量随便复制指针，没人用了运行时回收。Rust 没有 GC，靠三条规则在编译期决定什么时候释放内存：</p>
+${steps([
+  '每个值有且只有一个所有者（owner）。',
+  '所有者离开作用域时，值被释放（drop）。',
+  '把值赋给别的变量或传给函数，所有权就<strong>移动（move）</strong>了，原变量不能再用。<code>u64</code>、<code>bool</code>、<code>Pubkey</code> 这类实现了 <code>Copy</code> 的小类型例外：赋值是复制。'
+])}
+<p>不想交出所有权，就<strong>借用</strong>。借用规则只有一条：<strong>同一时刻，要么有任意多个只读引用 <code>&amp;T</code>，要么只有一个可写引用 <code>&amp;mut T</code>，二者不能同时存在。</strong>这条规则在编译期消灭了“一边读一边改”的数据竞争。</p>
+${mm('一个值的去向：移动、只读借用、可写借用', `
+flowchart TB
+  V["let v = Vault::new()<br/>v 是所有者"] --> M["let w = v<br/>移动：所有权转给 w"]
+  M --> MX["再用 v 报 E0382<br/>需要保留就 v.clone()"]:::risk
+  V --> R["let r1 = 引用 v<br/>let r2 = 引用 v"]
+  R --> RO["可以同时多个只读借用<br/>都不能修改 v"]:::ok
+  V --> W["let w = 可写引用 v<br/>同一时刻只能有一个"]
+  W --> WX["此时再借用 v<br/>报 E0499 或 E0502"]:::risk
+  RO --> F1["最后一次使用后借用结束<br/>可以再做可写借用"]
+  W --> F2["函数返回或作用域结束<br/>值被 drop，内存释放"]
+`, [
+  ['flow', '一个值要么被移动走，要么被借出去。借用在“最后一次使用”之后就结束（非词法生命周期），不必等到大括号结束。'],
+  ['key', '只读借用可以多个，可写借用只能一个，两者不能重叠。这就是“借用检查器”检查的全部内容。'],
+  ['fail', '最常见的报错：值移动后再用（E0382）、同时两个可写借用（E0499）、持有只读借用时又去修改（E0502）。'],
+  ['limit', '借用规则只管“同一个程序内的内存”。Solana 账户数据在运行时用 RefCell 再检查一次：同一账户被重复可写借用，运行时报 AccountBorrowFailed。']
+])}
+<p><strong>生命周期（lifetime）</strong>是编译器给每个引用标注的“有效期”，写成 <code>&#39;a</code>、<code>&#39;info</code>。大多数时候编译器自动推断；当一个结构体里存的是引用时，必须显式写出来。这正是 Anchor 代码里 <code>&#39;info</code> 的来源：</p>
+${code('RUST', `
+// 摘自 M06.7 的计数器程序，逐行注释它用到的 Rust 特性
+#[derive(Accounts)]                      // 宏：生成 try_accounts（反序列化 + 按约束校验）
+pub struct Increment<'info> {            // 'info：本结构体里的引用，都指向本次交易的账户数据
+    #[account(mut, seeds = [b"counter", authority.key().as_ref()], bump, has_one = authority)]
+    pub counter: Account<'info, Counter>,  // 已校验 owner 和鉴别码、已反序列化的 Counter
+    pub authority: Signer<'info>,          // 已校验签名的账户
+}
+
+pub fn increment(ctx: Context<Increment>) -> Result<()> {
+    // ctx.accounts 的类型是 &mut Increment。这里对其中一个字段做可写借用
+    let c = &mut ctx.accounts.counter;     // c: &mut Account<'info, Counter>
+    // Account 实现了 Deref / DerefMut，所以 c.count 直接访问 Counter 的字段
+    c.count = c.count.checked_add(1).ok_or(CounterError::Overflow)?;
+    Ok(())                                 // 返回后 Anchor 调用 exit()，把 Counter 序列化写回账户
+}
+`)}
+${tbl(['你在 Anchor 里看到的', '它在 Rust 里是什么', '读法'], [
+  ['<code>Context&lt;Increment&gt;</code>', '泛型结构体 <code>Context&lt;&#39;a, &#39;b, &#39;c, &#39;info, T&gt;</code>，四个生命周期被省略', '“本次调用的上下文”：<code>program_id</code>、<code>accounts</code>、<code>remaining_accounts</code>、<code>bumps</code>'],
+  ['<code>&#39;info</code>', '生命周期参数', '“这些引用都借自运行时传进来的同一块账户数据，指令执行期间有效”'],
+  ['<code>Account&lt;&#39;info, Counter&gt;</code>', '包装了 <code>AccountInfo&lt;&#39;info&gt;</code> 和反序列化后的 <code>Counter</code>', '“一个 owner 是本程序、类型是 Counter 的账户”'],
+  ['<code>&amp;mut ctx.accounts.counter</code>', '对字段的可写借用', '“我要修改这个账户”，对应约束里必须有 <code>mut</code>'],
+  ['<code>ctx.accounts.user.key()</code>', '方法调用，返回 <code>Pubkey</code>（实现了 Copy）', '取地址，复制一份，不涉及借用冲突'],
+  ['<code>Result&lt;()&gt;</code>', '<code>anchor_lang::Result</code>，即 <code>Result&lt;(), anchor_lang::error::Error&gt;</code>', '成功时不返回值；失败时返回 Anchor 错误']
+])}
+<p>新手最常碰到的编译错误，以及修法：</p>
+${tbl(['错误码与信息', '典型触发代码', '修法'], [
+  ['E0382 borrow of moved value', '<code>let t = s; println!("{}", s);</code>', '要两个都用就 <code>s.clone()</code>；只读就传 <code>&amp;s</code>'],
+  ['E0499 cannot borrow as mutable more than once', '<code>let a = &amp;mut v; let b = &amp;mut v;</code> 然后都用', '把两段修改合并到一个借用里，或让第一个借用先结束'],
+  ['E0502 cannot borrow as mutable because it is also borrowed as immutable', '<code>let first = &amp;list[0]; list.push(4); use(first);</code>', '先复制出需要的值（<code>let first = list[0];</code>），再修改'],
+  ['E0308 mismatched types', '<code>let r: u128 = a * b;</code>（a、b 是 u64）', 'Rust 不会隐式转换：<code>u128::from(a) * u128::from(b)</code>'],
+  ['E0106 missing lifetime specifier', '<code>pub struct Init { pub user: Signer }</code>', '结构体加 <code>&lt;&#39;info&gt;</code>，字段写 <code>Signer&lt;&#39;info&gt;</code>'],
+  ['E0277 trait bound not satisfied', '把自定义结构体当指令参数，但没 derive 序列化', '加 <code>#[derive(AnchorSerialize, AnchorDeserialize)]</code>']
+])}
+${call('info', `<p><strong>Anchor 里一个典型的借用冲突</strong>：先写 <code>let vault = &amp;mut ctx.accounts.vault;</code>，再调用 <code>ctx.accounts.transfer_to_user()</code>（一个以 <code>&amp;self</code> 为接收者的方法）。第二行要借用整个 <code>ctx.accounts</code>，而第一行的可写借用还没结束，报 E0502。修法：先把需要的值（金额、bump）复制到局部变量，或者先做完 CPI 调用，再拿可写借用改 vault 字段。直接借用<strong>不同字段</strong>（<code>&amp;mut ctx.accounts.vault</code> 和 <code>&amp;ctx.accounts.user</code>）不冲突，编译器能区分。</p>`)}
+
+<h2>6. trait、derive 与 Anchor 宏：它们生成了什么</h2>
+<p><strong>trait</strong> 规定“一个类型能做什么”。和 Go interface 的区别：Go 是隐式实现（方法对上就算），Rust 必须显式写 <code>impl Trait for Type</code>，第 3 节的 <code>impl fmt::Display for VaultError</code> 就是一例。<strong>derive</strong> 是让编译器自动写出常见 trait 实现的宏：<code>#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]</code> 分别让类型可以 <code>{:?}</code> 打印、复制、用 <code>==</code> 比较、用 <code>T::default()</code> 得到零值。Anchor 的 <code>AnchorSerialize</code>、<code>AnchorDeserialize</code>、<code>InitSpace</code> 也是 derive 宏。</p>
+<p>Anchor 的属性宏做的事情更多。下表列出每个宏<strong>展开后生成的代码</strong>，这是读懂 Anchor 报错和安全审计的关键：</p>
+${tbl(['你写的', '宏展开后生成的（简化描述）', '你因此不用手写的'], [
+  ['<code>declare_id!("…")</code>', '常量 <code>ID</code> 和函数 <code>id()</code>', '程序地址常量；Anchor 用它校验账户 owner'],
+  ['<code>#[program] mod x</code>', '程序入口 <code>entrypoint</code>；按指令数据前 8 字节鉴别码（<code>sha256("global:函数名")</code> 前 8 字节）分发到对应函数；反序列化参数；构造 Context；函数返回后调用 exit', '手写 <code>process_instruction</code> 和 match 分发'],
+  ['<code>#[derive(Accounts)]</code>', '<code>try_accounts</code>：逐个账户检查签名、owner、鉴别码、seeds、has_one 等约束并反序列化；<code>exit</code>：把可写账户序列化写回；生成 <code>ctx.bumps</code> 结构体', '几十行手写账户校验'],
+  ['<code>#[account]</code>', 'Borsh 序列化与反序列化；8 字节鉴别码（<code>sha256("account:类型名")</code> 前 8 字节）；<code>Owner</code> 实现（owner 必须是本程序）', '类型混淆检查、读写账户数据'],
+  ['<code>#[derive(InitSpace)]</code>', '常量 <code>INIT_SPACE</code>：按字段类型算出的字节数（不含 8 字节鉴别码）', '手算账户空间'],
+  ['<code>#[error_code] enum</code>', '从 6000 开始编号的错误码；<code>#[msg]</code> 生成错误信息；实现到 <code>anchor_lang::error::Error</code> 的转换', '错误码定义和 <code>?</code> 转换'],
+  ['<code>require!(cond, Err)</code>', '<code>if !cond { return Err(Err.into()); }</code>', '样板 if 判断']
+])}
+${mm('一条指令从进入程序到写回账户：宏生成的代码在哪里运行', `
 sequenceDiagram
-  autonumber
-  participant A as Agent 客户端
-  participant S as 资源服务器 API
-  participant F as Facilitator 验证结算服务
-  participant C as 区块链
-  A->>S: GET /api/report
-  S-->>A: 402 Payment Required，附支付要求 JSON
-  Note over A: 读取 accepts：scheme exact，network，asset，payTo，金额上限，超时
-  A->>A: 预算检查通过后签 EIP-3009 授权
-  A->>S: 再次 GET /api/report，请求头带 X-PAYMENT
-  S->>F: verify 支付载荷
-  F-->>S: 有效：签名正确，余额足够，未过期
-  S->>F: settle 提交上链
-  F->>C: transferWithAuthorization
-  C-->>F: 交易确认
-  F-->>S: 结算结果 txHash
-  S-->>A: 200 OK 返回资源，响应头带 X-PAYMENT-RESPONSE
+  participant RT as Solana 运行时
+  participant EP as 入口与分发（program 宏）
+  participant TA as try_accounts（Accounts 宏）
+  participant H as 你写的指令函数
+  participant EX as exit（Accounts 宏）
+  RT->>EP: 程序 ID、账户列表、指令数据
+  EP->>EP: 取前 8 字节鉴别码，找到 increment
+  EP->>TA: 账户列表和参数
+  TA->>TA: 校验签名、owner、鉴别码、seeds、has_one
+  TA-->>RT: 任一约束失败，返回错误码，交易回滚
+  TA->>H: 校验通过，构造 Context
+  H->>H: checked_add 等业务逻辑
+  H-->>RT: 返回 Err，交易回滚，账户不变
+  H->>EX: 返回 Ok
+  EX->>RT: 把 mut 账户序列化写回
 `, [
-  ['flow', '一次付费请求 = 两次 HTTP 往返。第一次拿到价格，第二次带着签好的支付授权拿到资源。'],
-  ['key', '客户端签的是 EIP-3009 授权：“允许把 X 个 USDC 从我转给 payTo，有效期到 T，随机数 N”。签名本身不上链，由 Facilitator 或服务端提交，付款方不需要持有 ETH 付 Gas。'],
-  ['fail', '验证通过但结算失败（例如付款方在此期间转走余额）。服务端可以选择先结算后返回资源，或接受一定风险先返回再结算。'],
-  ['risk', '恶意服务器可以在 402 里报高价或换收款地址。Agent 必须在签名前检查金额上限、收款方白名单和每日预算。'],
-  ['limit', '每次请求都结算一笔链上交易，Gas 和延迟仍然存在。高频小额场景需要批量或通道方案（下一节）。']
+  ['flow', '运行时只调用一个入口。分发、校验、写回都是宏生成的代码，你的函数只在中间一步运行。'],
+  ['key', '约束检查在你的函数之前完成；数据写回在你的函数之后完成。函数体里修改的是内存里的结构体，返回 Ok 后才落到账户上。'],
+  ['fail', '函数返回 Err 或 panic，整笔交易回滚，所有账户恢复原状。区别是 Err 带可读错误码，panic 没有。'],
+  ['risk', '宏只校验你声明的约束。少写 <code>has_one</code> 或 <code>seeds</code>，宏不会报错，漏洞照样编译通过。']
 ])}
-${code('JSON', `
-// 第 2 步：服务端返回 402，响应体示例（字段名以 x402 规范为准，这里展示 v1 版本的结构）
-{
-  "x402Version": 1,
-  "error": "X-PAYMENT header is required",
-  "accepts": [{
-    "scheme": "exact",                         // 精确金额付款
-    "network": "base",                         // 在哪条链结算
-    "maxAmountRequired": "10000",              // 原始单位：USDC 6 位小数 → 0.01 USDC
-    "resource": "https://api.example.com/api/report",
-    "description": "链上地址风险报告，每次 0.01 USDC",
-    "mimeType": "application/json",
-    "payTo": "0xSeller...Addr",
-    "maxTimeoutSeconds": 60,
-    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"   // Base 上的 USDC
-  }]
+${code('RUST', `
+// 自定义错误：#[error_code] 让每个变体变成一个从 6000 开始的错误码
+#[error_code]
+pub enum VaultError {
+    #[msg("金额必须大于 0")]
+    ZeroAmount,          // 6000 = 0x1770
+    #[msg("数学运算溢出")]
+    Overflow,            // 6001
+    #[msg("余额不足")]
+    InsufficientFunds,   // 6002
+}
+
+pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
+    require!(amount > 0, VaultError::ZeroAmount);              // 宏：条件不满足就返回错误
+    let vault = &mut ctx.accounts.vault;
+    vault.balance = vault
+        .balance
+        .checked_sub(amount)
+        .ok_or(VaultError::InsufficientFunds)?;               // ? 自动把 VaultError 转成 anchor 的 Error
+    msg!("withdraw {} left {}", amount, vault.balance);       // 宏：写程序日志，在交易日志里能看到
+    Ok(())
 }
 `)}
-${call('info', '<p>本节流程按 x402 公开规范的第一版（v1）描述。2025 年 12 月发布的 v2 已调整命名：请求头 X-PAYMENT 改为 PAYMENT-SIGNATURE，X-PAYMENT-RESPONSE 改为 PAYMENT-RESPONSE，支付要求改放在 PAYMENT-REQUIRED 响应头里，网络标识改用 CAIP-2 格式（例如 eip155:8453），PaymentRequirements 里的金额字段由 <code>maxAmountRequired</code> 改为 <code>amount</code>（下面的 JSON 与代码用的是 v1 字段）。截至 2026 年 11 月，v2 规范的 <code>specs/schemes/</code> 除 <code>exact</code> 外还有 <code>upto</code>（授权上限、按实际用量结算）、<code>batch-settlement</code>（基于支付通道的批量结算）和 <code>auth-capture</code>。治理上，Linux 基金会于 2026 年 4 月 2 日宣布成立 x402 基金会，7 月 14 日宣布正式运作，Coinbase 完成协议移交。' + cite('Linux 基金会：x402 Foundation 正式运作', 'https://www.linuxfoundation.org/press/linux-foundation-announces-operational-launch-of-x402-foundation-to-standardize-internet-native-payments-for-ai-agents-and-applications') + cite('x402 规范 v2（x402-foundation/x402）', 'https://raw.githubusercontent.com/x402-foundation/x402/main/specs/x402-specification-v2.md') + cite('x402.org：x402 V2 launch', 'https://www.x402.org/writing/x402-v2-launch') + '协议仍在演进，官方也提供了客户端和服务端 SDK 与中间件。实现前请以 x402 官方仓库的最新规范为准，不要照抄字段名。</p>')}
-${code('TYPESCRIPT', `
-// Agent 侧：遇到 402 时先过预算检查，再签名支付（示意，签名部分用 viem 的 EIP-712 签名）
-import { createWalletClient, http, type Address } from "viem";
-import { base } from "viem/chains";
+${call('deep', `<p><strong>想看宏到底展开成什么？</strong>安装 <code>cargo install cargo-expand</code>，在程序目录运行 <code>cargo expand</code>，可以看到 <code>#[derive(Accounts)]</code> 生成的完整校验代码。审计 Anchor 程序时，这是确认“某个约束到底有没有生效”的最直接方法。不同 Anchor 版本生成的代码细节不同（例如 0.31 起支持自定义鉴别码），以你项目锁定的版本为准。</p>`)}
 
-// v1 字段名；v2 的金额字段为 amount，network 用 CAIP-2
-type Requirement = { scheme: string; network: string; maxAmountRequired: string; payTo: Address; asset: Address; maxTimeoutSeconds: number; resource: string };
+<h2>7. 模块、crate 与 Cargo features：Anchor 项目长什么样</h2>
+<p>Go 用首字母大写表示导出；Rust 用 <code>pub</code>。Go 一个目录是一个 package；Rust 用 <code>mod</code> 声明模块，文件路径跟着模块名走。</p>
+${code('BASH', `
+my_vault/
+├── Anchor.toml                 # Anchor 配置：工具版本、集群、钱包、程序 ID
+├── Cargo.toml                  # 工作区：members、[profile.release] overflow-checks
+├── Cargo.lock                  # 依赖精确版本，提交到仓库
+├── programs/
+│   └── my_vault/
+│       ├── Cargo.toml          # 程序 crate：依赖与 features
+│       └── src/
+│           ├── lib.rs          # declare_id!、#[program]、mod 声明
+│           ├── state.rs        # #[account] 结构体
+│           ├── errors.rs       # #[error_code] 枚举
+│           └── instructions/
+│               ├── mod.rs      # pub mod deposit; pub mod withdraw;
+│               ├── deposit.rs  # Deposit 账户结构体 + handler
+│               └── withdraw.rs
+├── tests/my_vault.ts           # anchor test 跑的集成测试
+└── target/                     # 编译产物：deploy/*.so、idl/*.json、types/*.ts
+`)}
+<p><code>lib.rs</code> 里用 <code>pub mod state;</code> 声明子模块（对应 <code>state.rs</code> 或 <code>state/mod.rs</code>），再用 <code>use crate::state::Vault;</code> 引入名字。<code>#[program]</code> 里的指令函数只做转发，例如 <code>instructions::deposit::handler(ctx, amount)</code>，逻辑放在各自文件里。可见性有三档：<code>pub</code>（所有人可用）、<code>pub(crate)</code>（只在本 crate 内可用）、不写（只在本模块内可用）。路径里 <code>crate::</code> 从本 crate 根开始，<code>super::</code> 指上一层模块；Anchor 模板里的 <code>use super::*;</code> 就是把外层模块的名字全部引进 <code>#[program]</code> 模块。</p>
+${code('TOML', `
+# programs/my_vault/Cargo.toml（版本号仅为示例，与 Anchor CLI 保持一致）
+[package]
+name = "my_vault"
+version = "0.1.0"
+edition = "2021"
 
-export async function paidFetch(url: string, budget: Budget, sign: (r: Requirement) => Promise<string>) {
-  const first = await fetch(url);
-  if (first.status !== 402) return first;
-  const body = await first.json();
-  const req: Requirement | undefined = body.accepts?.find((a: Requirement) => a.scheme === "exact" && a.network === "base");
-  if (!req) throw new Error("没有支持的支付方式");
-  // 预算与白名单检查：在签名之前，由代码完成
-  const amount = BigInt(req.maxAmountRequired);
-  budget.assert({ payTo: req.payTo, asset: req.asset, amount, host: new URL(url).host });
-  const header = await sign(req);                         // 生成 base64 编码的支付载荷（EIP-3009 签名）
-  const paid = await fetch(url, { headers: { "X-PAYMENT": header } });
-  if (paid.ok) budget.record(req.payTo, amount, paid.headers.get("X-PAYMENT-RESPONSE"));
-  return paid;
+[lib]
+crate-type = ["cdylib", "lib"]   # cdylib：编译成链上 .so；lib：让别的 crate 能依赖它
+name = "my_vault"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]          # 别的程序以 features = ["cpi"] 依赖本 crate 时，只拿 CPI 调用代码
+no-entrypoint = []               # 不生成入口，避免两个程序的入口符号冲突
+idl-build = ["anchor-lang/idl-build"]   # anchor build 生成 IDL 时打开
+
+[dependencies]
+anchor-lang = "0.31.1"
+# anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }  # 危险功能要显式打开
+`)}
+${call('info', `<p><strong>Cargo features 是“编译开关”</strong>：代码里用 <code>#[cfg(feature = "cpi")]</code> 包住的部分，只有打开该 feature 才会被编译。Anchor 把有风险的功能放在 feature 后面，例如 <code>init-if-needed</code>：它允许“账户不存在就创建、存在就直接用”，用错会导致重复初始化攻击（攻击者重置你的状态）。默认不开，必须显式打开，就是为了让你多想一次。</p>`)}
+
+<h2>8. Borsh 序列化与账户空间计算</h2>
+<p>Solana 账户里存的是一串字节。Anchor 用 <strong>Borsh</strong>（Binary Object Representation Serializer for Hashing）把结构体变成字节。Borsh 的规则很简单：字段按声明顺序紧密排列，整数用<strong>小端序</strong>，没有填充和字段名。</p>
+${code('RUST', `
+// cargo add borsh --features derive 后可直接运行
+use borsh::{BorshDeserialize, BorshSerialize};
+
+#[derive(BorshSerialize, BorshDeserialize, Debug, PartialEq)]
+struct Deposit {
+    amount: u64,
+    memo: String,
+    referrer: Option<u8>,
 }
 
-interface Budget {
-  assert(x: { payTo: Address; asset: Address; amount: bigint; host: string }): void;   // 超限直接抛错
-  record(payTo: Address, amount: bigint, receipt: string | null): void;
+fn main() {
+    let d = Deposit { amount: 1_000_000, memo: "hi".to_string(), referrer: None };
+    let bytes = borsh::to_vec(&d).unwrap();
+    println!("{} bytes: {:02x?}", bytes.len(), bytes);
+    // 15 bytes: [40, 42, 0f, 00, 00, 00, 00, 00, 02, 00, 00, 00, 68, 69, 00]
+    //            └─ amount = 1,000,000 小端序 8 字节 ┘└ 长度 2 (u32) ┘└"hi"┘└None
+    let back = Deposit::try_from_slice(&bytes).unwrap();
+    assert_eq!(back, d);
 }
 `)}
-
-<h2>4. 支付通道、批量结算与 Agent 服务市场</h2>
-${mm('三种结算方式：逐笔、批量、通道', `
-flowchart TB
-  subgraph P1["逐笔结算 x402 exact"]
-    A1["每次请求签一张授权"] --> B1["每次上链一笔"]
-  end
-  subgraph P2["批量结算（服务商记账后合并上链）"]
-    A2["每次请求签一张授权<br/>服务商先记账"] --> B2["攒满 N 张或每小时<br/>一次性上链"]
-  end
-  subgraph P3["支付通道（x402 v2 batch-settlement 方案基于此）"]
-    A3["开通道：锁定 10 USDC 到合约"] --> B3["每次请求签一张累计金额凭证<br/>链下，毫秒级"]
-    B3 --> C3["关通道：提交最后一张凭证<br/>合约按金额分账"]
-  end
-`, [
-  ['flow', '逐笔：最简单，每笔都有链上证据；批量：服务商承担短期信用风险换取低成本；通道：只有开和关两次上链。'],
-  ['key', '支付通道的凭证是“累计金额”：第 100 次请求签的是“累计已付 1.00 USDC”。收款方只需保留最新一张。'],
-  ['risk', '批量结算中，付款方可能在结算前转走余额，服务商收不到钱。通道方案用预先锁定资金消除这个风险。'],
-  ['fail', '通道一方离线或提交旧凭证时，需要挑战期和仲裁逻辑，合约更复杂。'],
-  ['limit', '通道只适合固定双方之间的高频交易；对“一次性访问陌生服务”不划算。'],
-  ['key', '批量与通道并不在 x402 之外：截至 2026 年 11 月，x402 v2 规范列出 upto（授权上限、按实际用量结算）与 batch-settlement（基于支付通道）等方案，Coinbase CDP Facilitator 文档写明在 EVM 网络上支持后者；以官方规范为准。']
+${tbl(['类型', 'Borsh 占用字节', '说明'], [
+  ['<code>bool</code> / <code>u8</code> / <code>i8</code>', '1', ''],
+  ['<code>u16</code> / <code>u32</code> / <code>u64</code> / <code>u128</code>', '2 / 4 / 8 / 16', '小端序'],
+  ['<code>Pubkey</code>', '32', '公钥原始字节'],
+  ['<code>[T; N]</code>', 'N × T', '定长数组'],
+  ['<code>String</code>', '4 + 字节数', '4 字节 u32 长度前缀；中文 UTF-8 每字 3 字节；Anchor 里用 <code>#[max_len(n)]</code> 声明上限'],
+  ['<code>Vec&lt;T&gt;</code>', '4 + n × T', '同样要 <code>#[max_len(n)]</code>'],
+  ['<code>Option&lt;T&gt;</code>', '1 + T', '1 字节标记 None / Some，按 Some 预留空间'],
+  ['<code>enum</code>', '1 + 最大变体', '1 字节变体序号'],
+  ['Anchor 账户鉴别码', '8', '每个 <code>#[account]</code> 账户开头，<code>INIT_SPACE</code> 不含它']
 ])}
-<h3>4.1 算一算：通道什么时候划算（示例）</h3>
+${code('RUST', `
+#[account]
+#[derive(InitSpace)]
+pub struct Vault {
+    pub authority: Pubkey,       // 32
+    pub mint: Pubkey,            // 32
+    pub total_deposited: u64,    // 8
+    pub bump: u8,                // 1
+    #[max_len(32)]
+    pub name: String,            // 4 + 32 = 36
+    pub paused: bool,            // 1
+}
+// Vault::INIT_SPACE = 32 + 32 + 8 + 1 + 36 + 1 = 110
+// 创建时：space = 8 + Vault::INIT_SPACE = 118
+`)}
+<p><strong>算一算（示例）</strong>：上面的 Vault 账户共 8 + 110 = 118 字节。按 <a href="#m06-7">M06.7</a> 的押金公式，押金 = (128 + 118) × 6,960 = 1,712,160 lamports ≈ 0.00171 SOL。如果把 <code>name</code> 的上限从 32 改成 200，账户变成 286 字节，押金约 0.00288 SOL。字段多一个 <code>u64</code>，每个账户多 8 字节；一百万个用户账户就多 8 MB 链上空间，押金也按比例增加。</p>
+${call('warn', `<p><strong>空间算错的两种后果</strong>：① 少算（最常见是忘了 8 字节鉴别码，或 String 忘了 4 字节长度前缀）：写入时序列化失败，交易报错，账户无法使用。② 字段顺序或类型改了，但链上已有旧账户：新代码按新布局读旧字节，读出的数据全部错位。升级程序时<strong>只在结构体末尾追加字段</strong>，并用 realloc 扩容或做数据迁移，不要改中间字段的顺序和类型。</p>`)}
+
+<h2>9. 测试与代码质量：cargo test、clippy、fmt</h2>
+<p>Rust 的单元测试和被测代码写在同一个文件里，放在 <code>#[cfg(test)] mod tests</code> 中，只在 <code>cargo test</code> 时编译。<strong>最划算的做法是把金额计算这类纯函数从指令里抽出来，用 cargo test 秒级测完</strong>；涉及账户和 CPI 的流程，再用 <code>anchor test</code> 或 Rust 侧的轻量模拟器（例如 LiteSVM、Mollusk）做集成测试。</p>
 ${steps([
-  '一个 Agent 每天调用同一个数据服务 5,000 次，每次 0.001 美元，日支出 5 美元。',
-  '逐笔结算：5,000 笔 × 0.002 美元 Gas = 10 美元 / 天，Gas 是服务费的 2 倍。',
-  '批量结算（每 500 次结算一次）：10 笔 × 0.002 = 0.02 美元 / 天，占 0.4%。',
-  '支付通道（每天开关一次）：2 笔 × 0.004 美元（合约调用更贵，示例）= 0.008 美元 / 天，占 0.16%；且每次付款延迟从“等出块”降到“毫秒级”。',
-  '结论：低频陌生服务用逐笔；高频固定服务用通道或批量。'
+  '<code>cargo test</code>：运行所有带 <code>#[test]</code> 的函数；<code>cargo test fee</code> 只跑名字含 fee 的测试。',
+  '<code>assert_eq!(a, b)</code> 比较相等；<code>assert!(cond)</code> 检查条件；<code>#[should_panic]</code> 断言会 panic。',
+  '<code>cargo fmt</code> 统一格式（相当于 gofmt），CI 里用 <code>cargo fmt --check</code>。',
+  '<code>cargo clippy -- -D warnings</code>：静态检查，警告当错误。链上程序建议额外打开 <code>-W clippy::arithmetic_side_effects</code>（找出所有未检查的算术）和 <code>-W clippy::cast_possible_truncation</code>（找出可能截断的 as 转换）。'
 ])}
-<h3>4.2 Agent 之间的交易与服务市场</h3>
-<p>当 Agent 能自己付款，就能出现“Agent 雇佣 Agent”的市场：一个研究 Agent 花 0.05 美元请翻译 Agent 翻译一份白皮书，再花 0.2 美元请审计 Agent 扫一遍合约。这需要四个基础设施：</p>
-${tbl(['基础设施', '解决什么', '现状（截至 2026 年公开资料）'], [
-  ['服务发现', '去哪里找能干这件事的 Agent，价格多少', '服务目录、MCP 服务端注册表、402 响应本身就是报价'],
-  ['身份与信誉', '对方是不是骗子，过往完成率如何', '以太坊有 Agent 身份与信誉的标准草案 ERC-8004（2025 年 8 月提出，仍为 Draft；身份注册表与信誉注册表已部署到以太坊主网等多条链，验证注册表仍在修订），仍处于早期，尚未普及' + cite('ERC-8004: Trustless Agents', 'https://eips.ethereum.org/EIPS/eip-8004') + cite('erc-8004-contracts 部署地址', 'https://github.com/erc-8004/erc-8004-contracts') + '（链上 Agent 身份与信誉层的更多背景见 <a href="#m06-60">M13.8 AI × Crypto 全景</a>）'],
-  ['托管与仲裁', '先付钱还是先交货', '链上托管合约：交付验证后放款；超时退款'],
-  ['支付协议', '怎么付', 'x402（exact、upto、batch-settlement 等方案）、支付通道；各大科技公司也在推出 Agent 支付相关协议，举个例子：谷歌的 AP2（含与 x402 配合的稳定币扩展）、OpenAI 与 Stripe 的 ACP；以官方为准']
-])}
+${tryit(`<p><strong>动手练习：写一个溢出安全的代币金额计算器 token_math，并用测试证明它正确。</strong></p>
+<ol>
+<li>运行 <code>cargo new --lib token_math &amp;&amp; cd token_math</code>，把下面的代码整体替换 <code>src/lib.rs</code>。</li>
+<li>运行 <code>cargo test</code>。<strong>预期</strong>：<code>test result: ok. 6 passed</code>。</li>
+<li>运行 <code>cargo clippy -- -D warnings -W clippy::arithmetic_side_effects -W clippy::cast_possible_truncation</code>。<strong>预期</strong>：没有任何警告（测试代码不参与这次检查）。</li>
+<li>故意把 <code>mul_div_floor</code> 里的 <code>u128::from(a).checked_mul(…)</code> 改成 <code>(a * b / c)</code>，再跑 clippy，观察 <code>arithmetic_side_effects</code> 报出哪一行；再跑 <code>cargo test</code>，观察 debug 模式下 <code>mul_div_uses_u128</code> 测试因为溢出 panic 而失败。改回来。</li>
+<li>扩展：加一个 <code>credit(balance, amount)</code> 函数（入账，溢出返回 <code>Overflow</code>），并为它写两个测试。</li>
+</ol>`)}
+${code('RUST', `
+//! token_math：链上代币金额的安全计算（不依赖任何外部 crate）
 
-<h2>5. 预算与费用控制、合规考虑</h2>
-${mm('Agent 支付的预算闸门', `
-flowchart LR
-  REQ["402 支付要求"] --> C1{"收款方或域名<br/>在白名单吗"}
-  C1 -->|"否"| ASK["转人工确认"]
-  C1 -->|"是"| C2{"单笔 ≤ 上限<br/>例如 0.10 USDC"}
-  C2 -->|"否"| ASK
-  C2 -->|"是"| C3{"本任务累计 ≤ 任务预算<br/>例如 2 USDC"}
-  C3 -->|"否"| STOP["停止任务，报告用户"]
-  C3 -->|"是"| C4{"今日累计 ≤ 日预算<br/>例如 20 USDC"}
-  C4 -->|"否"| STOP
-  C4 -->|"是"| SIGN["签名付款"]
-  SIGN --> LEDGER[("支出账本<br/>原子扣减预算")]
-`, [
-  ['flow', '四道闸门：收款方、单笔、任务预算、日预算。全部由代码检查，LLM 只能看到结果。'],
-  ['key', '预算扣减必须是原子操作（数据库事务或条件更新），否则并发的多个请求会同时通过检查，一起超支。'],
-  ['risk', '攻击者可以构造“价格每次只有 0.01、但诱导 Agent 调用 10 万次”的陷阱。任务预算和调用次数上限挡住它。'],
-  ['limit', '预算只能控制花多少，不能判断“买到的东西值不值”。服务质量需要信誉和评估。']
-])}
-${code('SQL', `
--- 预算表与原子扣减：只有余额足够时才扣减成功
-CREATE TABLE agent_budget (
-  agent_id     TEXT        NOT NULL,
-  period       DATE        NOT NULL,          -- 按天
-  limit_micro  BIGINT      NOT NULL,          -- 以 USDC 最小单位（10^-6）计
-  spent_micro  BIGINT      NOT NULL DEFAULT 0,
-  PRIMARY KEY (agent_id, period)
-);
--- 扣减 0.01 USDC（10000 微单位）：影响行数为 0 表示超预算，拒绝付款
-UPDATE agent_budget
-   SET spent_micro = spent_micro + 10000
- WHERE agent_id = 'research-01' AND period = CURRENT_DATE
-   AND spent_micro + 10000 <= limit_micro;
+/// 所有可能的计算错误。derive 让它能打印（Debug）、能用 == 比较（PartialEq）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MathError {
+    Overflow,          // 结果超出 u64
+    DivideByZero,      // 除数为 0
+    InsufficientFunds, // 余额不足
+    BadDecimals,       // 小数位不合理
+}
+
+/// 10 的 decimals 次方。decimals 超过 19 时 u64 放不下，直接报错。
+pub fn pow10(decimals: u8) -> Result<u64, MathError> {
+    10u64
+        .checked_pow(u32::from(decimals))
+        .ok_or(MathError::BadDecimals)
+}
+
+/// 整数枚数 → 最小单位。例：ui_to_base(5, 6) = 5_000_000
+pub fn ui_to_base(ui: u64, decimals: u8) -> Result<u64, MathError> {
+    ui.checked_mul(pow10(decimals)?).ok_or(MathError::Overflow)
+}
+
+/// a × b ÷ c，向下取整。中间结果用 u128，最后安全转回 u64。
+pub fn mul_div_floor(a: u64, b: u64, c: u64) -> Result<u64, MathError> {
+    if c == 0 {
+        return Err(MathError::DivideByZero);
+    }
+    let r = u128::from(a)
+        .checked_mul(u128::from(b)) // u64 × u64 一定放得进 u128，这里仍按规范显式检查
+        .ok_or(MathError::Overflow)?
+        .checked_div(u128::from(c))
+        .ok_or(MathError::DivideByZero)?;
+    u64::try_from(r).map_err(|_| MathError::Overflow) // 不用 as u64：那会静默截断
+}
+
+/// a × b ÷ c，向上取整。收手续费时用它，舍入方向对协议有利。
+pub fn mul_div_ceil(a: u64, b: u64, c: u64) -> Result<u64, MathError> {
+    if c == 0 {
+        return Err(MathError::DivideByZero);
+    }
+    let r = u128::from(a)
+        .checked_mul(u128::from(b))
+        .ok_or(MathError::Overflow)?
+        .div_ceil(u128::from(c)); // 向上取整除法（Rust 1.73+）
+    u64::try_from(r).map_err(|_| MathError::Overflow)
+}
+
+/// 手续费：amount × fee_bps ÷ 10_000，向上取整。1 bps = 0.01%。
+pub fn fee(amount: u64, fee_bps: u16) -> Result<u64, MathError> {
+    mul_div_ceil(amount, u64::from(fee_bps), 10_000)
+}
+
+/// 从余额里扣款，返回新余额。
+pub fn debit(balance: u64, amount: u64) -> Result<u64, MathError> {
+    balance
+        .checked_sub(amount)
+        .ok_or(MathError::InsufficientFunds)
+}
+
+/// 转账：扣掉手续费后，对方实收多少、协议收多少。
+pub fn split_transfer(amount: u64, fee_bps: u16) -> Result<(u64, u64), MathError> {
+    let f = fee(amount, fee_bps)?; // ? ：出错就把错误原样返回给调用方
+    let net = amount.checked_sub(f).ok_or(MathError::Overflow)?;
+    Ok((net, f))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*; // 引入上面所有函数
+
+    #[test]
+    fn converts_ui_amount() {
+        assert_eq!(ui_to_base(5, 6), Ok(5_000_000));
+        assert_eq!(ui_to_base(0, 9), Ok(0));
+        // 200 亿枚 × 10^9 = 2 × 10^19，超过 u64::MAX ≈ 1.8 × 10^19
+        assert_eq!(ui_to_base(20_000_000_000, 9), Err(MathError::Overflow));
+        assert_eq!(pow10(20), Err(MathError::BadDecimals));
+    }
+
+    #[test]
+    fn fee_rounds_up() {
+        assert_eq!(fee(1_000_000, 30), Ok(3_000)); // 0.3%
+        assert_eq!(fee(1, 30), Ok(1)); // 0.003 向上取整为 1
+        assert_eq!(fee(0, 30), Ok(0));
+    }
+
+    #[test]
+    fn mul_div_uses_u128() {
+        // 5,000 枚（9 位小数）× 价格 4,000,000（6 位精度）：乘积 2 × 10^19 超过 u64
+        let amount = 5_000_000_000_000u64;
+        let price = 4_000_000u64;
+        assert!(amount.checked_mul(price).is_none()); // 直接用 u64 乘会溢出
+        assert_eq!(
+            mul_div_floor(amount, price, 1_000_000),
+            Ok(20_000_000_000_000)
+        );
+        assert_eq!(mul_div_floor(u64::MAX, 2, 1), Err(MathError::Overflow));
+        assert_eq!(mul_div_floor(1, 1, 0), Err(MathError::DivideByZero));
+    }
+
+    #[test]
+    fn debit_checks_balance() {
+        assert_eq!(debit(100, 30), Ok(70));
+        assert_eq!(debit(100, 101), Err(MathError::InsufficientFunds));
+    }
+
+    #[test]
+    fn split_adds_up() {
+        let (net, f) = split_transfer(1_000_000, 30).unwrap(); // 测试里可以 unwrap
+        assert_eq!(net + f, 1_000_000);
+        assert_eq!((net, f), (997_000, 3_000));
+    }
+
+    #[test]
+    fn as_cast_truncates_silently() {
+        let big: u128 = (u64::MAX as u128) + 2;
+        assert_eq!(big as u64, 1); // 高位被直接丢掉
+        assert_eq!(-1i64 as u64, u64::MAX); // 负数变成巨大的正数
+        assert!(u64::try_from(big).is_err()); // try_from 会报错
+    }
+}
 `)}
-${tbl(['合规主题', '要点（不构成法律意见）'], [
-  ['反洗钱与制裁筛查', '付款和收款地址要做制裁名单筛查；企业场景下需要了解交易对手（KYB），详见 <a href="#m11-2">M12.2 KYC、AML 与制裁筛查</a>'],
-  ['稳定币监管', '多个司法辖区已出台稳定币法规（例如欧盟 MiCA、美国 2025 年 7 月 18 日签署的 GENIUS 法案）。' + cite('白宫：President Trump Signs GENIUS Act into Law', 'https://www.whitehouse.gov/fact-sheets/2025/07/fact-sheet-president-donald-j-trump-signs-genius-act-into-law/') + '选择合规发行方的稳定币；各法域规则见 <a href="#m11-4">M12.6 主要法域</a>'],
-  ['资金传输许可', '如果你替别人保管资金或代付，可能构成需要牌照的资金服务业务'],
-  ['旅行规则', '虚拟资产服务商之间的转账，超过阈值时需要传递付款人和收款人信息，详见 <a href="#m11-3">M12.3 旅行规则</a>'],
-  ['记账与税务', '每笔 Agent 支出要能对应到业务用途、发票或收据，用于会计和税务'],
-  ['消费者保护', '面向终端用户的 Agent 代付，要明确授权范围、可撤销方式和争议处理']
-])}
-${tryit(`<p>用 curl 体会“402 + 重试”的流程（不涉及真实付款）：</p>
-${steps(['用任意语言写一个本地 HTTP 服务：请求头没有 <code>X-PAYMENT</code> 时返回 402 和上面的 JSON；有该请求头时返回 200 和 <code>{"report":"ok"}</code>。', '运行 <code>curl -i http://localhost:3000/api/report</code>，观察状态码和响应体。', '运行 <code>curl -i -H "X-PAYMENT: test" http://localhost:3000/api/report</code>。', '进阶：在服务端加一个计数器，模拟“每天最多免费 3 次，之后返回 402”。'])}
-<p>预期：第一次返回 <code>HTTP/1.1 402 Payment Required</code> 和支付要求；第二次返回 200。理解了这个骨架，再接入 x402 官方 SDK 做真实的签名验证与结算。</p>`)}
+<p>把这些函数放进 Anchor 程序时，只要给 <code>MathError</code> 换成 <code>#[error_code]</code> 枚举（或者写一个 <code>impl From&lt;MathError&gt; for anchor_lang::error::Error</code>），指令里就能直接写 <code>let (net, fee) = split_transfer(amount, cfg.fee_bps)?;</code>。</p>
 
-<h2>生产环境清单</h2>
-${tbl(['检查项', '为什么', '怎么验证'], [
-  ['签名前检查金额、收款方、资产、网络', '恶意 402 可报高价或换地址', '单测：402 中 payTo 不在白名单时不签名'],
-  ['任务预算 + 日预算 + 调用次数上限', '防止被诱导无限调用', '红队用例：服务无限返回“请再调用一次”'],
-  ['预算原子扣减', '防止并发超支', '并发 100 个请求压测，总支出不超过上限'],
-  ['付款钱包只放运营资金', '限制最坏损失', '监控余额，低于阈值自动从金库补充，有上限'],
-  ['每笔支出可追溯到任务', '对账、税务、审计', '支出账本关联 session_id 与链上 txHash'],
-  ['地址制裁筛查', '合规', '对接筛查服务，命中时阻断并告警']
+<h2>10. 链上程序里的 Rust 安全坑</h2>
+<p>编译器能保证内存安全，但下面这些坑都能顺利编译、顺利部署，然后在主网上丢钱或卡死资金：</p>
+${tbl(['坑', '后果', '正确写法'], [
+  ['未检查的算术 <code>a + b</code>、<code>a * b</code>、<code>a - b</code>', '溢出回绕成错误金额；减法下溢让余额变成天文数字', '<code>checked_*</code> + 自定义错误；<code>overflow-checks = true</code> 作为兜底；clippy <code>arithmetic_side_effects</code>'],
+  ['<code>as</code> 截断：<code>(x as u128 * y as u128) as u64</code>', '结果超出 u64 时高位被丢掉，静默得到一个小数字', '<code>u64::try_from(r).map_err(|_| 错误)?</code>'],
+  ['<code>unwrap()</code> / <code>expect()</code> / 数组越界 <code>v[i]</code> / 除以 0', 'panic：交易失败且没有错误码，用户和前端不知道原因；如果某条必经路径总会 panic，资金可能被卡死', '<code>.ok_or(错误)?</code>、<code>v.get(i)</code>、先 <code>require!(c &gt; 0, …)</code>'],
+  ['舍入方向随意', '每笔多给用户 1 个最小单位，攻击者用大量小额操作把金库抽干', '付给用户的向下取整，收用户的（手续费、债务）向上取整'],
+  ['先除后乘 <code>a / c * b</code>', '精度损失；a 小于 c 时结果直接为 0', '先乘后除，中间用 u128'],
+  ['用 <code>f32</code> / <code>f64</code> 算金额', '浮点误差；不同实现结果可能不同', '全程整数 + 定点精度（如 6 位或 9 位）'],
+  ['<code>saturating_sub</code> 代替余额检查', '余额不足时得到 0 而不是报错，后续逻辑按“成功”继续', '<code>checked_sub(…).ok_or(InsufficientFunds)?</code>'],
+  ['<code>UncheckedAccount</code> / <code>AccountInfo</code> 不做校验', '攻击者传入伪造账户', 'Anchor 要求这类字段写 <code>/// CHECK:</code> 注释说明为什么安全；能用 <code>Account&lt;T&gt;</code> 就别用它们'],
+  ['大结构体放在栈上', 'SBF 每个栈帧只有 4 KB，程序运行时访问越界报错', '大账户用 <code>Box&lt;Account&lt;…&gt;&gt;</code> 放到堆上，或用 <code>zero_copy</code>']
 ])}
+${call('warn', `<p><strong>测试一定要覆盖边界值</strong>：0、1、<code>u64::MAX</code>、刚好等于余额、余额减 1、手续费为 0 和 10,000 bps。第 9 节的 token_math 测试就是按这个思路写的。审计报告里的数学类漏洞，绝大多数出在这些边界上。</p>`)}
+
 ${mistakes([
-  ['HTTP 402 是 x402 新发明的状态码。', '402 在 HTTP 标准中早已保留，只是长期没有统一用法。x402 给它定义了一套具体的支付流程。'],
-  ['x402 付款时 Agent 必须持有 ETH 付 Gas。', '在 EIP-3009 方案中，Agent 只签授权，由 Facilitator 或服务端提交上链并支付 Gas。'],
-  ['金额小，就不需要预算控制。', '小额乘以大量调用一样会耗尽钱包。必须有任务和日预算、调用次数上限。'],
-  ['链上付款是匿名的，不用管合规。', '链上记录公开可追踪，监管对稳定币支付有明确要求。企业必须做筛查和记账。']
+  ['Rust 是内存安全的语言，所以写出来的 Solana 程序就是安全的。', '借用检查器只保证内存安全。溢出、截断、舍入、漏写账户约束都能顺利编译。安全审计主要查的就是这些业务层问题。'],
+  ['release 版本和 debug 版本一样，溢出都会报错。', 'Rust 的 release 编译默认溢出静默回绕。要在 Cargo.toml 写 <code>[profile.release] overflow-checks = true</code>，并且金额运算仍要用 checked 系列。'],
+  ['<code>x as u64</code> 和 <code>u64::try_from(x)</code> 效果一样。', '<code>as</code> 超出范围时静默截断，负数变成巨大的正数；<code>try_from</code> 返回错误。链上金额只用 try_from。'],
+  ['账户空间写结构体字段大小之和就行。', '还要加 8 字节 Anchor 鉴别码；String 和 Vec 要加 4 字节长度前缀，并用 max_len 声明上限。'],
+  ['遇到借用报错，到处加 <code>.clone()</code> 就能编译通过。', 'clone 复制的是一份副本，修改副本不会写回账户。先想清楚谁要修改数据，再缩短借用范围或先复制出需要的小值。']
 ])}
 ${recap([
-  'Agent 需要不用注册、能按次付几分钱、可编程的支付方式，稳定币满足这些需求。',
-  'x402：服务端返回 402 和支付要求，客户端签 EIP-3009 授权放入请求头重试，服务端经 Facilitator 验证结算后返回资源。',
-  '逐笔、批量、通道三种结算方式在成本、延迟、信用风险之间取舍。',
-  'Agent 服务市场需要发现、信誉、托管和支付四类基础设施，目前仍在早期。',
-  '预算闸门由代码执行并原子扣减；合规包括制裁筛查、稳定币监管、牌照、旅行规则和记账。'
+  '工具链：rustup 管编译器，cargo 管项目，Solana CLI 提供 build-sbf 和本地节点，avm 管 Anchor；三者版本要配对，写进 Anchor.toml，以官方说明为准。',
+  '变量默认不可变；enum 可以带数据，match 必须穷尽；没有 null 和异常，用 Option、Result 和 ? 传递失败。',
+  '金额用 u64，中间计算用 u128；只用 checked 运算，转回 u64 用 try_from，不用 as；release 打开 overflow-checks。',
+  '所有权只有一个主人；借用要么多个只读，要么一个可写；<code>&#39;info</code> 表示引用借自本次交易的账户数据。',
+  'Anchor 宏在编译期生成分发、账户校验、序列化和错误码代码；它只校验你声明的约束。',
+  'Borsh 按字段顺序紧密排列、小端序；空间 = 8 字节鉴别码 + INIT_SPACE；纯计算逻辑抽成函数用 cargo test 测边界值，并跑 clippy。'
 ])}
 ${quiz([
-  { q: '在 x402 流程中，客户端第一次请求资源时收到 402，下一步应该：', o: ['放弃请求', '读取支付要求，经预算检查后签名，带支付请求头重试', '直接向 payTo 地址转账，不再请求', '把 402 响应交给 LLM 自行决定付多少'], a: 1, why: '402 携带支付要求，客户端签授权后在重试请求中附上。C 绕过了协议，服务端无法关联付款；D 让模型决定金额，违反“代码授权”原则。' },
-  { q: '每天调用同一服务 5,000 次、每次 0.001 美元，最合适的结算方式是：', o: ['每次请求单独上链结算', '每次请求都转人工确认', '每月用银行卡支付一次', '支付通道或批量结算'], a: 3, why: '高频固定对手方适合通道或批量，把链上笔数降到个位数。A 的 Gas 高于服务费；B 不可行；C 失去按次计费和自动化的意义。' },
-  { q: '为什么预算扣减要用“带条件的 UPDATE”或事务？', o: ['防止并发请求同时通过检查导致超支', '让数据库更快', '因为区块链要求', '为了支持多币种'], a: 0, why: '先查后扣的两步操作在并发下会同时读到“余额充足”。条件更新把检查和扣减合并成原子操作。其他选项不是原因。' },
-  { q: 'EIP-3009 在 x402 中的作用是：', o: ['让代币价格稳定', '加密 HTTP 请求', '让付款方离线签署转账授权，由他人提交上链', '为 Agent 生成身份'], a: 2, why: 'transferWithAuthorization 允许持有人签名授权、第三方提交，付款方无需 Gas。其他选项与 EIP-3009 无关。' }
+  { q: '<code>let x: u64 = u64::MAX;</code> 之后 <code>x.checked_add(1)</code> 的结果是什么？', o: ['0', '程序 panic', 'None', 'Some(u64::MAX)'], a: 2, why: 'checked 系列在溢出时返回 None，由你决定返回哪个错误。返回 0 的是 wrapping_add；停在 MAX 的是 saturating_add（而且它返回的是 u64，不是 Some）；panic 是 debug 模式下 <code>x + 1</code> 的行为。' },
+  { q: '<code>let r: u128 = (u64::MAX as u128) + 6;</code> 那么 <code>r as u64</code> 等于多少？', o: ['编译错误', '5', 'u64::MAX', '程序 panic'], a: 1, why: 'r = 2^64 + 5。as 转换直接丢掉高位，得到 5，既不报错也不 panic。这就是链上程序必须用 <code>u64::try_from</code> 的原因。' },
+  { q: 'Anchor 指令里 <code>let c = &amp;mut ctx.accounts.counter;</code> 这行代码表达的是什么？', o: ['对 counter 账户做可写借用，之后可以修改它的字段；对应的约束里需要有 mut', '把 counter 账户复制一份，修改副本', '把 counter 账户的所有权转移给 c，ctx 之后不能再用', '把 counter 标记为签名者'], a: 0, why: '&amp;mut 是可写借用，不复制、不转移所有权。修改后 Anchor 在 exit 阶段把数据写回账户；约束里没写 mut 的账户，运行时不允许写入。' },
+  { q: '<code>#[account]</code> 宏为 <code>pub struct Counter</code> 生成了什么？', o: ['程序入口和指令分发', '账户签名校验', '自动扩容逻辑', 'Borsh 序列化、8 字节鉴别码和 owner 校验'], a: 3, why: '入口和分发由 #[program] 生成；签名校验来自 Signer 类型和 #[derive(Accounts)]；扩容要用 realloc 约束显式声明。#[account] 负责数据的序列化和类型识别。' },
+  { q: '一个账户结构体有 Pubkey、u64、bool，以及 <code>#[max_len(20)]</code> 的 String。用 Anchor 创建它时 space 应该是多少？', o: ['65', '69', '73', '81'], a: 2, why: '8（鉴别码）+ 32 + 8 + 1 + (4 + 20) = 73。少了 8 字节鉴别码得 65；少了 String 的 4 字节长度前缀得 69。' }
 ])}
-${exercises([["计算题（示例）：卡手续费为 0.30 美元固定费 + 2.9%。一次 API 调用价格 0.05 美元。卡手续费是价格的几倍？L2 上一笔转账成本 0.002 美元，占价格多少？每 200 次批量结算一次呢？", "<p>卡：0.30 + 0.05 × 2.9% ≈ 0.30145 美元，约是价格的 <strong>6 倍</strong>。</p><p>L2 逐笔：0.002 ÷ 0.05 = <strong>4%</strong>。</p><p>批量 200 次：0.002 ÷ 200 = 0.00001 美元每次，占价格 <strong>0.02%</strong>。</p>"], ["计算题（示例）：一个 Agent 每天调用同一服务 20,000 次，每次 0.0005 美元。链上转账 0.002 美元一笔，通道开关的合约调用 0.004 美元一笔。比较逐笔、每 1,000 次批量、每天开关一次通道的 Gas 成本。", "<p>日服务费 = 20,000 × 0.0005 = 10 美元。</p><p>逐笔：20,000 × 0.002 = <strong>40 美元</strong>，是服务费的 4 倍。批量：20 笔 × 0.002 = <strong>0.04 美元</strong>，占 0.4%。通道：2 笔 × 0.004 = <strong>0.008 美元</strong>，占 0.08%，而且付款延迟降到毫秒级。</p><p>高频固定服务应该用通道或批量。</p>"], ["设计题：Agent 收到一个 402，maxAmountRequired（v1 字段名，v2 为 amount）为 500000（Base 上的 USDC），payTo 不在白名单。单笔上限是 0.10 USDC。预算闸门应怎样处理？", "<p>先换算：500,000 ÷ 10⁶ = 0.5 USDC。</p><p>收款方不在白名单，第一道闸门就转人工确认。即使收款方在白名单，0.5 USDC 也超过单笔上限 0.10，同样转人工。全部检查由代码在签名前完成。通过后用带条件的 UPDATE 原子扣减预算，影响行数为 0 时拒绝付款。</p>"]])}
-${checklist(["能说出稳定币微支付相比银行卡在注册、手续费、结算、全球覆盖上的优势。", "能画出 x402 的请求、402、签名、重试、验证、结算流程，并说出 EIP-3009 的作用。", "能把 402 中金额字段（v1 为 maxAmountRequired，v2 为 amount）的原始单位换算成 USDC 金额。", "能比较逐笔、批量、通道三种结算方式的成本、延迟和信用风险。", "能设计收款方、单笔、任务、日预算四道闸门，并用带条件的 UPDATE 原子扣减预算。"])}
+${exercises([
+  ['计算题（示例）：用本文 token_math，<code>split_transfer(999, 30)</code> 返回什么？如果把 fee 改成向下取整，结果又是什么？差别说明了什么？', '<p>向上取整：999 × 30 = 29,970，除以 10,000 得 2.997，向上取整为 3，返回 (996, 3)。向下取整：手续费为 2，返回 (997, 2)。每笔相差 1 个最小单位。如果协议按向下取整收费，用户把大额拆成很多小额就能少交甚至不交手续费（例如 333 × 30 ÷ 10,000 = 0.999，向下取整为 0）。所以收用户的钱向上取整。</p>'],
+  ['改错题：下面的代码能编译，但有两个安全问题，指出并改正：<code>let value = (amount as u128 * price as u128 / 1_000_000) as u64; vault.total = vault.total + value;</code>', '<p>① 最后的 <code>as u64</code> 会静默截断，应改成 <code>u64::try_from(v).map_err(|_| VaultError::Overflow)?</code>，中间的乘法用 <code>u128::from(amount).checked_mul(u128::from(price))</code>。② <code>vault.total + value</code> 未检查溢出，应改成 <code>vault.total.checked_add(value).ok_or(VaultError::Overflow)?</code>。前面的 <code>amount as u128</code> 是扩宽转换，本身不会丢数据，但统一用 <code>u128::from</code> 更清楚。</p>'],
+  ['设计题：程序 v1 的账户是 <code>{ authority: Pubkey, count: u64 }</code>，v2 想加一个 <code>last_update: i64</code>。已有一万个 v1 账户在链上。应该怎么改结构体和迁移？', '<p>把 <code>last_update</code> 加在结构体<strong>末尾</strong>，不改前两个字段的顺序和类型；v1 账户的 space 是 8 + 40 = 48，v2 需要 56。用 Anchor 的 <code>realloc</code> 约束在用户下次交互时把账户扩到 56 字节（多出的押金由 payer 补），新字段初始化为 0 或当前时间。在迁移完成前，读取逻辑要能处理旧长度的账户。千万不要把新字段插在中间：旧账户的字节会按新布局错位解析。</p>']
+])}
+${checklist([
+  '装好 rustup、Solana CLI 和 avm，能打印三个版本号，并在 Anchor.toml 里固定了版本。',
+  '运行过第 3 节的 main.rs，能说出每一行输出对应的语法点。',
+  '能看懂并修好 E0382、E0499、E0502 三类借用报错。',
+  '能说清 #[program]、#[derive(Accounts)]、#[account]、#[error_code] 各自生成了什么。',
+  '能手算一个 Anchor 账户的 space 和押金。',
+  '完成了 token_math 练习：cargo test 全部通过，clippy 打开 arithmetic_side_effects 无警告。'
+])}
 ${terms([
-  ['微支付', 'Micropayment', '单笔金额极小的付款'],
-  ['x402', 'x402 Protocol', '基于 HTTP 402 状态码的链上支付协议，由 Coinbase 于 2025 年发布'],
-  ['Facilitator', 'Facilitator', 'x402 中替服务端验证支付载荷并提交结算的服务'],
-  ['EIP-3009', 'Transfer With Authorization', '允许签名授权转账、由第三方提交的代币扩展'],
-  ['支付通道', 'Payment Channel', '预先锁定资金、链下交换累计凭证、最后一次结算的机制'],
-  ['批量结算', 'Batch Settlement', '把多笔付款合并为一次链上结算'],
-  ['预算闸门', 'Budget Gate', '签名付款前按收款方、单笔、任务、日预算检查的代码层']
-])}
-` });
-
-CUR = 'm06-8';
-addCh({ id: 'm06-8', nav: '典型应用', title: 'M13.7 典型应用：六类链上 Agent 的架构、风险与评估指标', desc: '交易做市、DeFi 自动化、数据分析、钱包助手、治理助手、客服运营', html: `
-<h1>M13.7 典型应用：六类链上 Agent 的架构、风险与评估指标</h1>
-${meta(['说出六类常见链上 Agent 的架构要点和它们共享的平台组件。', '为每类 Agent 识别最关键的风险，并选择对应的防护。', '为每类 Agent 定义可量化的评估指标，判断它是否“可以上线”。'], '前置：<a href="#m06-3">M13.3 Agent 读链</a>、<a href="#m06-6">M13.5 Agent 安全</a>')}
-${beginner(`<p><strong>做市（Market Making）</strong>：同时挂买单和卖单，赚取买卖价差，为市场提供流动性。</p>
-<p><strong>再平衡（Rebalance）</strong>：把资产比例调回目标值，例如保持 50% ETH + 50% USDC。</p>
-<p><strong>复投（Compound）</strong>：把赚到的收益（利息、奖励）再投入本金，让收益继续产生收益。</p>
-<p><strong>DAO（去中心化自治组织）</strong>：用代币投票做决策的组织。提案（Proposal）就是待投票的决议。</p>
-<p><strong>评估指标（Metric）</strong>：衡量系统好坏的数字，例如准确率、延迟、损失。</p>`)}
-
-<h2>1. 一句话理解</h2>
-${one('链上 Agent 按“动不动钱”分成两大类：只读类（分析、解释、摘要）主要比准确率；写入类（交易、自动化）主要比损失上限。架构骨架相同，风险和指标完全不同。')}
-${call('analogy', `<p>同一家医院里，导诊台、化验科、外科手术室都用同一套病历系统。导诊台说错话，病人多走几步路；外科手术出错，后果严重。所以手术室有更严格的流程。链上 Agent 也一样：解释交易的助手和自动交易的 Agent 共用数据层，但安全等级完全不同。</p>
-<p><strong>类比的局限</strong>：医院的分工是固定的；一个“只读”Agent 一旦被加上写入工具，风险等级立刻改变。权限变化必须重新评估。</p>`)}
-${art('一图看懂：同一套骨架，风险随“动不动钱”升级', 660, 340, [
-  S.zone(10, 30, 300, 118, { t: '只读类：主要比准确率', k: 'ok' }),
-  S.box(20, 64, 88, 66, { k: 'ok', t: '数据分析', s: '只读' }),
-  S.box(116, 64, 88, 66, { k: 'ok', t: '钱包助手', s: '解释·提醒' }),
-  S.box(212, 64, 88, 66, { k: 'ok', t: '治理助手', s: '读提案' }),
-  S.zone(350, 30, 300, 118, { t: '写入类：主要比损失上限', k: 'risk' }),
-  S.box(360, 64, 88, 66, { k: 'risk', t: '交易做市', s: '会动钱' }),
-  S.box(456, 64, 88, 66, { k: 'risk', t: 'DeFi 自动化', s: '会动钱' }),
-  S.box(552, 64, 88, 66, { k: 'warn', t: '客服运营', s: '部分会动钱' }),
-  S.box(10, 186, 640, 48, { k: 'tint', icon: 'gear', t: '共用平台', s: 'Agent 运行时 · 读链工具 · 可观测性（审计 指标 熔断）' }),
-  S.arrow(160, 148, 160, 186),
-  S.arrow(500, 148, 500, 186),
-  S.box(10, 262, 300, 48, { k: 'idle', dash: 1, t: '只读类不需要这一条', s: '一旦加上写工具，风险升级，要重新评估' }),
-  S.box(350, 262, 300, 48, { k: 'key', icon: 'shield', t: '写链流水线', s: '模拟 · 策略 · 审批 · 签名' }),
-  S.arrow(500, 234, 500, 262),
-  S.text(330, 330, '读写权限按应用隔离：写链逻辑集中实现、集中审计', { size: 13.5, anchor: 'middle', mw: 620 })
-], [
-  ['flow', '六类应用都复用同一个运行时、读链工具和可观测性，只有写入类才接上写链流水线。'],
-  ['key', '分界线是“动不动钱”：左边出错多走几步路，右边出错是真实损失。'],
-  ['risk', '共享平台意味着一个漏洞影响所有应用；一个只读 Agent 被加上写入工具，风险等级立刻改变。'],
-  ['limit', '高频交易的毫秒级路径不经过 LLM；客服运营只有部分操作会碰到写链。']
-], '六类链上 Agent 分成只读类和写入类，共用同一个运行时、读链工具和可观测性；只有写入类需要写链流水线，由模拟、策略、审批和签名组成。', 'm06-8')}
-
-<h2>2. 共享平台：六类 Agent 的公共骨架</h2>
-${mm('链上 Agent 平台：公共组件与六类应用', `
-flowchart TB
-  subgraph APPS["应用层"]
-    A1["交易 / 做市 Agent"]
-    A2["DeFi 收益自动化"]
-    A3["链上数据分析助手"]
-    A4["钱包内 AI 助手"]
-    A5["DAO 治理助手"]
-    A6["客服与运营 Agent"]
-  end
-  subgraph CORE["平台层"]
-    RT["Agent 运行时<br/>LLM 循环 · 记忆 · 评估"]
-    RD["读链工具<br/>余额 · 交易解释 · 画像"]
-    WR["写链流水线<br/>模拟 · 策略 · 审批 · 签名"]
-    OBS["可观测性<br/>审计 · 指标 · 熔断"]
-  end
-  A1 --> RT
-  A2 --> RT
-  A3 --> RT
-  A4 --> RT
-  A5 --> RT
-  A6 --> RT
-  RT --> RD
-  RT --> WR
-  RT --> OBS
-  WR --> OBS
-`, [
-  ['flow', '所有应用复用同一个运行时、读链工具和可观测性；只有交易、自动化（以及部分客服操作）需要写链流水线。'],
-  ['key', '写链流水线是平台的“危险区”，应集中实现、集中审计，不允许每个应用自己写签名逻辑。'],
-  ['risk', '共享平台意味着一个漏洞影响所有应用。读写权限必须按应用隔离。'],
-  ['limit', '平台化会降低单个应用的定制灵活性；高频交易类可能需要绕开 LLM 的专用快速通道。']
-])}
-
-<h2>3. 写入类：交易 / 做市 Agent 与 DeFi 收益自动化</h2>
-<h3>3.1 交易 / 做市 Agent</h3>
-<p>关键设计：<strong>LLM 不在毫秒级的交易路径上</strong>。LLM 适合做“慢决策”：读新闻和链上数据、调整策略参数、解释盈亏。真正的下单和撤单由确定性的策略程序执行。</p>
-${mm('交易 Agent：LLM 调参数，程序做交易', `
-flowchart LR
-  NEWS["新闻 · 社交 · 链上数据"] --> LLM["LLM 研究层<br/>每 15 分钟：输出市场判断与参数建议"]
-  LLM -->|"参数提案：价差 0.3%，仓位上限 2 万"| PG{"参数闸门<br/>范围检查 · 变化幅度限制"}
-  PG -->|"通过"| ST["确定性策略程序<br/>毫秒级报价与下单"]
-  PG -->|"越界"| HUM["人工复核"]
-  MKT[("行情 · 订单簿 · DEX 池")] --> ST
-  ST --> RISK{"实时风控<br/>仓位 · 亏损 · 滑点"}
-  RISK -->|"超限"| KILL["熔断：撤单、停止"]
-  RISK --> EX[("CEX API / DEX 合约")]
-`, [
-  ['flow', 'LLM 只输出参数，参数经过范围和变化幅度检查后才生效。下单路径完全不经过 LLM。'],
-  ['key', '参数闸门例如：价差只能在 0.1%–1% 之间，单次调整不超过 ±20%，仓位上限不超过账户净值 30%。'],
-  ['risk', '新闻和社交内容可被操纵（假新闻、注入），导致 LLM 给出极端参数。闸门限制最坏影响。'],
-  ['fail', '行情源中断时，策略程序要撤单停止，而不是用旧价格继续报价。']
-])}
-${tbl(['项目', '内容'], [
-  ['关键风险', '被操纵的信息源导致错误判断；MEV 夹子攻击（DEX 场景）；API Key 泄露；极端行情下连续亏损'],
-  ['防护', '参数闸门、实时风控熔断、私有交易通道防夹、交易所 API Key 只开交易权限不开提币'],
-  ['评估指标', '夏普比率、最大回撤、成交滑点、库存偏离、LLM 参数被闸门拒绝率、熔断触发次数']
-])}
-<h3>3.2 DeFi 收益自动化（再平衡、复投）</h3>
-<p>典型任务：每天检查借贷和流动性仓位，领取奖励后复投；当资产比例偏离目标超过阈值时再平衡；当借贷健康因子过低时补充抵押品。</p>
-<h3>3.3 算一算：复投频率怎么选（示例）</h3>
-${steps([
-  '本金 10,000 美元，年化收益率 APR = 10%，每次复投 Gas + 兑换成本 1.5 美元（L2 示例）。',
-  '每天复投：年复利收益 ≈ 10,000 × ((1 + 0.10/365)^365 − 1) ≈ 1,051.6 美元；成本 365 × 1.5 = 547.5 美元；净收益 ≈ <strong>504 美元</strong>。',
-  '每周复投：收益 ≈ 10,000 × ((1 + 0.10/52)^52 − 1) ≈ 1,050.6 美元；成本 52 × 1.5 = 78 美元；净收益 ≈ <strong>973 美元</strong>。',
-  '每月复投：收益 ≈ 1,047.1 美元；成本 18 美元；净收益 ≈ <strong>1,029 美元</strong>。不复投：1,000 美元。',
-  '结论：本金不大时，复投太频繁反而亏。Agent 应该用代码计算“复投收益 > 成本 × 安全系数”再执行，而不是让 LLM 凭感觉决定。'
-])}
-${tbl(['项目', '内容'], [
-  ['架构要点', '定时器触发 + 状态检查（代码） → LLM 只在异常时解释和建议 → 写链流水线；会话密钥只允许调用指定协议的 claim、deposit、repay 等函数'],
-  ['关键风险', '协议被攻击或脱锚时仍在自动存入；奖励代币价格被操纵；授权过大；健康因子监控延迟导致清算'],
-  ['防护', '协议白名单 + 风险信号（TVL 骤降、预言机异常）时暂停；授权额度等于本次金额；健康因子多级告警'],
-  ['评估指标', '净收益（扣 Gas）对比手动基准、操作成功率、因 Agent 延迟导致的清算次数（目标 0）、单次操作最大资金量']
-])}
-
-<h2>4. 只读类：数据分析助手、钱包内助手、DAO 治理助手</h2>
-${tbl(['应用', '架构要点', '关键风险', '评估指标'], [
-  ['链上数据分析助手', '自然语言 → 选择工具或生成 SQL（查询自建索引库）→ 代码执行 → 模型解释；SQL 只读账号、超时与行数限制', '生成错误 SQL 得出错误结论；编造数字；查询拖垮数据库', '答案准确率（对照人工标注集）、数字出处校验通过率、SQL 执行成功率、P95 延迟'],
-  ['钱包内 AI 助手', '签名前拦截交易 → 模拟 → 解码 → 风险规则 → 模型生成一句话解释和风险提示；风险判定由规则给出，模型只负责措辞', '漏报钓鱼交易（用户因此签名）；误报过多导致用户忽略；解释错误', '已知钓鱼样本召回率、误报率、解释与模拟结果一致率、提示延迟（目标 < 1 秒，示例）'],
-  ['DAO 治理助手', '抓取提案正文、讨论帖、链上执行 calldata → 解码执行内容 → 模型生成摘要并对比“说的”和“做的”', '摘要遗漏关键条款；提案正文里的注入影响摘要；提案描述与实际执行代码不符', '关键条款召回率、执行代码与描述不一致的检出率、摘要人工评分']
-])}
-${call('warn', '<p>DAO 治理助手的核心价值是检查“提案说要做的”与“链上执行代码真正做的”是否一致。历史上出现过提案描述无害、执行代码却夺取治理权并转走资金的治理攻击，例如 2023 年 5 月的 Tornado Cash 治理攻击：恶意提案声称沿用此前已通过提案的逻辑，实际藏有自毁后替换代码的后门。' + cite('The Block：Attacker uses malicious proposal to take over Tornado Cash governance', 'https://www.theblock.co/post/231637') + cite('Halborn：Explained: The Tornado Cash Hack (May 2023)', 'https://www.halborn.com/blog/post/explained-the-tornado-cash-hack-may-2023') + '摘要必须基于解码后的 calldata，而不只是正文文字。Tornado Cash 协议本身的原理与制裁时间线见 <a href="#m10-5">M07.5 隐私协议与合规</a>。</p>')}
-
-<h2>5. 客服与运营 Agent，以及如何决定能否上线</h2>
-${tbl(['项目', '内容'], [
-  ['典型任务', '查询用户的充值是否到账、解释交易失败原因、生成运营日报、处理工单分类'],
-  ['架构要点', '工具按用户身份做数据隔离；只读工具为主；退款、改地址等敏感操作只生成“工单”，由人工执行'],
-  ['关键风险', '混淆代理：攻击者通过工单让 Agent 查看或修改他人数据；社会工程（“我是 VIP，马上退款”）；泄露内部信息'],
-  ['评估指标', '一次解决率、转人工率、越权访问测试通过率（目标 100%）、用户满意度、平均处理时长']
-])}
-${mm('上线评审：从离线评估到逐步放量', `
-flowchart LR
-  E1["离线评估集<br/>正常任务 + 红队用例"] --> G1{"准确率与安全指标<br/>达标吗"}
-  G1 -->|"否"| FIX["改进提示 · 工具 · 策略"]
-  FIX --> E1
-  G1 -->|"是"| SH["影子模式<br/>只记录不执行"]
-  SH --> G2{"与人工决策一致率达标吗"}
-  G2 -->|"否"| FIX
-  G2 -->|"是"| CA["小流量灰度<br/>低限额 · 白名单用户"]
-  CA --> G3{"损失与投诉在预算内吗"}
-  G3 -->|"否"| FIX
-  G3 -->|"是"| FULL["逐步放量<br/>持续监控"]
-`, [
-  ['flow', '离线评估 → 影子模式 → 灰度 → 放量。每一步都有明确的通过门槛。'],
-  ['key', '影子模式（Shadow Mode）：Agent 照常做决定但不执行，与人工决策对比，零风险地积累真实数据。'],
-  ['fail', '只做离线评估就全量上线，最容易在真实分布的长尾输入上出事故。'],
-  ['limit', '只读类可以较快放量；写入类即使全量后也要保留限额和熔断。']
-])}
-${tryit(`<p>为“钱包内 AI 助手”设计一个最小评估集：</p>
-${steps(['在 Etherscan 上找 5 笔普通交易（转账、兑换、授权各至少一笔）和 3 笔已被标记为钓鱼的交易（例如对可疑地址的 setApprovalForAll 或无限 approve）。', '为每笔交易写出“正确的一句话解释”和“是否应该警告”，存成 JSON 文件。', '把交易哈希交给你在 <a href="#m06-3">M13.3</a> 写的 explainTx 工具，再让模型生成解释，逐条对比。'])}
-<p>预期：你得到 8 条带标注的用例，能算出钓鱼召回率（3 笔中警告了几笔）和误报率（5 笔中误警告了几笔）。这就是上线评审的第一块基石。</p>`)}
-
-<h2>生产环境清单</h2>
-${tbl(['检查项', '为什么', '怎么验证'], [
-  ['每个应用有独立的工具白名单和权限', '只读应用被注入也不能写链', '配置审查；只读应用调用写入工具应失败'],
-  ['写入类有链上限额和熔断', '限制最坏损失', '测试网演练：超限交易被拒、熔断后会话密钥被撤销'],
-  ['每类应用有离线评估集', '量化“能否上线”', 'CI 中每次变更都回放评估集'],
-  ['影子模式和灰度流程', '真实分布下验证', '上线记录中有影子期一致率报告'],
-  ['LLM 不在毫秒级交易路径上', '延迟和不确定性', '架构评审：下单路径不调用 LLM']
-])}
-${mistakes([
-  ['让 LLM 实时决定每一笔交易的买卖。', 'LLM 延迟高、输出不稳定。它适合调整参数和解释，下单由确定性程序完成。'],
-  ['复投越频繁收益越高。', 'Gas 和兑换成本可能吃掉复利收益。频率要按本金、收益率和成本计算。'],
-  ['只读 Agent 没有风险。', '错误的解释可能让用户签下钓鱼交易，错误的数据结论可能导致错误决策，只读 Agent 同样需要准确率指标。'],
-  ['离线评估通过就可以全量上线。', '还需要影子模式和小流量灰度，在真实输入分布下验证。']
-])}
-${recap([
-  '六类应用共享运行时、读链工具和可观测性；写链流水线集中实现。',
-  '交易 Agent：LLM 调参数，确定性程序下单，参数闸门和实时风控兜底。',
-  'DeFi 自动化：代码计算复投和再平衡是否划算，协议异常时自动暂停。',
-  '只读类（分析、钱包助手、治理助手）核心指标是准确率、召回率和误报率。',
-  '客服运营 Agent 重点防混淆代理，敏感操作只生成工单。',
-  '上线路径：离线评估 → 影子模式 → 灰度 → 放量。'
-])}
-${quiz([
-  { q: '在交易 / 做市 Agent 中，LLM 最合适的角色是：', o: ['每毫秒决定是否下单', '直接持有交易所 API Key 并下单', '代替风控模块判断是否熔断', '周期性分析信息并提出策略参数，由闸门检查后交给确定性程序'], a: 3, why: 'LLM 延迟高、不确定，适合慢决策。A、B 把 LLM 放在交易路径上；C 让可被操纵的模型控制安全开关。' },
-  { q: '本金 10,000 美元、APR 10%、每次复投成本 1.5 美元，下列哪个频率净收益最高？', o: ['每天', '每月', '每周', '每小时'], a: 1, why: '按示例计算：每天净约 504，每周约 973，每月约 1,029；每小时成本超过 13,000 美元，严重亏损。' },
-  { q: 'DAO 治理助手最重要的检查是：', o: ['提案描述与链上执行 calldata 是否一致', '提案正文的字数', '提案作者的头像', '讨论帖的点赞数'], a: 0, why: '治理攻击常用无害描述掩盖恶意执行代码。必须基于解码后的执行内容做摘要和比对。' },
-  { q: '“影子模式”指的是：', o: ['在夜间运行 Agent', 'Agent 做出决定但不执行，与人工决策对比', '隐藏 Agent 的日志', '只对管理员开放'], a: 1, why: '影子模式在真实输入下零风险地评估 Agent 决策质量。其他选项不是该术语的含义。' }
-])}
-${exercises([["计算题（示例）：本金 50,000 美元，APR = 8%，每次复投成本 2 美元。分别计算每天、每周、每月复投和不复投的年净收益，哪个最高？", "<p>每天：收益 ≈ 50,000 × ((1 + 0.08/365)^365 − 1) ≈ 4,163.9，成本 730，净约 <strong>3,434 美元</strong>。</p><p>每周：收益 ≈ 4,161.0，成本 104，净约 <strong>4,057 美元</strong>。每月：收益 ≈ 4,150.0，成本 24，净约 <strong>4,126 美元</strong>。不复投：4,000 美元。</p><p>每月复投净收益最高。Agent 应用代码计算“复投收益大于成本 × 安全系数”再执行。</p>"], ["设计题：做市 Agent 当前价差 0.3%。LLM 提出新参数：价差 0.05%、仓位上限为账户净值的 40%。参数闸门规则是：价差只能在 0.1%–1% 之间，单次调整不超过 ±20%，仓位上限不超过净值 30%。闸门应怎样处理？", "<p>价差 0.05% 低于 0.1% 的下限；单次允许范围是 0.24%–0.36%，也超出了。仓位上限 40% 超过 30%。</p><p>三项都越界，参数不生效，转人工复核。下单路径继续用旧参数，并且不经过 LLM。</p>"], ["计算题（示例）：钱包内 AI 助手的评估集有 20 笔已知钓鱼交易和 80 笔正常交易。助手警告了 17 笔钓鱼交易，并误警告了 8 笔正常交易。召回率和误报率各是多少？", "<p>召回率 = 17 ÷ 20 = <strong>85%</strong>，漏报 3 笔钓鱼交易，用户可能因此签名。</p><p>误报率 = 8 ÷ 80 = <strong>10%</strong>。误报过多会让用户习惯性忽略提示。两个指标都要设门槛，再进入影子模式和灰度。</p>"]])}
-${checklist(["能说出六类链上 Agent 共享的运行时、读链工具、写链流水线和可观测性组件。", "能解释交易 Agent 中为什么 LLM 只调参数、由确定性程序下单，并设计参数闸门。", "能用复利公式和单次成本算出复投的最佳频率。", "能为只读类 Agent 定义准确率、召回率和误报率，并按评估集算出数值。", "能说出离线评估、影子模式、灰度、放量四步上线流程和每步的通过门槛。"])}
-${terms([
-  ['做市', 'Market Making', '同时挂买卖单赚取价差并提供流动性'],
-  ['再平衡', 'Rebalance', '把资产比例调整回目标配置'],
-  ['复投', 'Compound', '把收益再投入本金'],
-  ['参数闸门', 'Parameter Gate', '对 LLM 提出的参数做范围和变化幅度检查的代码层'],
-  ['影子模式', 'Shadow Mode', 'Agent 只决策不执行、与人工对比的评估方式'],
-  ['灰度发布', 'Canary Release', '先对小部分用户或低限额开放，逐步放量'],
-  ['召回率', 'Recall', '应被识别的样本中实际被识别出的比例']
+  ['cargo', 'Cargo', 'Rust 官方的构建和包管理工具，负责依赖、编译、测试和发布'],
+  ['crate', 'Crate', 'Rust 的编译和发布单位，编译成一个库或一个可执行文件'],
+  ['所有权', 'Ownership', '每个值只有一个所有者、所有者离开作用域时值被释放的内存管理规则'],
+  ['借用', 'Borrowing', '通过引用临时使用一个值而不取得所有权；只读借用可多个，可写借用只能一个'],
+  ['生命周期', 'Lifetime', '编译器为引用标注的有效范围，写作 ′a、′info'],
+  ['借用检查器', 'Borrow Checker', '编译器中检查所有权和借用规则的部分'],
+  ['trait', 'Trait', '一组方法签名，类型通过 impl 显式实现，相当于 Go 的 interface'],
+  ['派生宏', 'Derive Macro', '用 #[derive(...)] 自动生成 trait 实现的宏'],
+  ['Borsh', 'Binary Object Representation Serializer for Hashing', 'Solana 常用的二进制序列化格式：字段按顺序紧密排列、小端序'],
+  ['检查运算', 'Checked Arithmetic', 'checked_add 等方法，溢出时返回 None 而不是回绕或 panic']
 ])}
 ` });
 })();

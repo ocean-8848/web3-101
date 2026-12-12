@@ -1,892 +1,1178 @@
-/* ---------- M09 子文章（4）：m04-10 实战 ---------- */
+/* ---------- M04 中心化交易所（CEX）（4/7）：M04.8–9 ---------- */
 (() => {
-
-CUR = 'm04-10';
-addCh({ id: 'm04-10', nav: '实战·设计：迷你 CEX', title: 'M09.11 实战·设计：迷你 CEX（撮合 + 账本 + 充提）', desc: '项目目标、需求拆解、系统架构、技术选型、数据模型与接口设计', html: `
-<h1>M09.11 实战·设计：迷你 CEX（撮合 + 账本 + 充提）</h1>
-${meta(['把 M09 的全部知识组装成一个可运行的迷你交易所：7 个 Go 服务、Kafka、PostgreSQL、Redis。', '写出撮合核心、账本冻结与结算事务、幂等消费三段关键代码，并用确定性回放和不变量测试证明它们正确。', '按 6 周里程碑交付，并能在面试中讲清架构取舍。'], '<a href="#m04-3">M09.4 账本设计</a>、<a href="#m04-4">M09.5 订单与撮合</a>、<a href="#m04-5">M09.6 清算结算</a>、<a href="#m04-6">M09.7 充值提币</a>、<a href="#m04-7">M09.8 行情系统</a>', ['orderbook', 'ledger'])}
-${beginner(`<p><b>微服务（Microservice）</b>：把一个大系统拆成多个小程序，每个负责一件事，通过网络通信。</p>
-<p><b>Kafka</b>：一个分布式消息日志。生产者把消息追加到主题（Topic）的分区（Partition），消费者按顺序读取，并记录读到哪里（Offset）。</p>
-<p><b>docker-compose</b>：用一个 YAML 文件描述多个容器，一条命令全部启动，适合本地开发。</p>
-<p><b>K8s（Kubernetes）</b>：生产环境的容器编排平台，负责部署、扩容、故障重启。</p>
-<p><b>压测（Load Test）</b>：用工具模拟大量请求，测量系统的吞吐和延迟。</p>`)}
+CUR = 'm04-8';
+addCh({ id: 'm04-8', nav: '实战·设计：RPC 网关', title: 'M04.8 实战·设计：高可用 RPC 网关与节点监控', desc: '项目目标、需求拆解、系统架构、技术选型、数据模型与接口设计', html: `
+<h1>M04.8 实战·设计：高可用 RPC 网关与节点监控</h1>
+${meta(['设计一个多上游（自建节点 + 2 家服务商）的以太坊 JSON-RPC 网关，并写出验收标准。', '画出网关的请求流水线、写请求调用链和熔断器状态机，说清健康检查、方法分类、缓存与重试的设计取舍。', '完成技术选型、数据模型（API Key、用量、上游配置）与对外接口设计，为下一篇的 Go 实现、监控与压测做好准备。'], '<a href="#m04-6">M04.6 节点运维与 RPC</a>、<a href="#m04-2">M04.2 以太坊架构</a>、<a href="#m01">M01 区块链基础</a>')}
+${beginner(`<p><strong>JSON-RPC</strong>：应用和节点“对话”的格式。应用发一个 JSON，例如 <code>{"method":"eth_blockNumber"}</code>，节点回一个 JSON 结果。</p>
+<p><strong>上游（Upstream）</strong>：网关背后真正回答问题的节点。可以是你自己跑的 Geth，也可以是 Alchemy、Infura、QuickNode 这类服务商。</p>
+<p><strong>网关（Gateway）</strong>：站在应用和上游之间的一层程序。应用只认识网关，网关决定把请求转给哪个上游。</p>
+<p><strong>熔断（Circuit Breaker）</strong>：上游连续出错时，网关暂时不再把请求发给它，过一会再试探。像家里的空气开关。</p>
+<p><strong>重组（Reorg）</strong>：链头附近的几个区块被另一组区块替换。刚查到的“最新区块”可能过几秒就变了。</p>
+<p><strong>P99 延迟</strong>：把所有请求按耗时排序，第 99% 位置的耗时。它衡量“最慢的那批用户”的体验。</p>`)}
 
 <h2>1. 一句话理解</h2>
-${one('迷你 CEX 是一个“麻雀虽小、五脏俱全”的交易所：用户注册、拿 API Key、充值（模拟或测试网）、下限价/市价单、撮合、结算、看 K 线和深度、申请提币并人工审批。它的核心承诺只有两条：撮合可重放，账本永远平。')}
-${call('analogy', `<p>这个项目像开一家真实的小餐馆，而不是画一张餐馆设计图。菜单少（只有一个交易对 BTC/USDT），但后厨（撮合）、收银（账本）、进货出货（充提）、监控摄像头（监控对账）一样都不能少。</p>
-<p>类比的局限：小餐馆可以先手写账；交易所从第一天起就必须用双分录和幂等，否则后面无法补救。</p>`)}
-${art('一图看懂：迷你 CEX 的 7 个服务，同步只到“冻结”，其余全异步', 660, 350, [
-  S.zone(10, 26, 640, 112, { t: '同步路径：用户在等响应', k: 'tint' }),
-  S.box(20, 56, 137, 66, { k: 'tint', icon: 'globe', t: 'gateway', s: '验签 · 限流', mono: 1 }),
-  S.box(181, 56, 137, 66, { k: 'tint', icon: 'doc', t: 'order', s: '校验 · 风控', mono: 1 }),
-  S.box(342, 56, 137, 66, { k: 'key', icon: 'db', t: 'ledger', s: '只有它写余额', mono: 1 }),
-  S.box(503, 56, 137, 66, { k: 'tint', icon: 'wallet', t: 'wallet', s: '充值 · 提币', mono: 1 }),
-  S.arrow(159, 89, 179, 89), S.arrow(320, 89, 340, 89), S.arrow(501, 89, 481, 89),
-  S.box(10, 164, 640, 36, { k: 'info', icon: 'link', t: 'Kafka：orders.cmd → match.events', mono: 1 }),
-  S.arrow(249, 140, 249, 162),
-  S.zone(10, 224, 640, 100, { t: '异步路径：撮合之后', k: 'tint' }),
-  S.box(20, 250, 190, 60, { k: 'tint', icon: 'cpu', t: 'matching', s: '单线程 · 可重放', mono: 1 }),
-  S.box(235, 250, 190, 60, { k: 'tint', icon: 'gear', t: 'settlement', s: '成交 → 账本分录', mono: 1 }),
-  S.box(450, 250, 190, 60, { k: 'tint', icon: 'chart', t: 'market-data', s: 'K 线 · 深度', mono: 1 }),
-  S.arrow(115, 202, 115, 248), S.arrow(330, 202, 330, 248), S.arrow(545, 202, 545, 248),
-  S.text(330, 342, '核心承诺：撮合可重放，账本永远平', { size: 13, anchor: 'middle', mw: 620 })
+${one('RPC 网关把多个不可靠的节点组合成一个可靠的服务：它挑选健康的上游、缓存不会变的数据、拦住滥用的流量，并且让你随时看见每个节点的状态。')}
+${call('analogy', `<p>网关像一家医院的分诊台。病人（请求）进门后，分诊台看病情（方法类型）分到不同科室（上游）。某个医生请假（节点宕机），分诊台把病人转到别的医生。常见问题（历史区块）直接给打印好的说明书（缓存），不必排队。</p>
+<p>类比的局限：医生之间会交接病历，而不同上游之间没有共享状态。你刚在 A 节点发出的交易，B 节点可能还没看到。这正是“粘滞会话”要解决的问题。</p>`)}
+${art('一图看懂：RPC 网关像分诊台，应用只认识它，它决定这次问哪个上游', 660, 372, [
+  S.zone(150, 24, 290, 276, { t: 'rpcgw 网关' }),
+  S.box(10, 119, 120, 90, { k: 'tint', t: '应用', s: '钱包后端\nDApp 前端\n充值监听' }),
+  S.box(170, 56, 210, 60, { k: 'tint', icon: 'lock', t: '鉴权 + 限流', s: '无效 Key 或超额\n直接拒绝' }),
+  S.box(170, 140, 210, 60, { k: 'info', icon: 'db', t: '缓存', s: '命中：直接返回\n不打扰上游' }),
+  S.box(170, 224, 210, 60, { k: 'key', icon: 'bolt', t: '路由 + 熔断', s: '挑健康的上游\n出错换下一个' }),
+  S.box(490, 56, 160, 60, { k: 'ok', t: '自建节点', s: 'Geth + Lighthouse', tag: '首选' }),
+  S.box(490, 140, 160, 60, { k: 'ok', t: '服务商 A', s: '备用' }),
+  S.box(490, 224, 160, 60, { k: 'risk', dash: 1, t: '服务商 B', s: '连续出错：已熔断' }),
+  S.box(150, 322, 500, 36, { k: 'info', dash: 1, t: '健康检查器：每 2 秒探测各上游，更新“健康表”' }),
+  S.route([[132, 164], [146, 164], [146, 86], [168, 86]], { k: 'plain' }),
+  S.arrow(275, 118, 275, 138), S.arrow(275, 202, 275, 222),
+  S.arrow(382, 236, 488, 92), S.arrow(382, 254, 488, 170), S.arrow(382, 254, 488, 254),
+  S.arrow(275, 322, 275, 286, { k: 'info', dash: 1 }), S.arrow(570, 322, 570, 286, { k: 'info', dash: 1 })
 ], [
-  ['flow', '同步路径只到“网关 → 订单 → 账本冻结”，响应立刻返回；撮合、结算、行情全部通过 Kafka 异步完成。'],
-  ['key', '只有 ledger 服务能写余额表，其他服务都通过它带业务单号记账。'],
-  ['fail', 'Kafka 不可用时，订单服务应拒绝新单并解冻，而不是先返回成功。'],
-  ['limit', '本项目只有一个交易对、一个撮合实例（带冷备），不做账本分片。']
-], '七个服务分成同步路径（gateway、order、ledger、wallet）和经 Kafka 的异步路径（matching、settlement、market-data）', 'm04-10')}
+  ['flow', '请求先过鉴权限流，再查缓存；没命中才由路由器在健康的上游里挑一个，失败时换下一个重试。'],
+  ['key', '应用只认识网关。上游宕机、换服务商，应用不需要改任何配置。'],
+  ['risk', '被熔断的上游暂时不接请求；三个上游全断时，网关选落后最少的那个继续服务，并发出告警。'],
+  ['limit', '健康检查器独立运行，转发路径只读它写好的“健康表”，所以不增加延迟。网关自己也要部署多个实例，否则它就是单点。']
+], '应用的请求进入 rpcgw 网关，依次经过鉴权限流、缓存、路由熔断，再转发给自建节点或服务商；健康检查器持续探测上游', 'm04-8')}
 
 <h2>2. 项目目标与验收标准</h2>
-${tbl(['类别', '验收标准（示例）'], [
-  ['功能：账户', '邮箱注册登录（JWT）；创建/删除 API Key，权限 READ / TRADE / WITHDRAW，可绑定 IP 白名单'],
-  ['功能：充值', '模式 A：管理后台模拟充值；模式 B：监听 Sepolia（或当时推荐的应用测试网）的 ERC-20 转账，12 确认后入账。截至 2026-11 Sepolia 仍在运行，社区已在讨论替换与下线，以以太坊基金会公告为准'],
-  ['功能：交易', '交易对 BTC/USDT；限价单（GTC / IOC / FOK / Post-only）与市价单；撤单'],
-  ['功能：结算', '成交后双方余额实时更新；Maker 0.08%、Taker 0.1% 手续费'],
-  ['功能：行情', 'WebSocket 推送 1m/5m/1h K 线、20 档深度（快照 + 增量 + seq）、逐笔成交、Ticker'],
-  ['功能：提币', '申请 → 冻结 → 风控 → 人工审批 → 模拟签名广播 → 确认扣减；审批（REVIEW）拒绝 → REFUNDED 解冻退回；广播失败 → FAILED → REFUNDED 解冻退回'],
-  ['性能', '撮合单交易对 ≥ 5 万命令/秒；下单 API P99 < 20 ms（不含网络）；结算延迟 P99 < 200 ms'],
-  ['可靠性', '撮合进程被 kill 后 10 秒内恢复，订单簿与 kill 前一致；结算重复投递不重复记账'],
-  ['正确性', '任意时刻每种资产：用户 + 平台 = 充值 − 提币；每个 ledger_txn 借贷平衡；回放输出与原输出字节一致'],
-  ['安全', 'API 签名 HMAC-SHA256 + recvWindow；提币需要 2FA（TOTP）+ 白名单地址；所有密钥来自环境变量或密钥管理服务']
+<p>本项目交付一个生产可用的 RPC 网关 <code>rpcgw</code>，以及配套的节点监控。下面的数字都是<strong>示例</strong>，你可以按业务调整。</p>
+${tbl(['类别', '验收标准（示例）', '怎么验证'], [
+  ['功能', '支持 HTTP JSON-RPC（含批量请求）与 WebSocket 订阅转发', '集成测试：单请求、批量 100 条、eth_subscribe newHeads'],
+  ['功能', '3 个上游：自建 Geth+Lighthouse、服务商 A、服务商 B', '配置文件加载，/admin/upstreams 显示 3 个上游'],
+  ['可用性', '任一上游宕机，对外可用性 ≥ 99.95%（月）', '故障注入：kill 自建节点，错误率不超过 0.05%'],
+  ['延迟', '缓存命中 P99 ≤ 5 ms；未命中 P99 ≤ 上游 P99 + 10 ms', 'k6 压测报告'],
+  ['吞吐', '单实例 ≥ 3,000 RPS（读请求，50% 缓存命中）', 'k6 恒定到达率压测 10 分钟'],
+  ['正确性', '不返回落后链头超过 3 个区块的 latest 数据', '一致性测试：对比 3 个上游的 eth_blockNumber'],
+  ['安全', '管理方法（admin_*、personal_*）一律拒绝；调试方法（debug_*）默认拒绝，只对明确授权的 Key 开放；API Key 鉴权；按 Key 限流', '安全测试用例清单（第 9 节）'],
+  ['成本', '服务商请求量比直连减少 ≥ 40%（缓存 + 自建优先）', 'Grafana“上游请求量”面板对比']
 ])}
 
 <h2>3. 需求拆解与用户故事</h2>
-${tbl(['编号', '用户故事', '负责服务', '验收要点'], [
-  ['US-1', '作为新用户，我能注册、登录、开启 TOTP 2FA', 'gateway', '密码 bcrypt 存储；登录失败 5 次锁定 15 分钟'],
-  ['US-2', '作为量化用户，我能创建只读或交易权限的 API Key', 'gateway', 'Secret 只显示一次；KMS 加密存储'],
-  ['US-3', '作为用户，我充值后能看到“确认中 n/12”并最终到账', 'wallet → ledger', '幂等键 chain+txHash+logIndex'],
-  ['US-4', '作为交易者，我能下限价单和市价单并撤单', 'order → matching', '余额不足被拒；冻结额正确'],
-  ['US-5', '作为交易者，我成交后立刻看到余额变化和成交明细', 'settlement → ledger', '手续费正确；价格改善部分解冻'],
-  ['US-6', '作为看盘用户，我能实时看到 K 线和深度', 'market-data', '断线重连后深度正确'],
-  ['US-7', '作为用户，我能申请提币；作为管理员，我能审批', 'wallet', '先冻结后签名；拒绝后解冻'],
-  ['US-8', '作为运维，我能看到对账报告和告警', '全部', '不变量违反 1 分钟内告警']
+${steps([
+  '作为<strong>钱包后端</strong>，我发送 <code>eth_sendRawTransaction</code> 后，紧接着查 <code>eth_getTransactionReceipt</code>，我希望两次请求落在同一个上游，避免“交易消失”。',
+  '作为<strong>充值监听服务</strong>（见 <a href="#m01">M01</a>），我按区块号批量拉日志，我希望历史区块走缓存，速度快而且不消耗服务商额度。',
+  '作为<strong>前端 DApp</strong>，我高频调用 <code>eth_blockNumber</code> 和 <code>eth_call</code>，我希望 P99 稳定在 100 ms 内。',
+  '作为<strong>运维 SRE</strong>，我希望自建节点同步落后、磁盘快满、对等节点过少时收到告警，并且能在 Grafana 上看到每个上游的错误率和延迟。',
+  '作为<strong>平台管理员</strong>，我给每个内部团队发 API Key，按 Key 限流并按月统计用量，用于成本分摊。',
+  '作为<strong>安全负责人</strong>，我要求任何外部请求都不能调用 <code>admin_addPeer</code>、<code>debug_traceTransaction</code> 等危险或昂贵方法，除非 Key 有明确授权。'
 ])}
+${call('info', `<p>需求里最容易漏掉的是<strong>写请求的语义</strong>。读请求失败可以换个上游再试；写请求（发交易）重试时必须保证“同一笔交易发多次不会造成多次扣款”。以太坊交易由 nonce 保证幂等：同一笔已签名交易（同哈希）重复广播，最多被打包一次。但网关仍要正确处理“已知交易”类错误，不能把它当失败报给用户。</p>`)}
 
 <h2>4. 系统架构、调用链与状态机</h2>
-${mm('迷你 CEX 架构（1/2）：同步路径与数据存储', `
-flowchart TB
-  CL["Web 前端 / API 客户端"] --> GW["gateway<br/>REST + WebSocket<br/>JWT · HMAC · 限流"]
-  GW -->|"gRPC"| ORD["order<br/>校验 · 风控 · 落库"]
-  GW -->|"gRPC"| WAL["wallet<br/>充值 · 提币 · 审批"]
-  GW -->|"gRPC 查询"| LED["ledger<br/>双分录 · 冻结"]
-  ORD -->|"gRPC 冻结"| LED
-  ORD -->|"orders.cmd"| K[["Kafka"]]
-  WAL -->|"gRPC 入账 / 冻结"| LED
-  WAL --> CHAIN[("Sepolia 等测试网<br/>或模拟器")]
-  LED --> PG[("PostgreSQL<br/>ledger 库")]
-  ORD --> PG2[("PostgreSQL<br/>order 库")]
-`, [
-  ['flow', '同步路径只有“网关 → 订单 → 账本冻结”，然后把命令写进 Kafka 就返回；撮合之后全部异步（见下一张图）。'],
-  ['key', '只有 ledger 服务写余额表。其他服务都通过 gRPC 带业务单号请求记账。'],
-  ['fail', 'Kafka 不可用时，订单服务无法投递命令：应拒绝新单（并解冻），而不是先返回成功。']
-])}
-${mm('迷你 CEX 架构（2/2）：异步路径与行情', `
+<p>先看一个请求在网关内部怎么走。</p>
+${mm('rpcgw 请求路径：从应用到上游', `
 flowchart LR
-  ORD["order"] -->|"orders.cmd"| K[["Kafka"]]
-  K -->|"orders.cmd"| ME["matching<br/>单线程内存撮合"]
-  ME -->|"match.events"| K
-  ME --> SNAP[("快照文件<br/>本地卷 / S3")]
-  K -->|"match.events"| SET["settlement<br/>清算 · 记账"]
-  SET -->|"gRPC Post"| LED["ledger"]
-  K -->|"match.events"| MD["market-data<br/>K 线 · 深度 · Ticker"]
-  MD --> RD[("Redis<br/>快照 · Pub/Sub")]
-  RD --> GW["gateway"]
+  C["钱包后端 / DApp 前端 / 充值监听"] --> LB["L4 负载均衡<br/>K8s Service / 云 LB"]
+  subgraph GWIN["rpcgw 实例（至少 2 个，跨可用区）"]
+    AUTH["鉴权 + 限流<br/>API Key"] --> PARSE["解析 + 方法白名单"]
+    PARSE --> CACHE{"缓存命中？"}
+    CACHE -->|"未命中"| ROUTE["路由器<br/>读写分离 · 方法级 · 粘滞"]
+    ROUTE --> CB["熔断 + 重试"]
+  end
+  LB --> AUTH
+  CACHE -->|"命中"| RESP["返回"]
+  CB --> U1["自建节点<br/>Geth + Lighthouse"]
+  CB --> U2["服务商 A"]
+  CB --> U3["服务商 B"]
 `, [
-  ['flow', '撮合引擎从 orders.cmd 读命令，把成交和订单变化写成 match.events；settlement 记账，market-data 算行情，通过 Kafka 解耦。'],
-  ['limit', '为降低复杂度，本项目用单个交易对、单个撮合实例 + 冷备，不做账本分片。']
+  ['flow', '请求依次经过鉴权限流、解析白名单、缓存、路由、熔断重试，最后到达上游。命中缓存的请求直接返回，不会碰上游。'],
+  ['limit', '网关不能让一个落后的上游变快。它只能少用这个上游。三个上游同时落后时（例如全网最终性延迟），网关也无能为力。'],
+  ['risk', '网关本身成为单点：至少部署 2 个实例跨可用区，配置和密钥不能写进镜像。']
 ])}
-${mm('关键调用链：下单 → 撮合 → 结算 → 推送', `
+
+<p>再看网关旁边的共享存储、监控和健康检查。</p>
+${mm('rpcgw 周边：共享存储、健康检查与监控', `
+flowchart LR
+  GW["rpcgw 实例"] --> R[("Redis<br/>共享缓存 · 限流计数 · 粘滞表")]
+  GW --> PG[("PostgreSQL<br/>API Key · 用量")]
+  GW --> PM["Prometheus"]
+  NE["node_exporter + Geth metrics"] --> PM
+  PM --> GF["Grafana + Alertmanager"]
+  HC["健康检查器<br/>每 2 秒探测"] --> UP["三个上游"]
+  HC -->|"更新健康表"| GW
+`, [
+  ['flow', '热数据（缓存、限流计数、粘滞表）放 Redis，冷数据（API Key、用量）放 PostgreSQL；指标由 Prometheus 采集，Grafana 展示，Alertmanager 告警。'],
+  ['key', '健康检查和请求转发分离：转发路径只读“当前健康表”，不做同步探测，所以不增加延迟。'],
+  ['fail', '如果 Redis 不可用，网关退化为本地内存缓存和本地限流，粘滞会话失效但服务不中断。']
+])}
+
+<p>下面是一次“发交易后查回执”的关键调用链。注意网关如何用粘滞会话保证两次请求落在同一个上游。</p>
+${mm('关键调用链：发交易 + 查回执', `
 sequenceDiagram
-  autonumber
-  participant C as 客户端
-  participant G as gateway
-  participant O as order
-  participant L as ledger
-  participant K as Kafka
-  participant M as matching
-  participant S as settlement
-  participant D as market-data
-  C->>G: POST /api/v1/order 带 HMAC 签名
-  G->>G: 验签 recvWindow 限流
-  G->>O: PlaceOrder uid clientOrderId
-  O->>O: 校验精度 价格保护 幂等
-  O->>L: Freeze biz=ORDER_FREEZE 订单号
-  L-->>O: 冻结成功
-  O->>K: 写 orders.cmd 新订单
-  O-->>C: 返回 orderId 状态 NEW
-  K->>M: 按分区顺序消费
-  M->>M: 撮合并分配 seq
-  M->>K: 写 match.events 成交与订单更新
-  K->>S: 消费成交
-  S->>L: Post biz=TRADE 成交号
-  K->>D: 消费成交与深度变化
-  D-->>C: WebSocket 推送 成交 K 线 深度
+  participant W as 钱包后端
+  participant G as rpcgw
+  participant R as Redis
+  participant A as 服务商 A
+  participant S as 自建节点
+  W->>G: eth_sendRawTransaction（Key=wallet）
+  G->>G: 鉴权 限流 方法属于写类
+  G->>S: 转发到写优先上游
+  S-->>G: 返回 txHash
+  G->>R: 记录 粘滞 key=txHash 到 自建节点 TTL 120 秒
+  G->>A: 异步再广播一次（提高传播）
+  G-->>W: txHash
+  W->>G: eth_getTransactionReceipt(txHash)
+  G->>R: 查粘滞表
+  R-->>G: 自建节点
+  G->>S: 转发
+  S-->>G: null（尚未打包）
+  G-->>W: null 不缓存
 `, [
-  ['flow', '客户端在第 8 步就拿到响应；成交和余额变化随后通过 WebSocket 推送。'],
-  ['key', '第 5 步冻结和第 7 步投递之间若崩溃，会出现“已冻结、未进撮合”。用订单表状态 + 定时补偿任务处理：超时未投递的订单重新投递或解冻。'],
-  ['fail', '第 13 步失败时 settlement 不提交 offset，持续重试；账本幂等保证不重复。'],
-  ['risk', '第 2 步验签必须在任何业务逻辑之前，否则未认证请求可以消耗冻结和撮合资源。']
+  ['flow', '写请求先发到“写优先”上游（自建节点，交易不经第三方），成功后再异步广播到服务商，提高被打包的速度。'],
+  ['key', '粘滞表以交易哈希为键。之后同一哈希的回执查询都路由到同一个上游。'],
+  ['fail', '异步再广播可能返回「already known」或「nonce too low」。这两类错误说明交易已在池中或已打包，网关只记录指标，不报错。'],
+  ['risk', '如果把交易发给不可信上游，对方能看到交易内容并抢跑（见 <a href="#m04-7">M04.7 MEV</a>）。对 MEV 敏感的交易应走私有交易池上游。']
 ])}
-${mm('核心状态机：订单与冻结动作', `
+
+<p>每个上游都有一个熔断器。熔断器的状态机如下：</p>
+${mm('上游熔断器状态机', `
 stateDiagram-v2
-  state "待冻结 Pending" as Pending
-  state "已提交 New" as New
-  state "部分成交 Partial" as Partial
-  state "完全成交 Filled" as Filled
-  state "已撤销 Canceled" as Canceled
-  state "拒绝 Rejected" as Rejected
-  [*] --> Pending: 订单落库
-  Pending --> Rejected: 冻结失败
-  Pending --> New: 冻结成功并投递 orders.cmd
-  New --> Partial: 成交事件 结算扣减部分冻结
-  New --> Filled: 成交事件 扣减并解冻价格改善差额
-  Partial --> Filled: 成交事件 扣减并解冻剩余差额
-  New --> Canceled: 撤单事件或 IOC 市价剩余撤销 解冻全部剩余
-  Partial --> Canceled: 撤单事件或 IOC 市价剩余撤销 解冻剩余
-  New --> Rejected: 撮合拒绝 Post-only 或 FOK 解冻
-  Filled --> [*]
-  Canceled --> [*]
-  Rejected --> [*]
+  state "闭合：正常转发" as Closed
+  state "断开：拒绝转发" as Open
+  state "半开：放行少量试探" as HalfOpen
+  [*] --> Closed
+  Closed --> Open: 窗口内错误率超过 50% 且请求数至少 20
+  Closed --> Open: 健康检查判定落后超过 3 个区块
+  Open --> HalfOpen: 冷却 30 秒后
+  HalfOpen --> Closed: 连续 5 次试探成功
+  HalfOpen --> Open: 任一试探失败
 `, [
-  ['key', '每个终态都对应一次“剩余冻结归零”的账本动作。IOC、市价单未成交的部分在撮合时直接撤销，同样解冻。对账检查：终态订单的 remaining_frozen 必须为 0。'],
-  ['flow', '状态由 match.events 驱动，order 服务消费事件更新订单表，settlement 消费同一事件记账。'],
-  ['fail', 'order 服务和 settlement 服务消费进度不同，用户可能先看到“已成交”再看到余额变化。前端以账本推送为准。'],
-  ['limit', '本项目不实现条件单（止损、止盈、OCO），作为扩展方向。']
+  ['flow', '闭合态正常转发；错误率或落后超过阈值就断开；冷却后半开，只放行少量请求试探。'],
+  ['key', '“最少请求数”防止低流量时 1 次失败就熔断（1/1 = 100% 错误率）。'],
+  ['fail', '冷却时间太短会反复抖动（flapping）；太长会浪费一个已经恢复的上游。用指标 rpcgw_breaker_transitions_total 观察抖动。'],
+  ['limit', '三个上游都断开时，网关要有兜底策略：选落后最少的那个继续服务，并发出 P1 告警，而不是全部拒绝。']
 ])}
 
 <h2>5. 技术选型与理由</h2>
 ${tbl(['组件', '选型', '备选', '理由'], [
-  ['语言', 'Go 1.22+', 'Rust、Java', '并发模型简单，生态覆盖 Kafka、gRPC、PostgreSQL；招聘面广'],
-  ['服务通信', 'gRPC（google.golang.org/grpc）', 'HTTP JSON', '强类型 protobuf 接口，内部调用延迟低'],
-  ['消息', 'Kafka（客户端 segmentio/kafka-go）', 'NATS JetStream、Redpanda', '分区内有序、持久化、可重放，适合事件溯源'],
-  ['数据库', 'PostgreSQL 16（驱动 jackc/pgx v5）', 'MySQL 8', 'NUMERIC 精确小数、事务语义清晰、ON CONFLICT 简化幂等'],
-  ['缓存/推送', 'Redis 7', 'NATS', '深度快照缓存、Pub/Sub 给网关扇出、限流计数'],
-  ['定点数', 'shopspring/decimal', 'int64 最小单位', '业务层可读性好；撮合内部仍用 int64'],
-  ['订单簿', 'emirpasic/gods 红黑树 + container/list', '自研跳表', '库成熟，复杂度清晰'],
-  ['链交互', 'go-ethereum ethclient', 'JSON-RPC 手写', '见 <a href="#m01">M01</a>，订阅日志与读回执'],
-  ['监控', 'Prometheus + Grafana + OpenTelemetry', 'Datadog', '开源标准，指标与链路追踪统一'],
-  ['部署', 'docker-compose → Kubernetes', 'Nomad', '本地一键启动；生产标准化']
+  ['网关语言', 'Go 1.22+', 'Rust、Node.js', '标准库 net/http 足够快；goroutine 适合大量并发 I/O；团队已在 M01 用 Go'],
+  ['反向代理', '自写 JSON-RPC 转发（解析 method）', 'httputil.ReverseProxy、Nginx', 'ReverseProxy 不理解 JSON-RPC 方法，无法做方法级路由和缓存'],
+  ['限流', 'golang.org/x/time/rate（本地）+ Redis 计数（全局）', 'Envoy 限流服务', '令牌桶简单可靠；Redis 保证多实例共享配额'],
+  ['缓存', '本地 LRU（hashicorp/golang-lru/v2）+ Redis', '只用 Redis', '本地缓存命中只需微秒；Redis 让多实例共享'],
+  ['指标', 'prometheus/client_golang', 'OpenTelemetry', '生态成熟，Grafana 原生支持；后续可加 OTel 追踪'],
+  ['存储', 'PostgreSQL', 'MySQL', 'API Key 和用量数据量小，需要事务和聚合查询'],
+  ['自建节点', 'Geth + Lighthouse（快照同步）', 'Nethermind + Teku、Reth', '资料最多；客户端多样性要求下可换成少数派组合（见 <a href="#m04-2">M04.2</a>）'],
+  ['服务商', '两家不同公司', '只用一家', '避免单一服务商故障或封禁导致全挂'],
+  ['压测', 'k6', 'vegeta、wrk', '脚本可读，支持恒定到达率和阈值断言'],
+  ['部署', 'Kubernetes + Helm', 'Docker Compose + systemd', '多副本、滚动升级、HPA；小团队可先用 Compose']
 ])}
 
-<h2>6. 数据模型（PostgreSQL DDL）</h2>
+<h2>6. 数据模型</h2>
+<p>网关的热数据（缓存、限流计数、粘滞表）放 Redis；冷数据（API Key、套餐、每日用量）放 PostgreSQL。</p>
 ${code('SQL', `
--- ===== gateway 库 =====
-CREATE TABLE users (
-  id            BIGSERIAL PRIMARY KEY,
-  email         VARCHAR(255) NOT NULL UNIQUE,
-  password_hash VARCHAR(100) NOT NULL,              -- bcrypt
-  totp_secret   BYTEA,                              -- KMS 加密后的密文
-  status        SMALLINT NOT NULL DEFAULT 1,        -- 1 正常 2 冻结
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+-- API Key 表：只存哈希，不存明文
 CREATE TABLE api_keys (
   id            BIGSERIAL PRIMARY KEY,
-  user_id       BIGINT NOT NULL REFERENCES users(id),
-  api_key       VARCHAR(64) NOT NULL UNIQUE,
-  secret_enc    BYTEA NOT NULL,                     -- HMAC Secret 的 KMS 密文
-  scopes        TEXT[] NOT NULL,                    -- {READ,TRADE,WITHDRAW}
-  ip_whitelist  INET[],
-  revoked       BOOLEAN NOT NULL DEFAULT false,
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+  key_prefix    VARCHAR(12)  NOT NULL,            -- 例如 rk_live_ab12，便于排查
+  key_hash      CHAR(64)     NOT NULL UNIQUE,     -- SHA-256(明文 Key)
+  team          VARCHAR(64)  NOT NULL,
+  plan          VARCHAR(32)  NOT NULL DEFAULT 'standard',
+  rps_limit     INT          NOT NULL DEFAULT 50,  -- 每秒请求上限
+  daily_quota   BIGINT       NOT NULL DEFAULT 5000000, -- 每日计算单位上限
+  allow_methods TEXT[]       NOT NULL DEFAULT '{}',    -- 额外授权的方法，如 debug_traceTransaction
+  allow_write   BOOLEAN      NOT NULL DEFAULT FALSE,   -- 是否允许 eth_sendRawTransaction
+  status        VARCHAR(16)  NOT NULL DEFAULT 'active', -- active / disabled
+  created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  expires_at    TIMESTAMPTZ
 );
 
--- ===== ledger 库 =====
-CREATE TABLE account_balance (
-  user_id    BIGINT NOT NULL,                       -- 1 = 平台手续费账户，2 = 舍入差异账户
-  asset      VARCHAR(16) NOT NULL,
-  available  NUMERIC(36,18) NOT NULL DEFAULT 0 CHECK (available >= 0),
-  frozen     NUMERIC(36,18) NOT NULL DEFAULT 0 CHECK (frozen >= 0),
-  version    BIGINT NOT NULL DEFAULT 0,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, asset)
+-- 方法权重：不同方法消耗不同“计算单位”（CU）
+CREATE TABLE method_weights (
+  method   VARCHAR(64) PRIMARY KEY,
+  cu       INT NOT NULL            -- 例如 eth_blockNumber=1, eth_call=5, eth_getLogs=20
 );
-CREATE TABLE ledger_txn (
+
+-- 每日用量：网关每分钟把 Redis 计数刷到这里（UPSERT）
+CREATE TABLE usage_daily (
+  key_id     BIGINT      NOT NULL REFERENCES api_keys(id),
+  day        DATE        NOT NULL,
+  method     VARCHAR(64) NOT NULL,
+  requests   BIGINT      NOT NULL DEFAULT 0,
+  cu         BIGINT      NOT NULL DEFAULT 0,
+  errors     BIGINT      NOT NULL DEFAULT 0,
+  cache_hits BIGINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (key_id, day, method)
+);
+
+-- 上游事件：熔断、恢复、手工摘除，用于事故复盘
+CREATE TABLE upstream_events (
   id         BIGSERIAL PRIMARY KEY,
-  biz_type   VARCHAR(32) NOT NULL,                  -- DEPOSIT ORDER_FREEZE ORDER_UNFREEZE TRADE WITHDRAW_FREEZE WITHDRAW_DONE WITHDRAW_REFUND
-  biz_id     VARCHAR(80) NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (biz_type, biz_id)
-);
-CREATE TABLE ledger_entry (
-  id            BIGSERIAL PRIMARY KEY,
-  txn_id        BIGINT NOT NULL REFERENCES ledger_txn(id),
-  user_id       BIGINT NOT NULL,
-  asset         VARCHAR(16) NOT NULL,
-  bucket        SMALLINT NOT NULL,                  -- 1 available 2 frozen 3 external(托管资产)
-  direction     SMALLINT NOT NULL,                  -- 1 借 2 贷
-  amount        NUMERIC(36,18) NOT NULL CHECK (amount > 0),
-  balance_after NUMERIC(36,18),
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX ON ledger_entry (user_id, asset, id);
-CREATE TABLE asset_external (                       -- 外部充值/提币累计，用于全局不变量
-  asset       VARCHAR(16) PRIMARY KEY,
-  deposited   NUMERIC(36,18) NOT NULL DEFAULT 0,
-  withdrawn   NUMERIC(36,18) NOT NULL DEFAULT 0
-);
-CREATE TABLE outbox (
-  id         BIGSERIAL PRIMARY KEY,
-  topic      VARCHAR(64) NOT NULL,
-  msg_key    VARCHAR(64) NOT NULL,
-  payload    JSONB NOT NULL,
-  sent_at    TIMESTAMPTZ,
+  upstream   VARCHAR(32) NOT NULL,
+  event      VARCHAR(32) NOT NULL,   -- open / half_open / closed / drain
+  reason     TEXT,
+  head_lag   INT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX ON outbox (id) WHERE sent_at IS NULL;
-
--- ===== order 库 =====
-CREATE TABLE orders (
-  id               BIGINT PRIMARY KEY,               -- 雪花 ID
-  user_id          BIGINT NOT NULL,
-  client_order_id  VARCHAR(64) NOT NULL,
-  symbol           VARCHAR(16) NOT NULL,
-  side             SMALLINT NOT NULL,                -- 1 买 2 卖
-  type             SMALLINT NOT NULL,                -- 1 限价 2 市价
-  tif              SMALLINT NOT NULL,                -- 1 GTC 2 IOC 3 FOK 4 POST_ONLY
-  price            NUMERIC(36,18),
-  quantity         NUMERIC(36,18) NOT NULL,
-  quote_qty        NUMERIC(36,18),                   -- 市价买单按金额下单时使用
-  executed_qty     NUMERIC(36,18) NOT NULL DEFAULT 0,
-  cum_quote        NUMERIC(36,18) NOT NULL DEFAULT 0,
-  frozen_amount    NUMERIC(36,18) NOT NULL,          -- 下单时冻结额
-  remaining_frozen NUMERIC(36,18) NOT NULL,          -- 终态时必须为 0
-  status           SMALLINT NOT NULL,                -- 0 PENDING 1 NEW 2 PARTIAL 3 FILLED 4 CANCELED 5 REJECTED
-  last_seq         BIGINT NOT NULL DEFAULT 0,        -- 已应用的撮合事件序号，防乱序
-  created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (user_id, client_order_id)
-);
-CREATE INDEX ON orders (user_id, status);
-CREATE TABLE trades (
-  trade_id        BIGINT PRIMARY KEY,                -- 撮合引擎分配
-  seq             BIGINT NOT NULL UNIQUE,
-  symbol          VARCHAR(16) NOT NULL,
-  price           NUMERIC(36,18) NOT NULL,
-  qty             NUMERIC(36,18) NOT NULL,
-  taker_order_id  BIGINT NOT NULL,
-  maker_order_id  BIGINT NOT NULL,
-  taker_side      SMALLINT NOT NULL,
-  taker_fee       NUMERIC(36,18) NOT NULL,
-  maker_fee       NUMERIC(36,18) NOT NULL,
-  created_at      TIMESTAMPTZ NOT NULL
-);
-
--- ===== wallet 库 =====
-CREATE TABLE deposit_address (
-  user_id BIGINT NOT NULL, chain VARCHAR(16) NOT NULL, address VARCHAR(64) NOT NULL UNIQUE,
-  hd_path VARCHAR(64) NOT NULL, PRIMARY KEY (user_id, chain)
-);
-CREATE TABLE deposits (
-  id         BIGSERIAL PRIMARY KEY,
-  chain      VARCHAR(16) NOT NULL,
-  tx_hash    VARCHAR(80) NOT NULL,
-  log_index  INT NOT NULL,
-  user_id    BIGINT NOT NULL,
-  asset      VARCHAR(16) NOT NULL,
-  amount     NUMERIC(36,18) NOT NULL,
-  block_num  BIGINT NOT NULL,
-  block_hash VARCHAR(80) NOT NULL,
-  confs      INT NOT NULL DEFAULT 0,
-  status     SMALLINT NOT NULL,                      -- 1 SEEN 2 CONFIRMING 3 CREDITED 4 ORPHANED
-  UNIQUE (chain, tx_hash, log_index)
-);
-CREATE TABLE withdrawals (
-  id          BIGINT PRIMARY KEY,
-  user_id     BIGINT NOT NULL,
-  asset       VARCHAR(16) NOT NULL,
-  chain       VARCHAR(16) NOT NULL,
-  to_address  VARCHAR(64) NOT NULL,
-  amount      NUMERIC(36,18) NOT NULL,
-  fee         NUMERIC(36,18) NOT NULL,
-  status      SMALLINT NOT NULL,                     -- 1 REQUESTED 2 FROZEN 3 REVIEW 4 APPROVED 5 BROADCAST 6 DONE 7 FAILED 8 REFUNDED
-                                                     -- REVIEW 拒绝 → 8；BROADCAST 失败 → 7 → 8（解冻退回）
-  risk_score  INT,
-  approved_by BIGINT,
-  tx_hash     VARCHAR(80),
-  nonce       BIGINT,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
--- ===== 所有消费者共用：幂等消费表 =====
-CREATE TABLE consumed_events (
-  consumer   VARCHAR(32) NOT NULL,
-  event_id   VARCHAR(80) NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (consumer, event_id)
-);
+CREATE INDEX idx_upstream_events_time ON upstream_events (created_at DESC);
 `)}
+${tbl(['Redis 键', '内容', 'TTL（示例）'], [
+  ['<code>c:{chain}:{hash(method+params)}</code>', '缓存的响应 JSON', '不可变数据 24 小时；latest 类 1–2 秒'],
+  ['<code>rl:{keyId}:{unixSec}</code>', '该 Key 本秒请求数（INCR）', '2 秒'],
+  ['<code>q:{keyId}:{yyyymmdd}</code>', '该 Key 当日 CU 累计（INCRBY）', '48 小时'],
+  ['<code>st:tx:{txHash}</code> / <code>st:addr:{from}</code>', '粘滞的上游名', '120 秒']
+])}
 
 <h2>7. 接口设计</h2>
-<h3>7.1 REST（对外）</h3>
-${tbl(['方法与路径', '鉴权', '说明'], [
-  ['POST /api/v1/auth/register、/login', '无 / 密码 + TOTP', '返回 JWT（有效期 15 分钟）与刷新令牌'],
-  ['POST /api/v1/apikeys、DELETE /api/v1/apikeys/{id}', 'JWT', '创建返回 apiKey + secret（仅此一次）'],
-  ['GET /api/v1/account/balances', 'HMAC，READ', '返回各资产 available / frozen'],
-  ['GET /api/v1/deposit/address?chain=sepolia', 'HMAC，READ', '返回或分配充值地址'],
-  ['POST /api/v1/order', 'HMAC，TRADE', '下单，参数见下例'],
-  ['DELETE /api/v1/order?orderId= 或 clientOrderId=', 'HMAC，TRADE', '撤单，幂等'],
-  ['GET /api/v1/openOrders、/api/v1/myTrades', 'HMAC，READ', '当前挂单与成交明细'],
-  ['POST /api/v1/withdraw', 'HMAC，WITHDRAW + TOTP', '提币申请，地址必须在白名单'],
-  ['POST /admin/withdraw/{id}/approve 或 /reject', '管理员 JWT + 双人', '审批'],
-  ['GET /api/v1/depth?limit=20、/api/v1/klines?interval=1m', '公开', '行情 REST，带 lastSeq']
+${tbl(['接口', '方法', '说明'], [
+  ['<code>/v1/{chain}</code>', 'POST', 'JSON-RPC 入口，支持单个与批量。Key 放在请求头 <code>X-Api-Key</code>，不要放 URL（会进日志）'],
+  ['<code>/v1/{chain}/ws</code>', 'GET → WebSocket', '订阅转发：eth_subscribe newHeads / logs'],
+  ['<code>/healthz</code>', 'GET', '存活探针：进程活着就返回 200'],
+  ['<code>/readyz</code>', 'GET', '就绪探针：至少 1 个上游健康才返回 200'],
+  ['<code>/metrics</code>', 'GET', 'Prometheus 指标，只在内网端口暴露'],
+  ['<code>/admin/upstreams</code>', 'GET / POST', '查看上游健康表；手工摘除（drain）或恢复。只在内网 + mTLS']
 ])}
-${code('JSON', `
-// POST /api/v1/order?symbol=BTCUSDT&side=BUY&type=LIMIT&timeInForce=GTC
-//      &price=60000.00&quantity=0.010&clientOrderId=bot-0001
-//      &timestamp=1761213600000&recvWindow=5000&signature=<hex>
-// 请求头 X-API-KEY: <apiKey>
-// 响应：
-{
-  "orderId": 178234991230001,
-  "clientOrderId": "bot-0001",
-  "symbol": "BTCUSDT",
-  "status": "NEW",
-  "price": "60000.00",
-  "origQty": "0.010",
-  "executedQty": "0",
-  "frozen": { "asset": "USDT", "amount": "600.00" }
-}
-// 错误：{ "code": 2010, "msg": "insufficient balance" }
-`)}
-<h3>7.2 WebSocket（对外）</h3>
-${code('JSON', `
-// 订阅
-{ "op": "sub", "id": 1, "args": ["trade.BTCUSDT", "depth20.BTCUSDT", "kline.1m.BTCUSDT", "ticker.BTCUSDT"] }
-// 私有频道需先鉴权：{ "op": "auth", "apiKey": "...", "ts": 1761213600000, "sign": "<HMAC(ts)>" }
-{ "op": "sub", "id": 2, "args": ["user.orders", "user.balances"] }
-
-// 深度增量
-{ "ch": "depth20.BTCUSDT", "type": "delta", "firstSeq": 501, "lastSeq": 503,
-  "bids": [["59990.00", "1.250"]], "asks": [["60010.00", "0"]], "ts": 1761213600123 }
-// K 线
-{ "ch": "kline.1m.BTCUSDT", "t": 1761213600000, "o": "60000", "h": "60120", "l": "59950",
-  "c": "60050", "v": "2.0", "closed": false }
-// 余额变动（私有）
-{ "ch": "user.balances", "asset": "USDT", "available": "4400.00", "frozen": "600.00", "bizType": "ORDER_FREEZE", "ledgerTxn": 9921 }
-`)}
-<h3>7.3 Kafka 主题与事件</h3>
-${tbl(['主题', '分区键', '生产者 → 消费者', '内容'], [
-  ['orders.cmd', 'symbol', 'order → matching', 'NewOrder / CancelOrder 命令，含 orderId、ts（由 order 服务写入）'],
-  ['match.events', 'symbol', 'matching → settlement、order、market-data', 'Trade、OrderAccepted、OrderCanceled、OrderRejected、BookDelta，带全局 seq'],
-  ['ledger.events', 'user_id', 'ledger（outbox）→ gateway 推送', 'BalanceChanged'],
-  ['wallet.events', 'user_id', 'wallet → 通知', 'DepositSeen、DepositCredited、WithdrawStatusChanged']
-])}
+<p>错误码沿用 JSON-RPC 规范：<code>-32600</code> 无效请求、<code>-32601</code> 方法不存在（含被禁止）、<code>-32005</code> 超出限制（EIP-1474 定义的 Limit exceeded，不属于 JSON-RPC 2.0 标准码，多家服务商用它表示限流）。网关加一个响应头 <code>X-Upstream</code>，方便排查请求落到了哪个上游。</p>
 
 ${recap([
-  '迷你 CEX = gateway + order + matching + ledger + settlement + wallet + market-data，Kafka 串起异步链路，只有 ledger 写余额。',
-  '同步路径只到“冻结 + 投递”；撮合、结算、行情全部异步，靠 seq、幂等和 outbox 保证一致。'
+  '网关 = 鉴权限流 → 方法分类 → 缓存 → 路由 → 熔断重试 → 上游；健康检查独立运行，转发路径只读健康表。',
+  '路由按“健康分”给上游排序：健康分是一个越高越好的分数，从满分起按落后块数、错误率、延迟分别扣分（具体公式见下一篇 8.2）；熔断器有闭合、断开、半开三态，并设最少请求数防误判。'
 ])}
 ${quiz([
-  { q: '订单服务冻结成功后、写入 orders.cmd 之前崩溃。正确的补偿是？', o: ['什么都不做，冻结会自动释放', '定时任务扫描超时的 PENDING 订单：重新投递或解冻并标记拒绝', '直接删除订单记录', '让撮合引擎去查账本'], a: 1, why: '冻结不会自动释放；删除订单会留下无主冻结；撮合不访问账本。补偿任务基于订单表状态处理。' },
-  { q: '压测时账本写入 TPS 上不去，锁等待集中在 user_id = 1。最可能的原因和对策是？', o: ['网络慢，增加带宽', 'Kafka 分区太少，增加分区', '平台手续费账户是热点，拆成多个子账户分桶入账', '撮合太快，限制撮合速度'], a: 2, why: 'user_id = 1 是手续费账户，每笔成交都要更新它，形成行锁热点。分桶分散竞争。其余选项与行锁无关。' }
+  { q: '熔断器为什么要设置“窗口内最少请求数”（例如 20）？', o: ['减少内存占用', '防止低流量时一次失败就触发 100% 错误率而误熔断', '让熔断更快发生', '为了兼容 Prometheus'], a: 1, why: '解析：只有 1 个请求且失败时错误率是 100%。设最少请求数让统计有意义。其他选项与该设计无关。' },
+  { q: '以下哪种请求最适合重试到另一个上游？', o: ['eth_call 返回 execution reverted', 'eth_sendRawTransaction 返回 insufficient funds', 'eth_getBlockByNumber 返回 header not found（上游还没同步到该块）', 'eth_estimateGas 返回 nonce too low'], a: 2, why: '解析：header not found 是节点侧的同步问题，换一个已同步的上游即可成功。A、B、D 是确定性的业务结果，换上游结果相同。' }
 ])}
-${exercises([["计算题（示例）：用户 USDT 可用 5,000。他下 GTC 限价买单 0.02 BTC @ 61,000，随后以 Maker 价 60,900 完全成交。写出下单后和终态时 USDT 余额的变化。", "<p>下单冻结 = 0.02 × 61,000 = 1,220 USDT。冻结后 available = 3,780，frozen = 1,220，biz = ORDER_FREEZE:订单号。</p><p>成交扣减冻结 = 0.02 × 60,900 = 1,218 USDT。剩余冻结 2 USDT 是价格改善差额。</p><p>订单进入完全成交终态时解冻 2 USDT：available = 3,782，frozen = 0。此时 remaining_frozen 必须为 0。</p>"], ["思考题：Kafka 不可用时，订单服务为什么要拒绝新单并解冻，而不是先返回成功？", "<p>返回成功意味着承诺订单已进入撮合。命令投递不出去，订单永远不会成交，用户的钱却一直被冻结。</p><p>拒绝并解冻让订单状态和账本保持一致。</p><p>如果冻结后、投递前崩溃，由补偿任务扫描超时的 PENDING 订单，重新投递或解冻。</p>"], ["设计题：为迷你 CEX 的各类账本业务和订单请求列出幂等键。", "<p>充值：<code>DEPOSIT</code> + 链:txHash:logIndex，deposits 表另有 (chain, tx_hash, log_index) 唯一约束。</p><p>下单冻结和终态解冻：<code>ORDER_FREEZE</code> / <code>ORDER_UNFREEZE</code> + orderId。成交结算：<code>TRADE</code> + trade_id。提币：<code>WITHDRAW_FREEZE</code>、<code>WITHDRAW_DONE</code>、<code>WITHDRAW_REFUND</code> + 提币单号。</p><p>下单请求本身用 orders 表的 (user_id, client_order_id) 唯一约束；消费者用 consumed_events 表的 (consumer, event_id) 主键去重。</p>"]])}
-${checklist(["能画出迷你 CEX 的 7 个服务和 Kafka 主题，并指出只有 ledger 写余额表。", "能说出同步路径和异步路径的分界点：冻结成功并投递 orders.cmd。", "能为订单状态机的每个终态写出对应的“剩余冻结归零”账本动作。", "能为每类业务写出 biz_type 和 biz_id 组成的幂等键。", "能读懂并写出 orders、trades、deposits、withdrawals 表的关键唯一约束。"])}
-${call('info', '<p>设计到此完成。下一篇 <a href="#m04-50">M09.12 实战·实现</a> 讲核心代码、测试策略、部署运维、安全清单与里程碑。</p>', '下一篇')}
+${exercises([["计算题（示例）：验收标准要求网关月可用性不低于 99.95%。一个 30 天的月份里，网关最多可以不可用多少分钟？", "<p>30 天 = 30 × 24 × 60 = 43,200 分钟。允许不可用比例 = 0.05%。</p><p>最多不可用：43,200 × 0.0005 = <strong>21.6 分钟</strong>。所以任一上游宕机都不能让网关整体停服，必须靠多上游和自动切换。</p>"], ["计算题（示例）：熔断器规则为“窗口内请求数至少 20 且错误率超过 50% 就断开，冷却 30 秒后半开，连续 5 次成功才闭合”。上游 A 在窗口内有 15 次请求、12 次失败；上游 B 有 25 次请求、14 次失败。分别会怎样？", "<p>上游 A：请求数 15 小于 20，不满足最少请求数，<strong>不断开</strong>。这条规则防止低流量时误判。</p><p>上游 B：14 ÷ 25 = 56%，大于 50%，且请求数满足，<strong>断开</strong>。30 秒后进入半开，放行少量试探。连续 5 次成功则闭合，任一次失败则回到断开。</p>"], ["思考题：为什么本项目不用 Nginx 或 httputil.ReverseProxy 直接做反向代理，而是自写 JSON-RPC 转发？", "<p>ReverseProxy 和 Nginx 不理解 JSON-RPC 的方法名。它们无法按方法分类做路由、缓存和黑名单。</p><p>它们也不知道每个上游落后多少个区块。落后节点会让用户看到“交易消失”。自写转发能解析 method，再做读写分离、粘滞会话和方法级缓存。</p>"]])}
+${checklist(["能为 RPC 网关写出功能、可用性、延迟、正确性、安全、成本六类验收标准。", "能画出鉴权限流、方法白名单、缓存、路由、熔断重试的请求流水线。", "能解释粘滞会话为什么以交易哈希为键，以及它解决了什么问题。", "能画出熔断器闭合、断开、半开三态及转换条件。", "能设计 api_keys、method_weights、usage_daily 三张表，并说明 Key 为什么只存哈希。"])}
+${call('info', '<p>设计到此完成。下一篇 <a href="#m04-9">M04.9 实战·实现</a> 讲核心代码、测试策略、部署运维、安全清单与里程碑。</p>', '下一篇')}
 ` });
 
-CUR = 'm04-50';
-addCh({ id: 'm04-50', nav: '实战·实现：迷你 CEX', title: 'M09.12 实战·实现：迷你 CEX（撮合 + 账本 + 充提）', desc: '核心代码、测试策略、部署运维、安全清单、里程碑与扩展方向', html: `
-<h1>M09.12 实战·实现：迷你 CEX（撮合 + 账本 + 充提）</h1>
-${meta(['按上篇的设计，读懂并能复现本项目的核心代码。', '为项目制定测试策略：单元、集成、模糊与故障注入。', '完成部署、监控与安全清单，并按里程碑交付。'], '前置：<a href="#m04-10">M09.11 实战·设计</a>')}
-${call('info', '<p>本篇是项目的下篇。架构图、数据模型和接口定义都在<a href="#m04-10">上篇</a>，读代码时可以对照着看。</p>')}
-${art('一图看懂：核心代码 4 块，只有 Ledger.Post 写余额', 660, 330, [
-  S.box(10, 40, 200, 96, { k: 'tint', icon: 'cpu', t: 'matching · Engine', s: 'Run 读 orders.cmd\napply 单线程撮合\n定期快照', mono: 1 }),
-  S.box(250, 70, 130, 36, { k: 'info', t: 'match.events', mono: 1 }),
-  S.arrow(212, 88, 248, 88),
-  S.box(430, 20, 220, 56, { k: 'tint', icon: 'doc', t: 'order · OrderSvc', s: 'Handle 幂等消费', mono: 1 }),
-  S.box(430, 98, 220, 44, { k: 'tint', icon: 'gear', t: 'settlement', s: '成交 → SettleLegs', mono: 1 }),
-  S.arrow(382, 84, 428, 56), S.arrow(382, 98, 428, 118),
-  S.box(430, 184, 220, 96, { k: 'key', icon: 'db', t: 'ledger · Ledger.Post', s: 'FreezeLegs / SettleLegs\n→ checkBalanced\n→ 同一事务写流水和余额', mono: 1 }),
-  S.arrow(540, 144, 540, 182),
-  S.box(10, 190, 200, 80, { k: 'tint', icon: 'wallet', t: 'wallet · Wallet', s: 'scan 扫块\n确认后入账', mono: 1 }),
-  S.arrow(212, 232, 428, 232, { label: '入账 Post' }),
-  S.text(330, 312, '结构为示意（以正文代码为准）；order 冻结时也调用 ledger', { size: 13, anchor: 'middle', mw: 620 })
-], [
-  ['flow', 'matching 把成交写进 match.events；order 和 settlement 各自消费它，settlement 把成交变成分录交给 ledger。'],
-  ['key', '所有人都通过 Ledger.Post 记账；它先 checkBalanced，再在同一事务里写流水和改余额。'],
-  ['fail', 'OrderSvc.Handle 和结算都要幂等：同一事件重复消费不能记两次。'],
-  ['limit', '图是代码结构示意，函数名取自本篇 8.1 至 8.4 节，具体文件布局以你的实现为准。']
-], '撮合引擎写出成交事件，订单服务和结算服务消费，结算服务与钱包都通过账本的 Post 函数记账', 'm04-50')}
+CUR = 'm04-9';
+addCh({ id: 'm04-9', nav: '实战·实现：RPC 网关', title: 'M04.9 实战·实现：高可用 RPC 网关与节点监控', desc: '核心代码、测试策略、部署运维、安全清单、里程碑与扩展方向', html: `
+<h1>M04.9 实战·实现：高可用 RPC 网关与节点监控</h1>
+${meta(['按上篇的设计，读懂并能复现本项目的核心代码。', '为项目制定测试策略：单元、集成、模糊与故障注入。', '完成部署、监控与安全清单，并按里程碑交付。'], '前置：<a href="#m04-8">M04.8 实战·设计</a>')}
+${call('info', '<p>本篇是项目的下篇。架构图、数据模型和接口定义都在<a href="#m04-8">上篇</a>，读代码时可以对照着看。</p>')}
 
 <h2>8. 核心代码</h2>
-<h3>8.1 撮合引擎主循环（确定性 + 快照）</h3>
-<p>订单簿数据结构和 <code>Submit / Cancel</code> 沿用 <a href="#m04-4">M09.5</a> 的实现。这里给出包住它的主循环：从 Kafka 读命令、单线程处理、写出事件、定期快照。</p>
+${art('一图看懂：gw 包里 8 个部件，Forward 是总指挥', 660, 352, [
+  S.zone(10, 24, 640, 192, { t: '请求路径：每个请求都经过' }),
+  S.zone(10, 232, 640, 104, { t: '后台协程：定时运行，只更新上游状态' }),
+  S.box(24, 54, 132, 60, { k: 'tint', t: 'Auth / Meter', s: '§8.7\n鉴权·限流·计量', mono: 1 }),
+  S.box(184, 54, 132, 60, { k: 'tint', t: 'Classify', s: '§8.1\n方法分类', mono: 1 }),
+  S.box(344, 54, 132, 60, { k: 'key', t: 'Forward', s: '§8.5\n转发·重试·幂等', mono: 1 }),
+  S.box(504, 54, 132, 60, { k: 'tint', t: 'Router.Pick', s: '§8.4\n挑出候选上游', mono: 1 }),
+  S.box(24, 142, 292, 62, { k: 'idle', dash: 1, t: 'Gateway 结构体', s: '5 个方法都挂在它上面：Auth、Meter、\nForward、TTL、CheckConsistency', mono: 1 }),
+  S.box(344, 142, 132, 60, { k: 'info', t: 'TTL', s: '§8.6\n缓存存多久', mono: 1 }),
+  S.box(504, 142, 132, 60, { k: 'ok', t: 'Upstream', s: 'Breaker · Score()\n§8.2 §8.3', mono: 1 }),
+  S.box(314, 260, 162, 60, { k: 'info', t: 'CheckConsistency', s: '§8.8\n比对各上游的区块哈希', mono: 1 }),
+  S.box(504, 260, 132, 60, { k: 'info', t: 'HealthLoop', s: '§8.2\n每 2 秒探测落后', mono: 1 }),
+  S.text(24, 286, '后台只写状态：落后块数、熔断、可疑标记\n转发路径只读这些状态，不做同步探测', { size: 12, dim: 1, mw: 270 }),
+  S.arrow(158, 84, 182, 84), S.arrow(318, 84, 342, 84), S.arrow(478, 84, 502, 84),
+  S.arrow(410, 116, 410, 140), S.arrow(570, 116, 570, 140),
+  S.arrow(570, 260, 570, 204, { k: 'info', dash: 1 }),
+  S.route([[476, 290], [490, 290], [490, 172], [502, 172]], { k: 'info', dash: 1 })
+], [
+  ['flow', '一个请求的顺序：Auth 鉴权限流，Classify 判断方法类别，Authorize（§8.7）按 Key 检查方法权限（debug_* 默认拒绝），Forward 调用 Router.Pick 取候选上游，逐个尝试，成功后由 TTL 决定结果缓存多久。'],
+  ['key', 'Forward 是总指挥：它决定重试几次、什么错误换上游、写请求怎样保证幂等。其他部件只回答一个小问题。'],
+  ['fail', 'Upstream 的健康分（Score）由落后块数、错误率、延迟和熔断器状态合成；熔断中的上游 Score 为 -1，Pick 直接跳过。'],
+  ['limit', 'HealthLoop 和 CheckConsistency 在后台协程里运行，只写状态；它们出问题不会拖慢转发，但会让健康表变旧。']
+], 'gw 包由八个部件组成：请求路径上有 Auth 和 Meter、Classify、Forward、Router.Pick、TTL 和 Upstream，后台有 HealthLoop 与 CheckConsistency 更新上游状态', 'm04-9')}
+<h3>8.1 方法分类：路由和缓存的基础</h3>
+<p>网关先把每个方法分成几类。分类决定它去哪个上游、能不能缓存、能不能重试。</p>
+${tbl(['类别', '方法举例', '路由', '缓存', '重试'], [
+  ['写', 'eth_sendRawTransaction', '写优先上游（自建 / 私有池），再异步广播', '不缓存', '只在“确定没送达”时换上游；已知交易错误视为成功'],
+  ['按哈希读', 'eth_getTransactionByHash、eth_getTransactionReceipt、eth_getBlockByHash', '任意健康上游；有粘滞先走粘滞', '区块：结果非 null 时长缓存；交易与回执：所在区块 ≤ 链头 − 64 时才长缓存', '可以'],
+  ['按区块号读', 'eth_getBlockByNumber(0x…)、eth_getLogs(固定范围)', '任意健康上游', '区块号 ≤ 链头 − 64 时长缓存', '可以'],
+  ['latest 读', 'eth_blockNumber、eth_call(latest)、eth_getBalance(latest)', '健康分最高的上游', '1–2 秒短缓存', '可以'],
+  ['重型', 'debug_*、trace_*（默认拒绝，只对授权的 Key 开放）、eth_getLogs(大范围)', '归档/追踪能力上游', '确认所在区块足够深后才长缓存；本篇代码不缓存', '可以，限并发'],
+  ['禁止', 'admin_*、personal_*、miner_*、engine_*', '直接拒绝', '—', '—']
+])}
 ${code('GO', `
-type Command struct {
-	Kind    string \`json:"kind"\` // NEW | CANCEL
-	OrderID int64  \`json:"orderId"\`
-	UserID  int64  \`json:"userId"\`
-	Side    Side   \`json:"side"\`
-	Price   int64  \`json:"price"\` // 整数 tick
-	Qty     int64  \`json:"qty"\`   // 整数 lot
-	TIF     string \`json:"tif"\`
-	Market  bool   \`json:"market"\`
-	TS      int64  \`json:"ts"\` // 由 order 服务写入；引擎内部从不读系统时钟
+package gw
+
+import "strings"
+
+type Class int
+
+const (
+	ClassWrite Class = iota
+	ClassByHash
+	ClassByNumber
+	ClassLatest
+	ClassHeavy
+	ClassDenied
+)
+
+var exact = map[string]Class{
+	"eth_sendRawTransaction":    ClassWrite,
+	"eth_getTransactionByHash":  ClassByHash,
+	"eth_getTransactionReceipt": ClassByHash,
+	"eth_getBlockByHash":        ClassByHash,
+	"eth_getBlockByNumber":      ClassByNumber,
+	"eth_getLogs":               ClassByNumber,
+	"debug_traceTransaction":    ClassHeavy,
 }
 
-type Engine struct {
-	book     *Book
-	inOffset int64 // 已处理到的输入 offset，写进快照；冷启动（无快照）时初始化为 -1，否则 offset 0 的第一条命令会被跳过
-	out      *kafka.Writer
-	snapEvery int64
+// Classify 按方法名分类；其他未知方法默认按 latest 读处理。
+// 分类只回答“这是哪类方法”；这个 Key 能不能调用，由 8.7 的 Authorize 判断
+func Classify(method string) Class {
+	for _, p := range []string{"admin_", "personal_", "miner_", "engine_"} {
+		if strings.HasPrefix(method, p) {
+			return ClassDenied // 管理与共识接口，任何 Key 都不能调用
+		}
+	}
+	if c, ok := exact[method]; ok {
+		return c
+	}
+	if isDebug(method) {
+		return ClassHeavy // 未列出的调试/追踪方法也按重型处理，权限默认拒绝
+	}
+	return ClassLatest
 }
 
-// Run 是唯一处理命令的 goroutine：确定性的前提
-func (e *Engine) Run(ctx context.Context, r *kafka.Reader) error {
+// isDebug 判断调试/追踪方法：默认拒绝，只对明确授权的 Key 开放
+func isDebug(method string) bool {
+	return strings.HasPrefix(method, "debug_") || strings.HasPrefix(method, "trace_")
+}
+`)}
+
+<h3>8.2 上游与健康检查</h3>
+<p>健康检查器每 2 秒并发询问所有上游的 <code>eth_blockNumber</code>，算出“全局链头”（所有健康上游的最大值），再算每个上游的落后块数。结合滑动窗口内的错误率和延迟，得到一个健康分。</p>
+${code('GO', `
+package gw
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"net/http"
+	"strconv"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+type Upstream struct {
+	Name     string
+	URL      string
+	Weight   int            // 配置的基础权重，自建节点更高
+	Client   *http.Client
+	head     atomic.Uint64  // 最近一次探测到的区块高度
+	lag      atomic.Int64   // 落后全局链头的块数
+	latEWMA  atomic.Int64   // 指数加权平均延迟（微秒）
+	Breaker  *Breaker
+	Stats    *Window        // 60 秒滑动窗口：请求数、错误数
+}
+
+type rpcReq struct {
+	JSONRPC string \`json:"jsonrpc"\`
+	ID      any    \`json:"id"\`
+	Method  string \`json:"method"\`
+	Params  []any  \`json:"params"\`
+}
+
+type rpcResp struct {
+	JSONRPC string          \`json:"jsonrpc"\`
+	ID      any             \`json:"id"\`
+	Result  json.RawMessage \`json:"result,omitempty"\`
+	Error   *rpcErr         \`json:"error,omitempty"\`
+}
+
+type rpcErr struct {
+	Code    int    \`json:"code"\`
+	Message string \`json:"message"\`
+}
+
+// probe 查询一个上游的区块高度并记录延迟
+func (u *Upstream) probe(ctx context.Context) (uint64, error) {
+	body, _ := json.Marshal(rpcReq{JSONRPC: "2.0", ID: 1, Method: "eth_blockNumber", Params: []any{}})
+	req, _ := http.NewRequestWithContext(ctx, "POST", u.URL, bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	t0 := time.Now()
+	res, err := u.Client.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer res.Body.Close()
+	var r rpcResp
+	if err := json.NewDecoder(res.Body).Decode(&r); err != nil || r.Error != nil {
+		return 0, errBadProbe
+	}
+	var hex string
+	_ = json.Unmarshal(r.Result, &hex)
+	h, err := strconv.ParseUint(hex[2:], 16, 64) // 去掉 0x 前缀
+	u.observeLatency(time.Since(t0))
+	return h, err
+}
+
+// HealthLoop 周期性探测全部上游，更新落后块数和熔断器
+func HealthLoop(ctx context.Context, ups []*Upstream, every time.Duration, maxLag int64) {
+	tk := time.NewTicker(every)
+	defer tk.Stop()
 	for {
-		m, err := r.FetchMessage(ctx)
-		if err != nil {
-			return err
+		select {
+		case <-ctx.Done():
+			return
+		case <-tk.C:
 		}
-		if m.Offset <= e.inOffset { // 从快照恢复后，跳过已处理的命令
-			continue
+		var wg sync.WaitGroup
+		heads := make([]uint64, len(ups))
+		for i, u := range ups {
+			wg.Add(1)
+			go func(i int, u *Upstream) {
+				defer wg.Done()
+				c, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
+				defer cancel()
+				if h, err := u.probe(c); err == nil {
+					heads[i] = h
+					u.head.Store(h)
+				} else {
+					u.Breaker.Fail() // 探测失败也计入熔断
+				}
+			}(i, u)
 		}
-		var c Command
-		if err := json.Unmarshal(m.Value, &c); err != nil {
-			return fmt.Errorf("bad command at offset %d: %w", m.Offset, err) // 停机：输入损坏不能跳过
-		}
-		events := e.apply(c) // 纯函数式处理：只依赖 book 状态与命令
-		if err := e.out.WriteMessages(ctx, events...); err != nil {
-			return err // 写不出去就停：宁可停，不可丢
-		}
-		e.inOffset = m.Offset
-		if e.inOffset%e.snapEvery == 0 {
-			if err := e.snapshot(); err != nil { // 序列化 book + inOffset + seq
-				return err
+		wg.Wait()
+		var top uint64
+		for _, h := range heads {
+			if h > top {
+				top = h
 			}
 		}
-		_ = r.CommitMessages(ctx, m) // 位点只是加速；真正的恢复点在快照里
+		for i, u := range ups {
+			lag := int64(top) - int64(heads[i])
+			u.lag.Store(lag)
+			metricHeadLag.WithLabelValues(u.Name).Set(float64(lag))
+			if heads[i] == 0 || lag > maxLag {
+				u.Breaker.ForceOpen("head_lag") // 落后太多：不再接收 latest 请求
+			}
+		}
+		globalHead.Store(top)
 	}
 }
 
-func (e *Engine) apply(c Command) []kafka.Message {
-	switch c.Kind {
-	case "CANCEL":
-		left := e.book.Cancel(c.OrderID)
-		return encode(OrderCanceled{OrderID: c.OrderID, Remaining: left, TS: c.TS, Seq: e.book.NextSeq()})
-	case "NEW":
-		o := &Order{ID: c.OrderID, UserID: c.UserID, Side: c.Side, Price: c.Price, Qty: c.Qty, Market: c.Market}
-		if c.TIF == "POST_ONLY" && e.book.WouldCross(o) {
-			return encode(OrderRejected{OrderID: o.ID, Reason: "post-only would cross", Seq: e.book.NextSeq()})
-		}
-		if c.TIF == "FOK" && !e.book.CanFill(o) {
-			return encode(OrderRejected{OrderID: o.ID, Reason: "fok cannot fill", Seq: e.book.NextSeq()})
-		}
-		trades := e.book.Submit(o) // 价格优先、时间优先
-		msgs := encodeTrades(trades, c.TS)
-		if o.Qty > 0 && (o.Market || c.TIF == "IOC") {
-			e.book.Cancel(o.ID) // IOC / 市价剩余部分不挂单
-			msgs = append(msgs, encode(OrderCanceled{OrderID: o.ID, Remaining: o.Qty, TS: c.TS, Seq: e.book.NextSeq()})...)
-		}
-		return msgs
+// Score 健康分：越高越好。落后、错误率、延迟都会扣分。
+// Score 只读，不改任何状态：同样的输入总得到同样的分数，便于单元测试和排序
+func (u *Upstream) Score() float64 {
+	if !u.Breaker.Ready() {
+		return -1
 	}
-	return nil
+	s := float64(u.Weight)
+	s -= 20 * float64(u.lag.Load())                // 每落后 1 块扣 20 分
+	s -= 200 * u.Stats.ErrorRate()                  // 错误率 10% 扣 20 分
+	s -= float64(u.latEWMA.Load()) / 1000 / 10      // 每 10 ms 扣 1 分
+	return s
 }
 `)}
-${call('info', `<p>注意 IOC 的写法：M09.5 的 <code>Submit</code> 会把限价剩余部分挂单，所以 IOC 订单在 <code>Submit</code> 之后立即 <code>Cancel</code>。更干净的做法是给 <code>Submit</code> 加一个参数“剩余是否挂单”。<code>WouldCross</code> 和 <code>CanFill</code> 是两个只读函数：前者比较最优对手价，后者沿对手方累加数量直到满足或越过限价。快照恢复时 <code>seq</code> 也必须一起恢复，否则回放输出的序号会不同。</p>`)}
+${call('deep', `<p>为什么用“所有健康上游的最大高度”做全局链头？因为单个上游可能卡住。只要有一个上游前进，其他上游的落后量就能算出来。代价是：如果某个上游返回了一个<strong>错误的、过高的</strong>高度，会让其他上游全部看起来“落后”。生产中可以取第二大值，或要求高度领先者在下一轮被另一上游确认。</p>`)}
 
-<h3>8.2 账本：下单冻结与成交结算事务</h3>
+<h3>8.3 熔断器</h3>
 ${code('GO', `
-// Leg 描述一个账户桶的变化；DeltaAvail / DeltaFrozen 可正可负
-type Leg struct {
-	UserID      int64
-	Asset       string
-	DeltaAvail  decimal.Decimal
-	DeltaFrozen decimal.Decimal
+package gw
+
+import (
+	"sync"
+	"time"
+)
+
+type state int
+
+const (
+	closed state = iota
+	open
+	halfOpen
+)
+
+type Breaker struct {
+	mu        sync.Mutex
+	st        state
+	openedAt  time.Time
+	okInHalf  int
+	cooldown  time.Duration // 例如 30 秒
+	needOK    int           // 半开转闭合需要的连续成功次数，例如 5
+	win       *Window
+	onChange  func(from, to state, reason string)
 }
 
-// Freeze：下单冻结。biz = ORDER_FREEZE:orderId
-func FreezeLegs(uid int64, asset string, amt decimal.Decimal) []Leg {
-	return []Leg{{UserID: uid, Asset: asset, DeltaAvail: amt.Neg(), DeltaFrozen: amt}}
+// Ready 只读判断：闭合、半开，或断开但冷却已过，都返回 true。不改状态，供 Score 使用
+func (b *Breaker) Ready() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.st != open || time.Since(b.openedAt) >= b.cooldown
 }
 
-// SettleLegs：一笔成交的完整分录（taker 买入为例，手续费从收到的资产中扣）
-func SettleLegs(t Trade, buyer, seller Party) []Leg {
-	quote := t.Price.Mul(t.Qty)                              // 成交额
-	buyFee := t.Qty.Mul(buyer.FeeRate).RoundUp(8)            // 买方手续费（BTC）
-	sellFee := quote.Mul(seller.FeeRate).RoundUp(6)          // 卖方手续费（USDT）
-	return []Leg{
-		{UserID: buyer.UID, Asset: "USDT", DeltaFrozen: quote.Neg()},              // 买方冻结 USDT 扣减
-		{UserID: seller.UID, Asset: "USDT", DeltaAvail: quote.Sub(sellFee)},       // 卖方收 USDT
-		{UserID: FeeAccount, Asset: "USDT", DeltaAvail: sellFee},                  // 平台收 USDT 手续费
-		{UserID: seller.UID, Asset: "BTC", DeltaFrozen: t.Qty.Neg()},              // 卖方冻结 BTC 扣减
-		{UserID: buyer.UID, Asset: "BTC", DeltaAvail: t.Qty.Sub(buyFee)},          // 买方收 BTC
-		{UserID: FeeAccount, Asset: "BTC", DeltaAvail: buyFee},                    // 平台收 BTC 手续费
+// Allow 在真正发请求前调用：冷却已过就把断开转为半开（有副作用，只在 Forward 里调用）
+func (b *Breaker) Allow() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.st == open && time.Since(b.openedAt) >= b.cooldown {
+		b.set(halfOpen, "cooldown")
+	}
+	return b.st != open
+}
+
+func (b *Breaker) Success() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.st == halfOpen {
+		b.okInHalf++
+		if b.okInHalf >= b.needOK {
+			b.set(closed, "probe_ok")
+		}
 	}
 }
 
-// checkBalanced：除充值/提币外，每种资产的变化之和必须为 0（钱只在账户间移动）
-func checkBalanced(legs []Leg) error {
-	sum := map[string]decimal.Decimal{}
-	for _, l := range legs {
-		sum[l.Asset] = sum[l.Asset].Add(l.DeltaAvail).Add(l.DeltaFrozen)
-	}
-	for a, s := range sum {
-		if !s.IsZero() {
-			return fmt.Errorf("unbalanced %s: %s", a, s)
+func (b *Breaker) Fail() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	switch b.st {
+	case halfOpen:
+		b.set(open, "probe_fail")
+	case closed:
+		// 至少 20 个请求且错误率超过 50% 才断开，避免低流量误判
+		if b.win.Total() >= 20 && b.win.ErrorRate() > 0.5 {
+			b.set(open, "error_rate")
 		}
 	}
-	return nil
 }
 
-func (l *Ledger) Post(ctx context.Context, bizType, bizID string, legs []Leg) (dup bool, err error) {
-	if bizType != "DEPOSIT" && bizType != "WITHDRAW_DONE" {
-		if err := checkBalanced(legs); err != nil {
-			return false, err
-		}
+func (b *Breaker) ForceOpen(reason string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.st != open {
+		b.set(open, reason)
 	}
-	sort.Slice(legs, func(i, j int) bool { // 固定加锁顺序，避免死锁
-		if legs[i].UserID != legs[j].UserID {
-			return legs[i].UserID < legs[j].UserID
-		}
-		return legs[i].Asset < legs[j].Asset
-	})
-	err = pgx.BeginFunc(ctx, l.db, func(tx pgx.Tx) error {
-		var txnID int64
-		e := tx.QueryRow(ctx, \`INSERT INTO ledger_txn (biz_type, biz_id) VALUES ($1,$2)
-			ON CONFLICT DO NOTHING RETURNING id\`, bizType, bizID).Scan(&txnID)
-		if errors.Is(e, pgx.ErrNoRows) {
-			dup = true // 幂等：已经记过
-			return nil
-		} else if e != nil {
-			return e
-		}
-		for _, g := range legs {
-			tag, e := tx.Exec(ctx, \`UPDATE account_balance
-				SET available = available + $3, frozen = frozen + $4, version = version + 1, updated_at = now()
-				WHERE user_id = $1 AND asset = $2 AND available + $3 >= 0 AND frozen + $4 >= 0\`,
-				g.UserID, g.Asset, g.DeltaAvail, g.DeltaFrozen)
-			if e != nil {
-				return e
-			}
-			if tag.RowsAffected() == 0 {
-				return ErrInsufficient // 回滚整笔
-			}
-			if e := insertEntries(ctx, tx, txnID, g); e != nil { // 每个非零 Delta 写一条借或贷分录
-				return e
-			}
-		}
-		return insertOutbox(ctx, tx, "ledger.events", legs, txnID) // 同一事务写 outbox
-	})
-	return dup, err
+}
+
+func (b *Breaker) set(to state, reason string) {
+	from := b.st
+	b.st, b.okInHalf = to, 0
+	if to == open {
+		b.openedAt = time.Now()
+	}
+	if b.onChange != nil {
+		go b.onChange(from, to, reason) // 写指标与 upstream_events 表，不阻塞
+	}
 }
 `)}
-<p>说明：<code>account_balance</code> 行需要预先创建（开户时为每个资产插入 0 余额行，或在 Post 中先 <code>INSERT … ON CONFLICT DO NOTHING</code>）。shopspring/decimal 实现了 <code>driver.Valuer</code>，可以直接作为 pgx 参数传给 NUMERIC 列。</p>
 
-<h3>8.3 幂等消费：订单服务消费 match.events</h3>
+<h3>8.4 路由：读写分离、方法级、粘滞</h3>
 ${code('GO', `
-// 订单服务更新订单状态。消费记录与业务更新在同一事务：效果上恰好一次
-func (s *OrderSvc) Handle(ctx context.Context, ev MatchEvent) error {
-	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		tag, err := tx.Exec(ctx, \`INSERT INTO consumed_events (consumer, event_id)
-			VALUES ('order', $1) ON CONFLICT DO NOTHING\`, ev.ID())
-		if err != nil {
-			return err
+package gw
+
+import (
+	"context"
+	"sort"
+)
+
+type Router struct {
+	All      []*Upstream
+	WritePri []*Upstream // 写优先：自建节点、私有交易池
+	Heavy    []*Upstream // 支持 debug_/trace_ 的上游
+	Sticky   StickyStore // Redis 实现：Get/Set(key, upstreamName, ttl)
+}
+
+// Pick 返回按优先级排序的候选上游列表，调用方按顺序尝试
+func (r *Router) Pick(ctx context.Context, cls Class, stickyKey string) []*Upstream {
+	var pool []*Upstream
+	switch cls {
+	case ClassWrite:
+		pool = r.WritePri
+	case ClassHeavy:
+		pool = r.Heavy
+	default:
+		pool = r.All
+	}
+	cands := make([]*Upstream, 0, len(pool))
+	score := make(map[*Upstream]float64, len(pool)) // 先取一次快照，排序时分数不会变
+	for _, u := range pool {
+		if s := u.Score(); s >= 0 { // 熔断中的上游 Score 为 -1
+			score[u] = s
+			cands = append(cands, u)
 		}
-		if tag.RowsAffected() == 0 {
-			return nil // 处理过了，直接跳过
-		}
-		switch e := ev.(type) {
-		case *TradeEvent:
-			for _, side := range []struct{ id int64; qty, quote decimal.Decimal }{
-				{e.TakerOrderID, e.Qty, e.Qty.Mul(e.Price)},
-				{e.MakerOrderID, e.Qty, e.Qty.Mul(e.Price)},
-			} {
-				// last_seq 防乱序：只接受比已应用序号更新的事件
-				if _, err := tx.Exec(ctx, \`UPDATE orders SET
-					executed_qty = executed_qty + $2, cum_quote = cum_quote + $3,
-					status = CASE WHEN executed_qty + $2 >= quantity THEN 3 ELSE 2 END,
-					last_seq = $4, updated_at = now()
-					WHERE id = $1 AND last_seq < $4\`, side.id, side.qty, side.quote, e.Seq); err != nil {
-					return err
+	}
+	sort.Slice(cands, func(i, j int) bool { return score[cands[i]] > score[cands[j]] })
+
+	// 粘滞：同一 txHash 或同一发送地址，优先使用上次的上游
+	if stickyKey != "" {
+		if name, ok := r.Sticky.Get(ctx, stickyKey); ok {
+			for i, u := range cands {
+				if u.Name == name {
+					cands[0], cands[i] = cands[i], cands[0]
+					break
 				}
 			}
-		case *OrderCanceledEvent:
-			if _, err := tx.Exec(ctx, \`UPDATE orders SET status = 4, last_seq = $2, updated_at = now()
-				WHERE id = $1 AND status IN (1, 2) AND last_seq < $2\`, e.OrderID, e.Seq); err != nil {
-				return err
-			}
 		}
-		return nil
-	})
+	}
+	if len(cands) == 0 {
+		return r.leastLagFallback(pool) // 全部熔断：兜底选落后最少的
+	}
+	return cands
 }
 `)}
-${call('deep', `<p>订单终态时的“解冻剩余冻结额”由 settlement 服务负责：它消费 OrderCanceled 和“完全成交”事件，计算 <code>remaining_frozen</code> 并调用 ledger 解冻（biz = ORDER_UNFREEZE:orderId）。把“解冻”放在一个服务里，避免 order 和 settlement 都去解冻导致重复。biz_id 唯一保证即使重复消费也只解冻一次。</p>`)}
 
-<h3>8.4 充值（模拟器与测试网）</h3>
+<h3>8.5 转发、重试与写请求的幂等处理</h3>
 ${code('GO', `
-// 测试网模式：用 go-ethereum 过滤 ERC-20 Transfer 事件
-var transferSig = crypto.Keccak256Hash([]byte("Transfer(address,address,uint256)"))
+package gw
 
-func (w *Wallet) scan(ctx context.Context, from, to uint64) error {
-	logs, err := w.eth.FilterLogs(ctx, ethereum.FilterQuery{
-		FromBlock: new(big.Int).SetUint64(from),
-		ToBlock:   new(big.Int).SetUint64(to),
-		Addresses: []common.Address{w.tokenAddr}, // 只认白名单合约，防假币
-		Topics:    [][]common.Hash{{transferSig}},
-	})
-	if err != nil {
-		return err
+import (
+	"context"
+	"errors"
+	"strings"
+	"time"
+)
+
+var errNoUpstream = errors.New("no upstream available")
+
+// 这些错误说明交易已经在内存池或已上链：对写请求来说等同成功
+func alreadyKnown(e *rpcErr) bool {
+	if e == nil {
+		return false
 	}
-	for _, lg := range logs {
-		toAddr := common.BytesToAddress(lg.Topics[2].Bytes())
-		uid, ok := w.addrToUser[toAddr]
-		if !ok || lg.Removed { // Removed = true 表示该日志因重组被移除
+	m := strings.ToLower(e.Message)
+	return strings.Contains(m, "already known") || strings.Contains(m, "known transaction")
+}
+
+// Forward 依次尝试候选上游，最多 maxTry 次
+func (g *Gateway) Forward(ctx context.Context, req rpcReq, cls Class, stickyKey string) (*rpcResp, string, error) {
+	cands := g.Router.Pick(ctx, cls, stickyKey)
+	maxTry := 3
+	if cls == ClassWrite {
+		maxTry = 2 // 写请求少重试：同一签名交易重复广播是安全的，但没必要放大流量
+	}
+	var lastErr error
+	for i := 0; i < len(cands) && i < maxTry; i++ {
+		u := cands[i]
+		// 状态转换只在真正发请求时做：冷却已过就从断开转为半开。
+		// Pick 已用 Ready 过滤；全部熔断时的兜底候选仍会被尝试
+		_ = u.Breaker.Allow()
+		c, cancel := context.WithTimeout(ctx, g.timeoutFor(cls)) // 例如 latest 3 秒，heavy 30 秒
+		t0 := time.Now()
+		resp, err := u.Call(c, req)
+		cancel()
+		metricUpstreamLatency.WithLabelValues(u.Name, req.Method).Observe(time.Since(t0).Seconds())
+
+		switch {
+		case err != nil: // 网络错误、超时、HTTP 5xx/429
+			u.Breaker.Fail()
+			u.Stats.Add(false)
+			metricRetries.WithLabelValues(u.Name, req.Method).Inc()
+			lastErr = err
 			continue
+		case cls == ClassWrite && alreadyKnown(resp.Error):
+			u.Breaker.Success()
+			return g.okTxHash(req), u.Name, nil // 返回本地算出的交易哈希
+		case resp.Error != nil && resp.Error.Code == -32000 && isNodeSide(resp.Error):
+			// 节点侧错误（如 header not found：上游还没同步到该块），换上游
+			u.Stats.Add(false)
+			lastErr = errors.New(resp.Error.Message)
+			continue
+		default:
+			// 业务错误（如 execution reverted）是正常结果，不重试、不扣分
+			u.Breaker.Success()
+			u.Stats.Add(true)
+			if cls == ClassWrite && resp.Error == nil {
+				g.afterWrite(ctx, req, resp, u) // 写粘滞表 + 异步广播到其他上游
+			}
+			return resp, u.Name, nil
 		}
-		amt := decimal.NewFromBigInt(new(big.Int).SetBytes(lg.Data), -int32(w.decimals))
-		_, err := w.db.Exec(ctx, \`INSERT INTO deposits
-			(chain, tx_hash, log_index, user_id, asset, amount, block_num, block_hash, status)
-			VALUES ('sepolia', $1, $2, $3, 'USDT', $4, $5, $6, 1)
-			ON CONFLICT (chain, tx_hash, log_index) DO NOTHING\`,
-			lg.TxHash.Hex(), lg.Index, uid, amt, lg.BlockNumber, lg.BlockHash.Hex())
-		if err != nil {
-			return err
+	}
+	if lastErr == nil {
+		lastErr = errNoUpstream
+	}
+	return nil, "", lastErr
+}
+`)}
+${call('warn', `<p><strong>不要重试业务错误。</strong><code>execution reverted</code>、<code>nonce too low</code>、<code>insufficient funds</code> 是确定性的结果，换哪个上游都一样。重试只会放大流量、拖慢响应。</p>
+<p><strong>写请求超时不等于失败。</strong>上游可能已经收到并广播了交易，只是响应丢了。网关应返回交易哈希（对签名交易的原始字节计算 keccak256 得到；类型化交易的原始字节包含类型前缀，如 0x02），让客户端用回执查询确认结果，而不是让客户端重新签一笔新 nonce 的交易。</p>`)}
+
+<h3>8.6 缓存：按“会不会变”分级</h3>
+<p>缓存规则只有一条：<strong>只有确定不会变的数据才能长缓存。</strong>链头附近的区块可能因重组被替换，所以“按区块号”的结果只有在足够深（例如链头 − 64，约 2 个 epoch，此时通常已最终确定）时才长缓存。按哈希读也一样要看深度：区块哈希唯一确定区块内容，可以直接长缓存；但交易和回执不行。一笔交易被重组掉后，可能被打包进另一个区块，回执里的区块号、日志甚至成功或失败都会变。所以交易和回执要先看它所在的区块够不够深，再决定是否长缓存。</p>
+${code('GO', `
+package gw
+
+import (
+	"encoding/json"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// resultBlockNumber 从交易或回执结果中取出 blockNumber；pending 交易的 blockNumber 为 null
+func resultBlockNumber(raw json.RawMessage) (uint64, bool) {
+	var v struct {
+		BlockNumber *string \`json:"blockNumber"\`
+	}
+	if json.Unmarshal(raw, &v) != nil || v.BlockNumber == nil {
+		return 0, false
+	}
+	n, err := strconv.ParseUint(strings.TrimPrefix(*v.BlockNumber, "0x"), 16, 64)
+	return n, err == nil
+}
+
+// TTL 根据方法、参数和当前链头决定缓存时间；0 表示不缓存
+func (g *Gateway) TTL(req rpcReq, cls Class, resp *rpcResp) time.Duration {
+	if resp.Error != nil || string(resp.Result) == "null" {
+		return 0 // 错误和 null（例如回执还没出来）永不缓存
+	}
+	head := globalHead.Load()
+	switch cls {
+	case ClassByHash:
+		if req.Method == "eth_getBlockByHash" {
+			return 24 * time.Hour // 区块哈希唯一确定区块内容，重组不会改变它
 		}
+		// 交易和回执：被重组掉的交易可能被打包进另一个区块，
+		// blockNumber、blockHash、日志和执行状态都会变。所以也要按所在区块的深度判断
+		if n, ok := resultBlockNumber(resp.Result); ok && n+64 <= head {
+			return 24 * time.Hour
+		}
+		return 0 // pending 或仍在重组窗口内：不缓存
+	case ClassByNumber:
+		n, tag := blockParam(req) // 解析 "0x1234" 或 "latest"/"safe"/"finalized"
+		if tag != "" {
+			return time.Second // 标签类参数含义会变
+		}
+		if n+64 <= head { // 深度足够：视为不可变
+			return 24 * time.Hour
+		}
+		return 0 // 重组窗口内不缓存
+	case ClassLatest:
+		if req.Method == "eth_chainId" || req.Method == "net_version" {
+			return time.Hour
+		}
+		return 1500 * time.Millisecond // 小于一个 slot（12 秒），保证新鲜
+	case ClassHeavy:
+		// trace 结果同样随交易所在区块变化。要长缓存，先查回执确认区块足够深，做法同上。
+		// 这里为简单起见不缓存
+		return 0
+	}
+	return 0
+}
+`)}
+${call('analogy', `<p>算一算（示例）：DApp 前端有 2,000 个在线用户，每人每 4 秒调用一次 <code>eth_blockNumber</code>，即 500 RPS。</p>
+<ol><li>不缓存：上游收到 500 RPS，一天 500 × 86,400 = 43,200,000 次。</li>
+<li>缓存 1.5 秒、2 个网关实例：每个实例每 1.5 秒最多回源 1 次，两个实例合计 2 / 1.5 ≈ 1.33 RPS。</li>
+<li>回源比例 = 1.33 / 500 ≈ 0.27%，命中率约 99.7%。一天回源约 115,000 次，节省约 4,300 万次服务商请求。</li>
+<li>代价：用户看到的区块号最多旧 1.5 秒，远小于 12 秒出块间隔，可以接受。</li></ol>`, '算一算')}
+
+<h3>8.7 鉴权、限流与计量</h3>
+${code('GO', `
+package gw
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"net/http"
+	"sync"
+
+	"golang.org/x/time/rate"
+)
+
+type KeyInfo struct {
+	ID         int64
+	Team       string
+	RPS        int
+	DailyQuota int64
+	AllowWrite bool
+	Extra      map[string]bool // 额外授权的方法
+}
+
+type Limiter struct {
+	mu   sync.Mutex
+	per  map[int64]*rate.Limiter // 每个 Key 一个本地令牌桶
+}
+
+func (l *Limiter) get(k *KeyInfo) *rate.Limiter {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	lim, ok := l.per[k.ID]
+	if !ok {
+		// 每个网关实例分到 RPS/实例数，突发容量 2 倍
+		share := float64(k.RPS) / float64(instanceCount())
+		lim = rate.NewLimiter(rate.Limit(share), int(2*share)+1)
+		l.per[k.ID] = lim
+	}
+	return lim
+}
+
+// Auth 中间件：校验 Key、限流、检查当日配额
+func (g *Gateway) Auth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw := r.Header.Get("X-Api-Key")
+		sum := sha256.Sum256([]byte(raw))
+		k, ok := g.Keys.Lookup(hex.EncodeToString(sum[:])) // 本地缓存 60 秒，未命中查 PostgreSQL
+		if raw == "" || !ok {
+			writeRPCError(w, nil, -32600, "invalid api key")
+			return
+		}
+		if !g.Limiter.get(k).Allow() {
+			metricRateLimited.WithLabelValues(k.Team).Inc()
+			w.Header().Set("Retry-After", "1")
+			writeRPCError(w, nil, -32005, "rate limit exceeded")
+			return
+		}
+		if g.Quota.Used(r.Context(), k.ID) >= k.DailyQuota { // Redis 读 q:{id}:{day}
+			writeRPCError(w, nil, -32005, "daily quota exceeded")
+			return
+		}
+		// 这里只认 Key；方法级权限要等解析出请求体后，由 Authorize 逐条检查
+		next.ServeHTTP(w, r.WithContext(withKey(r.Context(), k)))
+	})
+}
+
+// Authorize 检查这个 Key 能否调用该方法。在 Classify 之后、Forward 之前调用；
+// 批量请求的每条子请求都要单独检查。返回 nil 表示放行
+func Authorize(k *KeyInfo, method string, cls Class) *rpcErr {
+	switch {
+	case cls == ClassDenied:
+		return &rpcErr{Code: -32601, Message: "method not allowed"} // 任何 Key 都不放行
+	case cls == ClassWrite && !k.AllowWrite:
+		return &rpcErr{Code: -32601, Message: "write not allowed for this key"}
+	case isDebug(method) && !k.Extra[method]:
+		// 调试/追踪方法默认拒绝：只有 Extra（对应 api_keys.allow_methods）里明确列出的才放行
+		return &rpcErr{Code: -32601, Message: "method not allowed for this key"}
 	}
 	return nil
 }
-// 另一个循环：对 status=1/2 的记录更新确认数，校验 block_hash 仍在主链，
-// 达到 12 确认后调用 ledger.Post("DEPOSIT", chain+":"+txHash+":"+logIndex, ...)。
-// 模拟模式：管理后台直接插入一条 deposits 记录并走同样的确认流程，便于演示。
+
+// Meter 在请求完成后累加计算单位；每分钟由后台任务刷入 usage_daily
+func (g *Gateway) Meter(k *KeyInfo, method string, hit bool, failed bool) {
+	cu := g.Weights.CU(method) // eth_blockNumber=1, eth_call=5, eth_getLogs=20（示例）
+	g.Quota.Incr(k.ID, method, cu, hit, failed)
+	metricCU.WithLabelValues(k.Team, method).Add(float64(cu))
+}
+`)}
+<p>计量按“计算单位（CU）”而不是请求数，因为 <code>eth_getLogs</code> 一次可能比 <code>eth_blockNumber</code> 贵几十倍。批量请求按其中每条子请求分别计量和限流，否则攻击者可以把 1,000 条请求塞进一个批量里绕过限流。</p>
+
+<h3>8.8 响应一致性校验</h3>
+<p>服务商也会出错：返回过期数据、错误的分叉、甚至被劫持的结果。网关用三种手段发现它们：</p>
+${steps([
+  '<strong>链头哈希比对（后台）</strong>：健康检查每 10 秒取各上游在同一高度（全局链头 − 2）的区块哈希。哈希不一致的上游计入 <code>rpcgw_consistency_mismatch_total</code>，连续 3 次不一致就熔断并告警。',
+  '<strong>抽样双读（在线）</strong>：对 1% 的长缓存候选请求（例如 eth_getBlockByNumber 深度区块），同时请求两个上游，比较结果哈希。不一致时不写缓存，记录事件。',
+  '<strong>写缓存前校验</strong>：长缓存的数据一旦写错会被服务 24 小时。所以长缓存只接受“熔断器闭合且最近无不一致”的上游的结果。'
+])}
+${code('GO', `
+// CheckConsistency 比较各上游在同一高度的区块哈希
+func (g *Gateway) CheckConsistency(ctx context.Context) {
+	h := globalHead.Load() - 2 // 留 2 个块的传播余量
+	votes := map[string][]string{} // 区块哈希 -> 上游名列表
+	for _, u := range g.Router.All {
+		if hash, err := u.BlockHash(ctx, h); err == nil {
+			votes[hash] = append(votes[hash], u.Name)
+		}
+	}
+	if len(votes) <= 1 {
+		return // 全部一致
+	}
+	// 多数派视为正确；少数派计入不一致
+	var major string
+	for hash, names := range votes {
+		if major == "" || len(names) > len(votes[major]) {
+			major = hash
+		}
+	}
+	for hash, names := range votes {
+		if hash != major {
+			for _, n := range names {
+				metricMismatch.WithLabelValues(n).Inc()
+				g.markSuspect(n, h, hash, major)
+			}
+		}
+	}
+}
+`)}
+
+<h3>8.9 配置</h3>
+${code('BASH', `
+# config.yaml（示例）。服务商 URL 中的密钥通过环境变量注入，不写进文件
+listen: ":8545"
+admin_listen: "127.0.0.1:9100"      # /metrics 与 /admin 只在内网
+chain: ethereum
+health:
+  interval: 2s
+  max_head_lag: 3                    # 落后超过 3 块熔断，与“正确性”验收标准一致
+  consistency_interval: 10s
+breaker:
+  window: 60s
+  min_requests: 20
+  error_rate: 0.5
+  cooldown: 30s
+  half_open_success: 5
+cache:
+  local_lru_entries: 200000
+  redis_addr: "redis:6379"
+  latest_ttl: 1500ms
+  immutable_ttl: 24h
+  reorg_depth: 64
+timeouts:
+  latest: 3s
+  heavy: 30s
+  write: 5s
+upstreams:
+  - name: self
+    url: "http://geth.internal:8545"
+    weight: 100
+    roles: [read, write, heavy]
+  - name: provider_a
+    url: "\${PROVIDER_A_URL}"
+    weight: 80
+    roles: [read, write]
+  - name: provider_b
+    url: "\${PROVIDER_B_URL}"
+    weight: 70
+    roles: [read, heavy]
 `)}
 
 <h2>9. 测试策略</h2>
-${tbl(['类型', '用例（示例）', '通过标准'], [
-  ['单元：撮合', '价格优先、时间优先、部分成交、跨多档、撤单后档位删除、IOC、FOK、Post-only、市价深度不足', '成交序列与手算一致'],
-  ['单元：账本', '冻结不足拒绝、重复 biz_id、借贷不平拒绝、18 位小数、舍入 fee + net = gross', '断言余额与分录'],
-  ['确定性回放', '录制 100 万条随机命令 → 运行两次 → 比较输出；从中间快照恢复 → 比较输出', '字节级一致'],
-  ['不变量（属性测试）', '随机生成充值、下单、撤单、成交、提币序列，每步后检查不变量', '全部资产差额为 0'],
-  ['集成', 'docker-compose 起全套，走完 US-1 到 US-7', '端到端脚本全部通过'],
-  ['模糊测试', 'Go 原生 fuzz：随机命令喂给 Book，断言买一 < 卖一、档位总量 = 订单剩余量之和', '无 panic、无断言失败'],
-  ['故障注入', 'kill matching / settlement / ledger；断开 Kafka；PG 主从切换', '恢复后余额与订单一致，无重复记账'],
-  ['压测', 'ghz 压 gRPC 下单；k6 压 REST 与 WebSocket；撮合基准测试', '达到第 2 节性能指标']
+${tbl(['层级', '测试用例（示例）', '通过标准'], [
+  ['单元', 'Classify：admin_peers 返回 ClassDenied；eth_getLogs 返回 ClassByNumber；debug_traceCall 返回 ClassHeavy', '表驱动测试全部通过'],
+  ['单元', 'Authorize：Extra 为空的 Key 调 debug_traceTransaction 返回 -32601；Extra 含该方法的 Key 放行；AllowWrite=false 的 Key 发交易被拒', '同上'],
+  ['单元', 'TTL：区块号 = 链头 − 10 返回 0；链头 − 100 返回 24h；结果 null 返回 0；回执所在区块 = 链头 − 10 返回 0，链头 − 100 返回 24h', '同上'],
+  ['单元', 'Score：同一状态连续调用 100 次结果相同，熔断器状态不变', '同上'],
+  ['单元', '熔断器：19 次失败不断开；20 次中 11 次失败断开；冷却后半开；半开失败回到断开', '状态序列与预期一致'],
+  ['单元', '写请求遇到 already known 返回交易哈希而非错误', '同上'],
+  ['集成', '用 httptest 起 3 个假上游，一个延迟 2 秒、一个返回 500、一个正常', '所有请求成功，X-Upstream 均为正常上游'],
+  ['集成', '发交易后查回执，两次 X-Upstream 相同（粘滞）', '100 次全部相同'],
+  ['集成', '批量请求 100 条，其中 3 条为禁止方法', '97 条正常返回，3 条返回 -32601，顺序和 id 对应'],
+  ['模糊', 'go test -fuzz 输入任意 JSON 字节', '不 panic，不泄露上游 URL'],
+  ['压测', 'k6 恒定 3,000 RPS 10 分钟，方法比例按生产日志', 'P99 达标，错误率 &lt; 0.1%'],
+  ['故障注入', '压测中 kill 自建节点；用 tc 给服务商 A 加 500 ms 延迟；Redis 重启', '错误率峰值 &lt; 1% 且 30 秒内恢复'],
+  ['安全', '无 Key、错 Key、超额、调用 debug_ 未授权、URL 中带 Key', '全部被拒绝且日志中无明文 Key']
 ])}
-${code('GO', `
-// 确定性回放测试：同一输入两次运行 + 快照恢复，输出必须完全一致
-func TestReplayDeterminism(t *testing.T) {
-	cmds := genCommands(rand.New(rand.NewSource(42)), 1_000_000) // 固定种子
-	run := func(cmds []Command, b *Book) []byte {
-		var buf bytes.Buffer
-		e := &Engine{book: b}
-		for _, c := range cmds {
-			for _, m := range e.apply(c) {
-				buf.Write(m.Value)
-			}
-		}
-		return buf.Bytes()
-	}
-	a := run(cmds, NewBook())
-	b := run(cmds, NewBook())
-	if !bytes.Equal(a, b) {
-		t.Fatal("non-deterministic output")
-	}
-	// 快照恢复：前一半运行后快照，从快照继续后一半
-	half := len(cmds) / 2
-	b1 := NewBook()
-	prefix := run(cmds[:half], b1)
-	snap := b1.Snapshot()
-	suffix := run(cmds[half:], RestoreBook(snap))
-	if !bytes.Equal(a, append(prefix, suffix...)) {
-		t.Fatal("snapshot restore diverged")
-	}
-}
+${code('TYPESCRIPT', `
+// k6 压测脚本 load.js（示例）：k6 run load.js
+import http from 'k6/http';
+import { check } from 'k6';
 
-func BenchmarkSubmit(b *testing.B) {
-	cmds := genCommands(rand.New(rand.NewSource(1)), b.N)
-	e := &Engine{book: NewBook()}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		e.apply(cmds[i])
-	}
+export const options = {
+  scenarios: {
+    steady: { executor: 'constant-arrival-rate', rate: 3000, timeUnit: '1s',
+              duration: '10m', preAllocatedVUs: 500, maxVUs: 2000 },
+  },
+  thresholds: {
+    http_req_failed: ['rate<0.001'],
+    http_req_duration: ['p(99)<150'],
+  },
+};
+
+// 方法比例来自生产日志抽样
+const calls = [
+  ['eth_blockNumber', [], 40],
+  ['eth_getBlockByNumber', ['0x1312D00', false], 25], // 固定历史区块，测缓存
+  ['eth_call', [{ to: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', data: '0x18160ddd' }, 'latest'], 25],
+  ['eth_getBalance', ['0x0000000000000000000000000000000000000000', 'latest'], 10],
+];
+const bag = calls.flatMap(([m, p, w]) => Array(w).fill([m, p]));
+
+export default function () {
+  const [method, params] = bag[Math.floor(Math.random() * bag.length)];
+  const res = http.post(__ENV.GW_URL, JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    { headers: { 'Content-Type': 'application/json', 'X-Api-Key': __ENV.GW_KEY } });
+  check(res, { 'no rpc error': r => r.status === 200 && !r.json('error') });
 }
 `)}
-${code('SQL', `
--- 账本不变量检查（集成测试与线上对账共用）
--- ① 全局：用户 + 平台 = 外部充值 − 外部提币
-SELECT b.asset,
-       SUM(b.available + b.frozen)            AS ledger_total,
-       MAX(x.deposited - x.withdrawn)         AS external_net,
-       SUM(b.available + b.frozen) - MAX(x.deposited - x.withdrawn) AS diff
-FROM account_balance b JOIN asset_external x USING (asset)
-GROUP BY b.asset HAVING SUM(b.available + b.frozen) <> MAX(x.deposited - x.withdrawn);
-
--- ② 每笔内部业务借贷平衡（充值、提币完成除外：它们一侧是外部托管资产）
-SELECT t.id, e.asset,
-       SUM(CASE WHEN e.direction = 1 THEN e.amount ELSE -e.amount END) AS net
-FROM ledger_txn t JOIN ledger_entry e ON e.txn_id = t.id
-WHERE t.biz_type NOT IN ('DEPOSIT', 'WITHDRAW_DONE')
-GROUP BY t.id, e.asset HAVING SUM(CASE WHEN e.direction = 1 THEN e.amount ELSE -e.amount END) <> 0;
--- 期望两条查询都返回 0 行
-`)}
-<p><b>算一算（示例，压测目标换算）</b>：目标 1,000 个活跃量化用户，每人每秒 20 条命令（下单 + 撤单），撤单占 80%。</p>
-${steps(['总命令速率 = 1,000 × 20 = 20,000 条/秒，低于撮合目标 5 万/秒，余量 2.5 倍。', '下单速率 = 20,000 × 20% = 4,000 单/秒，每单一次账本冻结：账本写入 ≥ 4,000 TPS。', '假设成交率 30%：成交 1,200 笔/秒，每笔一次结算事务（6 个 Leg）：再加 1,200 TPS。', '账本总写入约 5,200 事务/秒，超过单行热点承受能力：平台手续费账户需要分桶（见 <a href="#m04-3">M09.4</a>）。'])}
-<p>动手前回顾：在 <a href="#lab-ledger">账本实验</a>中打开“注入 bug”，你看到的就是不变量查询 ① 会抓到的问题；在 <a href="#lab-orderbook">撮合实验</a>中连续提交随机订单，就是回放测试的输入。</p>
+${call('info', `<p>压测不要直接打服务商：你会烧掉额度，还可能违反对方服务条款。压测环境把服务商替换成“回放上游”（返回录制的响应、注入可控延迟），只对自建节点做真实压测。</p>`)}
 
 <h2>10. 部署与运维</h2>
-${art('一图看懂：数据存在哪里，谁读谁写', 660, 376, [
-  S.zone(5, 24, 200, 316, { t: '进程（docker-compose）', k: 'tint' }),
-  S.zone(345, 24, 310, 316, { t: '数据与外部', k: 'tint' }),
-  S.box(15, 52, 180, 44, { k: 'tint', icon: 'gear', t: 'ledger · order', s: '写余额 · 订单', mono: 1 }),
-  S.box(15, 108, 180, 44, { k: 'tint', icon: 'cpu', t: 'matching', s: '撮合状态', mono: 1 }),
-  S.box(15, 164, 180, 44, { k: 'tint', icon: 'server', t: '各服务', s: '命令与事件', mono: 1 }),
-  S.box(15, 220, 180, 44, { k: 'tint', icon: 'chart', t: 'market-data', s: 'gateway 来读', mono: 1 }),
-  S.box(15, 276, 180, 44, { k: 'tint', icon: 'wallet', t: 'wallet', s: '扫块 · 广播', mono: 1 }),
-  S.box(360, 52, 280, 44, { k: 'key', icon: 'db', t: 'PostgreSQL', s: 'ledger 库 · order 库' }),
-  S.box(360, 108, 280, 44, { k: 'tint', icon: 'file', t: '快照文件', s: '本地卷 / S3' }),
-  S.box(360, 164, 280, 44, { k: 'info', icon: 'link', t: 'Kafka', s: 'orders.cmd · match.events' }),
-  S.box(360, 220, 280, 44, { k: 'tint', icon: 'bolt', t: 'Redis', s: '快照 · Pub/Sub' }),
-  S.box(360, 276, 280, 44, { k: 'idle', dash: 1, icon: 'globe', t: 'Sepolia 测试网', s: '或模拟器' }),
-  S.arrow(197, 74, 358, 74, { label: '读写' }), S.arrow(197, 130, 358, 130, { label: '定期快照' }),
-  S.arrow(197, 186, 358, 186, { both: 1, label: '发布与消费' }), S.arrow(197, 242, 358, 242, { label: '写快照' }),
-  S.arrow(197, 298, 358, 298, { both: 1, label: '扫块与广播' }),
-  S.text(330, 366, '只有 ledger 写余额库；撮合状态可由快照加日志重放恢复', { size: 13, anchor: 'middle', mw: 620 })
+<h3>10.1 部署</h3>
+${art('一图看懂：部署后，流量、热数据、冷数据和监控各在哪里', 660, 372, [
+  S.zone(130, 24, 220, 336, { t: 'K8s 集群' }),
+  S.zone(380, 24, 270, 130, { t: '数据层：网关读写' }),
+  S.zone(380, 176, 270, 184, { t: '上游节点' }),
+  S.box(10, 52, 100, 74, { k: 'tint', t: '客户端', s: 'DApp 钱包\n充值监听' }),
+  S.box(144, 52, 192, 74, { k: 'key', t: 'rpcgw × 3', s: '跨可用区 · 滚动升级\n:8545 RPC · :9100 指标' }),
+  S.box(144, 180, 192, 48, { k: 'info', t: 'Prometheus', s: '拉取网关与节点指标' }),
+  S.box(144, 288, 192, 48, { k: 'info', t: 'Grafana 面板', s: 'Alertmanager 告警' }),
+  S.box(392, 50, 118, 86, { k: 'info', t: 'Redis', s: '共享缓存\n限流计数\n粘滞表' }),
+  S.box(522, 50, 118, 86, { k: 'info', t: 'PostgreSQL', s: 'API Key 哈希\n每日用量' }),
+  S.box(392, 202, 246, 44, { k: 'ok', t: '自建节点', s: 'StatefulSet / 独立物理机', tag: '首选' }),
+  S.box(392, 256, 246, 44, { k: 'idle', dash: 1, t: '服务商 A', s: '外部 · URL 来自 Secret' }),
+  S.box(392, 310, 246, 44, { k: 'idle', dash: 1, t: '服务商 B', s: '外部 · URL 来自 Secret' }),
+  S.arrow(112, 89, 142, 89),
+  S.arrow(338, 89, 378, 89, { both: 1 }),
+  S.route([[338, 112], [364, 112], [364, 226], [390, 226]]),
+  S.route([[364, 150], [364, 276], [390, 276]]),
+  S.route([[364, 150], [364, 330], [390, 330]]),
+  S.arrow(240, 180, 240, 128, { k: 'info', dash: 1 }),
+  S.arrow(240, 230, 240, 286, { k: 'info', dash: 1 })
 ], [
-  ['flow', '服务之间不共享内存：命令和事件走 Kafka，余额和订单落 PostgreSQL，行情最新值放 Redis。'],
-  ['key', '撮合内存状态不是真相来源：它由定期快照加 Kafka 日志重放得到。'],
-  ['risk', '真实密钥和钱包私钥不放镜像和 Git，放 KMS 或 Vault（见本篇第 10 节 K8s 迁移要点）。'],
-  ['limit', '本地用 docker-compose，链端是 Sepolia 测试网或模拟器；生产会换成托管服务。以太坊基金会曾公布 Sepolia 的预计支持期并计划推出替代网，使用前请确认当前推荐的测试网（截至 2026-11 Sepolia 仍在运行，以官方公告为准）。']
-], '各服务进程与 PostgreSQL、快照文件、Kafka、Redis 和链的读写关系', 'm04-50')}
-${code('YAML', `
-# docker-compose.yml（本地开发，示例；密码仅用于本地）
-services:
-  postgres:
-    image: postgres:16
-    environment: { POSTGRES_PASSWORD: dev, POSTGRES_DB: minicex }
-    ports: ["5432:5432"]
-    volumes: ["./deploy/sql:/docker-entrypoint-initdb.d"]   # 启动时执行 DDL
-  redis:
-    image: redis:7
-    ports: ["6379:6379"]
-  kafka:
-    image: apache/kafka:3.7.0                                # 官方镜像；bitnami/kafka 带版本号的镜像自 2025 年起不再免费提供
-    environment:
-      KAFKA_NODE_ID: "1"
-      KAFKA_PROCESS_ROLES: "broker,controller"               # KRaft 模式，无需 ZooKeeper
-      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
-      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"   # 只供容器内服务访问；宿主机客户端需另加 EXTERNAL://localhost:29092 监听器
-      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
-      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
-    ports: ["9092:9092"]
-  ledger:     { build: ./services/ledger,     depends_on: [postgres], environment: { PG_DSN: "postgres://postgres:dev@postgres/minicex" } }
-  order:      { build: ./services/order,      depends_on: [postgres, kafka, ledger] }
-  matching:   { build: ./services/matching,   depends_on: [kafka], volumes: ["./data/snap:/snap"] }
-  settlement: { build: ./services/settlement, depends_on: [kafka, ledger] }
-  market-data:{ build: ./services/marketdata, depends_on: [kafka, redis] }
-  wallet:     { build: ./services/wallet,     depends_on: [postgres, ledger], environment: { WALLET_MODE: "mock" } }
-  gateway:    { build: ./services/gateway,    depends_on: [order, ledger, wallet, redis], ports: ["8080:8080"] }
-  prometheus: { image: prom/prometheus, ports: ["9090:9090"], volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml"] }
-  grafana:    { image: grafana/grafana, ports: ["3000:3000"] }
+  ['flow', '客户端只访问 rpcgw；网关读写 Redis 和 PostgreSQL，再把请求转发给自建节点或服务商。'],
+  ['key', '网关本身无状态：缓存、限流计数、粘滞表在 Redis，API Key 和用量在 PostgreSQL，所以副本可以随意增减和滚动升级。'],
+  ['risk', '/metrics 和 :9100 只在内网暴露；服务商 URL 里的密钥来自 Secret，不写进镜像。'],
+  ['limit', '自建节点不放进网关的 Deployment：它是有状态服务，用 StatefulSet 加本地 NVMe 或独立物理机。']
+], '部署图：客户端访问 K8s 集群里的三个 rpcgw 副本，网关读写 Redis 与 PostgreSQL，并转发给自建节点和两家服务商；Prometheus 拉取指标，Grafana 和 Alertmanager 展示与告警', 'm04-9')}
+${code('BASH', `
+# Dockerfile（多阶段构建，最终镜像只含二进制）
+FROM golang:1.22 AS build
+WORKDIR /src
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /rpcgw ./cmd/rpcgw
+
+FROM gcr.io/distroless/static:nonroot
+COPY --from=build /rpcgw /rpcgw
+USER nonroot
+ENTRYPOINT ["/rpcgw", "-config", "/etc/rpcgw/config.yaml"]
 `)}
-${tbl(['K8s 迁移要点', '做法'], [
-  ['无状态服务', 'gateway、order、settlement、market-data、wallet 用 Deployment + HPA；就绪探针检查依赖连通'],
-  ['撮合', 'StatefulSet，2 副本（主 + 热备），用 Lease 对象（client-go leaderelection）选主；快照存 PVC 或对象存储'],
-  ['账本数据库', '托管 PostgreSQL（同步从库）或 CloudNativePG / Patroni；禁止与应用同节点'],
-  ['Kafka', 'Strimzi Operator 或托管服务；replication.factor=3、min.insync.replicas=2、生产者 acks=all'],
-  ['密钥', 'API Secret 加密密钥、JWT 签名密钥、钱包密钥放 KMS / Vault，通过 CSI 或启动时拉取；不进镜像、不进 Git'],
-  ['CI/CD', 'GitHub Actions：lint（golangci-lint）→ 单元 + 回放测试 → 构建镜像 → 预发部署 → 集成测试 → 手动批准 → 灰度'],
-  ['发布顺序', '先 ledger（兼容旧请求）→ settlement → order → matching（低峰期、先备后主）→ gateway']
+${code('BASH', `
+# k8s/deployment.yaml 片段（示例）
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: rpcgw }
+spec:
+  replicas: 3
+  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  template:
+    spec:
+      topologySpreadConstraints:          # 副本分散到不同可用区
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector: { matchLabels: { app: rpcgw } }
+      containers:
+        - name: rpcgw
+          image: registry.example.com/rpcgw:1.4.2
+          ports: [{ containerPort: 8545 }, { containerPort: 9100 }]
+          envFrom: [{ secretRef: { name: rpcgw-providers } }]   # PROVIDER_A_URL 等
+          readinessProbe: { httpGet: { path: /readyz, port: 9100 }, periodSeconds: 5 }
+          livenessProbe:  { httpGet: { path: /healthz, port: 9100 }, periodSeconds: 10 }
+          resources: { requests: { cpu: "1", memory: 1Gi }, limits: { memory: 2Gi } }
+`)}
+<p>自建节点不放进同一个 Deployment。节点是有状态服务，用 StatefulSet + 本地 NVMe 或独立物理机，详见 <a href="#m04-6">M04.6</a>。CI/CD 流程：PR 跑单元测试和 <code>go vet</code>、<code>golangci-lint</code>；合并后构建镜像并签名；先发布到预发环境跑 10 分钟回放压测；再在生产灰度 1 个副本 30 分钟，观察错误率无上升后全量。</p>
+<h3>10.2 Prometheus 指标</h3>
+${tbl(['指标名', '类型', '标签', '用途'], [
+  ['<code>rpcgw_requests_total</code>', 'Counter', 'method, status, team', '请求量与错误率'],
+  ['<code>rpcgw_request_duration_seconds</code>', 'Histogram', 'method, cache', '对外延迟（区分命中与未命中）'],
+  ['<code>rpcgw_upstream_request_duration_seconds</code>', 'Histogram', 'upstream, method', '每个上游的延迟'],
+  ['<code>rpcgw_upstream_errors_total</code>', 'Counter', 'upstream, kind', '超时、5xx、429、节点侧错误'],
+  ['<code>rpcgw_upstream_head_lag_blocks</code>', 'Gauge', 'upstream', '落后全局链头的块数'],
+  ['<code>rpcgw_breaker_state</code>', 'Gauge', 'upstream', '0 闭合、1 半开、2 断开'],
+  ['<code>rpcgw_breaker_transitions_total</code>', 'Counter', 'upstream, to', '熔断抖动'],
+  ['<code>rpcgw_cache_hits_total</code> / <code>_misses_total</code>', 'Counter', 'class', '缓存命中率'],
+  ['<code>rpcgw_rate_limited_total</code>', 'Counter', 'team', '被限流的请求'],
+  ['<code>rpcgw_cu_total</code>', 'Counter', 'team, method', '计量与成本'],
+  ['<code>rpcgw_consistency_mismatch_total</code>', 'Counter', 'upstream', '数据不一致'],
+  ['<code>chain_head_block</code>（Geth 自带）、<code>p2p_peers</code>', 'Gauge', '—', '自建节点同步与对等节点数'],
+  ['<code>node_filesystem_avail_bytes</code>（node_exporter）', 'Gauge', 'mountpoint', '节点磁盘剩余']
 ])}
-${tbl(['监控指标（示例名）', '含义', '告警阈值（示例）'], [
-  ['ledger_invariant_diff{asset}', '全局不变量差额', '≠ 0 立即 P0，自动暂停提币'],
-  ['matching_cmd_latency_seconds', '命令处理耗时直方图', 'P99 > 1 ms 持续 5 分钟'],
-  ['matching_input_lag', '撮合消费 orders.cmd 的积压', '> 10,000 条'],
-  ['settlement_lag_seconds', '成交时间到记账完成', 'P99 > 1 秒'],
-  ['settlement_retry_total', '结算重试次数', '1 分钟内 > 100'],
-  ['outbox_unsent', '未发送的 outbox 行数', '> 10,000 或最老 > 30 秒'],
-  ['order_pending_stuck', 'PENDING 超过 30 秒的订单数', '> 0'],
-  ['ws_connections / ws_dropped_slow', '连接数 / 因慢被断开数', '断开率 > 1%'],
-  ['withdraw_review_queue', '待人工审批提币数', '> 50 或最老 > 30 分钟'],
-  ['deposit_confirming_age', '确认中充值最大等待时间', '> 30 分钟（节点可能落后）']
+<p>Geth 用 <code>--metrics --metrics.addr 127.0.0.1 --metrics.port 6060</code> 暴露指标，抓取路径为 <code>/debug/metrics/prometheus</code>。Lighthouse 用 <code>--metrics</code> 暴露（默认端口 5054）。</p>
+<h3>10.3 Grafana 面板设计</h3>
+${tbl(['行', '面板', '查询（PromQL 示例）'], [
+  ['总览', '对外 QPS、错误率、P99', '<code>sum(rate(rpcgw_requests_total[1m]))</code>；<code>histogram_quantile(0.99, sum by (le) (rate(rpcgw_request_duration_seconds_bucket[5m])))</code>'],
+  ['总览', '缓存命中率', '<code>sum(rate(rpcgw_cache_hits_total[5m])) / (sum(rate(rpcgw_cache_hits_total[5m])) + sum(rate(rpcgw_cache_misses_total[5m])))</code>'],
+  ['上游', '每上游落后块数（折线）与熔断状态（状态时间线）', '<code>rpcgw_upstream_head_lag_blocks</code>；<code>rpcgw_breaker_state</code>'],
+  ['上游', '每上游 P99 与错误率', '<code>histogram_quantile(0.99, sum by (le, upstream) (rate(rpcgw_upstream_request_duration_seconds_bucket[5m])))</code>'],
+  ['方法', 'Top 10 方法耗时与 CU', '<code>topk(10, sum by (method) (rate(rpcgw_cu_total[1h])))</code>'],
+  ['租户', '每团队请求、限流次数、当日 CU', '<code>sum by (team) (rate(rpcgw_rate_limited_total[5m]))</code>'],
+  ['节点', '自建节点链头、对等节点数、磁盘剩余、CPU/IO', '<code>p2p_peers</code>；<code>node_filesystem_avail_bytes{mountpoint="/data"}</code>']
 ])}
+<h3>10.4 告警规则</h3>
+${code('BASH', `
+# alerts.yaml（Prometheus 告警规则示例，阈值按业务调整）
+groups:
+  - name: rpcgw
+    rules:
+      - alert: RpcgwHighErrorRate
+        expr: sum(rate(rpcgw_requests_total{status="error"}[5m])) / sum(rate(rpcgw_requests_total[5m])) > 0.01
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "网关对外错误率超过 1%" }
+      - alert: RpcgwHighLatency
+        expr: histogram_quantile(0.99, sum by (le) (rate(rpcgw_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 10m
+        labels: { severity: ticket }
+      - alert: UpstreamLagging
+        expr: rpcgw_upstream_head_lag_blocks > 3   # 与熔断阈值一致；持续 3 分钟说明上游没能自己追上
+        for: 3m
+        labels: { severity: ticket }
+        annotations: { summary: "上游 {{ $labels.upstream }} 落后 {{ $value }} 个区块" }
+      - alert: AllUpstreamsDown
+        expr: min(rpcgw_breaker_state) == 2
+        for: 1m
+        labels: { severity: page }
+      - alert: UpstreamInconsistent
+        expr: increase(rpcgw_consistency_mismatch_total[10m]) >= 3
+        labels: { severity: page }
+  - name: node
+    rules:
+      - alert: NodeLowPeers
+        expr: p2p_peers < 10
+        for: 10m
+        labels: { severity: ticket }
+      - alert: NodeDiskFilling
+        expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/data"}[6h], 3 * 86400) < 0
+        labels: { severity: ticket }
+        annotations: { summary: "按当前速度，节点磁盘 3 天内写满" }
+`)}
+${call('warn', `<p>密钥管理：服务商 URL 里通常带着账户密钥，泄露后别人可以烧光你的额度。把它们放 Kubernetes Secret（最好接入 Vault 或云 KMS），日志中对 URL 做脱敏，按季度轮换。</p>`)}
 
 <h2>11. 安全清单与威胁模型</h2>
-${tbl(['威胁（STRIDE 分类）', '场景', '防护', '验证'], [
-  ['仿冒 Spoofing', 'API Key 泄露后被冒用', '最小权限、IP 白名单、HMAC + recvWindow、异常地理位置告警', '用错误 IP 调用期望 401'],
-  ['篡改 Tampering', '请求参数被中间人改价', '签名覆盖全部参数；全站 TLS', '改一个参数期望签名失败'],
-  ['抵赖 Repudiation', '用户否认下过单', '请求日志含签名与 IP；订单事件可追溯', '审计抽查'],
-  ['信息泄露 Information Disclosure', '日志中打印 Secret 或 TOTP', '日志脱敏中间件；Secret 只存密文', 'grep 日志无敏感字段'],
-  ['拒绝服务 DoS', '刷下单撤单、WebSocket 连接耗尽', '令牌桶限流、每 IP 连接上限、订单数上限', 'k6 超限期望 429'],
-  ['权限提升 Elevation', '普通用户调用管理员审批接口', '管理接口独立域名 + 内网 + 双人审批 + RBAC', '越权测试'],
-  ['资金：超卖', '并发下单使用同一笔余额', '账本条件更新 + CHECK 约束', '并发 100 单测试'],
-  ['资金：重复入账', '充值通知重放', '(chain, tx_hash, log_index) 唯一 + biz 唯一', '重放测试'],
-  ['资金：假充值', '假代币合约', '合约地址白名单；Removed 日志忽略', '测试网部署假币验证不入账'],
-  ['资金：提币重放', '同一提币单签名广播两次', '状态机 + 同 nonce 替换', '故障注入'],
-  ['内部作恶', '运维直接改余额表', '应用账号无 UPDATE 余额表之外权限；DBA 操作审计；不变量告警', '每日快照对账']
+${tbl(['威胁', '攻击方式', '防护', '怎么验证'], [
+  ['管理接口暴露', '调用 admin_addPeer、personal_unlockAccount', '方法黑名单 + 自建节点只开 eth,net,web3 命名空间（<code>--http.api</code>）', '安全测试用例'],
+  ['资源耗尽（DoS）', 'eth_getLogs 查 100 万个区块；debug_trace 大交易', '限制 getLogs 区块范围（例如 ≤ 2,000）、重型方法独立并发池与超时、CU 计量', '压测重型方法，其他方法 P99 不受影响'],
+  ['批量绕过限流', '一个 HTTP 请求塞 10,000 条', '批量上限（例如 100 条）+ 按子请求计量', '集成测试'],
+  ['Key 泄露', 'Key 写在前端代码或 URL', 'Key 放请求头；前端用单独低额度 Key + Origin 白名单；只存哈希', '代码扫描 + 日志检查'],
+  ['缓存投毒', '某上游返回错误数据被长缓存', '一致性校验、长缓存只收可信上游结果、可按前缀清缓存', '故障注入：假上游返回错误哈希'],
+  ['交易被窥探抢跑', '写请求经过第三方服务商', '敏感交易走私有交易池上游（<a href="#m04-7">M04.7</a>）', '配置审计'],
+  ['上游审查', '服务商拒绝广播某些交易', '写请求多路广播；自建节点兜底', '监控写请求的上游错误分布'],
+  ['内网横向', '攻击者进入集群访问 /admin', 'admin 端口仅 127.0.0.1 或 mTLS；NetworkPolicy', '渗透测试']
 ])}
 
-${mm('迷你 CEX 的交付顺序：先账本，后撮合', `
+${mm('RPC 网关的交付顺序：先能转发，再谈可靠', `
 flowchart LR
-  W1["第 1 周<br/>账本：Post 幂等与不变量"]
-  W2["第 2 周<br/>撮合引擎：订单簿、快照与回放"]
-  W3["第 3 周<br/>订单与结算：冻结、补偿、outbox"]
-  W4["第 4 周<br/>网关与行情：鉴权、限流、WebSocket"]
-  W5["第 5 周<br/>充值提币：状态机与对账"]
-  W6["第 6 周<br/>压测、故障演练与上线"]
+  W1["第 1 周<br/>单上游转发与请求解析"]
+  W2["第 2 周<br/>多上游、健康检查与熔断"]
+  W3["第 3 周<br/>读写分离与重试策略"]
+  W4["第 4 周<br/>两级缓存与重组保护"]
+  W5["第 5 周<br/>鉴权、限流、计量与监控"]
+  W6["第 6 周<br/>压测、故障演练与灰度上线"]
   W1 --> W2 --> W3 --> W4 --> W5 --> W6
   class W1 key
   class W6 ok
 `, [
-  ['flow', '账本是所有服务唯一能改余额的地方，所以第一周先把它做对；撮合、结算、行情都依赖它。'],
+  ['flow', '每一周都在上一周可运行的网关上叠加一层能力；任何一周结束时都能演示。'],
   ['key', '每周结束都要有可演示的交付物，而不是“写了一部分代码”。'],
   ['limit', '6 周是单人或小团队的示例节奏，实际以团队规模和验收标准调整。']
 ])}
 <h2>12. 里程碑计划（6 周）</h2>
 ${tbl(['周', '目标', '交付物'], [
-  ['第 1 周', '骨架与账本', 'monorepo（services/、proto/、deploy/）；docker-compose；ledger 服务 + DDL；Post 幂等与不变量单元测试'],
-  ['第 2 周', '撮合引擎', 'Book（限价、市价、撤单、IOC、FOK、Post-only）；Engine 主循环；快照与恢复；回放测试 + 基准测试报告'],
-  ['第 3 周', '订单与结算', 'order 服务（冻结、投递、补偿任务）；settlement（手续费、解冻、outbox）；端到端下单成交'],
-  ['第 4 周', '网关与行情', 'gateway（注册登录、TOTP、API Key、HMAC、限流）；market-data（K 线、深度 seq、Ticker）；WebSocket 推送；简易前端页面'],
-  ['第 5 周', '充值提币', 'wallet 模拟模式 + Sepolia 测试网模式；提币状态机与管理员审批；对账任务'],
-  ['第 6 周', '质量与上线演练', '压测报告（达标或给出瓶颈分析）；故障注入演练记录；Grafana 看板与告警规则；K8s 清单；README 与架构文档；演示视频']
+  ['第 1 周', '骨架与单上游转发', 'JSON-RPC 解析（含批量）、方法分类与黑名单、转发到自建节点；/healthz；单元测试'],
+  ['第 2 周', '多上游与健康检查', '3 个上游、健康检查循环、健康分、熔断器状态机、故障转移集成测试'],
+  ['第 3 周', '路由与写请求', '读写分离、方法级路由、Redis 粘滞会话、重试策略、already known 处理、异步多路广播'],
+  ['第 4 周', '缓存与一致性', '本地 LRU + Redis 两级缓存、TTL 规则、重组深度保护、链头哈希比对、抽样双读'],
+  ['第 5 周', '鉴权、限流、计量与监控', 'API Key 表、令牌桶 + Redis 配额、CU 计量入库、全部 Prometheus 指标、Grafana 面板 JSON、告警规则'],
+  ['第 6 周', '压测、故障演练与上线', 'k6 报告、故障注入记录、Helm Chart、运行手册（Runbook）、灰度上线与复盘文档']
 ])}
 
-<h2>13. 扩展方向与面试 / 作品集要点</h2>
-${tbl(['扩展方向', '涉及知识'], [
-  ['条件单：止损、止盈、OCO', '触发服务、价格源、与撮合的交互（<a href="#m04-1">M09.2</a>）'],
-  ['多交易对与撮合分片', '按 symbol 分区、每分片一个撮合实例、交易对迁移'],
-  ['账本分片', '按 user_id 分片、跨分片结算与中间清算账户（<a href="#m04-9">M09.10</a>）'],
-  ['储备金证明', '每日生成默克尔求和树（Merkle Sum Tree）与用户验证页面（<a href="#m04-8">M09.9</a>、<a href="#lab-por">PoR 实验</a>）'],
-  ['MPC 签名与多链钱包', '<a href="#m03">M08 钱包</a>'],
-  ['永续合约', '保证金、资金费率、强平（<a href="#m08">M11</a>）']
+<h2>13. 扩展方向与面试/作品集要点</h2>
+${steps([
+  '<strong>多链</strong>：同一网关支持以太坊、Arbitrum、Base 等；注意 L2 的 safe/finalized 语义和重组深度不同（见 <a href="#m04-5">M04.5</a>）。',
+  '<strong>WebSocket 订阅高可用</strong>：上游断线后自动重订阅，并用 newHeads 的父哈希检测漏块与重组。',
+  '<strong>智能 getLogs</strong>：把大范围查询切成小段并发拉取，结果按区块号合并；或接入索引服务（见 <a href="#m04-10">M04.10</a>）。',
+  '<strong>分布式追踪</strong>：接入 OpenTelemetry，一条请求从网关到上游的全链路耗时可视化。',
+  '<strong>成本优化</strong>：按服务商价格和剩余额度动态调整权重。'
 ])}
-${steps(['<b>讲清一个取舍</b>：为什么撮合单线程？答：确定性和时间优先；并行发生在交易对之间；用回放测试证明确定性。', '<b>讲清一个不变量</b>：账本如何保证不多不少？答：双分录 + 每笔借贷平衡 + biz 唯一 + 余额非负约束 + 全局不变量对账，并展示不变量查询和告警截图。', '<b>讲清一次故障</b>：kill settlement 后发生了什么？答：offset 未提交 → 重新消费 → 账本幂等去重 → 余额正确，展示故障注入记录。', '<b>给出数字</b>：撮合基准（命令/秒、P99）、端到端延迟、压测时的瓶颈和你做的优化（如手续费账户分桶）。', '<b>作品集材料</b>：GitHub 仓库（README 含架构图）、一键启动脚本、演示视频（下单 → 成交 → K 线 → 提币审批）、压测与故障演练报告。'])}
-
-${tryit(`<p>用两天时间完成一个“最小闭环”，验证你能把本模块串起来：</p>
-<ol><li>只用一个 Go 进程，内嵌 M09.5 的 Book 和一个内存版账本（map + 互斥锁，接口与 Post 相同）。</li>
-<li>实现 HTTP 接口：充值（模拟）、下限价单（先冻结）、撤单（解冻）、查询余额。</li>
-<li>成交后按第 8.2 节的 SettleLegs 记账，手续费 0.1%。</li>
-<li>写一个脚本随机发 1 万个请求，结束后断言：每种资产用户 + 平台 = 累计充值；所有挂单冻结额之和 = 账本 frozen 之和。</li>
-<li>预期结果：断言通过。然后把单进程拆成 order、matching、ledger 三个服务，中间加 Kafka，重复同样的断言。</li></ol>`)}
+${call('info', `<p>作品集展示建议：一页架构图 + 一张 Grafana 截图（演示 kill 自建节点后流量自动切走） + k6 报告 + README 写清“我做了哪些取舍”。面试常见追问：① 为什么不能缓存 latest 区块很久？② 写请求超时你怎么处理？③ 三个上游返回不同的区块哈希时你信谁？④ 批量请求怎么限流？这四个问题本篇都给了答案。</p>`)}
 
 ${mistakes([
-  ['先把功能做完，账本的幂等和不变量以后再补。', '账本错误会污染所有历史数据，事后无法修复。幂等、借贷平衡和不变量测试必须从第一周开始。'],
-  ['用 Kafka offset 作为撮合恢复点就够了。', 'offset 提交和订单簿状态不是原子的。恢复点应保存在快照里（订单簿 + 已处理 offset + seq），offset 提交只是加速。'],
-  ['所有服务都直接读写同一个数据库最简单。', '只有 ledger 能写余额表。共享写权限会让任何服务的 bug 都变成资金问题，也无法做独立对账。'],
-  ['压测只看撮合引擎的 TPS。', '瓶颈通常在账本写入（热点账户）、Kafka 往返和网关。要做端到端压测并定位瓶颈。']
+  ['用 Nginx 轮询多个节点就是高可用', 'Nginx 不懂 JSON-RPC，不知道节点落后多少块，也不能做方法级路由和缓存。落后节点会让用户看到“交易消失”。'],
+  ['所有请求失败都可以换上游重试', '只有网络错误、超时、HTTP 5xx/429 和节点侧错误（如 header not found）才换上游重试。execution reverted、nonce too low 是确定结果，重试只会放大流量。'],
+  ['按区块号的查询都可以长缓存', '链头附近的区块可能被重组替换。只有深度足够（例如链头 − 64 以下，或已最终确定）才长缓存。'],
+  ['写请求超时就是失败，让用户重新发', '交易可能已被广播。应返回交易哈希并查询回执；重签新交易可能导致重复支付。'],
+  ['服务商返回的数据一定正确', '服务商也会落后、分叉或出错。需要多上游比对链头哈希，长缓存只接受可信结果。']
 ])}
-${recap(['迷你 CEX = gateway + order + matching + ledger + settlement + wallet + market-data，Kafka 串起异步链路，只有 ledger 写余额。', '同步路径只到“冻结 + 投递”；撮合、结算、行情全部异步，靠 seq、幂等和 outbox 保证一致。', '撮合：单线程、命令带时间戳、快照含 offset 与 seq；用回放测试证明确定性。', '账本：Leg 模型 + 借贷平衡检查 + biz 唯一 + 条件更新；不变量查询同时用于测试和线上告警。', '6 周交付：账本 → 撮合 → 订单结算 → 网关行情 → 充提 → 压测演练与文档。'])}
+${recap([
+  '网关 = 鉴权限流 → 方法分类 → 缓存 → 路由 → 熔断重试 → 上游；健康检查独立运行，转发路径只读健康表。',
+  '健康分由落后块数、错误率、延迟组成；熔断器有闭合、断开、半开三态，并设最少请求数防误判。',
+  '写请求走可信上游、粘滞会话、已知交易视为成功；业务错误不重试。',
+  '缓存按“会不会变”分级：区块哈希查询与深度区块长缓存；交易和回执按所在区块深度判断；latest 短缓存；null 与错误不缓存。',
+  '限流按 Key 和计算单位，批量请求逐条计量；指标、面板、告警与压测共同证明验收标准。'
+])}
 ${quiz([
-  { q: '撮合引擎从快照恢复后，为什么要跳过 offset ≤ 快照中 inOffset 的命令？', o: ['这些命令已经包含在快照的订单簿状态里，再处理会重复', '这些命令格式过期', 'Kafka 要求这样做', '为了提高吞吐'], a: 0, why: '快照记录了截至 inOffset 的状态。重复处理会重复成交或重复挂单。与格式、Kafka 规则、吞吐无关。' },
-  { q: '下列哪项最能证明撮合引擎是确定性的？', o: ['代码评审通过', '线上运行一周没出错', '单元测试覆盖率 90%', '同一输入运行两次以及从快照恢复后，输出字节级一致'], a: 3, why: '确定性需要直接比较多次运行的输出。评审、稳定运行和覆盖率都不能证明输出完全一致。' }
+  { q: '网关收到 <code>eth_getBlockByNumber("0x10")</code>，此时链头是 0x30（相差 32 块），重组保护深度配置为 64。应该怎么缓存？', o: ['缓存 24 小时', '不缓存（或只缓存很短时间）', '永久缓存', '缓存 1 小时'], a: 1, why: '解析：该区块距链头只有 32 块，小于 64 的保护深度，仍可能被重组替换，所以不长缓存。A、C、D 都可能把被替换的旧区块服务给用户。' },
+  { q: '写请求转发到上游后返回错误 “already known”。网关应该？', o: ['向客户端报错，让其重签', '换一个上游继续重试 5 次', '视为成功，返回交易哈希', '熔断该上游'], a: 2, why: '解析：already known 表示该交易已在节点内存池中，对广播来说等同成功。A 可能导致重复支付；B 放大流量；D 误伤健康上游。' },
+  { q: '三个上游在同一高度返回的区块哈希为 X、X、Y。网关合理的处理是？', o: ['立即全部熔断', '以多数派 X 为准，记录返回 Y 的上游不一致，连续多次则熔断并告警', '以最快返回的为准', '忽略，不影响业务'], a: 1, why: '解析：多数派投票加连续计数，既能发现异常上游，又避免一次传播延迟造成误判。A 过度反应；C 没有依据；D 会让缓存被错误数据污染。' }
 ])}
-${exercises([["计算题（示例）：2,000 个活跃量化用户，每人每秒 10 条命令，撤单占 70%，成交率 25%。估算撮合命令速率和账本写入事务数。", "<p>总命令速率 = 2,000 × 10 = 20,000 条/秒，低于撮合目标 5 万/秒。</p><p>下单速率 = 20,000 × 30% = 6,000 单/秒，每单一次冻结事务。成交 = 6,000 × 25% = 1,500 笔/秒，每笔一次结算事务。</p><p>账本总写入约 7,500 事务/秒。每笔成交都更新平台手续费账户，需要分桶入账。</p>"], ["思考题：撮合主循环遇到无法解析的命令时，为什么选择停机，而不是跳过这条继续处理？", "<p>撮合的正确性依赖“同样的输入、同样的顺序”。跳过一条命令，订单簿状态就和输入日志不再对应。</p><p>被跳过的可能是一张已冻结资金的订单或一次撤单，跳过会让账本和订单簿不一致。</p><p>所以原则是“宁可停，不可丢”：先停机修复输入问题，再从快照和日志恢复。</p>"], ["计算题（示例）：用 SettleLegs 处理一笔成交 0.01 BTC @ 60,000。买方费率 0.1%，卖方费率 0.08%。列出 6 个 Leg，并说明 checkBalanced 如何通过。", "<p>成交额 = 600 USDT。买方手续费 = 0.01 × 0.1% = 0.00001 BTC；卖方手续费 = 600 × 0.08% = 0.48 USDT。</p><p>USDT：买方 DeltaFrozen −600，卖方 DeltaAvail +599.52，手续费账户 +0.48，合计 0。</p><p>BTC：卖方 DeltaFrozen −0.01，买方 DeltaAvail +0.00999，手续费账户 +0.00001，合计 0。两种资产变化之和都为 0，检查通过。</p>"]])}
-${checklist(["能说明撮合快照里为什么必须同时保存订单簿、已处理 offset 和 seq。", "能写出一笔成交的 SettleLegs，并用 checkBalanced 验证每种资产变化之和为 0。", "做过确定性回放测试：同一输入运行两次、从中间快照恢复，比较输出字节级一致。", "能写出全局不变量和逐笔借贷平衡两条对账 SQL，并说明期望返回 0 行。", "能为迷你 CEX 列出 STRIDE 威胁和资金类威胁的防护与验证方法。"])}
+${exercises([["计算题（示例）：DApp 有 1,000 个在线用户，每人每 2 秒调用一次 eth_blockNumber。latest 类缓存 1 秒，部署 3 个网关实例。回源比例和缓存命中率各是多少？一天回源多少次？", "<p>请求量：1,000 ÷ 2 = 500 RPS。每个实例每秒最多回源 1 次，3 个实例合计 3 RPS。</p><p>回源比例 = 3 ÷ 500 = 0.6%，命中率约 <strong>99.4%</strong>。一天回源 3 × 86,400 = <strong>259,200 次</strong>，而不缓存是 500 × 86,400 = 43,200,000 次。用户看到的区块号最多旧 1 秒，可以接受。</p>"], ["计算题（示例）：按文中健康分公式（基础权重 − 20 × 落后块数 − 200 × 错误率 − 延迟毫秒 ÷ 10）比较两个上游。自建节点：权重 100、落后 2 块、错误率 5%、延迟 80 ms。服务商 A：权重 80、落后 0 块、错误率 1%、延迟 150 ms。路由会优先选谁？", "<p>自建节点：100 − 40 − 10 − 8 = <strong>42</strong>。</p><p>服务商 A：80 − 0 − 2 − 15 = <strong>63</strong>。</p><p>服务商 A 分数更高，路由优先选它。落后块数扣分最重，所以一个落后的高权重节点也会被排到后面。</p>"], ["计算题（示例）：某 Key 的 RPS 上限是 50，部署 2 个网关实例。按文中本地令牌桶的写法，每个实例的速率和突发容量是多少？一个批量请求塞了 100 条子请求，并按子请求逐条限流，大约会发生什么？", "<p>每个实例分到 50 ÷ 2 = 25 RPS，突发容量 = int(2 × 25) + 1 = <strong>51</strong>。</p><p>令牌桶满时，前约 51 条子请求通过，其余约 49 条被拒绝并返回 -32005（忽略处理期间补充的少量令牌）。如果按整个批量只算 1 次，攻击者就能用批量绕过限流。</p>"]])}
+${checklist(["能写出 Classify 函数，把方法分成写、按哈希读、按区块号读、latest、重型、禁止六类。", "能用健康分公式比较多个上游，并说出落后、错误率、延迟各自怎么扣分。", "能说出缓存 TTL 规则：错误和 null 不缓存，距链头不足 64 块的区块不长缓存。", "能解释写请求遇到 already known 为什么视为成功，以及写请求超时该怎么处理。", "能为网关写出 Prometheus 指标和告警规则，并用故障注入验证告警会触发。"])}
 ${terms([
-  ['微服务', 'Microservice', '把系统拆成独立部署、通过网络通信的小服务'],
-  ['主题 / 分区 / 位点', 'Topic / Partition / Offset', 'Kafka 中消息的分类、有序子日志和读取位置'],
-  ['补偿任务', 'Compensation Job', '定期发现并修复中间状态的后台任务'],
-  ['属性测试', 'Property-based Testing', '随机生成大量输入并检查不变量是否始终成立的测试方法'],
-  ['威胁模型', 'Threat Model', '系统性列出攻击者、攻击面与防护措施的分析'],
-  ['选主', 'Leader Election', '多个副本中选出唯一主节点的机制']
+  ['RPC 网关', 'RPC Gateway', '位于应用与节点之间，负责路由、缓存、限流和监控的代理服务'],
+  ['上游', 'Upstream', '网关背后实际处理请求的节点或服务商'],
+  ['健康分', 'Health Score', '综合落后块数、错误率、延迟给上游打的分，用于路由排序'],
+  ['熔断器', 'Circuit Breaker', '在上游持续出错时暂停向其转发、冷却后试探恢复的保护机制'],
+  ['粘滞会话', 'Sticky Session', '把相关请求（如同一交易哈希）固定路由到同一上游'],
+  ['计算单位', 'Compute Unit, CU', '按方法开销加权的计量单位，用于限流与计费'],
+  ['重组深度', 'Reorg Depth', '认为区块不会再被替换所需的距链头块数'],
+  ['P99 延迟', 'P99 Latency', '99% 请求都不超过的耗时，用来衡量尾部体验']
 ])}
 ` });
-
 })();

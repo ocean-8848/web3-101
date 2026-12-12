@@ -87,7 +87,7 @@ addLab('abi', {
 });
 
 addLab('slot', {
-  ch: 'm02-6', title: '存储槽计算器：mapping 和动态数组的数据在哪', desc: '输入变量所在的槽号和键，算出 mapping 值、嵌套 mapping 值、动态数组元素的真实存储槽，并生成 cast storage 命令。',
+  ch: 'm02-7', title: '存储槽计算器：mapping 和动态数组的数据在哪', desc: '输入变量所在的槽号和键，算出 mapping 值、嵌套 mapping 值、动态数组元素的真实存储槽，并生成 cast storage 命令。',
   mount(el, p) {
     let mode = 'map';
     el.innerHTML = `<div class="try"><b>试一试：</b>① 选“mapping”，槽号 0，键 0：结果以 290decd9 开头，这是“32 个 0 的哈希”。② 把键改成一个地址，看槽位完全不同。③ 选“动态数组”，下标从 0 改到 1，槽号只加 1：数组元素在同一段连续的槽里。</div>
