@@ -1,0 +1,34 @@
+{
+  "version": "2026-12-12.1",
+  "comment": "示例数值，仅用于教学。金额单位都是美元（USD），价格来自 prices，不来自 Agent 或工具输出。",
+  "prices": {
+    "ETH": 3000,
+    "DUSD": 1
+  },
+  "allowedKinds": [
+    "send_eth",
+    "transfer_erc20",
+    "swap_eth_for_token"
+  ],
+  "allowedTokens": [
+    "DUSD"
+  ],
+  "recipients": {
+    "alice": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "bob": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+  },
+  "limits": {
+    "perTxUsd": 300,
+    "dailyUsd": 1000,
+    "approvalUsd": 200,
+    "maxSlippageBps": 100
+  },
+  "rateLimit": {
+    "maxActions": 10,
+    "windowSec": 60
+  },
+  "approvalTtlSec": 120,
+  "agent": {
+    "maxSteps": 12
+  }
+}

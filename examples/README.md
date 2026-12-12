@@ -1,11 +1,29 @@
-# Web3-101 最小可运行代码脚手架（Examples）
+# Web3-101 可运行代码（Examples）
 
-本目录提供与《Web3 从 0 到 1》核心实战篇配套的最小可运行工程模板，方便直接本地运行与二次扩展：
+本目录放与《Web3 101 学习站》配套的可运行工程。每个工程都能在本机离线运行（测试不依赖网络，链上部分默认连本地 anvil），也可以通过环境变量连测试网。
 
-| 目录 | 对应课程模块 | 技术栈 | 快速运行 |
+## 第二部分 · 应用领域：每个模块一个 Demo
+
+每个 Demo 都有一篇配套文章，逐个文件讲解代码，放在对应模块的最后一篇。
+
+| 目录 | 模块与配套文章 | 技术栈 | 快速运行 |
 |---|---|---|---|
-| `foundry-vault/` | M02 智能合约 & M08 DeFi & M14 毕业项目 | Solidity + Foundry | `cd foundry-vault && forge test -vv` |
-| `go-deposit-indexer/` | M01 区块链基础 & Go 后端（M01.8–M01.10） | Go + `go-ethereum` | `cd go-deposit-indexer && go run main.go` |
-| `circom-preimage/` | M06 零知识证明与隐私计算（M06.3） | Circom 2 + snarkjs | `cd circom-preimage && circom preimage.circom --r1cs --wasm` |
+| `m08-custody-wallet/` | M08 钱包 · M08.13 | TypeScript + viem | 见目录内 README |
+| `m09-mini-cex/` | M09 中心化交易所 · M09.13 | Go（仅标准库） | `cd m09-mini-cex && go test ./...` |
+| `m10-dex-router/` | M10 去中心化交易所 · M10.9 | Solidity + Foundry，Go | 见目录内 README |
+| `m11-prediction-market/` | M11 预测市场与衍生品 · M11.15 | Solidity + Foundry | 见目录内 README |
+| `m12-compliance-engine/` | M12 合规、风控与链上数据 · M12.9 | Go（仅标准库） | `cd m12-compliance-engine && go test ./...` |
+| `m13-policy-agent/` | M13 Agent & Web3 · M13.11 | TypeScript + viem | 见目录内 README |
+| `m14-credential-badge/` | M14 更多应用赛道 · M14.9 | Solidity + Foundry | 见目录内 README |
 
-> 说明：模板代码仅作教学与起步骨架，上主网前请严格对照手册各模块末尾的“生产环境清单”完成审计、时间锁与风控加固。
+Foundry 工程第一次运行前先装依赖：`forge install foundry-rs/forge-std --no-git`（各目录 README 写了完整步骤）。
+
+## 公共基础：起步脚手架
+
+| 目录 | 对应模块 | 技术栈 | 快速运行 |
+|---|---|---|---|
+| `foundry-vault/` | M02 智能合约开发 · M05 DeFi 协议 · M15 毕业项目 | Solidity + Foundry | `cd foundry-vault && forge test -vv` |
+| `go-deposit-indexer/` | M01 区块链基础 & Go 后端（M01.8–M01.10） | Go + `go-ethereum` | `cd go-deposit-indexer && go run main.go` |
+| `circom-preimage/` | M07 零知识证明与隐私计算（M07.3） | Circom 2 + snarkjs | `cd circom-preimage && circom preimage.circom --r1cs --wasm` |
+
+> 说明：代码只用于教学和起步。上主网前，请对照各模块“生产环境清单”完成审计、时间锁和风控加固。

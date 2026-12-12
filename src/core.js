@@ -13,7 +13,7 @@ const MOD_DISPLAY = { m00: 0, m01: 1, m02: 2, m07: 3, m05: 4, m13: 5, m14: 6, m1
 const MOD_OF = { 'm02-9': 'm13', 'm02-10': 'm13', 'm02-11': 'm13', 'm02-60': 'm13', 'm02-61': 'm13', 'm02-12': 'm13', 'm02-63': 'm13', 'm02-64': 'm13', 'm02-65': 'm13', 'm02-68': 'm13', 'm02-70': 'm13',
   'm06-5': 'm03',
   'm05-11': 'm14', 'm05-12': 'm14', 'm05-70': 'm14', 'm05-60': 'm14', 'm05-61': 'm14', 'm05-62': 'm14', 'm05-63': 'm14', 'm05-64': 'm14', 'm05-65': 'm14', 'm05-68': 'm14', 'm05-8': 'm14', 'm05-71': 'm14', 'm05-75': 'm14',
-  'm04-71': 'm15', 'm04-72': 'm15', 'm04-73': 'm15', 'm04-74': 'm15', 'm04-75': 'm15', 'm04-76': 'm15', 'm04-77': 'm15', 'm04-78': 'm15',
+  'm04-71': 'm15', 'm04-72': 'm15', 'm04-73': 'm15', 'm04-74': 'm15', 'm04-75': 'm15', 'm04-76': 'm15', 'm04-77': 'm15', 'm04-78': 'm15', 'm04-79': 'm15',
   'm05-66': 'm11', 'm05-67': 'm11' };
 /* old ids that are no longer pages: the hash is redirected */
 const ALIAS = {};
@@ -53,7 +53,9 @@ const SUB_DISPLAY = {
   /* more application sectors M13: NFT markets & memecoins before the project; fiat/OTC after */
   'm09-7': 6, 'm09-6': 7, 'm09-8': 8,
   /* prediction markets & derivatives M11 */
-  'm08-50': 12, 'm08-60': 13, 'm08-61': 14
+  'm08-50': 12, 'm08-60': 13, 'm08-61': 14,
+  /* runnable demo walkthroughs (examples/): last article of each application module */
+  'm03-70': 13, 'm04-80': 13, 'm04-79': 9, 'm08-70': 15, 'm11-70': 9, 'm06-70': 11, 'm09-70': 9
 };
 /* optional articles in the foundation part, with the scenarios that need them; every other foundation article is required */
 const OPTIONAL = (() => {
