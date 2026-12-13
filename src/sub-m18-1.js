@@ -1,290 +1,521 @@
-/* ---------- M18 钱包与托管（1/3）：M18.1 钱包客户端工程师 ---------- */
+/* ---------- M18 后端开发（1/2）：M18.1 钱包后端开发工程师 ---------- */
 (() => {
 CUR = 'm18-1';
-roleGuide({ id: 'm18-1', role: '钱包客户端工程师', nav: '钱包客户端工程师', title: 'M18.1 钱包客户端工程师：面试指导', desc: '讲清插件钱包的隔离与本地加密、DApp 连接协议、签名请求的解析与风险提示、手机端密钥存储和发版供应链；15 道高频题',
+roleGuide({ id: 'm18-1', role: '钱包后端开发工程师', nav: '钱包后端开发工程师', title: 'M18.1 钱包后端开发工程师：面试指导', desc: '帮你准备交易所钱包组和钱包公司的后端面试：扫块与入账、多链接入、提币与 nonce、归集与对账、多链资产聚合、交易模拟与风险提示，附两道手写题和一场模拟面试；20 道高频题',
+  /* 1. JD 拆解 */
   jd: [
-    ['精通 TypeScript、React / React Native；有浏览器插件、Electron 或跨端项目经验', '问插件的后台、内容脚本、注入脚本三层怎么隔离和通信；问 Manifest V3 的 service worker 被回收后状态怎么办；React Native 岗问原生模块和性能', '一个自己写的最小插件钱包：注入 provider、弹窗确认、后台签名，README 画出消息链路'],
-    ['熟悉钱包标准：BIP-39 / 32 / 44、EIP-1193、EIP-6963、EIP-712、WalletConnect', '让你说出多链派生路径、错误码怎么处理、多钱包发现怎么做；追问 personal_sign 和 EIP-712 的区别', '作品支持 EIP-6963 广播，并通过 MetaMask 的 test-dapp 页面的连接、切链、签名用例'],
-    ['理解交易与签名的安全风险，能把交易“翻译”给用户看', '给你一笔 calldata 或一段 EIP-712 数据，问钱包该怎么展示、该不该警告；问 Permit2 钓鱼、无限授权、setApprovalForAll', '本篇实操题的风险提示模块，加上一组真实钓鱼签名样本的测试用例（<a href="#m03-6">M03.6</a>、<a href="#m02-5">M02.5</a>）'],
-    ['多链支持：EVM、Solana、Bitcoin 等，熟悉 viem / ethers / @solana/web3.js', '问不同链的曲线、路径、地址编码；问加一条新链要改哪些层；Phantom 这类以 Solana 起家的钱包会问 Solana 交易结构', '一组助记词派生 ETH、BTC（BIP-84）、SOL 地址的测试，结果和主流钱包一致（<a href="#m08-2">M08.2</a>）'],
-    ['移动端：Keychain / Keystore、生物识别、安全存储、深链', '问助记词在手机上怎么存、截屏和剪贴板怎么防、越狱或 root 机器怎么办；问 WalletConnect 深链跳转', '<a href="#m03-12">M03.12</a> 的存储方案落成一张表：每种秘密存在哪、谁能读、换机怎么迁移'],
-    ['账户抽象、Passkey、嵌入式钱包经验优先', '问 ERC-4337 一笔交易的全流程、EIP-7702 的授权签名风险、Passkey 钱包的恢复', '一个用 Paymaster 代付 Gas 的智能账户 Demo，能讲清每个参与方（<a href="#m08-8">M08.8</a>、<a href="#m08-12">M08.12</a>）'],
-    ['重视安全与质量：代码审查、测试、发版流程；用 AI 工具提升效率（2026 年 OKX 等 JD 新增）', '场景题：发布的插件新版本被植入恶意代码怎么发现、怎么止损；问依赖锁定和构建可复现', '一份发版检查单：依赖审查、构建来源、灰度、回滚；能复盘 2025 年 12 月 Trust Wallet 插件事件'],
+    ['Java（Spring）或 Go，部分团队用 Node.js（TypeScript）或 Rust；MySQL / PostgreSQL、Redis、Kafka；高并发、幂等、重试、分布式锁', '不考框架 API，考两件事。一是钱怎么不重不漏：重复入账、消息丢失、并发冻结超额，要能写出唯一索引、条件更新和 outbox。二是读多写少的链上数据怎么缓存才不出错：按哪个块取数、缓存什么时候失效、上游挂了怎么降级。', '<a href="#m01-10">M01.10</a> 的充值入账服务（部分唯一索引 + 入账与 outbox 同事务 + 重放测试），或 <a href="#m04-9">M04.9</a> 的 RPC 网关压测数字'],
+    ['多链 RPC 集成、扫块与区块 / 交易解析、链重组（reorg）', '问 429 和节点落后怎么处理、负载均衡到不同节点后数据为什么前后矛盾；手写或口述重组回滚：父哈希对不上怎么找共同祖先，已入账的怎么冲正。', '<a href="#m01-8">M01.8</a> 索引器的重组测试用例；一份“这条链接了几家供应商、怎么切换”的设计说明'],
+    ['负责地址管理、交易构造、广播、链上确认、Gas 估算、nonce 管理和交易状态跟踪；排查卡单、重复提交、状态不一致（交易所钱包组和 OKX Web3 Wallet 的 JD 几乎一字不差）', '几乎必考场景排障：提币卡 2 小时、加速后到账两次、nonce 空洞、交易“消失”了是 dropped 还是 replaced。答“超时就退款”或“换新 nonce 重发”会直接挂。', '<a href="#m15-1">M15.1</a> 托管钱包 Demo 的 nonce 分配和卡单加速代码，加一段自己写的故障注入测试'],
+    ['充值识别与入账、提币风控与审批、热钱包与归集（交易所钱包组）', '让你说出某条链“怎么识别一笔充值”，再追问假充值、失败交易、内部转账、memo 漏填；系统设计常是提币系统或签名服务。', '能对着浏览器讲清一笔 USDT 转账的 Transfer 日志、contractRet 或 vout；本篇实操题 1 的重组回滚'],
+    ['资产同步、代币列表、交易历史、价格聚合（钱包公司：OKX Web3 Wallet、Gate 钱包方向等）', '系统设计：“打开钱包首页，几十条链的余额和历史怎么在 1 秒内出来”；追问垃圾代币、地址投毒、rebase 代币。', '一个多链资产与历史聚合 API：Multicall 批量查余额、按地址分区的转账表、垃圾代币过滤规则'],
+    ['交易模拟、DApp 签名请求、授权管理与风险提示（钱包公司；国内钱包团队的招聘帖写明“钱包预执行：交易模拟”）', '让你设计模拟服务，再追问：链下签名（Permit）模拟不出来怎么办、模拟成功上链却失败是为什么。', '本篇实操题 2：从模拟日志算出资产变化并标出危险授权；能讲 2025 年 Bybit 事件里“签名界面被篡改”的教训'],
+    ['接入新公链、L2 和新资产：EVM、Tron、Solana、BTC，部分团队还有 Cosmos、Move 链', '问上新评估清单（可升级合约、黑名单、转账收费代币、精度、确认规则、节点冗余），以及一条非 EVM 链从“能查余额”到“能发交易”要做哪些事。Tron 的能量、Solana 的 ATA 和 blockhash 过期是高频点。', '一份接入评估表或笔记：同一套接口（余额、充值识别、构建、广播、状态）在 EVM 和一条非 EVM 链上的差异（<a href="#m06-11">M06.11</a>、<a href="#m06-8">M06.8</a>）'],
+    ['加分：MPC、多签、HSM、TEE；账户抽象（ERC-4337、EIP-7702）与 Gas 代付；7×24 值班；会用 AI 编程工具并校验输出（2025–2026 年 JD 新增）', '问签名服务怎么和业务隔离、签名前谁校验交易内容；问 Paymaster 代付怎么防薅；行为题问一次线上事故，或你怎么审 AI 写的金额和签名代码。', '<a href="#m08-9">M08.9</a> 的密钥分层图；一份按“影响、时间线、根因、改进”写的事故复盘（<a href="#m09-10">M09.10</a>）'],
   ],
+  /* 1b. 真实岗位拆解 */
   titles: [
-    { id: 'frontend', n: '钱包前端工程师（插件 / React Native）', en: 'Software Engineer, Frontend (Extension & Mobile)', alias: ['Senior Software Engineer, Frontend', 'Senior Software Engineer: Assets（MetaMask 按功能线命名）', 'Staff Software Engineer, Perpetuals', 'Senior Mobile Engineer (React Native)', 'Senior Frontend Engineer (Browser Extension)', '插件钱包前端', '区块链钱包开发工程师'],
-      who: '用 TypeScript、React 和 React Native 写钱包本身：插件、网页版和手机 App 共用一套业务代码，产出资产页、交易确认页和新链、新功能的接入。',
-      week: ['在插件和手机两端同时交付一个功能，例如新代币标准的资产展示或永续合约的下单入口。', '改钱包控制器（controller）里的资产状态：余额、代币列表、价格刷新，并补单元测试。', '跑 test-dapp 和端到端测试，修跨浏览器、跨机型的兼容问题。', '做代码评审，盯住私钥和解锁状态有没有流进界面层或日志。', '看性能看板：插件弹窗打开耗时、React Native 长列表掉帧，挑一项本周压下去。'],
-      not: '不写节点接入、索引和资产聚合服务，那是 <a href="#m18-2">M18.2</a> 钱包后端；不实现 MPC 协议，那是 <a href="#m18-3">M18.3</a>。也不是 DApp 前端：DApp 前端调用钱包，这个岗位做被调用的那个钱包。只写 Swift / Kotlin、管密钥存储和设备安全的原生岗见下一张卡。',
+    { id: 'cex-wallet', n: '交易所钱包后端 / 充提开发工程师', en: 'Wallet Backend Engineer (Exchange)', alias: ['资深钱包后端开发工程师（交易所）', 'Blockchain Development Engineer (Java)', 'Backend Crypto Engineer', 'Software Engineer, Wallets', '钱包底层开发', '钱包架构师'],
+      who: '为交易所的充值、提币和热钱包写后端服务，产出不重不漏的入账和出款链路。',
+      week: ['处理一两单充值未到账或提币卡单：查链上交易、查扫块游标、查提币单状态，给客服一个结论。', '开发一个需求：某个币改确认数，提币加一道地址校验，或者归集改阈值。', '看热钱包水位和归集报表，调补币和归集任务的参数。', '轮到值班就盯告警：扫块落后、广播失败率升高、热钱包余额低于下限。', '和风控、财务对一次账，跟进差额单。'],
+      not: '不负责新链的节点和链适配层，那是第三张卡的公链接入；不做签名算法和 MPC 协议，那是 <a href="#m23-3">M23.3</a>；不做钱包 App 的资产聚合和交易模拟，那是下一张卡。最容易投错：“钱包后端开发工程师”这个名字交易所和钱包公司都在用，OKX、Binance 名字带 “Web3 Wallet” 的岗做的是用户自己保管私钥的钱包，属于下一张卡。看 JD 写的是“充值、提币、热钱包”还是“资产、交易历史、DApp”。',
       duties: [
-        ['Phantom：负责插件和官网的功能开发；牵头给 Phantom 接入新的区块链', '加一条链要改五层：派生路径、地址格式、余额与历史接口、签名请求的展示、provider 注入。按层列清单，逐层交付和测试', '问“给插件钱包加一条非 EVM 链，你改哪几层”；追问 Solana 交易和 EVM 交易在确认页上怎么展示', '一个同时支持 EVM 和 Solana 的最小插件钱包，README 写出加链清单（<a href="#m08-2">M08.2</a>、<a href="#m03-2">M03.2</a>）'],
-        ['MetaMask Assets：在各客户端做 ERC-20、NFT、代币列表和详情页；维护管理资产状态的核心控制器；支持 RWA 这类新标准', '资产控制器负责发现代币、拉余额和价格、过滤垃圾币，插件和手机共用它。新标准上线时先扩数据模型，再改两端界面', '让你设计代币自动发现：列表从哪里来、怎么挡假币和空投钓鱼、多久刷新一次', '一个代币列表组件：bigint 精度、隐藏垃圾币、价格缺失时的显示（<a href="#m03-4">M03.4</a>、<a href="#m02-5">M02.5</a>）'],
-        ['MetaMask Perpetuals：负责插件和手机端永续交易的技术架构；在不稳定的网络上做实时数据和可靠交互', '把下单、持仓、行情接进钱包；断网、切后台、MV3 后台被回收之后，界面状态要能恢复，订单不能重复提交', '场景题：用户点了两次下单，网络超时后又恢复，你怎么保证只成交一次；问 WebSocket 断线重连', '一段处理重连和幂等提交的代码，加上断网测试用例（<a href="#m03-7">M03.7</a>）'],
-        ['Trust Wallet：用 React Native 做 iOS 和 Android 应用；搭手机和网页共用的组件与设计系统；解决复杂的性能瓶颈', '维护一套组件库给 App 和插件共用；用性能分析工具查冷启动慢和长列表掉帧；写原生模块调系统加密接口', '问 React Native 新架构（JSI、TurboModules）怎么调原生加密库；问长列表怎么优化', '一个 React Native Demo：导入助记词后调原生模块存进 Keychain / Keystore（<a href="#m03-12">M03.12</a>）'],
-        ['国内钱包团队（V2EX 远程岗）：负责非托管钱包的助记词、私钥、签名和地址生成；前端用 React、React Native、Flutter 或 Tauri；接 Ledger、Trezor；做交易模拟和风险检测；参与浏览器插件', '小团队一人从派生、签名写到插件和 App；接硬件钱包时，App 只负责组交易和展示，签名在设备里完成', '问 BIP-32/44/49 的路径区别；问接硬件钱包时钱包端负责哪几步', '多链派生脚本，加一段 Ledger 签名的演示录屏（<a href="#m08-2">M08.2</a>、<a href="#m08-3">M08.3</a>）'],
+        ['参与新链接入，支持交易所充值和提币（Bybit）；负责托管产品全部收发服务，构造、签名、广播、入账链上交易（Coinbase Wallets）', '写和维护扫块、入账、提币状态机、广播和确认跟踪。日常产出是一条条链的充提流程和它们的配置。', '系统设计：设计提币系统，要求不重复出款；追问提币单有几种状态、哪一步可以重试。', '<a href="#m15-1">M15.1</a> 托管钱包 Demo 的提币状态机，配一张状态图和每步落库说明'],
+        ['熟悉分布式系统设计，熟练使用 MySQL、Redis、Kafka（Bybit）', '把“钱不重不漏”落到表结构和事务上：唯一索引、条件更新、outbox、消费去重。', '现场写 SQL：提币冻结的条件更新；问 Kafka 重复投递时下游怎么去重。', '<a href="#m01-10">M01.10</a> 入账服务的重放测试；<a href="#m09-4">M09.4</a> 账本冻结笔记'],
+        ['交易所核心钱包系统架构；冷热存储策略、HSM / KMS / 签名机集成；资金清算和对账（CEX 钱包架构师岗）', '定热钱包水位和补币规则，设计归集任务，对接签名服务。业务服务不碰私钥，只调签名服务。', '问热钱包水位怎么算、归集什么时候做、Gas 谁出；问业务服务被攻破后签名服务怎么拦。', '<a href="#m08-9">M08.9</a> 的密钥分层图，加一页你算的归集成本'],
+        ['负责充值、提币和质押的加密服务，接入新链（Kraken）', '轮值处理卡单、漏入账、扫块落后。每次事故写复盘。', '场景排障：提币广播 2 小时没上链；行为题：讲一次你处理过的资金事故。', '一份按时间线写的复盘；<a href="#m09-10">M09.10</a>']
       ],
-      lv: ['初级 / 中级：React 和 TypeScript 基本功，bigint 金额，EIP-1193 与签名类型，讲清插件三层怎么通信。MetaMask Assets 要 3 年以上移动端加 3 年以上 Web 经验。', '资深 / Staff：多考插件和手机共用代码的架构、弱网下实时数据的正确性、带多个团队推进。Phantom 资深要 5 年以上，MetaMask Staff 要 8 年以上，并要有交易或金融这类不能出错的系统经验。'],
-      must: ['同一个资产控制器要同时跑在插件（MV3 service worker）和 React Native 里：状态放在哪、怎么持久化、后台被回收后怎么恢复？', '用户地址上出现一个新代币或 NFT，你按什么规则决定显示、隐藏，还是标成可疑？', '给 Phantom 这类钱包加一条新链，你按什么顺序改哪几层？哪一层最容易漏测？'],
-      study: ['m03-2', 'm08-2', 'm03-4', 'm03-7', 'm03-12', 'm03-8'],
-      src: [['Phantom · Senior Software Engineer, Frontend（2025-11 发布，仍在招）', 'https://jobs.ashbyhq.com/phantom/e7b83c02-55c2-4037-9209-93deb3b7492c', '2026-12'], ['MetaMask · Senior Software Engineer: Assets', 'https://freehire.me/jobs/senior-software-engineer-assets-metamask-ryxylyx3', '2026-11'], ['MetaMask · Staff Software Engineer, Perpetuals（已关闭）', 'https://freehire.me/jobs/staff-software-engineer-perpetuals-metamask-56yp7kki', '2026-10'], ['Trust Wallet · Senior Mobile Engineer (React Native)', 'https://jobs.ashbyhq.com/trust-wallet/b9b6b77a-cd08-4063-9a72-bae133875a44', '2026-07'], ['V2EX · 区块链钱包开发工程师（远程）', 'https://v2ex.com/t/1214384', '2026-05']] },
-    { id: 'native', n: '钱包移动端工程师（iOS / Android）', en: 'Software Engineer, Mobile (iOS / Android)', alias: ['Senior Android Developer - Cryptographic', 'Staff iOS Software Engineer, Bitcoin', 'Senior Software Engineer - Mobile (React Native/iOS/Android)', 'Software Engineer, Mobile, Web3', '移动端开发工程师（Web3 钱包）', 'iOS / Android 开发工程师'],
-      who: '用 Swift、Kotlin 写手机钱包的原生层：密钥存储、生物识别、MPC 或硬件签名流程、设备绑定和安全加固，产出能上架、在越狱机上也守得住的 App。',
-      week: ['和 iOS、后端、Web 对齐接口（API / Proto），让一次签名流程在各端行为一致。', '写或改原生安全模块：Keystore / Keychain 存储、生物识别解锁、证书固定。', '用 gomobile 或 Rust 绑定接入 MPC、签名核心库，排查跨语言调用的崩溃。', '看冷启动、内存、ANR 和崩溃率，挑一项本周压下去。', '准备发版：灰度比例、商店审核材料、回滚预案。'],
-      not: '不设计 MPC 协议本身，那是 <a href="#m18-3">M18.3</a>，这个岗位把协议库接进 App；不写资产聚合服务，那是 <a href="#m18-2">M18.2</a>；不做移动端攻防研究，那是 OKX、币安单独招的移动安全岗。交易所 App 的行情、下单、卡业务也挂 Mobile Engineer 标题，投递前先看团队是不是钱包。',
+      lv: ['考语言、MySQL 事务和索引、ERC-20 充值识别、入账幂等，再加一道排障题。能把一条链的充提讲到字段级就够。', '多考提币系统整体设计、多实例 nonce 分配、热钱包和归集策略、出事时的止损顺序，以及怎么带人上新币不出事。'],
+      must: ['提币单签名后、广播结果写库前进程崩溃。重启后你怎么判断这笔要不要重发？说出要查的表、字段和链上接口。', '热钱包余额只够付待处理提币的 60%。你按什么顺序出款？什么时候从冷钱包补，谁审批？', '一个币的充值确认数要从 12 改成 64。上线这个改动要注意什么？已经在途的充值怎么处理？'],
+      study: ['m09-7', 'm01-10', 'm08-6', 'm08-9', 'm15-1'],
+      src: [['Bybit · Lead Blockchain Development Engineer (Java)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947347101', '2026-08'], ['Coinbase · Software Engineer, Wallets, Liquidity and Bridging Team', 'https://www.coinbase.com/careers/positions/8139750?gh_jid=8139750', '2026-11'], ['Kraken · Backend Crypto Engineer - L1（已关闭）', 'https://jobs.blockchaincapital.com/companies/kraken/jobs/83806712', '2026-06'], ['2018 年成立的欧美市场 CEX · 钱包底层 / 钱包架构师（rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/995', '2025-12'], ['头部交易所美国合规项目 · 资深钱包后端开发工程师（Rust / Java，rebase 招聘帖，只列岗名）', 'https://github.com/rebase-network/who-is-hiring/issues/1178', '2026-12']] },
+    { id: 'wallet-backend', n: '钱包后端开发工程师（Web3 钱包）', en: 'Wallet Backend Engineer (Self-custody Wallet)', alias: ['Staff/Senior Java Engineer, OKX Web3 Wallet', 'Backend Engineer, Java - Web3 Wallet', 'Senior Backend Engineer (Go)', 'Senior Backend Engineer, Cloud Wallet', 'Web3 研发工程师（钱包方向）', 'Web3 后端开发工程师（钱包方向）', '资深钱包后端开发工程师', 'Web3 钱包开发工程师'],
+      who: '为自托管钱包 App 写服务端，产出资产、代币列表、交易历史、交易构建与广播、状态跟踪这些接口。用户私钥在客户端，不经过它。',
+      week: ['接一个产品需求：新链开 Swap 入口、给某类 DApp 签名请求补解析、交易历史加一种类型。拆成接口和表结构，写设计说明。', '查两三单用户反馈：余额不对、交易一直“处理中”、链上成功但 App 没更新。查日志、节点数据和回执，给结论并修。', '跟一条新链或新 L2 的接入：地址格式、手续费、确认规则、节点供应商，配进资产同步和广播链路。', '看服务面板：上游 RPC 错误率、资产接口 P99、广播成功率，调限流、降级和缓存失效规则。', '做代码评审，补监控和告警；轮到值班就处理夜里的告警。'],
+      not: '不做交易所的充值、提币和热钱包，那是上一张卡。不写钱包 App 的界面和本地签名，那是 <a href="#m20-3">M20.3</a> 钱包客户端；不实现 MPC 签名协议，那是 <a href="#m23-3">M23.3</a>。全链区块解析和链上行情交给第五张卡的链上数据开发。',
       duties: [
-        ['币安：负责 MPC 钱包 Android 客户端的功能和架构；参与密钥管理、MPC 签名流程、设备绑定的客户端实现', '把 Go 写的 MPC 核心库用 gomobile 包成 Android 模块；签名时手机分片和服务端分片多轮通信；设计换机后的重新绑定', '问 MPC 钱包在手机上存的是什么、丢了手机怎么恢复；问 gomobile 绑定的线程和内存问题', '一张手机分片的存储与恢复方案图，标出 Keystore、云备份、服务端各存什么（<a href="#m08-5">M08.5</a>、<a href="#m03-12">M03.12</a>）'],
-        ['币安：熟悉 KeyStore、加密存储、证书固定、代码混淆；懂逆向、Hook、Root 检测、反调试、内存保护', '敏感页面禁截屏；检测到 Root 或 Hook 时降级为只读、禁止导出助记词；私钥字节用完立即清零', '给一台 Root 过的手机，问你的 App 还能做什么、该拦什么；问证书固定被绕过之后怎么办', '一份移动端威胁清单：截屏、剪贴板、Root、Hook、备份泄露，每条写防法和局限（<a href="#m00-6">M00.6</a>）'],
-        ['Block（Cash App、Bitkey）：负责比特币、稳定币和非托管钱包的 iOS 功能；主持跨团队架构评审，定 iOS 技术规范', 'App 和 Bitkey 硬件配合：App 组交易，设备签名，App 合并后广播；用 Swift 写多个 App 共用的框架', '系统设计：手机、硬件、服务端三把钥匙的 2-of-3 钱包，丢了一把怎么恢复', '一个外部签名的演示：App 构造交易，另一个进程或设备签名，App 合并广播（<a href="#m08-3">M08.3</a>、<a href="#m08-4">M08.4</a>）'],
-        ['BitGo：做零售用户管理和转出数字资产的 App；加分项是安全存储、证书固定、越狱和 Root 检测、生物识别、App 证明（attestation）', '接 App Attest / Play Integrity，让后端只信任正版 App 发来的请求；处理离线、缓存和出错恢复', '问 App 证明能防什么、防不了什么；问弱网下转账请求被重复提交怎么办', '一个 App 证明加幂等提交的小 Demo，README 写清能防和防不了的攻击'],
-        ['OKX：给一体化 iOS、Android App 开发新功能，覆盖交易、资产管理和钱包；原生或 React Native / Flutter 均可；把 AI 编码工具用进日常工作流', '同一个 App 里交易所账户和 Web3 钱包并存；做钱包模块的资产页、DApp 浏览器入口；和多地团队跨时区协作', '基础面问内存、渲染和网络优化；会问你怎么用 Claude Code、Codex 交付过真实需求', '一份用 AI 工具完成移动端需求的记录：提示词、人工改了哪里、测试怎么补'],
+        ['负责地址管理、资产同步、交易构建、广播、上链确认、Gas 估算、nonce 管理和交易状态跟踪（OKX Web3 Wallet）；资产管理、代币列表、交易历史、亿级数据存储（Gate 钱包方向）', '每个模块一套接口和表。资产表按地址和链分区；交易表记下从构建到最终状态的每一步。日常就是改这些链路、加新资产类型。', '系统设计：钱包首页几十条链的资产 1 秒内出来；追问缓存什么时候失效、垃圾代币怎么不计入总资产。', '本篇高频题“资产与交易历史服务”的口述稿，加 <a href="#m04-9">M04.9</a> RPC 网关的压测数字'],
+        ['排查卡单、重复提交、状态不一致、链上成功但业务系统没反映（OKX Web3 Wallet）；网络拥堵、Nonce 冲突时保持稳定（Gate 钱包方向）', '按交易哈希和 (from, nonce) 查节点、交易池和回执，判断是 dropped、replaced 还是根本没广播出去；写补偿任务把状态补齐。', '场景排障：用户说转账 20 分钟没到。面试官给出 nonce、Gas 和节点返回，让你说下一步查什么。', '<a href="#m08-6">M08.6</a> 和 <a href="#m08-7">M08.7</a> 的笔记'],
+        ['已支持 EVM、Tron、Solana，持续接入新公链、L2 和资产标准（OKX Web3 Wallet）；熟悉 EVM 与 Solana，Move / Sui 优先（Gate 钱包方向）', '给新链补地址校验、余额和历史同步、交易构建、费用估算、确认判断。每条链留一份接入文档。', '问一条非 EVM 链从“能查余额”到“能发交易”要做哪些事；Solana blockhash 过期、Tron 能量是常考点。', '一份 EVM 和 Solana 的对照接入笔记（<a href="#m06-8">M06.8</a>、<a href="#m06-11">M06.11</a>）'],
+        ['钱包预执行：交易模拟、Gas 估算与错误检测；跟踪失败、替换、重组（区块链基础设施公司“资深钱包后端开发工程师”，rebase 招聘帖）；加分：EIP-4337 / EIP-7702 智能账户，熟悉 Turnkey、Privy 等托管方案（Gate 钱包方向）', '发交易前用 <code>eth_call</code> 或 trace 预执行，把失败原因翻成用户看得懂的话；把智能账户和普通账户接进同一套交易接口。', '问模拟成功、上链却失败的原因；问 UserOperation 和普通交易在状态跟踪上有什么不同。', '本篇实操题 2；<a href="#m08-8">M08.8</a> 账户抽象笔记'],
+        ['Java 5–10 年，并发、JVM、Spring；幂等、重试、补偿、缓存、消息队列、分布式锁（OKX、Binance）；Go 微服务、Kafka、亿级数据存储（Gate、Trust Wallet）', '国内团队 Java 和 Go 各半；海外多用 Go、TypeScript，Ledger 用 Scala。面试先过语言和中间件，再考链上。', '一面：线程池参数、Redis 缓存一致性、Kafka 重复消费；手写一道 LRU 或限流。', '一个带压测数据的 Go 或 Java 服务，README 写清幂等和降级设计']
       ],
-      lv: ['初级 / 中级：平台基本功（生命周期、并发、内存、Jetpack 或 SwiftUI），Keystore / Keychain 的用法，讲清助记词在手机上怎么存。OKX 中级岗原生和跨端经验都收。', '资深 / Staff：多考 Root 环境下的防护、App 证明、跨语言绑定密码库，以及硬件或 MPC 签名流程的系统设计、带人和定规范。币安资深要 5 年以上原生 Android，Block Staff 要 12 年以上软件经验。'],
-      must: ['Android Keystore 里生成的密钥能导出吗？助记词放不进 Keystore，你怎么存，换机时怎么迁移？', '一台 Root 过、装了 Frida 的手机打开你的钱包：哪些功能照常、哪些降级、哪些直接拒绝？依据是什么？', '手机 App 加硬件设备做 2-of-3，用户丢了手机，恢复流程每一步谁签名、谁验证？'],
-      study: ['m03-12', 'm08-2', 'm08-5', 'm08-12', 'm00-6', 'm08-4'],
-      src: [['币安 · Senior Android Developer - Cryptographic（MPC 钱包）', 'https://job-boards.eu.greenhouse.io/binance/jobs/5002707101', '2026-10'], ['Block · Staff iOS Software Engineer, Bitcoin（已关闭）', 'https://freehire.me/jobs/staff-ios-software-engineer-bitcoin-block-7o2s3zju', '2026-11'], ['BitGo · Senior Software Engineer - Mobile (React Native/iOS/Android)', 'https://job-boards.greenhouse.io/bitgo/jobs/8931487002', '2026-11'], ['OKX · Software Engineer, Mobile, Web3', 'https://job-boards.greenhouse.io/okx/jobs/7777043003', '2026-06'], ['Bitget · 区块链钱包 iOS 开发工程师（Bitget 中文招聘页）', 'https://hire-r1.mokahr.com/social-recruitment/bitget/100000079#/job/42a45800-7ef1-4aa7-b314-05349ebf9570', '2026-11']] },
+      lv: ['考语言、MySQL、Redis、Kafka，再加交易结构、nonce、Gas 和一道卡单排障。能独立负责一个模块，例如交易历史或广播，就够了。', '多考多链资产平台怎么设计、新链接入怎么标准化、上游供应商出事怎么降级，以及你怎么推动产品、客户端、安全几方一起上线。OKX、Gate 2026 年的 JD 还写了用 AI 编程工具，资深面会问你怎么校验 AI 写的代码。'],
+      must: ['用户一笔 EVM 转账在 App 上显示“处理中”已经 30 分钟。列出你要查的 5 个数据（库里的字段和链上接口），说明每个能排除什么。', '同一用户在手机和浏览器插件上同时发交易，nonce 冲突，其中一笔被替换。后端能做什么？哪些只能交给客户端？', '产品要在交易历史里把一笔 Swap 显示成“用 100 USDC 换了 0.03 ETH”。从一份交易回执开始，说出你怎么解析出这两条资产变化，哪些情况会解析错。'],
+      study: ['m04-9', 'm01-8', 'm08-6', 'm08-7', 'm03-3', 'm08-8'],
+      src: [['OKX · Staff/Senior Java Engineer, OKX Web3 Wallet', 'https://job-boards.greenhouse.io/okx/jobs/7821268003', '2026-07'], ['Binance · Backend Engineer, Java - Web 3 Wallet', 'https://job-boards.eu.greenhouse.io/binance/jobs/5002679101', '2026-10'], ['Gate · Web3 研发工程师（资深）— 钱包方向', 'https://jobs.lever.co/gate/895f9630-5b85-4785-88c8-40b5ff077ef0', '2026-12'], ['区块链基础设施公司 · 资深钱包后端开发工程师（rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1027', '2026-01'], ['头部数字资产平台 · Web3 后端开发工程师（钱包方向）（rebase 招聘帖，只列岗名和技术栈）', 'https://github.com/rebase-network/who-is-hiring/issues/1333', '2026-12'], ['Trust Wallet · Senior Backend Engineer (Go)', 'https://jobs.ashbyhq.com/trust-wallet/f368ed72-a108-47dd-9599-916e20f603d4', '2025-12'], ['Ledger · Senior Backend Engineer（Cloud Wallet 团队）', 'https://jobs.ashbyhq.com/ledger/802e6373-8b58-4a64-b30a-74f7e84ee00c', '2026-10']] },
+    { id: 'chain', n: '区块链开发工程师（公链接入）', en: 'Software Engineer, Blockchain Platform', alias: ['Software Engineer - Blockchain Network', 'Staff Software Engineer, Blockchain', 'Blockchain Development Engineer (Java)', '公链接入工程师'],
+      who: '把新链和新资产接进公司的钱包平台，产出统一的链适配层、确认规则和上新评估。',
+      week: ['读一条候选新链的文档和浏览器，填上新评估表：账户模型、确认规则、手续费、可升级合约、黑名单。', '写这条链的适配器：取块、解析转账、构造交易、估费、查交易状态，接进统一接口。', '在测试网和主网小额跑通充提，补重组和失败交易的测试。', '看各链指标：交易成功率、节点高度差、索引延迟，挑最差的一条链修。', '跟进硬分叉和升级公告，排期升级节点和 SDK。'],
+      not: '不写充值入账、提币审核这些业务流程，那是第一张卡的充提开发；不做节点机器的部署、扩容和值守，那是 <a href="#m22-1">M22.1</a> SRE 工程师或 <a href="#m22-2">M22.2</a> 区块链节点运维工程师；不改公链本身的共识和 P2P 代码，那是 <a href="#m23-1">M23.1</a> 区块链底层开发。Gate 的“区块链开发工程师”要求 Cosmos SDK、共识和 libp2p，就是底层开发，名字一样，别投错。',
+      duties: [
+        ['开发可复用的平台抽象，加快新链和新资产接入（Paxos）；把复杂的链上操作和状态机抽象成可靠的平台 API（Coinbase Blockchain Network）', '定一套所有链都要实现的接口：取块、解析、构造、估费、查状态。每接一条链，就是实现这套接口再补测试。', '系统设计：多链钱包的链适配层怎么定接口，才能同时容纳 UTXO、账户模型和 Solana。', '<a href="#m08-10">M08.10</a> 多链托管钱包的链适配接口，自己再加一条非 EVM 链'],
+        ['处理交易终局性、链重组、nonce、手续费、流动性和对账问题（Paxos）', '为每条链定确认规则和最大回滚深度，写重组测试和卡单处理策略。', '逐链追问：以太坊 finalized、Tron 固化、BTC 确认数、Solana commitment 各怎么用；手写重组回滚。', '<a href="#m01-8">M01.8</a> 索引器的重组测试；<a href="#m06-11">M06.11</a> 和 <a href="#m06-1">M06.1</a> 的逐链笔记'],
+        ['主导新链接入、重构和数据迁移；为自己的系统定义 API、SLO 和监控，并值班（Coinbase Blockchain Network）；平台覆盖节点、钱包、索引和资产生命周期（Coinbase Blockchain Platform）', '给每条链出指标面板：交易成功率、节点高度差、索引延迟。换节点或迁移数据时双写比对。', '问 SLO 怎么定、节点落后怎么切换、换 RPC 供应商怎么保证不漏块。', '<a href="#m04-9">M04.9</a> 高可用 RPC 网关的多节点切换和高度差监控'],
+        ['评估新协议、基础设施供应商和新技术，给出工程和产品建议（Paxos）；参与新链接入，支持交易所或 Web3 充提（Bybit）', '写上新评估报告：这条链能不能接、要多久、风险在哪、用哪家节点供应商。', '开放题：给你一条新 L2，一周内能不能上充提？先确认哪 5 件事。', '一份你写的新链接入评估表（拿 Sui、TON 或任一 L2 练）']
+      ],
+      lv: ['考一两条链的交易结构和确认规则，能独立写一个链适配器并补测试。', '多考跨链抽象怎么设计、节点和供应商选型、迁移方案，以及怎么把上新周期从几周压到几天。'],
+      must: ['给你一条从没接过的链，写出接入前必须回答的 8 个问题，并说明其中哪 3 个答不上就不能上线。', '统一接口里有一个 getTransactionStatus。对 BTC、以太坊、Solana，它分别怎么判断“成功且不会回滚”？', '节点供应商 A 比自建节点落后 30 个块，偶尔还返回和 B 不一致的数据。适配层怎么兜住？'],
+      study: ['m08-10', 'm01-8', 'm04-6', 'm04-9', 'm06-11'],
+      src: [['Coinbase · Senior Software Engineer - Blockchain Network', 'https://www.coinbase.com/careers/positions/8094196?gh_jid=8094196', '2026-09'], ['Coinbase · Senior Staff Software Engineer - Blockchain Platform', 'https://www.coinbase.com/careers/positions/7366208?gh_jid=7366208', '2026-06'], ['Paxos · Staff Software Engineer, Blockchain', 'https://jobs.ashbyhq.com/paxos/1e3d91f2-ac26-4377-a2ab-f69acb8fb4a4', '2026-12'], ['Bybit · Principal/Lead Blockchain Development Engineer (Java)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947352101', '2026-09'], ['Bitget · 区块链开发工程师（Bitget 中文招聘页）', 'https://hire-r1.mokahr.com/social-recruitment/bitget/100000079#/job/b50e2329-79ff-432c-8ea6-7d897ff463a2', '2026-10'], ['Bitget · 区块链工程师（资产托管方向）（Bitget 中文招聘页）', 'https://hire-r1.mokahr.com/social-recruitment/bitget/100000079#/job/ca7dbd9a-441a-4ea5-8a60-bea6a3a9ee32', '2026-11']] },
+    { id: 'recon', n: '资金对账 / 账务开发工程师', en: 'Software Engineer, Financial Integrity', alias: ['Staff Software Engineer, Backend - FinHub (Transfers)', 'Senior Software Engineer, Web3 Backend', '资深 Java 工程师（资金安全与对账方向）'],
+      who: '保证链上余额、钱包库和用户账本三方一致，产出对账任务、差额告警和可审计的资金流水。',
+      week: ['看昨天的日终对账，逐条认领差额单：是时间差、手续费没记账，还是真少了钱。', '给新上线的币或新产品补对账规则和告警阈值。', '和财务、资金（Treasury）对一次资金流向，改报表口径。', '写或改一条数据管道（SQL、Python、Airflow），把对账延迟往下压。', '参与一次资金事故的止损和复盘，补一条自动校验。'],
+      not: '不开发充提业务本身，那是第一张卡的充提开发；不写反洗钱和交易监控规则，那是 <a href="#m25-2">M25.2</a> 风控研发工程师；不做会计做账，那是财务岗。容易混的是“清算结算”：撮合成交后的结算属于 <a href="#m24-1">M24.1</a> 撮合引擎 / 交易系统开发，这张卡管的是资金进出和余额一致。',
+      duties: [
+        ['负责对账、资金流向跟踪和库存（inventory）管理的后端服务，搭异常检测管道（Coinbase Financial Integrity）', '写三方对账：链上余额、钱包库、用户账本，按币种、按钱包比对，输出差额明细。', '场景题：日终发现某币链上少了一笔钱，从哪张表、哪个时间点开始查，面试官会追问到 SQL。', '<a href="#m09-9">M09.9</a> 的对账脚本，加一份你造数据跑出来的差额报告'],
+        ['建设通道对账、内部对账和多方对账，处理差异并闭环；建设资金损失告警，主导资金事故排查和止损（一线交易所资金安全岗）', '给每类差额定规则和负责人，能自动关的自动关；超过阈值就告警，并暂停该币出款。', '问差额怎么分类、阈值怎么定、误报多了怎么办；问告警响了先停什么。', '一张差额分类表和处置流程，写进作品 README'],
+        ['了解清算结算流程和复式记账，保证资金流和账本一致（一线交易所）；重视幂等、财务对账和账本一致性（Robinhood Web3 Backend）', '维护双分录账本：每笔资金变动有借贷两边，冲正不删原记录。', '手写分录：一笔充值被重组撤掉，账本怎么记；问为什么不能直接改余额字段。', '<a href="#m09-4">M09.4</a> 账本设计和 <a href="#m09-6">M09.6</a> 的分录练习，加一组重组冲正测试'],
+        ['资金流动系统要保证交易完整、幂等、可审计（Coinbase FinHub Transfers）；用大模型做异常检测和差异归因（一线交易所）', '把对账从日终批量改成准实时，异常自动归类，少靠人翻流水。', '问批量对账和流式对账怎么取舍；问你怎么验证 AI 给出的差额归因。', '一条能重跑的对账管道（Airflow 或 cron 都行）和它的运行记录']
+      ],
+      lv: ['考 SQL、事务、复式记账基础，能写出一类差额的定位步骤。', '多考控制点设计（哪一步不通过就拒绝放款）、审计证据怎么留，以及怎么让财务、合规和业务团队按你的规则接入。'],
+      must: ['用户余额总和比链上余额少 0.5 BTC（账本多记了）。列出 5 种可能原因，按“先查哪个最省事”排序。', '一笔充值已入账，后来被链重组撤掉。用复式记账写出入账和冲正两组分录，再说用户余额变负时怎么处理。', '对账从日终改成每 5 分钟一次，在途的充值和提币会造出大量假差额。怎么设计才不误报？'],
+      study: ['m09-9', 'm09-4', 'm09-6', 'm01-10'],
+      src: [['Coinbase · Senior Software Engineer, Financial Integrity', 'https://www.coinbase.com/careers/positions/8395582?gh_jid=8395582', '2026-11'], ['一线交易所 · 资深 Java 工程师（资金安全与对账方向，rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1352', '2026-11'], ['Robinhood · Senior Software Engineer, Web3 Backend', 'https://boards.greenhouse.io/robinhood/jobs/8255840', '2026-10'], ['Coinbase · Staff Software Engineer, Backend - FinHub (Transfers)', 'https://www.coinbase.com/careers/positions/8287662?gh_jid=8287662', '2026-10']] },
+    { id: 'onchain-data', n: '链上数据开发工程师（多链解析）', en: 'Onchain Data Engineer', alias: ['Senior/Staff Engineer - Blockchain Parsing', 'Senior/Staff Engineer - Web3 - Onchain Data', 'Senior Engineer, Backend (Data Platform)', 'Web3 研发工程师（资深）— 行情 / 数据中台方向', '链上数据开发工程师', 'Web 钱包开发工程师（交易解析 / 链上数据）'],
+      who: '把几十到几百条链的原始区块解析成钱包、DEX、浏览器能直接用的数据，产出代币、价格、交易解析和垃圾代币标签这些数据服务。',
+      week: ['给一条新链写或改解析器：取块、解码交易和日志、还原内部转账，接进统一数据模型。', '看数据质量面板：各链延迟、缺块、解析失败率、价格异常，挑最差的一条修。', '处理一个业务方需求：钱包要新的交易类型展示，DEX 榜单要新指标，风控要一类地址标签。', '回填或重算一段历史数据，和节点数据比对一致后再切换。', '调实时链路：Kafka 积压，计算任务的延迟和背压。'],
+      not: '不写看板和研究报告，也不定义协议指标口径，那是 <a href="#m25-1">M25.1</a> 链上数据分析师；不负责钱包的交易构建和广播，那是第二张卡；不运维节点集群，那是 <a href="#m22-2">M22.2</a> 区块链节点运维工程师。容易混的是交易所行情系统（<a href="#m24-1">M24.1</a>）：这张卡的行情来自链上 DEX 池子，不来自撮合引擎。',
+      duties: [
+        ['解析 EVM、UTXO、Cosmos、Move 等数百条链的数据，转成钱包、浏览器、CeFi 要的数据，管理每条链 PB 级的完整历史（OKX Blockchain Parsing）', '按链的类型写解析框架：区块和交易结构化、事件解码、余额变化计算。历史数据分冷热存储。', '系统设计：同一套数据模型怎么同时装下 UTXO 和账户模型；重组时已经下发的数据怎么撤回。', '<a href="#m01-8">M01.8</a> 索引器的重组回滚测试，加一条 UTXO 链的解析笔记（<a href="#m06-1">M06.1</a>）'],
+        ['区块、交易、事件日志的解析与解码（Log Decode、Trace 解析、内部交易还原），抽象多链数据模型和通用解析框架（Gate 数据中台方向）', '用 ABI 解码事件，用 trace 还原合约内部的原生币转账；没有 ABI 的合约，按函数选择器和事件签名库识别。', '现场给一段回执日志，让你说出是哪种代币转账、金额多少；追问为什么只看 Transfer 事件会漏数据。', '<a href="#m03-3">M03.3</a> 和 <a href="#m02-5">M02.5</a> 的练习，加一个自己写的事件解码小工具'],
+        ['流式区块链数据平台：代币、价格和垃圾代币数据的摄取、转换与交付，建数据质量和可观测体系（Phantom Data Platform）；地址标签、风险检测、DEX 热榜、代币评分（OKX Onchain Data）', '维护代币元数据和价格：从 DEX 池子算价格，剔除低流动性池子的假价格；给空投钓鱼代币打标签。', '问一个新代币的价格从哪来、池子被操纵怎么办；问垃圾代币的判定规则和误杀怎么处理。', '一份价格与垃圾代币规则说明，配样例数据和误判记录'],
+        ['链上行情、DEX 池子数据、K 线的实时采集、聚合与推送（WebSocket / gRPC Streaming），熟悉状态管理、背压、Exactly-Once（Gate 行情方向）；链上数据采集、DEX 协议解析、实时处理（rebase 招聘帖）', '把池子的 Swap 事件聚合成成交流和 K 线，推给 App 和交易模块；断线重连后不重不漏。', '问 Kafka 加流计算怎么做到 Exactly-Once；问 Uniswap V3 池子价格怎么从 <code>sqrtPriceX96</code> 算出来。', '<a href="#m10-7">M10.7</a> 聚合器后端的池子状态部分；<a href="#m09-8">M09.8</a> 行情系统的推送设计']
+      ],
+      lv: ['考 Java 或 Go、Kafka、数据库索引，再加一道日志解码和一道重组处理。能独立维护一两条链的解析就够。', '多考统一数据模型和解析框架怎么设计、PB 级历史怎么存和回填、多区域部署，以及怎么给钱包、DEX、风控几个业务方定数据接口和质量标准。'],
+      must: ['一笔交易里，一个合约先收了 1 ETH，又转给三个地址。回执里没有任何日志。你怎么找出这三笔转账并写进交易历史？', '某代币昨天价格正常，今天在一个小池子里被拉高 100 倍，用户钱包首页总资产跟着暴涨。你的价格服务应该怎么防？', '某条链出现 5 个块的重组，下游钱包和推送已经消费了旧数据。你的管道怎么发撤回？下游怎么做到幂等？'],
+      study: ['m01-8', 'm04-10', 'm03-3', 'm12-4', 'm10-7', 'm09-8'],
+      src: [['OKX · Senior/Staff Engineer - Blockchain Parsing', 'https://job-boards.greenhouse.io/okx/jobs/8157974003', '2026-11'], ['OKX · Senior/Staff Engineer - Web3 - Onchain Data', 'https://job-boards.greenhouse.io/okx/jobs/7990958003', '2026-09'], ['Phantom · Senior Engineer, Backend (Data Platform)', 'https://jobs.ashbyhq.com/phantom/b7d0a7f7-c1d0-43c3-936f-c97ff46ee72e', '2026-11'], ['Gate · Web3 研发工程师（资深）— 行情 / 数据中台方向', 'https://jobs.lever.co/gate/a98691de-7f6e-47c4-be78-1ebe7fd504c1', '2026-12'], ['香港交易平台 · 链上数据开发工程师（rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1399', '2026-12']] },
+    { id: 'waas', n: '嵌入式钱包 / 钱包基础设施后端工程师', en: 'Backend Engineer, Wallet Infrastructure', alias: ['Software Engineer, Privy', 'Backend Engineer, Privy', 'Infrastructure Engineer, Privy', 'Engineering - Backend（Turnkey）', 'Software Engineer, Developer (Wallets and Onchain Tools)'],
+      who: '给别的公司的 App 提供开箱即用的钱包 API 和 SDK，产出多租户的钱包创建、签名策略、登录身份和链上抽象接口；私钥放在 TEE 或 MPC 里。',
+      week: ['和一个客户（交易 App、支付公司）对需求：服务端钱包、批量建地址、一条新链的签名。写规格，很多时候你就是产品经理。', '改签名服务或策略引擎：加一种签名格式，或加一条“单笔超过限额要二次确认”的策略。', '值守多租户 API：看每月几十亿次请求的延迟和错误率；大客户流量突增时调配额。', '写对外文档、SDK 示例和变更说明；回答客户工程师的集成问题。', '和安全团队评审一次改动：enclave 镜像更新、私钥导出流程、审计日志。'],
+      not: '不实现 MPC 和门限签名协议本身，那是 <a href="#m23-3">M23.3</a>；不负责某一个钱包 App 的资产页和交易历史，那是第二张卡。Privy、Alchemy 另招 Forward Deployed / Solutions Engineer，主要帮客户集成，写的生产代码少得多，别混。也不同于机构托管（Fireblocks、Cobo 的企业托管）：这里的终端用户大多是普通 C 端用户，按租户和调用量计费。',
+      duties: [
+        ['设计和构建支撑钱包、身份和链上基础设施的后端系统，做给 Privy 和 Stripe 内部团队用的平台原语和 API（Privy Software / Backend Engineer）', '设计多租户 API：每个开发者应用是一个租户，钱包、用户、策略都挂在租户下；接口要向后兼容。', '系统设计：设计一个钱包即服务 API，用邮箱登录后建钱包并签名；追问租户隔离、限流、幂等键。', '一个小型 WaaS 原型：建钱包、签名、查余额三个接口，带 API Key 和租户隔离；参考 <a href="#m08-12">M08.12</a>'],
+        ['开发运行在安全计算环境里的签名基础设施；加分：TEE、HSM、门限签名（Turnkey）；硬件 enclave 和多区域低延迟 API（Privy）', '把签名放进 enclave：业务服务只发签名请求和策略上下文，enclave 校验策略后才签，私钥不出 enclave。', '问为什么不直接用云 KMS；问 enclave 怎么证明自己跑的是哪个版本的代码（远程证明）；问私钥导出流程怎么防滥用。', '<a href="#m07-6">M07.6</a> 和 <a href="#m08-5">M08.5</a> 的笔记，加一张签名请求从 API 到 enclave 的时序图'],
+        ['管理每月服务数十亿请求的多租户基础设施，负责构建、部署和可观测性（Privy Infrastructure Engineer）', '维护 TypeScript、Terraform、Cloudflare、AWS 这套栈：发布流水线、灰度、按租户拆分的监控。', '问一个租户流量暴涨怎么不拖垮别人；问签名服务多区域部署时，怎么避免两个区域用掉同一个 nonce。', '一份 Terraform 部署脚本，加一张按租户拆分的监控面板截图'],
+        ['服务端 API 加多语言客户端库，重视 API 与 SDK 设计、文档和上手流程；要求懂用户认证、IAM 和公钥密码学（Coinbase CDP Wallets and Onchain Tools）', '每个接口同时出 TypeScript、Go、Python SDK 和文档；把邮箱、Passkey、社交账号登录接到钱包创建上。', '现场评审一个 API 设计：错误码、分页、幂等；问 Passkey 登录后怎么解锁钱包。', '一个发布过的 SDK 或开源贡献，带完整 README 和示例；<a href="#m03-6">M03.6</a> 的后端验签练习']
+      ],
+      lv: ['考 TypeScript 或 Go 后端、API 设计、数据库迁移和测试，加一道认证题（OAuth、JWT、WebAuthn）。这类公司海外居多，面试全英文。', '多考多租户架构、TEE 和密钥生命周期、事故处理，以及没有产品经理时能不能和客户一起定需求。Privy 的 JD 直接写了“你常常就是 PM”。'],
+      must: ['设计一个“邮箱登录就有钱包”的服务：用户换手机、丢了邮箱怎么恢复？哪一步最容易让平台方单方面拿到私钥？', '一个大客户要求服务端钱包每秒发 200 笔 USDC 转账。签名、nonce 和广播分别怎么扩展？限流放在哪一层？', '开发者在控制台配了策略“只能和白名单合约交互”。这条策略在哪里执行才可信？如果在 enclave 外执行，会怎样被绕过？'],
+      study: ['m08-12', 'm08-5', 'm07-6', 'm03-6', 'm08-6', 'm08-8'],
+      src: [['Stripe · Software Engineer, Privy（2025-09 发布，仍在招）', 'https://stripe.com/jobs/search?gh_jid=7235875', '2026-12'], ['Stripe · Infrastructure Engineer, Privy', 'https://stripe.com/jobs/search?gh_jid=7462961', '2026-01'], ['Stripe · Backend Engineer, Privy（已关闭）', 'https://jobs.generalcatalyst.com/companies/stripe/jobs/89442000-backend-engineer-privy', '2026-08'], ['Turnkey · Engineering - Backend（2025-04 发布，仍在招）', 'https://jobs.ashbyhq.com/turnkey/346afd67-a6b9-4fb4-b3fb-19e54baf71e0', '2026-12'], ['Coinbase · Software Engineer, Developer (Wallets and Onchain Tools)（已关闭）', 'https://jobs.blockchaincapital.com/companies/coinbase/jobs/70029669', '2026-03']] }
   ],
+  /* 2. 面试流程 */
   rounds: [
-    ['HR / 招聘方初筛', '电话或视频 20–30 分钟', '方向（插件、手机、桌面）、主技术栈、英语、远程与时区、期望薪资', '说不清自己做的是“用钱包的 DApp”还是“钱包本身”；海外岗位没有当地工作权（OKX 新加坡岗写明优先已有工作权的人）'],
-    ['技术一面：前端 / 移动端基础', '视频 60 分钟，常带一道在线编码', 'TypeScript、React 或 React Native、浏览器机制、异步与状态管理；一道中等算法或组件题', '基础不扎实只会讲 Web3 名词；不会解释 bigint 和金额精度'],
-    ['技术二面：钱包专项', '60–90 分钟', '插件隔离、vault 加密、EIP-1193 / 6963、签名类型、交易解析与风险提示、多链派生', '把私钥或解锁状态放进内容脚本；把 EIP-712 签名说成“只是登录，没有风险”'],
-    ['作业或系统设计', '带回家作业 2–4 天，或现场 60 分钟设计', '做一个小钱包功能（如签名确认页、多链资产页），或设计交易风险提示、Passkey 钱包', '作业只做界面不处理错误和边界；设计题不谈失败时“放行还是拦截”'],
-    ['负责人 / 文化面', '45 分钟', '项目深挖、一次线上事故、和产品与安全团队怎么协作；远程沟通', '事故复盘只讲“修好了”，讲不出影响面、止损和预防'],
+    ['HR / 猎头初筛', '电话或视频 15–30 分钟', '动机、主语言、能否接受 7×24 值班、地区与远程、能否用英文沟通（海外团队）', '说不清交易所充提和钱包公司后端的区别；简历上只有“熟悉区块链”，没有一个链上数据或资金相关的项目'],
+    ['在线笔试（部分海外团队）', 'HackerRank / CodeSignal 一类平台，60–90 分钟，2–3 道题', 'LeetCode 中等难度：数组、哈希、堆、区间合并、LRU 缓存一类设计题', '只过样例不处理边界；把大整数金额当 float 处理'],
+    ['技术一面', '视频 60 分钟', '语言基础（Java 并发与 JVM，或 Go 的 goroutine、channel、context）+ MySQL 事务与索引、Redis 缓存、Kafka + 1 道算法；穿插 nonce、Gas、交易结构等基础题', '说不清事务隔离级别和唯一索引如何防重；Kafka 只会说“保证不丢”；分不清 <code>latest</code>、<code>safe</code>、<code>finalized</code>'],
+    ['技术二面（钱包组）', '视频 60–90 分钟', '业务深挖 + 场景排障 + 系统设计。交易所多考提币系统、扫块入账、签名服务；钱包公司多考资产页、RPC 网关、模拟服务。常让你在共享文档上写 SQL 或伪代码', '超时判失败退款；按代币名识别充值；签名私钥放在业务服务里；每次请求都直连节点；把模拟结果当成链上一定会发生的结果'],
+    ['交叉面 / 主管面', '45–60 分钟', '项目深挖：你负责哪块、支持多少条链、QPS 和数据量多大、出过什么事故、你怎么止损和降级', '讲不出自己负责的部分和具体数字；把团队成果或供应商 SDK 的能力说成自己做的'],
+    ['HR 终面与背调', '30 分钟', '薪资结构（现金、奖金、代币）、入职时间、背景调查', '隐瞒离职原因；不问清代币部分的锁仓和归属期'],
   ],
-  roundsNote: '<p>Glassdoor 上 MetaMask 候选人的自述是“初面 → 带回家的应用开发作业 → 终面”，全程约两周；Phantom 公开的资深前端（插件与 Web）岗位底薪区间是 18–22 万美元，另加股权（2025 年 11 月发布、2026 年 12 月仍在招）。国内与新加坡团队（OKX Wallet、Bitget Wallet、OneKey 等）多为 2–3 轮技术面加 HR 面，二面专问钱包。各公司的具体题目没有可靠的公开来源，下面写的是 JD 和面经里反复出现的方向。</p>',
+  roundsNote: '<p>Glassdoor 上 2025 年 Binance 后端面经多为 HR 初筛后三轮技术面：一轮 LeetCode 风格编码，一轮 Java 后端深挖（提到过 Kafka 吞吐、Spring Bean 生命周期），最后一轮与工程负责人聊项目和文化。Coinbase 后端面经是招聘方电话、CodeSignal 在线笔试，再加几场虚拟现场面。国内团队（交易所钱包组、OKX Wallet、imToken、Bitget Wallet 等）常见做法是不设笔试，两到三轮技术面加 HR 面。钱包组的业务题在公开面经里很少写全，上表的考点来自交易所和钱包公司 JD 的职责描述，属于“常见做法”，各家会有差异。</p><p>两类雇主的二面侧重点不同：交易所钱包组考“写”的一侧，钱怎么进来、怎么出去、出事怎么止损，题目围绕充值、提币、nonce、归集和对账；钱包公司更常考“读”的一侧，多链资产怎么聚合、RPC 怎么扛量、模拟和风险提示怎么做。托管钱包服务商两边都考。少数创业团队会给 take-home，例如“写一个多链余额查询服务”，时长和形式以招聘方告知为准。</p>',
+  /* 3. 备考路线 */
   plan: {
     w2: [
-      ['第 1–2 天', '派生与签名基础：手算一遍 BIP-44 路径，写脚本用一组测试助记词派生 ETH、BTC、SOL 地址；读懂交易签名与 EIP-1559 字段', ['m08-2', 'm08-3']],
-      ['第 3–4 天', '连接协议：EIP-1193 方法与事件、错误码、EIP-6963、WalletConnect v2；用 test-dapp 跑一遍', ['m03-2', 'm03-12']],
-      ['第 5–7 天', '写最小插件钱包：注入 provider → 内容脚本 → 后台；vault 用 PBKDF2 + AES-GCM 加密；弹窗确认后签名', ['m08-1', 'm03-8']],
-      ['第 8–10 天', '签名请求的解析与风险提示：personal_sign、EIP-712、Permit、Permit2、无限授权；做本篇实操题', ['m03-6', 'm02-5', 'm00-6']],
-      ['第 11–12 天', '账户抽象与 Passkey：UserOperation 全流程、EIP-7702 授权、嵌入式钱包的恢复', ['m08-8', 'm08-12']],
-      ['第 13–14 天', '交易状态与发版安全：加速、取消、替换的界面；供应链事件复盘；按本页 15 题和模拟面试各过一遍', ['m03-7', 'm03-8', 'm16-5']],
+      ['第 1–2 天', '复习交易结构、JSON-RPC 和区块标签；用浏览器拆 3 笔真实 USDT 转账（ERC-20、TRC-20 各一笔，再加一笔失败交易），记下判断入账的字段', ['m01-4', 'm01-5', 'm09-7']],
+      ['第 3–5 天', '跑通充值入账服务：部分唯一索引、入账与 outbox 同事务、重组回滚；自己写一个“重扫同一高度不重复入账”的测试，做本篇实操题 1', ['m01-8', 'm01-9', 'm01-10']],
+      ['第 6–8 天', '跑通托管钱包 Demo，重点读 nonce 分配、费用计算、卡单加速和签名服务隔离；手算一次 EIP-1559 加速后的 maxFee', ['m08-6', 'm08-7', 'm08-9', 'm15-1']],
+      ['第 9–10 天', 'RPC 网关与资产聚合：多供应商路由、块号钉住、按最终性缓存；交易模拟与授权风险，做本篇实操题 2', ['m04-8', 'm04-9', 'm02-5', 'm13-5']],
+      ['第 11–12 天', '多链差异各写一页笔记：Tron 的能量与固化、BTC 的 vout 与 RBF、Solana 的 ATA 与 blockhash；对账差额怎么定位', ['m06-11', 'm06-1', 'm06-7', 'm09-9']],
+      ['第 13–14 天', '把本页 20 道题逐题口述，每题 3 分钟以内；复习语言八股和 MySQL / Redis / Kafka；找人按本页“模拟面试”对练一次，录音回听', ['m09-4', 'm09-10']],
     ],
     w4: [
-      ['第 1 周', '钱包与密码学基础：钱包分类、助记词与 HD、签名与广播、Nonce 与 Gas；产出多链派生脚本', ['m00-3', 'm08-1', 'm08-2', 'm08-3', 'm08-6', 'm08-7']],
-      ['第 2 周', 'DApp 一侧：连接钱包、读写合约、单位精度、签名登录、交易状态；站在 DApp 的角度理解钱包要提供什么', ['m03-1', 'm03-2', 'm03-4', 'm03-5', 'm03-6', 'm03-7']],
-      ['第 3 周', '钱包本身：写最小插件钱包和签名确认页；补移动端安全存储与 WalletConnect；读托管钱包 Demo 对照服务端怎么做', ['m03-12', 'm03-8', 'm15-1', 'm02-5']],
-      ['第 4 周（前半）', '新账户形态：ERC-4337、EIP-7702、Passkey 与嵌入式钱包；能画出一笔 UserOperation 的调用链', ['m08-8', 'm08-12']],
-      ['第 4 周（后半）', '安全与面试：前端与供应链事件复盘、钓鱼签名样本；整理作品 README，按本页题目和模拟面试过两遍', ['m00-6', 'm03-8', 'm16-5']],
+      ['第 1 周', '补链上基础：交易结构、节点与 JSON-RPC、区块标签、HD 钱包与 xpub、签名与广播；用 go-ethereum 读块、查回执、手动解码一条 Transfer', ['m01-4', 'm01-5', 'm01-7', 'm08-2', 'm08-3']],
+      ['第 2 周', '作品一：充值入账服务（扫块、确认数、重组回滚、outbox、日终对账），接在自己的多供应商 RPC 网关后面；写 README 讲清幂等设计', ['m01-8', 'm01-9', 'm01-10', 'm04-9', 'm09-7']],
+      ['第 3 周', '作品二：托管钱包发送链路（提币状态机、nonce 分配、卡单加速、签名服务隔离、Gas 补给与归集），加故障注入：广播超时、节点丢交易、进程重启', ['m08-6', 'm08-7', 'm08-9', 'm08-10', 'm08-11', 'm15-1']],
+      ['第 4 周前半', '多链与钱包侧：Tron、BTC、Solana 的识别和发送；多链资产聚合、交易模拟与 EIP-712 解码；ERC-4337 与 EIP-7702', ['m06-1', 'm06-2', 'm06-7', 'm06-11', 'm02-5', 'm03-6', 'm13-5', 'm08-8']],
+      ['第 4 周后半', '账本与对账补课；本页 20 题口述、两道手写题计时、一次模拟面试；准备两段事故或排障故事', ['m09-4', 'm09-9', 'm09-10', 'm16-5']],
     ]
   },
+  /* 4. 高频题 */
   list: [
-    /* ---------- 连接与签名 ---------- */
-    { sub: '连接与签名', q: 'EIP-1193 规定了钱包对象的什么接口？4001、4902、-32002 这几个错误码分别该怎么处理？站在钱包一侧，你什么时候该返回它们？', lv: '初', type: '八股',
-      pts: ['EIP-1193：一个 <code>request({ method, params })</code> 方法，加上 <code>accountsChanged</code>、<code>chainChanged</code>、<code>connect</code>、<code>disconnect</code> 等事件。chainId 是十六进制字符串，如 Base 的 8453 = <code>0x2105</code>。', '4001 是用户拒绝：钱包在用户点“拒绝”或关掉弹窗时返回；DApp 应安静恢复按钮，不弹红框、不上报错误。', '4902 是钱包不认识这条链：钱包在 <code>wallet_switchEthereumChain</code> 遇到未添加的链时返回（通行约定，不是 EIP-1193 本身定义的）；DApp 改调 <code>wallet_addEthereumChain</code>。', '-32002 是同一站点已有相同请求在等待：钱包应排队或拒绝重复请求，而不是叠出多个弹窗；DApp 提示“请打开钱包处理待确认请求”。', '钱包一侧还要做：<code>eth_requestAccounts</code> 才弹授权，<code>eth_accounts</code> 只返回已授权给这个站点的账户，未授权返回空数组。'],
-      fu: ['用户连接后在钱包里切了账户，钱包要对哪些站点发 <code>accountsChanged</code>？（只对已授权这个账户的站点，且只给它看得到的账户。）', '<code>eth_requestAccounts</code> 和 <code>eth_accounts</code> 有什么区别？'],
-      trap: '钱包把所有账户地址都暴露给任何站点，或者 DApp 把 4001 当错误上报告警。前者泄露隐私，后者制造噪音。', ref: 'm03-2' },
-    { sub: '连接与签名', q: 'EIP-6963 解决了什么问题？钱包一侧怎么实现？有了它还需要 WalletConnect 吗？WalletConnect v2 的中继能看到交易内容吗？', lv: '中', type: '八股',
-      pts: ['早期扩展钱包都抢着写 <code>window.ethereum</code>，同时装 MetaMask 和 Rabby 时，后加载的覆盖先加载的。', '钱包一侧：页面加载时派发 <code>eip6963:announceProvider</code>，detail 里是冻结的 info（uuid、name、icon、rdns）和 provider；同时监听 <code>eip6963:requestProvider</code>，收到就再广播一次。DApp 按 rdns 去重。', 'icon 是 data URI，DApp 只当 img 的 src 用，不当 HTML 插入；钱包也不要在 info 里放可执行内容。', 'EIP-6963 只解决浏览器扩展冲突。手机上的独立钱包 App 无法注入对象，仍要靠 WalletConnect 或钱包内置浏览器。', 'WalletConnect v2：二维码里的 URI 含 topic 和对称密钥；会话用 namespaces 规定链、方法和事件。中继只转发密文；但钓鱼站同样能生成合法二维码，钱包要醒目展示请求方域名并做域名校验（如 Verify API）。'],
-      fu: ['为了兼容老 DApp，钱包还要不要写 <code>window.ethereum</code>？两个钱包都写时怎么处理？', '手机浏览器里打开 DApp，没法扫自己屏幕上的二维码，怎么办？（深链或通用链接跳到钱包 App。）'],
-      trap: '说“有了 EIP-6963 就不需要 WalletConnect 了”，或者说“WalletConnect 中继能看到交易内容”。', ref: ['m03-2', 'm03-12'] },
-    { sub: '连接与签名', q: 'personal_sign 和 eth_signTypedData_v4（EIP-712）有什么区别？为什么它们都以 0x19 开头？钱包确认页分别该怎么展示？', lv: '初', type: '八股',
-      pts: ['personal_sign 对任意字节签名，钱包先加 EIP-191 前缀“\\x19Ethereum Signed Message:\\n + 长度”再哈希。确认页展示 UTF-8 文本；不是可读文本时展示十六进制并提示风险。', 'EIP-712 签带类型的结构体：domain（name、version、chainId、verifyingContract）、types、primaryType、message。digest = keccak256(0x19 0x01 ‖ domainSeparator ‖ hashStruct(message))。', '0x19 开头的数据不是合法的 RLP 交易，也不是已分配的 EIP-2718 交易类型，所以消息签名不会被当成交易广播。', '确认页：EIP-712 按字段逐项展示，并突出 verifyingContract 和 chainId；domain 的 chainId 和当前链不一致时警告或拒绝。', '老的 <code>eth_sign</code> 直接签 32 字节哈希，用户无法知道签的是什么（可能是一笔交易的哈希），主流钱包已默认禁用。'],
-      fu: ['SIWE 登录消息里，钱包要校验哪个字段防钓鱼？（domain 要和发起请求的站点一致。）', '合约里怎样验 personal_sign 签名？'],
-      trap: '以为前缀能防重放。前缀只保证“它不是交易”，防重放靠消息里的 nonce、链 ID、合约地址和有效期。', ref: ['m03-6', 'm02-9'] },
-    /* ---------- 插件架构与账户 ---------- */
-    { sub: '插件架构与账户', q: '浏览器插件钱包由后台、内容脚本和注入网页的 provider 三部分组成。它们之间怎么隔离、怎么通信？私钥在本地怎么加密保存？', lv: '中', type: '八股',
-      pts: ['注入脚本跑在网页自己的 JS 环境里，挂出 provider，网页可以随意读写它；内容脚本跑在扩展的“隔离世界”，和网页共享 DOM，不共享 JS 变量；后台（Manifest V3 下是 service worker）跑在扩展自己的源里，网页碰不到。', '链路：网页调 <code>request()</code> → 注入脚本 <code>window.postMessage</code> → 内容脚本通过 <code>chrome.runtime</code> 消息或端口转给后台 → 原路返回。私钥、解锁状态和签名只在后台。', '站点来源不信网页自己报的：后台从运行时提供的发送方信息（<code>sender.origin</code> / <code>sender.tab</code>）取 origin，按站点记录授权。确认框由扩展自己的弹窗渲染，不画在网页 DOM 里。', '本地加密：用户密码加盐后经慢哈希（PBKDF2、scrypt 等，高迭代次数）派生密钥，用 AES-GCM 加密助记词和私钥，密文（vault）存在扩展本地存储里，密码本身不保存。', '解锁后明文只留在后台内存；MV3 的 service worker 可能被浏览器停掉，需要跨重启保持解锁时用只在内存、不落盘的 <code>chrome.storage.session</code>，并设置自动锁定。'],
-      fu: ['网页被 XSS 了，攻击者能拿到私钥吗？（拿不到，但能以这个站点的身份发签名请求，所以确认页必须把交易解释清楚。）', 'vault 文件被偷走会怎样？（可以离线暴力猜密码，难度取决于密码强度和 KDF 迭代次数。）', '扩展依赖的 npm 包被投毒怎么办？（锁版本、审每次更新；MetaMask 用 LavaMoat 限制每个依赖能访问的能力。）'],
-      trap: '以为内容脚本和网页完全隔离，可以放敏感数据。内容脚本和网页共享 DOM，网页能伪造 postMessage 消息。私钥和解锁状态只能放在后台。', ref: ['m03-8', 'm08-1'] },
-    { sub: '插件架构与账户', q: '钱包要用一组助记词同时支持 BTC、ETH、Tron 和 Solana。每条链的账户怎么派生？用户点“添加账户”时，改的是路径的哪一层？', lv: '初', type: '八股',
-      pts: ['同一个 BIP-39 种子，每条链走不同路径。coin_type 由 SLIP-44 登记：BTC = 0′，ETH = 60′，TRON = 195′，SOL = 501′。同一助记词在不同链上的私钥互不相同。', '比特币还要选地址类型：BIP-84（<code>m/84′/0′/0′</code>，bc1q 开头）或 BIP-86（<code>m/86′/0′/0′</code>，bc1p 开头）。44′、49′、84′、86′ 派生出的是四组不同地址，钱包要明确用哪一种，导入时最好都扫一遍有没有余额。', 'Tron 和以太坊一样用 secp256k1，地址算法也相同（Keccak-256 取后 20 字节），再加 0x41 前缀做 Base58Check（T 开头）；但它走 195′，和同一助记词的 ETH 地址不是同一把私钥。', 'Solana 用 Ed25519，按 SLIP-0010 只支持硬化派生，常见路径 <code>m/44′/501′/i′/0′</code>，不能只用 xpub 派生子公钥。', '“添加账户”改哪一层由钱包决定：MetaMask 递增最后一层 address_index（<code>m/44′/60′/0′/0/i</code>），Ledger Live 递增 account（<code>m/44′/60′/i′/0/0</code>）。钱包要存下每个账户的完整路径。'],
-      fu: ['同一个 0x 地址能在所有 EVM 链上用吗？（普通 EOA 可以；合约钱包不一定，另一条链上可能没部署。）', '用户从别的钱包导入助记词后说“余额不见了”，最可能是什么原因？（派生路径或地址类型不同。）'],
-      trap: '以为同一助记词在所有链上就是“同一个账户”。只有 EVM 链之间共用地址；其他链的路径、曲线和地址编码都不同。', ref: 'm08-2' },
-    { sub: '插件架构与账户', q: '用户反馈：插件钱包放一会儿不动，再在 DApp 里点“连接”或“签名”，有时弹窗是空白、有时请求一直没有响应。你怎么查、怎么修？', lv: '中', type: '场景排障',
-      pts: ['先复现：Manifest V3 的后台是 service worker，Chrome 文档写明空闲约 30 秒会被停掉；在 <code>chrome://serviceworker-internals</code> 或扩展管理页看它是否已停止，对照请求发出的时间。', '根因通常是把状态只放在 service worker 的全局变量里：待确认请求表、站点授权缓存、解锁状态、和内容脚本之间的端口。worker 被停后这些全没了，弹窗按请求 id 去取数据取不到，就是空白页。', '修法：待确认请求写进 <code>chrome.storage.session</code>（内存、不落盘）或 <code>chrome.storage.local</code>（不含秘密的部分）；弹窗打开时从存储恢复；启动时重建状态，不假设全局变量还在。', '端口断开要处理：内容脚本监听 <code>onDisconnect</code>，在下一次请求时重连；对超时的请求给 DApp 返回明确的错误，而不是永远挂起。', '不要用定时器“保活”硬撑：这违背 MV3 的设计、耗电，也可能被商店审核拒绝。修完加一条自动化测试：手动停掉 worker 后再发请求，必须能完成。'],
-      fu: ['用户点了“确认”，签名还没返回 worker 就被停了，会不会签两次？怎么保证幂等？（请求带 id，签名结果按 id 落存储，DApp 重试时直接返回已有结果。）', 'Firefox 的 MV3 后台和 Chrome 有什么不同？（Firefox 用事件页面，不是 service worker，需要分别测试。）'],
-      trap: '认为“后台常驻，状态放内存就行”。那是 MV2 时代的后台页面；MV3 下必须假设后台随时会被重启。', ref: ['m03-8', 'm08-1'] },
-    /* ---------- 交易解析与风险提示 ---------- */
-    { sub: '交易解析与风险提示', q: 'DApp 发来一笔 <code>eth_sendTransaction</code>，钱包确认页要怎么把它“翻译”给用户？解码、模拟、标签各做什么？', lv: '中', type: '八股',
-      pts: ['解码：取 calldata 前 4 字节选择器，优先用已验证合约的 ABI 解析参数，4byte 一类公共库只兜底；选择器会碰撞，解析失败或有歧义时明确写“无法解析”。', '识别高风险方法：<code>approve</code> / <code>increaseAllowance</code>（看额度是否无限）、<code>setApprovalForAll(true)</code>、<code>transferFrom</code>、代理合约的升级方法、Multicall 里嵌套的调用。', '模拟：用 <code>eth_call</code> 状态覆盖、<code>eth_simulateV1</code> 或 <code>debug_traceCall</code>，也可接第三方模拟服务，算出“签完后你的资产会怎样变化”（转出什么、收到什么、授权给谁）。模拟结果是在当前状态下算的，上链时状态可能变了，要标注。', '标签与情报：收款方或 spender 是否是已知协议、是否是第一次交互、是否在黑名单或地址投毒名单里；合约是否刚部署、是否未验证。', '展示顺序：先结论（“你将转出 1,000 USDC，授权 Uniswap 无限动用 USDC”），再细节；风险分级用颜色和必须勾选的二次确认，不让用户一路点“下一步”。'],
-      fu: ['模拟结果说“没有资产变化”，签完却被盗了，可能是什么原因？（授权类操作不立即转账；合约按区块号或调用者分支，模拟时和上链时走不同路径。）', '用户在没有模拟服务的小链上发交易，确认页怎么降级？'],
-      trap: '只展示原始十六进制或只展示 To 地址和 Gas。用户看不懂就会盲签，钓鱼正是利用这一点。', ref: ['m03-5', 'm02-5'] },
-    { sub: '交易解析与风险提示', q: '用户投诉：他在一个空投网站上签了个“登录签名”，没发任何交易，几分钟后钱包里的 USDC 被转空了。你作为钱包团队怎么复盘？钱包要改什么？', lv: '中', type: '场景排障',
-      pts: ['先还原签名内容：从用户本地的签名历史或钱包日志里找到那次 <code>eth_signTypedData_v4</code> 请求。大概率是 Permit2 的 <code>PermitSingle</code> / <code>PermitBatch</code>，或代币自带的 EIP-2612 <code>Permit</code>。', '再看链上：攻击者用这份签名调 Permit2 的 <code>permit</code> 写入授权，再 <code>transferFrom</code> 把币转走。用户之前给 Permit2 做过无限 approve，所以链下签名就够了，不需要用户再发交易。', '止损建议：撤销对 Permit2 的授权或把对应额度改成 0（Permit2 的 <code>lockdown</code> 可以撤销所有 spender），检查其他代币的授权；资产已转走就只能报案和追踪。', '钱包要改：识别 Permit、Permit2、DAI 风格 permit、各类订单签名（如 Seaport）为“授权类签名”，按交易同级展示 spender、额度、期限；spender 是 EOA 或新部署合约时强警告。', '把这份样本加进风险提示的回归测试；对 domain 的站点来源做匹配，签名请求来自和 domain 名称毫不相关的网站时提示。'],
-      fu: ['为什么钓鱼者偏爱签名而不是交易？（签名不花 Gas、不出现在链上，很多用户以为“签名无害”。）', 'personal_sign 能不能被用来盗币？（单独不能，但如果合约用它验证授权，同样危险。）'],
-      trap: '回复用户“签名不会动你的资产”。授权类签名就是资产授权，等同于一笔 approve 交易。', ref: ['m03-6', 'm00-6', 'm02-5'] },
-    { sub: '交易解析与风险提示', q: '2025 年 2 月 Bybit 冷钱包被盗约 15 亿美元，签名人用的是硬件钱包加 Safe 多签。为什么硬件钱包没挡住？钱包客户端该怎么做到“所见即所签”？', lv: '高', type: '八股',
-      pts: ['攻击链：Safe{Wallet} 开发者电脑被入侵，托管的前端 JS 被注入只针对 Bybit 的代码。网页显示的是正常转账，实际发给硬件钱包的是一笔 delegatecall，把多签合约的实现换成了攻击者的合约。', '硬件钱包没挡住：它只显示了要签的 Safe 交易哈希或一串原始数据（盲签），签名人无法在设备上核对“这是 delegatecall 到一个陌生地址”。', '所见即所签的做法：签名内容在可信的一端独立解析，而不是相信网页给的描述；硬件钱包按 ERC-7730 一类的清晰签名描述文件解析 EIP-712 与 calldata，在设备屏幕上显示关键字段。', '客户端一侧：对 Safe 交易单独解析 operation（call 还是 delegatecall）、to、value、data，delegatecall 到非白名单地址时强警告；展示 safeTxHash，让签名人用另一套工具独立算一遍再比对。', '流程一侧：大额操作由多台不同设备、不同软件独立核对；前端发布要有完整性校验，防止托管的静态资源被替换。'],
-      fu: ['如果硬件钱包无法解析某个合约的调用，应该禁止签名还是允许盲签？各有什么代价？', 'EIP-712 的哪一部分最适合放在硬件钱包屏幕上核对？'],
-      trap: '说“用了硬件钱包和多签就安全了”。硬件钱包只保证私钥不出设备，保证不了你签的是你以为的东西。', ref: ['m03-8', 'm08-4'] },
-    { sub: '交易解析与风险提示', q: '设计一个钱包内置的交易安全预检服务：每次签名前给出风险等级和解释。要求覆盖插件和手机端，签名弹窗打开后 1 秒内出结果。', lv: '高', type: '系统设计',
-      pts: ['分层：客户端本地做离线可做的事（解码、授权识别、地址簿和首次交互判断、白名单），服务端做模拟、地址与合约情报、钓鱼域名库；两层结果合并展示。', '时延预算（量级）：本地解码几十毫秒；服务端模拟和情报并行查询，设 600–800 毫秒超时；先显示本地结果，服务端结果到达后再补，超时明确写“未完成安全检查”。', '失败策略要分级：服务不可用时“放行但降级提示”，命中高危规则（如向黑名单地址授权、域名在钓鱼库）时“默认拦截、允许用户强制继续并二次确认”。不能让服务端宕机变成全网无法转账。', '隐私：服务端只拿必要字段，不绑定用户身份；域名和地址可以做哈希前缀查询；在设置里说明并允许关闭。', '运营：情报库热更新、误报申诉渠道（项目方被误判）；指标看拦截率、用户强制继续率、事后被盗回溯命中率；规则和模拟结果都有回归样本集。'],
-      fu: ['模拟服务被攻击者“针对”怎么办？（合约检测到模拟环境走无害分支，需要多种模拟方式交叉验证、对可疑合约标注。）', '这个服务要不要支持 Solana？差别在哪？（Solana 交易一次带多条指令、账户列表显式，模拟接口是 <code>simulateTransaction</code>。）'],
-      trap: '把所有判断都放服务端同步调用，服务一慢就卡住签名；或者把“检查失败”默默当成“安全”。', ref: ['m03-8', 'm03-6', 'm08-9'] },
-    /* ---------- 交易状态与多端 ---------- */
-    { sub: '交易状态与多端', q: '用户反馈：他发了一笔转账卡在 pending，点了“加速”后钱包里出现两条记录，一条成功、一条一直显示 pending；他在另一台手机上用同一账户又发了一笔也卡住了。你怎么查、怎么修？', lv: '中', type: '场景排障',
-      pts: ['先讲清规则：同一账户同一 nonce 只能上链一笔。“加速”是用同一 nonce、更高费用发一笔替换交易；geth 默认要求 maxFeePerGas 和 maxPriorityFeePerGas 都至少提高 10% 才接受替换。', '“两条记录”是因为钱包把原交易和替换交易当成两笔独立交易跟踪。正确做法：按 (账户, 链, nonce) 归组，组内任意一笔上链，其余标为“已被替换”，不再轮询。', '另一台手机卡住：两台设备各自缓存了本地 nonce。手机 B 发交易时用了已被占用或跳过的 nonce，前面有空洞就会一直排队。修法：发交易前用 <code>eth_getTransactionCount(addr, “pending”)</code> 和本地待发队列取较大值，并定期和链上对账。', '界面：pending 超过阈值时给出“加速”和“取消”（同 nonce 给自己转 0 并加价）；替换失败（费用不够、原交易已上链）要给出人话错误。', '加监控与测试：本地 nonce 和链上 nonce 的偏差、pending 时长分布；用本地链跑“加速、取消、多设备并发”三个用例。'],
-      fu: ['用户换了 RPC 节点后，pending 交易“消失”了，为什么？（交易只在原节点的交易池里，新节点没见过。）', 'EIP-1559 链和 L2 上，“加速”的定价策略有什么不同？'],
-      trap: '只按交易哈希跟踪状态。替换交易哈希不同、nonce 相同，按哈希跟踪一定会出现“永远 pending”的幽灵记录。', ref: ['m03-7', 'm08-6', 'm08-7'] },
-    { sub: '交易状态与多端', q: '手机钱包里，助记词和私钥在 iOS 和 Android 上分别该怎么存？生物识别、截屏、剪贴板、越狱或 root 设备怎么处理？', lv: '中', type: '八股',
-      pts: ['Secure Enclave 和 StrongBox 不支持 secp256k1 和 Ed25519，所以私钥不能直接放进芯片里签名。常见做法是在芯片里生成一把 P-256 或 AES 包装密钥，用它加密助记词，密文存在 Keychain 或应用存储里。', 'iOS：Keychain 项设 <code>kSecAttrAccessibleWhenUnlockedThisDeviceOnly</code>，不进 iCloud 钥匙串同步；需要生物识别时用访问控制策略（如 <code>biometryCurrentSet</code>），换指纹或面容后密钥失效，要有密码兜底。', 'Android：用 Keystore 生成包装密钥，优先 StrongBox；设 <code>setUserAuthenticationRequired</code>；Jetpack 的 EncryptedSharedPreferences 已在 2025 年弃用，新项目自己用 Keystore 加密后存 DataStore。', '展示助记词页面：Android 设 <code>FLAG_SECURE</code> 防截屏和录屏，iOS 检测截屏通知并在切到后台时遮盖；不提供“复制助记词”，复制地址时定时清空剪贴板。', '越狱或 root：检测后提示风险而不是一律禁用（检测本身可被绕过）；明文只在需要签名时短暂出现在内存里，用完清零。'],
-      fu: ['用户换手机，助记词怎么迁移？云备份要怎么做才不算“把助记词交给了云厂商”？（用户密码或 Passkey 派生的密钥加密后再备份，云端只有密文。）', 'React Native 里，签名放在 JS 层还是原生层？为什么？'],
-      trap: '说“私钥存进 Secure Enclave 里签名”。Secure Enclave 只支持 P-256，以太坊和比特币的 secp256k1 私钥放不进去。', ref: ['m03-12', 'm08-12'] },
-    /* ---------- 账户抽象与无助记词 ---------- */
-    { sub: '账户抽象与无助记词', q: '智能账户钱包（ERC-4337）发一笔交易：从用户点“确认”到上链，经过哪些环节？UserOperation、Bundler、EntryPoint、Paymaster 各做什么？EIP-7702 又改变了什么？', lv: '中', type: '八股',
-      pts: ['钱包构造 UserOperation：sender、nonce、callData、各项 Gas 上限和费用；账户未部署时带 factory / factoryData，有人代付时带 paymaster 字段。调 <code>eth_estimateUserOperationGas</code> 估 Gas，再对 userOpHash 签名，签名格式由账户合约自己解释（ECDSA 或 Passkey）。', '用 <code>eth_sendUserOperation</code> 交给 Bundler。Bundler 先本地模拟验证（遵守 ERC-7562 规则），再把一批打包成一笔普通交易调用 EntryPoint 的 <code>handleOps</code>，自己的 EOA 先垫付 Gas。', 'EntryPoint 先验证、后执行：验证循环调账户的 <code>validateUserOp</code> 和 Paymaster 的 <code>validatePaymasterUserOp</code>；执行循环让账户执行 callData，再调 Paymaster 的 <code>postOp</code> 结算，把 Gas 费补偿给 Bundler。', '钱包用 <code>eth_getUserOperationReceipt</code> 查结果；执行阶段 revert 照样扣 Gas，界面要区分“已上链但执行失败”和“没上链”。', 'EIP-7702（2025 年 5 月 Pectra 上线）：EOA 签一条授权（chain_id、合约地址、nonce），把自己的代码指向一个委托合约，地址不变就有了批量调用、代付等能力。授权签名等于把账户交给那个合约，钱包只能允许委托给自己审过的合约，不应把这类签名开放给 DApp 随便请求；chain_id 为 0 表示所有链都生效。'],
-      fu: ['为什么验证和执行要分开？（Bundler 先垫付 Gas，验证阶段不受限会被构造“模拟有效、上链无效”的操作白嫖。）', '7702 授权被钓鱼签走后，攻击者能做什么？用户怎么补救？（委托给转走资产的合约；补救是尽快签一条新的授权指回安全合约或清空委托，但已转走的资产拿不回。）'],
-      trap: '以为用了 Paymaster 就“没有 Gas 了”，或者以为 7702 授权和普通登录签名一样无害。', ref: 'm08-8' },
-    { sub: '账户抽象与无助记词', q: '为一款面向普通用户的 DApp 设计“邮箱或 Passkey 一键登录、不用助记词”的钱包方案。', lv: '高', type: '系统设计',
-      pts: ['选型：Shamir / MPC 分片或 TEE 方案产出标准地址，多链通用；纯链上 Passkey 智能账户只适用于有账户抽象和 P-256 预编译（RIP-7212 / EIP-7951）的 EVM 链。要覆盖 Solana 等非 EVM 链，优先前者。', '架构：钱包 SDK 在独立源的 iframe 里渲染签名确认，主站配严格 CSP，防主站 XSS 拿到签名权限；需要代付 Gas 时配 Paymaster。', '安全：单笔、单日限额，超额触发 Passkey 或 MFA 二次确认；恢复材料不能明文存在项目方数据库里。', '恢复与故障：至少两种恢复途径（Passkey + 邮箱或社交恢复 + 可选恢复码或守护者），覆盖 iOS 与 Android 互换；提供受 MFA 保护的私钥导出“逃生舱”，服务商停服时用户仍能转走资产。', '监控：登录成功率、签名失败率、二次确认触发率、异常导出和异常大额转账告警。'],
-      fu: ['怎样判断一个嵌入式钱包方案实际上是不是托管？（看服务商是否握有多数分片、能否脱离服务商独立导出。）', '用户邮箱被盗，攻击者能不能直接转空钱包？设计上怎么挡？'],
-      trap: '说“用了嵌入式钱包就是完全自托管”，或者以为所有 EVM 链都能低成本验 Passkey 签名。', ref: ['m08-12', 'm08-8', 'm03-8'] },
-    /* ---------- 发版与供应链 ---------- */
-    { sub: '发版与供应链', q: '凌晨有用户报告：更新到插件钱包新版本后，多个账户的资产被转走。你是值班的客户端工程师，怎么处理？之后发版流程怎么改？', lv: '高', type: '场景排障',
-      pts: ['先止血：确认受影响版本号后，立即在商店后台下架或回滚该版本，发布干净的新版本；通过官网、社媒、应用内公告告诉用户“不要打开或解锁该版本，更新到 x.y.z，已暴露助记词的账户尽快转移资产”。', '定位：对比商店里的发布包和仓库对应提交的构建产物，找出多出来的代码；查它在哪一步进来：依赖包被投毒、CI 被入侵、发布凭证（商店 API 密钥）泄露、内部人员。2025 年 12 月 Trust Wallet 插件 2.68 版就被植入了读取助记词的代码，损失约 850 万美元，公司承诺赔付。', '评估影响：恶意代码读取了什么（助记词、私钥、仅地址）、外发到哪个域名、哪些用户在窗口期解锁过；受影响地址列表交给安全团队做链上追踪。', '发版流程改进：依赖锁版本并审查每次更新；构建可复现，发布包与源码构建结果比对哈希；商店发布凭证只放在受保护的流水线里，发布需要两人审批；灰度发布并监控异常外联。', '运行时防御：严格的扩展 CSP，只允许连接白名单域名；对第三方依赖做能力隔离（如 LavaMoat），让被投毒的包拿不到网络和存储。'],
-      fu: ['2025 年 9 月 chalk、debug 等 npm 包被投毒，恶意代码会挂钩 <code>window.ethereum.request</code> 改写收款地址。钱包和 DApp 各受什么影响？', '为什么“已更新到新版本”不能代替“转移资产”？（助记词一旦泄露，攻击者随时可以转走。）'],
-      trap: '先花几个小时查根因，再决定是否下架。用户在窗口期每解锁一次就多一个受害者，止血必须先于定位。', ref: ['m03-8', 'm16-4'] },
+    /* ---------- 读链：RPC、扫块与重组 ---------- */
+    { sub: '读链：RPC、扫块与重组', q: '设计钱包后端的多链 RPC 网关：几十条链、每条链接两三家供应商加自建节点，既要扛住 App 和扫块服务的请求，又不能让用户看到前后矛盾的数据。', lv: '高', type: '系统设计',
+      pts: ['路由：按链和方法分流。普通读走全节点池；<code>debug_*</code>、<code>trace_*</code> 和历史状态查询走归档节点；<code>eth_sendRawTransaction</code> 同时发给多家（按交易哈希天然幂等，“already known”当成功）。', '健康检查：每个上游定期取链头，落后最高链头超过 N 块（按出块时间设，如以太坊 3 块）就摘除；再按错误率、P99 延迟和 429 比例打分，配熔断和慢启动恢复。', '一致性：网关先把 <code>latest</code> 解析成具体块号，同一个用户请求里的后续调用都带这个块号，或粘在同一个上游；否则余额来自块 N+1、代币列表来自块 N，页面会跳变。', '缓存：按块哈希或已最终确认的数据（区块、回执、<code>eth_chainId</code>）长期缓存；<code>latest</code> 相关结果只缓存一个出块周期；发交易和 nonce 查询不缓存。扫块回填这种大流量后台任务和 App 实时请求分开配额。', '算一算（示例）：200 万日活 × 每天打开 5 次 × 每次刷新 8 条链 = 每天 8,000 万次余额请求，平均约 926 次/秒，峰值按 5 倍约 4,600 次/秒；每次约 2 个 RPC，峰值约 9,000 RPC/秒，缓存命中 80% 后打到供应商约 1,800 次/秒，再按各家配额分配。'],
+      fu: ['某家供应商返回的数据是错的（不是报错，而是旧数据或错误结果），你怎么发现？（关键查询多源比对、链头哈希比对、抽样校验。）', 'JSON-RPC 批量请求有什么坑？（各家对批量大小有限制；一个元素报错不代表整批失败，要逐个检查。）'],
+      trap: '只做“轮询 + 失败重试”的负载均衡。不钉住块号、不检查节点落后，用户刷新一次余额就可能看到更旧的数据。', ref: ['m04-8', 'm04-9', 'm04-6'] },
+    { sub: '读链：RPC、扫块与重组', q: '监控报警：ETH 扫块服务落后链头 2,000 个块，日志里大量 429，用户投诉充值不到账、钱包交易历史不更新。你怎么查、怎么修？', lv: '中', type: '场景排障',
+      pts: ['先止血：挂公告“到账延迟”；确认只是延迟、不是漏扫。追块时入账逻辑不能放宽确认数，游标也不能直接拨到链头。', '定位：看落后高度曲线、RPC 错误率按方法拆分、每块处理耗时，分清是节点问题（同步落后、限流、超时重试）还是扫块器自身问题（单块处理慢、数据库锁、某个块解析报错一直重试卡住）。', '429 说明请求超过了供应商配额，并发越高重试越多，反而更慢。用 <code>errgroup.SetLimit</code> 控并发，用令牌桶按配额控 QPS，重试加指数退避和抖动。', '追块：把“拉块”和“入账”拆开。finalized 之前的历史段用范围 <code>eth_getLogs</code> 按地址和 topic 批量拉，或并发预取块；写库和推进游标仍按高度顺序。批量请求要逐个检查元素的错误。', '加上游并隔离：多家供应商加自建节点，按健康度切换；回填任务和实时请求分开配额。复盘时加“落后块数”和“单块处理耗时”告警，阈值按出块速度设，不要等用户投诉。'],
+      fu: ['某个块解析一直报错，能不能跳过它？（不能静默跳过，要记到待处理表并告警，否则就是漏扫。）', '切到另一家供应商后，扫块器报“父哈希对不上”，但链上并没有重组。可能是什么原因？（两家节点处在不同的链头或分叉上；切换时要从游标重新校验，不能直接接着拉。）'],
+      trap: '直接把并发调大，或者把游标拨到链头“先追平”。前者超过配额后全是 429，吞吐更低；后者跳过的区间里的充值永久漏掉，只能靠对账发现。', ref: ['m01-7', 'm01-8', 'm04-9', 'm04-6'] },
+    { sub: '读链：RPC、扫块与重组', q: '扫块器怎么发现链重组（reorg）？确认数阈值怎么定？已经入账的充值、已经推送给用户的交易遇到重组怎么办？', lv: '中', type: '八股',
+      pts: ['每处理一个块就保存 (height, hash, parent_hash)；下一个块的 parentHash 和本地上一块 hash 对不上，就是发生了重组。', '回滚：从当前高度往回逐块比对本地 hash 和节点 hash，找到第一个相同的块（共同祖先），在一个事务里把它之后的块和未入账充值标为 orphaned，游标退回共同祖先。设最大回滚深度，超过就停扫告警，不要自动无限回退。', '确认数按链和金额分级：以太坊小额 12 块左右、大额等到 finalized（约两个 epoch）；Tron 等固化（约 19 块）；比特币常见 1–6 个确认。阈值越高到账越慢，是安全和体验的取舍。', '已入账的被重组掉：写一条冲正分录（不删原记录），余额可能变负，要冻结该用户相关提币并告警人工处理。', '钱包侧的交易历史和推送同理：状态从“已打包”退回“待确认”时更新原记录，不要删，也不要重复推“成功”。'],
+      fu: ['为什么链头附近要按 blockHash 拉日志，而不是用 fromBlock / toBlock 范围？（负载均衡后的节点可能在不同分叉上，区块头和日志会对不上。）', '同一条链部署了两个扫块副本，会出什么事？怎么保证单活？（会互相回滚、重复写游标；用 PostgreSQL 咨询锁或租约。）', '为什么重组后不能直接 DELETE 旧充值记录？'],
+      trap: '认为“以太坊 PoS 之后不会重组”，或者只用高度判断“这个块处理过没有”。finalized 之前仍可能有短重组，其他链和 L2 的规则各不相同；重组后同一高度是不同的块，必须用（高度，哈希）并校验父哈希。', ref: ['m01-8', 'm09-7', 'm04-3', 'm01-10'] },
+    /* ---------- 充值识别与入账 ---------- */
+    { sub: '充值识别与入账', q: '识别 ERC-20 充值时，有哪三个会直接丢钱的错误？', lv: '初', type: '八股',
+      pts: ['只看 <code>tx.to == 充值地址</code>：ERC-20 转账的 tx.to 是代币合约，收款人在 Transfer 日志的 topics[2] 里。', '不校验日志的合约地址（emitter）：攻击者可以部署假的“USDT”合约，发出一模一样的事件。只认合约地址白名单，不认名字和 symbol。', '不检查回执 status：失败交易不产生日志；原生 ETH 转账失败时 value 也没有到账。', '另外：金额为 0 的转账要过滤，它常被用来做地址投毒。'],
+      fu: ['一笔交易里有两条 Transfer 日志都转给你的地址，怎么入账？（按 log_index 各算一笔。）', '用户从别的交易所提 ETH 到你的充值地址，浏览器显示成功却一直没到账，最可能是什么？（对方用批量提币合约或多签钱包，ETH 走的是合约内部调用；只看 tx.to 的扫描看不到，要用支持 trace 的节点按 callTracer 追踪内部调用，或在归集时做余额差额对账兜底。）'],
+      trap: '按代币名称或 symbol 识别充值。名字谁都能起，只有合约地址唯一。', ref: ['m01-4', 'm01-10'] },
+    { sub: '充值识别与入账', q: '充值入账怎么做到“链上真到账的钱恰好入账一次”？从扫描、入账到通知业务，每一层怎么幂等？', lv: '高', type: '八股',
+      pts: ['发现层：deposits 表用部分唯一索引 (chain_id, tx_hash, log_index)，只约束 pending 和 credited 两种“活”状态。重扫不会重复；重组后交易换块重新打包，旧记录标为 orphaned，新记录仍能插入。', '入账层：ledger 表 (deposit_id, kind) 唯一，保证每笔充值最多一次入账、一次冲正。', '通知层：入账和发件箱（outbox）消息写在同一个事务里，再异步投递。消息是“至少一次”，消费方按 deposit_id + type 去重。', '重组：不删除记录，改状态为 orphaned / reverted；已入账的写冲正流水，留审计线索。', '每日对账兜底：链上余额、钱包库、业务账本比对。'],
+      fu: ['为什么不能先入账、再发 Kafka 消息？（两步之间崩溃会丢消息。）', '为什么 deposits 不能用普通唯一键 (tx_hash, log_index)？', '为什么不能只靠 WebSocket 订阅日志来发现充值或推送到账？（断线期间的事件会丢，节点不补发；订阅推来的日志可能因重组被撤回。订阅只当“有新块了”的唤醒信号，数据按游标拉。）'],
+      trap: '说“Kafka 保证恰好一次，消费方不用去重”，或者用普通唯一键导致重组后重新打包的交易被当成重复而漏入账。', ref: ['m01-9', 'm01-10', 'm01-7'] },
+    /* ---------- 多链与新币接入 ---------- */
+    { sub: '多链与新币接入', q: '运营要求下周上线一个新的 ERC-20 代币的充提（或者在钱包里默认展示它）。技术上你要评估哪些点？', lv: '中', type: '八股',
+      pts: ['合约本身：是否可升级（代理合约，逻辑可被换掉）、有没有黑名单 / 暂停 / 冻结（USDT、USDC 都有）、转账是否收手续费（fee-on-transfer）、是否会自动变余额（rebase）。', '入账口径：fee-on-transfer 和 rebase 代币不能按 Transfer 金额入账，要以余额变化为准，或者干脆不支持；钱包展示也一样，rebase 代币余额变化不发 Transfer，要定时刷新。', '参数：合约地址白名单、decimals、最小充提额、确认数、提币手续费、热钱包水位。', '链与节点：在哪条链（主网还是某个 L2），自建或多供应商节点，L2 要区分 L2 确认和 L1 最终性。', '上线顺序：测试网全流程 → 主网小额实测 → 先开充值、再开交易、最后开提币，每一步可单独关。'],
+      fu: ['同一个代币在以太坊和 BNB Chain 上各有一个合约，账本里怎么记？（资产同名，网络分开，充提按网络配置，余额可合并或分开展示。）', 'Solana 的 Token-2022 有哪些扩展会影响充值识别？（转账手续费、转账钩子、保密转账等。）'],
+      trap: '只配一个合约地址就上线。可升级或带黑名单的代币，出事时项目方能冻结交易所热钱包里的币，这要提前写进风险评估。', ref: ['m09-7', 'm02-5', 'm06-8'] },
+    { sub: '多链与新币接入', q: 'Tron 上的 USDT 和 Solana 上的 USDC：识别一笔充值、发出一笔转账，各有哪些和 EVM 不一样、最容易踩的坑？', lv: '中', type: '八股',
+      pts: ['Tron 识别：执行失败（REVERT、OUT_OF_ENERGY）的交易也会进块，必须检查 <code>contractRet == SUCCESS</code>，并校验事件来自 USDT 合约；入账等区块固化（solidified，约 19 块、1 分钟左右）。地址有 T 开头的 Base58、41 开头的 hex、事件里 0x 加 20 字节三种写法，用库统一转换后再比对。', 'Tron 费用：没有 gas 价格，用带宽（Bandwidth）和能量（Energy），不够就烧 TRX。转 USDT 前用 <code>triggerconstantcontract</code> 估能量；转给从没持有过 USDT 的地址耗能量大约翻倍，<code>fee_limit</code> 要给够。归集常见做法是质押 TRX，用 Stake 2.0 把能量委托给充值地址，而不是给每个地址打 TRX。', 'Solana 识别：代币进的是关联代币账户（ATA），不是钱包地址本身，按 owner + mint 归属到用户；转账可能藏在内部指令（CPI）里，更稳的做法是对比交易元数据里的 <code>preTokenBalances</code> 和 <code>postTokenBalances</code>；检查 <code>meta.err</code> 为空；mint 做白名单；按 finalized 入账。', 'Solana 发送：交易绑定 recent blockhash，约 150 个块（一到两分钟）后过期；拥堵时在过期前反复重发同一笔交易，过期后才重新取 blockhash 构建。用 <code>simulateTransaction</code> 得到实际计算单元（CU），设 <code>SetComputeUnitLimit</code> 留少量余量；优先费按 CU 上限 × 单价收，单价参考 <code>getRecentPrioritizationFees</code>。', 'Solana 收款方没有 ATA 时，发送方要付约 0.002 SOL 的押金创建；Token-2022 带转账手续费的代币，到账金额少于发送金额，入账按实际余额变化。'],
+      fu: ['新生成的 Tron 地址为什么在浏览器里查不到？（未激活，需要先被转入 TRX 或 TRC-10，转账方付创建费。）', 'Solana 交易重发时，怎么避免同一笔转账被执行两次？（同一个签名只会上链一次；只有确认旧 blockhash 已过期且旧签名没上链，才能用新 blockhash 重建。）'],
+      trap: '照搬 EVM 思路：Tron 只看事件不看 contractRet、费用按固定值提示；Solana 只解析顶层指令、用 confirmed 直接入账，或者在 blockhash 过期前就换新的重建，结果两笔都上链。', ref: ['m06-11', 'm06-7', 'm06-8', 'm06-6'] },
+    { sub: '多链与新币接入', q: '比特币是 UTXO 模型。钱包怎么查余额、交易所怎么识别充值和出款？一笔转账卡在内存池几个小时，怎么加速？', lv: '高', type: '八股',
+      pts: ['余额与识别：链上只有 UTXO，地址余额 = 属于它的未花费输出之和，常见做法是自建 Electrum 协议服务（electrs、Fulcrum 一类）按脚本哈希索引。识别充值看每个输出（vout）的锁定脚本对应的地址，幂等键用 <code>txid:vout</code>；要排除自己的找零和内部归集交易。', '未确认交易：Bitcoin Core 28.0 起默认 full-RBF，未确认交易可以被花同样输入、手续费更高的交易替换，所以不能按 0 确认入账；钱包分开显示“已确认”和“待确认”。', '出款：做选币（coin selection）和找零，常把多笔提币合并成一笔多输出交易省手续费，但一笔失败会连带多笔，提币单要记到 (txid, vout)。手续费按 sat/vB 计，和金额无关；带铭文或 Runes 的 UTXO 要打标签，默认不花。', '加速用 RBF（发送方用同样的输入、更高费率重签）。算一算（示例）：142 vB 的交易原费率 5 sat/vB（710 sat），市场 20 sat/vB，新交易付 2,840 sat，满足“新费 ≥ 原费 + 增量中继费”的替换规则。', '或用 CPFP（花它的未确认输出，子交易付高费，矿工按父子总费率打包）。同一例子里子交易 110 vB，要付 (142 + 110) × 20 − 710 = 4,330 sat，比 RBF 贵。被逐出内存池不等于失败；只有原输入被别的交易花掉并确认，才算最终失败。'],
+      fu: ['粉尘（dust）输出怎么处理？（低于粉尘阈值的输出不被中继；小额充值归集可能不划算，要设最小充值额。）', '一个用户有 Legacy、SegWit、Taproot 三种地址，余额怎么汇总？'],
+      trap: '把 nonce 那一套搬到比特币：用 txid 做幂等键，一笔交易给两个用户的充值只入账一个；或者交易在浏览器里查不到了就当失败重发，原交易仍可能上链，结果付了两次。', ref: ['m06-1', 'm06-2', 'm06-4'] },
+    /* ---------- 资产聚合与风险提示 ---------- */
+    { sub: '资产聚合与风险提示', q: '设计钱包首页的“资产与交易历史”服务：几千万地址、二三十条链，用户打开 App 要在 1 秒左右看到所有代币余额、估值和最近的交易。', lv: '高', type: '系统设计',
+      pts: ['发现“这个地址有哪些代币”：索引全链的 Transfer 日志（ERC-20 和 ERC-721 / 1155），按 (chain, address) 建一张转账表，from 和 to 各写一行；不能指望逐个合约问 <code>balanceOf</code>。', '查余额：原生币用 <code>eth_getBalance</code>，代币用 Multicall3 一次批量 <code>balanceOf</code>，同一请求钉在同一个块号；结果缓存，收到涉及该地址的新 Transfer 时失效。', '特殊资产：rebase 代币（如 stETH）和生息代币（如 aToken）余额变化不发 Transfer，要定时刷新；原生币的内部转账要靠 trace（<code>debug_traceBlockByNumber</code> 的 callTracer）才能进历史。', '估值：价格来自聚合源或链上池子，只认流动性超过阈值的池子；没有可靠价格的代币显示“无报价”，不进总资产。', '分层和降级：热数据（最近 100 条历史、当前余额）放 Redis，冷历史放列式库或按地址分区的表；某条链的上游挂了就返回上次缓存并标“数据可能延迟”，不能让整页失败。'],
+      fu: ['用户导入一个有 10 年历史、几十万笔交易的老地址，第一次打开怎么办？（异步回填，先给余额，历史分页懒加载。）', '为什么一个地址的代币余额，算“所有转入 − 所有转出”往往不对？（rebase、手续费代币、mint 和 burn 不走常规路径、索引有缺口。）'],
+      trap: '首页每次打开都对每条链、每个代币实时调 RPC。几千万用户的扇出会把配额打光，而且延迟由最慢的那条链决定。', ref: ['m01-8', 'm04-8', 'm02-5', 'm03-3'] },
+    { sub: '资产聚合与风险提示', q: '用户的交易历史里出现了一堆“空投代币”和“首尾相同的陌生地址”转账。这些是怎么来的？后端怎么过滤和提示？', lv: '中', type: '八股',
+      pts: ['垃圾代币：任何人都能部署代币合约，给大量地址“空投”，名字里常带钓鱼网址，诱导用户去授权或签名。', '零金额投毒：USDT 等代币允许 <code>transferFrom</code> 转 0，攻击者能造出一条“从受害者转给相似地址 0 USDT”的记录；也有用假代币发出一模一样的 Transfer 事件。', '相似地址投毒：攻击者生成首尾几位和受害者常用收款地址相同的地址，往受害者地址转小额，等用户从历史里复制地址。2024 年 5 月有用户因此转错 1,155 枚 WBTC（当时约 6,800 万美元），后来大部分被归还。', '过滤：代币按信誉分级（可信列表、流动性、持有人数、合约是否开源），未知代币默认折叠、不计入总资产；隐藏零金额转账；和用户历史对手方“首尾相同中间不同”的地址打上投毒标签。', '提示：转账页和交易所提币页对新地址和疑似投毒地址做强提示，展示完整地址，建议用户从地址簿而不是历史记录复制。'],
+      fu: ['过滤太狠把真代币藏了，用户投诉“我的币不见了”，怎么平衡？（允许用户手动显示，信誉分可解释。）', '交易所创建提币单前还要校验什么？（地址格式匹配所选网络、需要 memo 的链必须填 memo、KYT 高风险名单、是否本平台充值地址（走内部转账）、提币白名单和新地址冷静期、2FA 和限额。）'],
+      trap: '按代币 symbol 判断真假，或者把所有链上转账原样展示。名字谁都能起，原样展示等于替攻击者把钓鱼信息送到用户眼前。', ref: ['m02-5', 'm03-8', 'm00-6', 'm12-2'] },
+    { sub: '资产聚合与风险提示', q: '设计钱包的“交易模拟与风险提示”服务：用户在 DApp 里点确认前，弹窗要显示这笔交易会让他得到什么、失去什么，以及有没有风险。', lv: '高', type: '系统设计',
+      pts: ['模拟：用 <code>eth_simulateV1</code>（节点支持时，可带 <code>traceTransfers</code> 把原生币转账也变成日志）或 <code>debug_traceCall</code> 加 callTracer，在钉住的最新块上执行；不支持的链用分叉节点（如 Anvil）兜底。', '资产变化：从模拟日志解析 Transfer、Approval、ApprovalForAll，算出用户每种资产的净变化；原生币从 trace 或余额差得到。这就是本篇实操题 2。', '风险规则：无限授权或 setApprovalForAll 给未知地址；收款或交互对象在钓鱼 / 盗币合约名单里；合约刚部署、未开源；Safe 交易里 <code>operation = 1</code>（delegatecall）；EIP-7702 授权给未知合约。命中的规则要能解释给用户听。', '独立解码：后端要自己从原始交易字节解码并模拟，不能信任 DApp 或前端传来的“描述”。2025 年 2 月 Bybit 被盗约 15 亿美元，签名人看到的是正常转账界面，实际签的是一笔 delegatecall，把 Safe 的实现合约换掉了。', '体验与兜底：延迟目标几百毫秒；模拟失败时明确显示“无法预估结果”并加强提示，不能静默放行；按 (chain, block, 交易参数哈希) 缓存，防止同一请求被重复模拟。'],
+      fu: ['为什么有些恶意合约在模拟里表现正常，上链后却把钱转走？（合约可以根据 <code>block.coinbase</code>、gas 价格、时间等判断自己是不是在被模拟。）', '用户投诉：模拟显示能拿到 1,000 USDC，上链只拿到 930。你第一步看什么？（模拟用的块号和上游节点是否落后；交易实际打包的位置，前面有没有人在同一个池子成交，即被夹；改进是标注“基于块 N 的预估”，显示按滑点算的最差成交。）', '用户签的不是交易，而是一个 EIP-712 的 Permit，模拟什么都看不出来，怎么办？'],
+      trap: '把模拟结果当成链上一定会发生的结果，或者只解码 calldata 的函数名就给用户展示。模拟依赖状态和环境，函数名也可以伪装。', ref: ['m13-5', 'm03-8', 'm02-12', 'm08-4'] },
+    /* ---------- 地址、签名与提币 ---------- */
+    { sub: '地址、签名与提币', q: '交易所怎么给几百万用户生成充值地址？为什么生成地址的服务器上不能有私钥？', lv: '初', type: '八股',
+      pts: ['用 HD 钱包（BIP-32/44）：离线生成主密钥，导出某个账户层的扩展公钥 xpub，在线服务只用 xpub 按序号派生地址。', '在线服务被攻破也只泄露地址，不泄露私钥；私钥在签名服务或冷端，按同一路径派生出来签名（归集时用）。', '账户层要用硬化派生：非硬化派生下，xpub 加任意一个子私钥就能反推出父私钥。钱包服务端拿用户的 xpub 做观察钱包和推送时也一样，xpub 暴露这棵树下所有地址和余额，要按敏感数据保存。', '地址分配要并发安全：用数据库序列或行锁分配 index，记录 (user_id, chain, address, path)，防止两个用户拿到同一地址。', '有 memo / tag 的链（如 XRP）可以用“共享地址 + 用户标签”，用户漏填标签就要走人工找回。'],
+      fu: ['如果 xpub 泄露，有什么后果？（隐私泄露：别人能算出你所有充值地址、统计余额；单独 xpub 不能花钱。）', '用户在新手机上用助记词恢复钱包，后端怎么帮客户端找出用过哪些地址？（按 BIP-44 逐个派生、批量查有没有链上活动；UTXO 链按间隙限制（Gap Limit，常见 20）停止；不同钱包的派生路径不一样，要扫几种常见路径。）'],
+      trap: '在线服务用助记词派生地址“比较方便”。这等于把全部充值地址的私钥放在联网机器上。', ref: ['m08-2', 'm08-1', 'm15-1'] },
+    { sub: '地址、签名与提币', q: '签名服务的接口怎么设计？如果提币业务服务被攻破，攻击者能不能让签名服务签出一笔把钱转走的交易？', lv: '高', type: '系统设计',
+      pts: ['签名服务只暴露“按提币单签名”，不暴露“签任意哈希”；入参是结构化的提币单 ID，由签名服务自己从可信库读取目标地址和金额并构造或解析交易。', '签名前做独立策略校验：目标地址是否在该提币单里、金额与账本冻结一致、单笔 / 时段限额、链 ID 正确（防重放），不通过就拒签并告警。', '审批证据：大额要求审批人的签名凭证（例如审批系统签过的批准消息），签名服务验签后才签。', '密钥：HSM 或 MPC，MPC 的多个分片放在不同网络域，业务服务拿不到任何分片；所有签名请求留不可篡改审计日志。', '限流和熔断：签名速率、单位时间出金总额超阈值自动停签，需要人工恢复。'],
+      fu: ['HSM 和 MPC 各适合什么场景？（HSM 成熟、合规认可度高；MPC 无单点完整私钥，适合多链和分布式审批。）', '签名服务自己也被攻破怎么办？（靠热钱包限额和水位把损失封顶。）', '给别的公司提供钱包 API 的服务商（WaaS），客户配置的“只能和白名单合约交互”策略应该在哪里执行？（在签名的安全环境里执行，例如 enclave 内；在外面执行就能被绕过。）'],
+      trap: '签名服务只校验调用方的 token，然后对传进来的原始交易直接签。业务服务被攻破就等于私钥被盗。', ref: ['m08-9', 'm08-5', 'm08-10', 'm08-12'] },
+    { sub: '地址、签名与提币', q: '设计交易所的提币系统，要求不丢钱、不重复出款、出事能马上止损。', lv: '高', type: '系统设计',
+      pts: ['状态机：申请即冻结 → 风控（地址画像、KYT、行为异常、限额）→ 审批（大额人工，只能决定一次）→ 签名 → 广播 → 确认 → 扣减；失败才解冻。冻结和每次状态推进都用条件更新（<code>WHERE status = 旧状态</code>），检查影响行数。', '签名服务独立：私钥在 MPC 或 HSM 里，业务服务拿不到；每个热钱包地址集中分配 nonce，单写者发交易，卡单自动加速。', '资金：热钱包按水位调度；超过热钱包能力的大额走冷钱包流程，进入人工排队。', '安全：提币白名单、新地址冷静期、内部转账同样过风控；一键暂停提币开关（可按链、按币种）。上线前测试网回归、主网小额灰度。', '监控：提币延迟、热钱包水位、广播后未确认时长、链上与账本对账差额。'],
+      fu: ['同一用户并发发起两笔提币，怎么防止超额？（冻结用条件更新：<code>available &gt;= 金额</code> 写在 WHERE 里，不先查后改。）', '广播后很久没确认，什么条件下才能判失败？'],
+      trap: '广播超时就判失败退款，或者把签名私钥放进提币业务服务。', ref: ['m09-7', 'm08-9', 'm09-9', 'm09-4'] },
+    /* ---------- 发送：Gas、Nonce 与卡单 ---------- */
+    { sub: '发送：Gas、Nonce 与卡单', q: '后端给钱包客户端或提币服务返回“建议费用”时，gas limit 和 EIP-1559 的费用参数怎么定？', lv: '初', type: '八股',
+      pts: ['gas limit = <code>eth_estimateGas</code> 结果 × 1.2–1.3。状态会变（例如存储槽从 0 变成非 0），要留缓冲。估算失败通常说明交易会回滚，要把回滚原因返回给用户，而不是硬发。', '费用：用 <code>eth_feeHistory</code> 取最近若干块的 base fee 和小费分位数（返回的 baseFeePerGas 比块数多一个，最后一个就是下一块的 base fee），按紧急程度给慢 / 标准 / 快三档，小费取中位数并跳过空块，再设封顶。', 'maxFee 常设为 2 × baseFee + 小费。算一算（示例）：base fee 每块最多涨 12.5%，1.125<sup>5</sup> ≈ 1.80，1.125<sup>6</sup> ≈ 2.03，所以 2 倍能完整扛住连续 5 个满块，第 6 个略超。', '实际只付 base fee + 小费，多出的不收；但余额必须覆盖 gas limit × maxFee + value，否则节点直接拒绝。界面上要分开显示“预计费用”和“最高费用”。'],
+      fu: ['L2 上的费用怎么估？（L2 执行费 + L1 数据费；OP Stack 链可以调预部署合约 GasPriceOracle 的 <code>getL1Fee</code>，Arbitrum 用 NodeInterface 的 <code>gasEstimateComponents</code>。）', '用户要“转出全部 ETH”，金额怎么算？'],
+      trap: '把 gas limit 设得很大“求保险”。余额要覆盖 gas limit × maxFee，设太大会被拒，也会掩盖合约异常。', ref: ['m08-7', 'm08-3'] },
+    { sub: '发送：Gas、Nonce 与卡单', q: '热钱包（或托管服务商客户的发送地址）每天发几万笔交易，发送服务部署了 4 个实例。nonce 怎么分配才不冲突、不留空洞？写出关键 SQL。如果有人绕过系统、用外部工具从同一个地址发了交易，你怎么发现和处理？', lv: '中', type: '手写代码',
+      pts: ['同一个发送地址只能有一个分配者：每个（链，地址）一行 next_nonce，事务内 <code>SELECT next_nonce FROM hot_wallets WHERE addr=? FOR UPDATE</code>，写入交易记录（地址，nonce 唯一），再 <code>next_nonce = next_nonce + 1</code>；或者按地址分片给某个实例。Redis 锁只用来减少争用，唯一性靠数据库行锁和唯一约束。', '先落库再广播：签名后的原始交易先保存，广播失败或进程重启就重播同一笔原始交易，不重新分配 nonce，也不重签新交易。', '空洞检测：定时比较链上 <code>eth_getTransactionCount(addr, latest)</code> 和本地最小未确认 nonce；有空洞就重播原交易，原业务已作废就用同 nonce 发一笔 0 金额自转账填上。', '外部占用：索引到一笔从该地址发出、但哈希不在本地记录里的交易，就是外部占用。把这个 nonce 标为外部占用，本地同 nonce 的交易作废（它不可能再上链），外部交易确认后用新 nonce 重签并通知业务方或客户，next_nonce 按链上重新对齐。', '吞吐不够就加发送地址，每个地址独立的 nonce 序列，而不是多个实例抢同一个地址。'],
+      fu: ['用 <code>eth_getTransactionCount(addr, pending)</code> 每次现取 nonce 有什么问题？（不同节点的交易池不同，并发时会拿到同一个值。）', '某个 nonce 的交易签名后广播失败（RPC 超时），能不能把这个 nonce 回收给下一笔？'],
+      trap: '每次发交易都问节点要 pending nonce。多实例并发和节点切换时会撞 nonce，后发的交易被“nonce too low”拒绝或把前一笔替换掉；外部交易抢先后，本地还会一直重发一笔永远上不了链的交易。', ref: ['m08-6', 'm08-11', 'm15-1'] },
+    { sub: '发送：Gas、Nonce 与卡单', q: '一笔提币（或钱包用户的转账）广播了 2 小时还没上链，同一地址后面还排着几十笔 pending。客服想先给用户退款。你怎么查、怎么处理？', lv: '中', type: '场景排障',
+      pts: ['不能按超时判失败退款：原交易可能稍后上链，用户就同时拿到币和退款。被逐出交易池（dropped）也不等于失败，交易仍然有效，任何人都可以重新广播。', '找卡点：比较链上 latest nonce 和库里已分配的最大 nonce，找出第一个没上链的 nonce，后面几十笔都在等它。再看它在不在交易池、maxFeePerGas 是否低于当前 base fee、节点是否真的广播出去。', '处理：在池子里只是费用低，就用相同 nonce、更高费用替换加速（maxFee 和小费都至少提高 10%，实践中常用 12.5%–20%）；不在池子里就用库里保存的原始交易重播；业务已作废就用同 nonce 发一笔 0 金额自转账填补。', '判终态要按 (from, nonce) 跟踪，而不是只按哈希：只有这个 nonce 已被别的交易占用并确认，原交易才不可能上链，这时才能解冻退回。钱包活动页同理，nonce 被另一笔用掉时显示“已替换”或“已取消”，而不是“失败”。', '事后：给“已广播未确认时长”和 nonce 空洞加告警，接入自动加速，设加速次数和费用上限；查根因：广播失败没重试、节点切换导致 pending 回退、并发分配冲突、外部占用了 nonce。'],
+      fu: ['为什么不能直接从更大的 nonce 继续发？', '交易走私有通道发出，公共交易池里一直看不到，状态该显示什么？（显示“已提交”，按 nonce 和区块继续跟踪，不判丢弃。）'],
+      trap: '按超时判失败退款，或者换一个新 nonce 重新发一笔。前者可能重复出款，后者两笔都可能上链。', ref: ['m09-7', 'm08-6', 'm08-7', 'm03-7'] },
+    { sub: '发送：Gas、Nonce 与卡单', q: '客服报告：一位用户的一笔提币到账了两次。复盘时发现那笔提币做过“加速”。最可能的根因是什么？怎么从设计上杜绝？', lv: '高', type: '场景排障',
+      pts: ['最可能的根因：加速或重试时用了新 nonce 重新签名，或者替换后立刻把原交易标记为失败并重发。原交易仍在交易池里，后来被打包了。', '替换交易必须沿用原 nonce：同一个 nonce 最多只有一笔能上链，原交易和替换交易“二选一”。', '同一 nonce 的每次尝试都记一行，tx_hash 唯一；同时监听所有 tx_hash，以链上实际上链的那一笔更新状态。', '“失败待处理”回到“已批准”之前，要确认所有历史 tx_hash 都没上链；原交易还可能上链时，重签只能用原 nonce（替换，或先发同 nonce 的取消交易）；确认原 nonce 已被取消交易占用后，才能换新 nonce 重发。', '止损：冻结该用户相关出款，联系用户追回，账本做应收记录；复盘后加告警（同一提币单出现两个不同 nonce 的交易）。'],
+      fu: ['发出了取消交易，原提币就一定没发生吗？（不一定，原交易可能先被打包。）', '状态变更怎么防止并发重复推进？（条件更新：<code>WHERE status = 旧状态</code>。）', '用户在另一个钱包里对同一笔交易点了“加速”，你的状态跟踪怎么识别？（按 (from, nonce) 去索引里找上链的那一笔：value 为 0 且发给自己多半是取消，其余是加速。）'],
+      trap: '认为“替换交易发出去了，原交易就作废了”。替换不是保证，结果要以链上为准。', ref: ['m08-6', 'm08-9', 'm03-7'] },
+    /* ---------- 归集与对账 ---------- */
+    { sub: '归集与对账', q: '设计充值地址的归集（sweep）：交易所的 ERC-20 充值地址，或者支付客户在你们托管钱包里的收款地址，代币要归集到主地址。什么时候归、Gas 怎么补、怎么控成本和防刷？', lv: '中', type: '系统设计',
+      pts: ['问题：收款地址里没有原生币，ERC-20 归集前要先打一笔 Gas（Gas 补给）。这是两笔交易、两份成本，也是失败点（打了 Gas 没归成）。补给账户统一出款，金额按“预估 gas × 当前费用 × 余量系数”算，刚好够用。', '阈值：资产价值 > 归集成本 × N（例如 N = 20）才归集，Gas 低的时段集中做。算一算（示例）：120 USDT，补 Gas 21,000 + 归集约 65,000 gas，20 gwei，ETH 3,000 美元，成本 ≈ 86,000 × 20 × 10<sup>-9</sup> × 3,000 ≈ 5.16 美元；120 ÷ 5.16 ≈ 23 > 20，可以归集。Gas 涨到 60 gwei 时成本 15.48 美元，比值 7.8，暂缓。', '防刷：攻击者可以往大量收款地址转一点点代币，诱导系统逐个补 Gas，把补给账户烧光。只对白名单代币、超过最小金额的入账补给，并设每地址、每客户、每日的补给上限。', '省钱的替代方案：收款地址用 CREATE2 预计算的转发合约，按需部署后批量转出；或用 EIP-7702 让收款 EOA 批量执行；Tron 上用质押 TRX 委托能量代替转 TRX。', '状态与对账：归集单有自己的状态和 nonce，目标地址只能是配置并审批过的主地址；补给后归集失败要能重试，不能重复补给；归集后收款地址链上余额变 0，账本不应依赖它；Gas 成本要记账（托管服务记到客户账单）。'],
+      fu: ['归集交易被重组掉了怎么办？（归集单回到待确认，重新上链；不影响用户已入账余额。）', '为什么归集目标通常是热钱包而不是直接进冷钱包？'],
+      trap: '有入账就立刻补 Gas 并归集。小额归集的 Gas 可能比资产本身还贵，还会被粉尘入账刷光补给账户。', ref: ['m09-7', 'm08-9', 'm08-7'] },
+    { sub: '归集与对账', q: '日终对账发现：USDT-TRC20 的链上余额比账本里“应有余额”少了 3,000 USDT（交易所是用户余额总和，托管服务商是某个客户金库的应有余额）。你怎么定位？', lv: '中', type: '场景排障',
+      pts: ['先确认三方数据是同一区块高度的快照：链上余额（热、温、冷、充值地址）、钱包库（充值、提币、归集、手续费）、业务账本（用户余额 + 冻结 + 平台收入）。高度不一致会产生假差额；再列出在途资金（已广播未确认的提币、Gas 补给），它们在不同账里的记账时点不同。', '分层比，定位差额出在哪两层之间；再按地址、按币种缩小范围。', '常见原因：已扣账但链上未出（或反过来）的提币；重组后未冲正的充值；归集或补 Gas 的链上手续费没记账；被项目方黑名单冻结的地址；内部转账两边只记了一边；客户在外部用工具从托管地址发的交易。', '按时间二分：用每日快照找到差额第一次出现的日期，再按小时缩小，对着那段时间的流水逐笔核。', '处理：差额先挂“待查”，查清后走审批的调整分录，不能直接改余额抹平。疑似重复打款、签名权限被滥用或密钥泄露时，立即暂停该币种或该金库的出款，升级为事故。改进：对账改成准实时，差额超阈值自动暂停该币种提币。'],
+      fu: ['为什么链上余额应该“大于等于”账本，而不是正好相等？（平台手续费收入、自有资金都在链上。）', '反过来，链上余额比库里多，可能是什么原因？（漏记的内部转账、别人误转、空投。）'],
+      trap: '对不上就写一条调整分录把差额抹平，或者只比“链上总余额”和“账本总和”。抹平会把真实的漏洞或盗币藏起来；不分层、不按同一高度、不列在途，根本定位不到差额来源。', ref: ['m09-9', 'm09-4', 'm08-10'] },
   ],
-  en: [
-    { q: 'What’s the difference between personal_sign and eth_signTypedData_v4, and how should a wallet display each one?', zh: 'personal_sign 和 eth_signTypedData_v4（EIP-712）有什么区别？为什么它们都以 0x19 开头？钱包确认页分别该怎么展示？',
-      pts: ['personal_sign signs arbitrary bytes with the EIP-191 prefix, so the wallet shows the UTF-8 text, or hex plus a warning.', 'EIP-712 signs a typed struct: the digest is keccak256 of 0x19 0x01, the domain separator and the struct hash.', 'Both start with 0x19, which is not a valid RLP transaction or EIP-2718 type, so a message signature can’t be broadcast as a transaction.', 'For EIP-712, show each field and highlight verifyingContract and chainId; warn or reject if chainId doesn’t match the current chain.', 'The prefix doesn’t stop replay; replay protection comes from the nonce, chain ID, contract address and expiry inside the message.'],
-      fu: 'For a Sign-In with Ethereum message, which field must the wallet check to stop phishing?' },
-    { q: 'Users say that after the extension sits idle, clicking Connect or Sign in a dApp gives a blank popup or just hangs. How would you debug and fix it?', zh: '用户反馈：插件钱包放一会儿不动，再在 DApp 里点“连接”或“签名”，有时弹窗是空白、有时请求一直没有响应。你怎么查、怎么修？',
-      pts: ['First reproduce it: in Manifest V3 the background is a service worker, and Chrome stops it after about 30 seconds idle.', 'The usual root cause is state kept only in worker globals, like the pending request map or open ports, which is lost when the worker stops.', 'Fix it by persisting pending requests in chrome.storage.session and rebuilding state on startup, so the popup can load the request by id.', 'Handle port disconnects in the content script, reconnect on the next request, and return a clear error to the dApp on timeout.', 'Don’t keep the worker alive with timers; add a test that stops the worker and then sends a request.'],
-      fu: 'If the worker dies right after the user clicks Confirm, how do you make sure you don’t sign twice?' },
-    { q: 'Design a pre-sign security check for the wallet that shows a risk level and explanation within one second, on both extension and mobile.', zh: '设计一个钱包内置的交易安全预检服务：每次签名前给出风险等级和解释。要求覆盖插件和手机端，签名弹窗打开后 1 秒内出结果。',
-      pts: ['Split it in two layers: the client does decoding, approval detection, address book and first-interaction checks; the server does simulation and threat intel.', 'Show local results first, run server calls in parallel with a 600 to 800 ms timeout, and say clearly when the check didn’t finish.', 'Fail safely: if the service is down, allow with a degraded warning; on high-risk hits, block by default and require a second confirmation.', 'Protect privacy: send only the fields you need, don’t tie them to a user identity, and use hash-prefix lookups for domains and addresses.', 'Run it like a product: hot-update the intel, offer a false-positive appeal channel, and track block rate and override rate.'],
-      fu: 'What if a malicious contract detects the simulation environment and behaves differently?' }
-  ],
+  /* 5. 实操题完整示范 */
   hands: [
-    { t: '手写：签名确认页的风险提示模块（授权、NFT 全部授权、Permit、Permit2）', time: '45 分钟',
-      prompt: '<p>插件钱包后台收到 DApp 的请求，在弹窗打开前要生成一组“人话提示”。用 TypeScript 实现 <code>explain(req, seen)</code>，不使用任何第三方库：</p><ul><li><code>req</code> 是 <code>eth_sendTransaction</code>（参数是交易对象）或 <code>eth_signTypedData_v4</code>（参数是地址和 JSON 字符串）。</li><li>交易：识别 <code>transfer</code>、<code>approve</code>、<code>increaseAllowance</code>、<code>setApprovalForAll</code>；无限授权、NFT 全部授权标为 danger；额度为 0 识别为撤销授权；不认识的方法提示“无法解析”；参数长度不对直接拒绝。</li><li>签名：识别 EIP-2612 <code>Permit</code> 和 Permit2（地址 <code>0x000000000022D473030F116dDEE9F6B43aC78BA3</code>）的 <code>PermitSingle</code> / <code>PermitBatch</code>，都标为 danger。</li><li><code>seen</code> 是用户交互过的地址集合，第一次交互的对象要额外提示。</li></ul><p>验收：对 USDC 发起 <code>approve(spender, 2^256-1)</code> 应输出“无限授权”的 danger 和“第一次交互”的 warn。</p>',
-      ans: () => `<p>思路：交易按“选择器 → 方法 → 固定位置取参数”解析，ABI 编码里每个参数占 32 字节，地址取后 20 字节；签名按 primaryType 和 verifyingContract 判断。只做确定能看懂的事，看不懂就明说，不猜。</p>${code('ts', `
-type Tx = { from: string; to?: string; value?: string; data?: string }
-type Req =
-  | { method: 'eth_sendTransaction'; params: [Tx] }
-  | { method: 'eth_signTypedData_v4'; params: [string, string] }
-type Hint = { level: 'info' | 'warn' | 'danger'; text: string }
-
-const MAX = (1n << 256n) - 1n
-const PERMIT2 = '0x000000000022d473030f116ddee9f6b43ac78ba3'
-// 选择器 → 方法。生产上先用已验证合约的 ABI，4byte 库只兜底（选择器可能碰撞）
-const SEL: Record<string, string> = {
-  '0xa9059cbb': 'transfer',
-  '0x095ea7b3': 'approve',
-  '0x39509351': 'increaseAllowance',
-  '0xa22cb465': 'setApprovalForAll',
-}
-const word = (d: string, i: number) => d.slice(10 + i * 64, 10 + (i + 1) * 64)
-const asAddr = (w: string) => '0x' + w.slice(24)
-const asInt = (w: string) => BigInt('0x' + w)
-
-export function explain(req: Req, seen: Set<string>): Hint[] {
-  return req.method === 'eth_sendTransaction' ? explainTx(req.params[0], seen) : explainTyped(req.params[1])
-}
-
-function explainTx(tx: Tx, seen: Set<string>): Hint[] {
-  const out: Hint[] = []
-  if (!tx.to) return [{ level: 'warn', text: '部署合约：确认你知道自己在部署什么' }]
-  const value = BigInt(tx.value ?? '0x0')
-  if (value > 0n) out.push({ level: 'info', text: '转出原生币 ' + value + ' wei' })
-  const data = (tx.data ?? '0x').toLowerCase()
-  if (data === '0x') return out
-  const sel = data.slice(0, 10)
-  const name = SEL[sel]
-  if (!name) return [...out, { level: 'warn', text: '未知方法 ' + sel + '：看不懂，先模拟看余额变化' }]
-  if (data.length < 10 + 64 * 2) return [{ level: 'danger', text: name + ' 参数长度不对，拒绝解析' }]
-  const who = asAddr(word(data, 0))
-  const amt = asInt(word(data, 1))
-  if (name === 'setApprovalForAll') {
-    if (amt === 1n) out.push({ level: 'danger', text: '把合约 ' + tx.to + ' 里你的全部 NFT 交给 ' + who + ' 处置' })
-    else out.push({ level: 'info', text: '撤销 ' + who + ' 的 NFT 全部授权' })
-  } else if (name === 'transfer') {
-    out.push({ level: 'info', text: '向 ' + who + ' 转代币 ' + tx.to + '，数量 ' + amt + '（最小单位）' })
-  } else if (amt === 0n) {
-    out.push({ level: 'info', text: '撤销 ' + who + ' 对代币 ' + tx.to + ' 的授权' })
-  } else {
-    out.push({ level: amt === MAX ? 'danger' : 'warn',
-      text: '授权 ' + who + ' 动用代币 ' + tx.to + '，额度 ' + (amt === MAX ? '无限' : String(amt)) })
-  }
-  if (!seen.has(who)) out.push({ level: 'warn', text: who + ' 是你第一次交互的地址' })
-  return out
+    { t: '手写：扫块器的重组检测与回滚（Go）', time: '45 分钟', prompt: '<p>已有接口：<code>rpc.HeadNumber</code>、<code>rpc.BlockByNumber</code>、<code>rpc.BlockHashByNumber</code>；数据库里有 <code>blocks(chain, height, hash, parent_hash)</code>、<code>deposits</code>（部分唯一索引）和扫块游标。请写出 <code>Step()</code>：每次处理一个新高度；发现重组时回退到共同祖先，未入账充值标 orphaned、已入账充值冲正；回退深度超过上限要停下告警。不要求写 extract 的细节。</p>',
+      ans: () => `<p>思路：游标记的是“已处理到的高度和它的哈希”。取下一块，先比父哈希；接得上就在一个事务里写充值、写块、推进游标；接不上就逐块往回找本地和节点哈希相同的高度。</p>${code('go', `
+func (s *Scanner) Step(ctx context.Context) error {
+	cur, err := s.store.Cursor(ctx, s.chain) // 已处理的最高块：Height, Hash
+	if err != nil {
+		return err
+	}
+	head, err := s.rpc.HeadNumber(ctx)
+	if err != nil {
+		return err
+	}
+	if cur.Height >= head {
+		return nil // 已追平，等新块
+	}
+	blk, err := s.rpc.BlockByNumber(ctx, cur.Height+1)
+	if err != nil {
+		return err // 交给外层重试，不推进游标
+	}
+	if blk.ParentHash != cur.Hash {
+		return s.rollback(ctx, cur)
+	}
+	deps := s.extract(blk) // 白名单合约 + 回执成功 + 收款地址在地址表
+	return s.store.Tx(ctx, func(tx Tx) error {
+		for _, d := range deps {
+			// 部分唯一索引 (chain, tx_hash, log_index) WHERE status IN (pending, credited)
+			if err := tx.InsertDepositIfAbsent(d); err != nil {
+				return err
+			}
+		}
+		if err := tx.SaveBlock(s.chain, blk.Number, blk.Hash, blk.ParentHash); err != nil {
+			return err
+		}
+		return tx.SetCursor(s.chain, blk.Number, blk.Hash)
+	})
 }
 
-function explainTyped(json: string): Hint[] {
-  let td: any
-  try { td = JSON.parse(json) } catch { return [{ level: 'danger', text: '签名数据不是合法 JSON，拒绝' }] }
-  const vc = String(td.domain?.verifyingContract ?? '').toLowerCase()
-  const m = td.message ?? {}
-  if (td.primaryType === 'Permit' && 'spender' in m) {
-    return [{ level: 'danger', text: '链下授权（EIP-2612）：' + m.spender + ' 可动用代币 ' + vc +
-      '，额度 ' + m.value + '，截止 ' + m.deadline + '。签名即生效，不需要你再发交易' }]
-  }
-  if (vc === PERMIT2 && (td.primaryType === 'PermitSingle' || td.primaryType === 'PermitBatch')) {
-    const n = Array.isArray(m.details) ? m.details.length : 1
-    return [{ level: 'danger', text: 'Permit2 授权：' + m.spender + ' 可动用 ' + n + ' 种代币，截止 ' + m.sigDeadline }]
-  }
-  return [{ level: 'info', text: '结构化签名 ' + td.primaryType + '，验证合约 ' + (vc || '无') }]
+func (s *Scanner) rollback(ctx context.Context, cur Cursor) error {
+	for h, depth := cur.Height, 0; depth <= s.maxReorg; h, depth = h-1, depth+1 {
+		local, err := s.store.BlockHash(ctx, s.chain, h)
+		if err != nil {
+			return err
+		}
+		remote, err := s.rpc.BlockHashByNumber(ctx, h)
+		if err != nil {
+			return err
+		}
+		if local != remote {
+			continue // 这一块也被换掉了，继续往回找
+		}
+		// h 是共同祖先：一个事务里完成回滚
+		return s.store.Tx(ctx, func(tx Tx) error {
+			if err := tx.MarkOrphanedAbove(s.chain, h); err != nil { // pending -> orphaned
+				return err
+			}
+			if err := tx.ReverseCreditedAbove(s.chain, h); err != nil { // credited -> reverted，写冲正分录
+				return err
+			}
+			if err := tx.DeleteBlocksAbove(s.chain, h); err != nil {
+				return err
+			}
+			return tx.SetCursor(s.chain, h, local)
+		})
+	}
+	s.alert("reorg deeper than limit", cur.Height)
+	return ErrReorgTooDeep // 停扫，人工介入
 }
-`)}<p>按验收用例走一遍：data 前 4 字节是 <code>0x095ea7b3</code>，对应 approve；第 1 个参数取后 20 字节得到 spender，第 2 个参数等于 2^256−1，输出“额度 无限”的 danger；spender 不在 <code>seen</code> 里，再输出一条 warn。</p><p>参考解已用 Node 的类型剥离直接运行，覆盖无限授权、撤销授权、NFT 全部授权、未知方法、参数过短、Permit、Permit2、非法 JSON 八个用例。</p><p>已知简化（面试时主动说出来加分）：没有检查地址参数高 12 字节是否全为 0（不规范的编码可能是攻击）；金额没有按代币 decimals 换算（要查 <code>decimals()</code> 并用 bigint 格式化）；没有展开 Multicall 和 Safe 交易里嵌套的调用；Permit2 的 <code>PermitTransferFrom</code>（一次性转账签名）、Seaport 订单、EIP-7702 授权也属于高危签名，要继续补；domain 的 chainId 应和当前链比对。</p>`,
-      rubric: ['正确性：选择器和参数位置正确，地址取后 20 字节，金额全程 bigint，不用 number。', '风险分级合理：无限授权、NFT 全部授权、Permit、Permit2 是 danger；撤销授权是 info，不吓唬用户。', '看不懂就明说：未知方法、长度不对、非法 JSON 都有明确输出，不静默放过。', '能主动说出至少 3 个“还没覆盖”的高危场景（Multicall 嵌套、Safe delegatecall、PermitTransferFrom、7702 授权、chainId 不一致）。', '能说清这个模块放在后台还是弹窗里跑，以及它和服务端模拟怎么配合。'] },
+`)}<p>复杂度：正常每步一次 RPC 加一个事务；重组时最多 maxReorg 次哈希比对。入账（确认数达标后 credited）是另一个任务，按高度和确认数推进，不在这里做。</p><p>为什么 orphaned 记录不删：同一笔交易可能在新链上被重新打包，部分唯一索引不约束 orphaned，新记录能正常插入；旧记录留作审计。</p>`,
+      rubric: ['正确性：先比父哈希再处理；回退找的是“本地与节点哈希相同”的块，而不是简单回退固定块数', '原子性：写充值、写块、推进游标在一个事务里；回滚的四步也在一个事务里', '资金：已入账的写冲正分录而不是删除；未入账的标 orphaned', '边界：RPC 失败不推进游标；超过最大深度停扫告警而不是无限回退', '能说清 orphaned 记录为什么不删、部分唯一索引为什么只约束活状态'] },
+    { t: '手写：从模拟日志算出资产变化并标出危险授权（Go）', time: '45 分钟',
+      prompt: '<p>交易模拟服务已经返回了这笔交易执行后产生的日志（地址、topics、data）。请写 <code>Analyze(user, logs, known)</code>：</p><ul><li>算出 <code>user</code> 在每个 ERC-20 代币上的净变化（最小单位的整数），以及转入 / 转出了哪些 ERC-721。</li><li>对 user 发出的授权做风险判断：给未知地址的无限授权、对未知地址 <code>setApprovalForAll(true)</code> 标为高风险；给未知地址的有限授权标为中风险；授权归零（撤销）和给 <code>known</code> 里地址的授权不提示。</li><li>输出顺序必须固定（同样的输入，同样的输出）。</li><li>验收用例：用户先授权路由合约 1,000 USDC，再用 1,000 USDC 换到 0.3 WETH，同时这笔交易还偷偷把 USDC 无限授权给陌生地址、把整个 NFT 系列授权给它并转走一个 NFT。应输出 3 条变化（NFT −1、USDC −1,000,000,000、WETH +300,000,000,000,000,000）和 2 条高风险提示。</li></ul>',
+      ans: () => `<p>思路：ERC-20 和 ERC-721 的 Transfer、Approval 事件签名相同，区别在 topics 个数：ERC-721 的 tokenId 也是 indexed，所以有 4 个 topics，ERC-20 只有 3 个、金额在 data 里。地址在 topic 的后 20 字节。金额用 <code>math/big</code>，ERC-20 的净变化先累加到 map，最后按代币地址排序输出，保证顺序固定。</p>${code('go', `
+package simdiff
+
+import (
+	"math/big"
+	"sort"
+	"strings"
+)
+
+// 模拟结果里的一条日志（来自 eth_simulateV1 或 debug_traceCall 的 withLog）
+type Log struct {
+	Address string   // 发出事件的合约
+	Topics  []string // topics[0] 是事件签名哈希
+	Data    string
+}
+
+const (
+	topicTransfer       = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+	topicApproval       = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"
+	topicApprovalForAll = "0x17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31"
+)
+
+type Change struct {
+	Token string
+	Delta *big.Int // ERC-20：最小单位的净变化；ERC-721：+1 / -1
+	NFTID *big.Int // 非 nil 表示 ERC-721
+}
+
+type Warning struct {
+	Level string // "high" / "medium"
+	Token string
+	Msg   string
+}
+
+type Result struct {
+	Changes  []Change
+	Warnings []Warning
+}
+
+var maxUint256 = new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 256), big.NewInt(1))
+
+func norm(s string) string { return strings.ToLower(strings.TrimPrefix(s, "0x")) }
+
+// topic 是 32 字节，地址在后 20 字节
+func topicAddr(t string) string {
+	t = norm(t)
+	if len(t) != 64 {
+		return ""
+	}
+	return t[24:]
+}
+
+func word(hex string, i int) *big.Int {
+	hex = norm(hex)
+	if len(hex) < (i+1)*64 {
+		return nil
+	}
+	v, ok := new(big.Int).SetString(hex[i*64:(i+1)*64], 16)
+	if !ok {
+		return nil
+	}
+	return v
+}
+
+// Analyze 只看与 user 有关的事件；known 是已知可信的 spender / operator（如主流路由合约）
+func Analyze(user string, logs []Log, known map[string]bool) Result {
+	u := norm(user)
+	erc20 := map[string]*big.Int{}
+	var res Result
+	for _, l := range logs {
+		if len(l.Topics) == 0 {
+			continue
+		}
+		tok := norm(l.Address)
+		switch norm(l.Topics[0]) {
+		case norm(topicTransfer):
+			if len(l.Topics) < 3 {
+				continue
+			}
+			from, to := topicAddr(l.Topics[1]), topicAddr(l.Topics[2])
+			if from != u && to != u {
+				continue
+			}
+			if len(l.Topics) == 4 { // ERC-721：tokenId 也是 indexed
+				if from == to {
+					continue // 自己转给自己，净变化为 0
+				}
+				id, _ := new(big.Int).SetString(norm(l.Topics[3]), 16)
+				d := big.NewInt(1)
+				if from == u {
+					d = big.NewInt(-1)
+				}
+				res.Changes = append(res.Changes, Change{Token: tok, Delta: d, NFTID: id})
+				continue
+			}
+			v := word(l.Data, 0) // ERC-20：金额在 data
+			if v == nil {
+				continue
+			}
+			if erc20[tok] == nil {
+				erc20[tok] = new(big.Int)
+			}
+			if to == u {
+				erc20[tok].Add(erc20[tok], v)
+			}
+			if from == u {
+				erc20[tok].Sub(erc20[tok], v)
+			}
+		case norm(topicApproval):
+			if len(l.Topics) < 3 || topicAddr(l.Topics[1]) != u {
+				continue
+			}
+			sp := topicAddr(l.Topics[2])
+			if len(l.Topics) == 4 { // ERC-721 单个授权
+				if !known[sp] {
+					res.Warnings = append(res.Warnings, Warning{"medium", tok, "把一个 NFT 授权给未知地址 0x" + sp})
+				}
+				continue
+			}
+			v := word(l.Data, 0)
+			if v == nil || v.Sign() == 0 || known[sp] {
+				continue // 撤销授权、或授权给已知合约，不提示
+			}
+			lvl, msg := "medium", "授权给未知地址 0x"+sp
+			if v.Cmp(maxUint256) == 0 {
+				lvl, msg = "high", "无限授权给未知地址 0x"+sp
+			}
+			res.Warnings = append(res.Warnings, Warning{lvl, tok, msg})
+		case norm(topicApprovalForAll):
+			if len(l.Topics) < 3 || topicAddr(l.Topics[1]) != u {
+				continue
+			}
+			on := word(l.Data, 0)
+			if on != nil && on.Sign() != 0 && !known[topicAddr(l.Topics[2])] {
+				res.Warnings = append(res.Warnings, Warning{"high", tok, "把整个 NFT 系列交给未知地址 0x" + topicAddr(l.Topics[2])})
+			}
+		}
+	}
+	keys := make([]string, 0, len(erc20))
+	for k := range erc20 {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys) // 不直接遍历 map：Go 的 map 遍历顺序是随机的
+	for _, k := range keys {
+		if erc20[k].Sign() != 0 {
+			res.Changes = append(res.Changes, Change{Token: k, Delta: erc20[k]})
+		}
+	}
+	return res
+}
+`)}<p>按验收用例走一遍：授权给路由合约在 <code>known</code> 里，不提示；USDC 转出 1,000,000,000（6 位小数），WETH 转入 3×10<sup>17</sup>（18 位小数）；给陌生地址的 USDC 授权金额是 2<sup>256</sup> − 1，判高风险；<code>ApprovalForAll</code> 的 data 为 1，判高风险；NFT 的 Transfer 有 4 个 topics，记 −1。这段代码和测试用例在 Go 1.21+ 下实际跑通过。</p><p>还缺什么（面试时主动说出来加分）：原生币的变化不在日志里，要用 <code>eth_simulateV1</code> 的 <code>traceTransfers</code> 或 trace 补上；ERC-1155 的 <code>TransferSingle</code> / <code>TransferBatch</code> 没处理；Permit2 授权发的是 Permit2 合约自己的事件，要单独解析；代币地址最后要映射成符号和小数位，再按价格估值。</p>`,
+      rubric: ['正确性：能区分 ERC-20 和 ERC-721（topics 个数），地址从 topic 后 20 字节取，金额全程大整数。', '净变化：同一代币多次转入转出要累加，只输出非零项；自己转给自己不算变化。', '风险规则：无限授权、setApprovalForAll 给未知地址判高风险；撤销授权和已知合约不误报。', '确定性：不直接遍历 map 输出，同样的输入得到同样的顺序。', '能说出局限：原生币、ERC-1155、Permit2、链下签名、恶意合约识别模拟环境。'] },
   ],
+  /* 6. 作品与简历 */
   proj: {
     best: [
-      ['最小插件钱包：EIP-1193 provider + EIP-6963 广播 + 后台签名 + vault 加密', '你懂插件三层隔离、站点授权和本地加密，不是只会用钱包的 DApp 开发者', ['m03-2', 'm08-1', 'm03-8']],
-      ['签名确认页与风险提示：交易解码、授权识别、Permit / Permit2 样本测试', '你能把交易“翻译”给用户，这是钱包客户端最核心的价值', ['m03-6', 'm02-5', 'm00-6']],
-      ['多链派生与地址校验库：ETH、BTC（BIP-84 / 86）、SOL、Tron，附与主流钱包一致的测试向量', '你懂派生路径和曲线差异，导入助记词不会“丢余额”', ['m08-2']],
-      ['ERC-4337 智能账户 Demo：Passkey 签名 + Paymaster 代付', '你能接账户抽象和无助记词方向的需求', ['m08-8', 'm08-12']],
+      ['充值入账服务（Go）：扫块、确认数、重组回滚、outbox 通知、日终对账', '你懂“恰好入账一次”，而且有测试证明：重扫、重组、进程崩溃后都不重不漏。交易所钱包组最看重这一条', ['m01-9', 'm01-10', 'm01-8']],
+      ['托管钱包发送链路：HD 地址、提币状态机、nonce 分配、卡单加速（含 replaced / dropped）、独立签名服务、Gas 补给', '你能处理“已广播未确认”这类最难的不确定状态，知道签名服务怎么和业务隔离', ['m08-10', 'm08-11', 'm15-1']],
+      ['多链资产与历史聚合服务：多供应商 RPC 网关（块号钉住、按最终性缓存、限流）+ 转账表 + Multicall 余额 + 垃圾代币过滤', '你能把“读链”做成扛量、不跳变、能降级的产品接口，这是钱包公司后端的主业', ['m04-8', 'm04-9', 'm01-8', 'm02-5']],
+      ['交易模拟与风险提示 API：资产变化、危险授权、EIP-712 链下签名解码、费用建议', '你理解签名前的“最后一道防线”，能接钱包安全和交易体验相关的活', ['m08-3', 'm08-7', 'm03-6', 'm13-5']],
     ],
-    resume: '<ul><li>用 TypeScript 从零实现 Manifest V3 插件钱包：EIP-1193 provider 与 EIP-6963 广播、按站点授权、PBKDF2 + AES-GCM 本地加密；待确认请求持久化到 <code>chrome.storage.session</code>，后台被回收后请求不丢，并用自动化测试覆盖“停掉 service worker 后再签名”的场景。</li><li>实现签名确认页的风险提示：解析 approve、setApprovalForAll、EIP-2612 Permit、Permit2 等 8 类请求，收集 30 个公开的钓鱼签名样本做回归测试，全部给出 danger 提示（数字以你自己的样本集为准）。</li></ul>',
+    resume: '<ul><li>负责 ETH / TRON 充值入账服务：用部分唯一索引 + 入账与 outbox 同事务实现恰好一次入账，支持 12 块内重组自动回滚；连续 6 个月日终对账差额为 0，单链峰值约 200 块 / 分钟追块（数字换成你自己的）。</li><li>重构热钱包提币的 nonce 分配：从“每次问节点要 pending nonce”改为按地址单写者 + 数据库分配，配合同 nonce 自动加速；卡单率从约 3% 降到 0.2%，消除了一类重复出款风险（作品项目可写“压测与故障注入下”的数据）。</li><li>设计多链资产聚合服务（Go，6 条 EVM 链 + Solana）：Transfer 日志索引 + Multicall3 批量余额，同一请求钉住块号；冷启动 P99 约 800 毫秒、缓存命中时约 60 毫秒，单个上游故障时自动切换且页面不报错（注明是压测数据和测试口径）。</li></ul>',
     avoid: [
-      '只写“熟悉 Web3、精通钱包开发”，却说不出做的是钱包本身还是接钱包的 DApp。',
-      '作品里把助记词明文存在 localStorage，或者直接 fork 开源钱包改个名字，面试官一问细节就露馅。',
-      '作品仓库里提交了真实的助记词或私钥，哪怕是“测试用的”。面试官会直接判定安全意识不合格。',
-      '堆砌 4337、7702、MPC、ZK 名词，但没有一个能讲清调用链。',
-      '只写功能不写安全设计：没有提到授权识别、钓鱼防护、发版流程中的任何一项。',
+      '只写“熟悉区块链原理、精通 Solidity”。钱包后端要的是后端功底、资金一致性和链上数据，不是写合约。',
+      '写“参与交易所钱包系统开发”或“支持 50 条链”，却讲不出自己负责的模块、数据量、一次事故，或任何一条非 EVM 链的细节。说清两条链比列 50 个名字有用。',
+      '作品只是一个调用 RPC 或第三方 Token API 的脚本，没有数据库、没有幂等、没有测试，一问缓存、重组、上游故障就答不上来。',
+      '把测试网私钥、RPC 的 API key 或助记词提交到公开仓库。面试官会看，这一条直接减分。',
+      '性能数字不注明口径（冷启动还是命中缓存、几条链、什么机器），面试官会默认不可信。',
     ]
   },
-  mock: { scene: '技术二面 · 70 分钟 · 插件钱包组', turns: [
-    ['面', '说说你们插件钱包的私钥从“用户输入助记词”到“签出一笔交易”，在哪些地方出现过、以什么形式出现。'],
-    ['差', '用户导入后我们存在 localStorage 里，用的时候取出来签名。', '明文落盘，任何能读扩展存储的恶意依赖或本地恶意软件都能拿走；也没说清在哪个进程里签名。'],
-    ['好', '导入页在扩展自己的弹窗里，助记词只经过弹窗和后台。后台用用户密码经 PBKDF2 派生密钥，AES-GCM 加密后存本地；明文只在解锁后的后台内存里，签名也在后台。网页和内容脚本只拿到地址和签名结果。自动锁定后清掉内存里的密钥。', '按“输入、存储、使用、销毁”讲全生命周期，并点明了进程边界。'],
-    ['面', 'MV3 的后台随时会被停掉，你们解锁状态怎么保持？'],
-    ['好', '派生出的密钥放 <code>chrome.storage.session</code>，它只在内存里、浏览器关了就没了，不会落盘；后台重启后从那里恢复。自动锁定由一个时间戳判断，不依赖定时器常驻。', '知道 session 存储的特性，也避开了“定时器保活”的坑。'],
-    ['面', '好。一个网站发来 <code>eth_signTypedData_v4</code>，primaryType 是 PermitSingle，你们弹窗怎么展示？'],
-    ['差', '展示 JSON 内容，用户自己看，签不签是他的事。', '把判断丢给用户。Permit2 签名正是最常见的钓鱼手段，钱包不解释等于帮攻击者。'],
-    ['好', '识别 verifyingContract 是 Permit2，就按授权处理：顶部写“授权 X 动用你的 USDC，额度无限，到某日期前有效，签名即生效”；spender 是 EOA 或第一次交互的合约时标红，需要勾选“我了解风险”。同时比对 domain 的 chainId 和当前链。', '把签名当授权看，展示结论而不是原始数据，并给出分级和二次确认。'],
-    ['面', '如果网站给的 calldata 里嵌套了 Multicall，里面有一条 approve，你能看出来吗？'],
-    ['差', '我们只看最外层的方法名，是 multicall 就显示“批量调用”。', '攻击者最喜欢把危险调用藏在批量调用里，只看外层等于没看。'],
-    ['好', '对已知的 Multicall 和路由合约递归解码，把内层每一条都列出来，风险取最高的那条；解不开的部分明确写“有 N 条调用无法解析”。再叠加模拟结果，看最终资产和授权变化。', '递归解析加上模拟兜底，且承认解析的边界。'],
-    ['面', '最后一个问题：你们发版的时候，怎么保证商店里的包就是仓库里的代码？'],
-    ['好', '构建在受保护的 CI 里跑、依赖锁版本；产物哈希和从同一提交重新构建的结果比对；商店发布凭证只在流水线里，发布需要两人审批；先灰度，监控有没有新的外联域名。Trust Wallet 2025 年 12 月的事件就是发布包里多了读取助记词的代码，这些环节都是为了在用户更新前发现它。', '用真实事件说明每个环节防的是什么，说服力强。'],
+  /* 7. 模拟面试 */
+  mock: { scene: '技术二面 · 60 分钟 · 钱包后端组（团队同时负责交易所充提和自家 Web3 钱包的后端）', turns: [
+    ['面', '我们先从充值说起。一笔 USDT-ERC20 充值，从链上发生到用户看到余额，你们系统里经过哪几步？每步落什么数据？'],
+    ['差', '扫块服务监听到转账事件，确认够了就给用户加余额，然后发个 Kafka 消息通知前端。', '只有主干，没有数据：没说校验合约地址和回执状态，没说幂等键，“加余额再发消息”正好是丢消息的写法。'],
+    ['好', '分四步。扫块按高度推进，存块哈希和父哈希；识别时只认白名单合约的 Transfer 日志，回执 status 为 1，收款地址在我们的地址表里，写 deposits，状态 pending，幂等键是链 ID、tx_hash、log_index。确认数达到阈值后，在一个事务里把状态改成 credited、写账本流水、写 outbox；relay 再异步投 Kafka，消费方按 deposit_id 去重。', '步骤和每一步的表都说清了，主动点出幂等键和 outbox，面试官接下来只能往深处追问。'],
+    ['面', '好。那重组发生时，已经 credited 的那笔怎么办？用户可能已经拿去交易了。'],
+    ['好', '不删记录，状态改成 reverted，写一条冲正分录。用户余额可能变成负数，这时要冻结他的提币并告警，进人工处理。所以确认数要按金额分级，大额等到 finalized，就是为了尽量不走到这一步。', '处理了“已花掉”的边界，并把确认数策略作为预防手段引出来，说明理解了取舍。'],
+    ['面', '换个话题。一笔提币广播 2 小时没上链，客服说用户在骂，想先退款，你同意吗？'],
+    ['差', '同意，可以先退款，然后把那笔交易取消掉。', '最危险的答案：取消交易不保证生效，原交易上链后用户会同时拿到币和退款。'],
+    ['好', '不同意。原交易还可能上链。我先查它在不在交易池、前面有没有更小的 nonce 卡着、maxFee 是不是低于现在的 base fee。然后用同一个 nonce 提高费用替换。只有链上确认这个 nonce 已经被别的交易占用，才能判失败解冻。对客服，我可以给一个“处理中、预计多久”的口径。', '原则清楚，排查顺序具体，还照顾到了客服的实际诉求，不是只会说不行。'],
+    ['面', '（打断）你说同一个 nonce 替换，那如果加速那一刻代码写错了，用了新 nonce 呢？'],
+    ['好', '那就是两笔独立交易，可能都上链，用户收到两次钱。防法有三个：nonce 只在提币单创建签名时分配一次，加速只改费用；同一提币单的每次尝试都记一行并全部监听；加一条告警，同一提币单出现两个不同 nonce 就立刻暂停该热钱包出款。', '被打断后没有慌，直接给出根因和三层防护，最后一条告警说明有线上经验。'],
+    ['面', '我们也给自家的 Web3 钱包做后端。用户打开钱包，首页要显示他在 10 条链上的所有代币和总资产。你的后端怎么做？'],
+    ['差', '客户端把地址传上来，后端对每条链调 RPC，查原生币余额，再对我们支持的代币列表逐个调 balanceOf，加起来返回。', '没有“这个地址有哪些代币”的发现机制，只能查预设列表；每次请求扇出几百个 RPC，没有缓存、没有块号一致性，也没想过某条链挂了怎么办。'],
+    ['好', '分两块。发现：我们本来就在扫块，顺手索引全链的 Transfer 日志，按链和地址建转账表，所以知道这个地址碰过哪些代币。取值：原生币用 getBalance，代币用 Multicall3 一次批量查，同一请求钉在同一个块号。结果按地址缓存，扫到涉及这个地址的新 Transfer 就失效。估值只用有足够流动性的价格源。某条链超时就返回上次缓存并标“可能延迟”，不让整页失败。', '把充提的扫块能力复用到钱包侧，先讲发现再讲取值，一致性、缓存失效和降级都主动覆盖了。'],
+    ['面', '有用户说他的 stETH 余额一直不变，但别的钱包显示在涨。'],
+    ['好', 'stETH 是 rebase 代币，余额每天随收益变化，但不会发 Transfer 事件，我们“收到 Transfer 才失效缓存”的规则覆盖不到它。修法是维护一份 rebase 和生息代币名单，这些代币的缓存按固定间隔刷新，或者每次都实时查。顺便查一下有没有类似的代币，比如 aToken。上币评估时也要把“是不是 rebase”列进检查表，交易所那边入账口径同样受影响。', '准确说出根因是“余额变化不发事件”，从个案推到一类代币，还联到了上币评估，说明理解机制而不是打补丁。'],
   ] },
+  /* 8. 收尾 */
   ask: [
-    '钱包的签名和密钥代码是自研的还是基于开源库？客户端团队能不能改这部分？——判断你接触的是核心还是外围。',
-    '交易模拟和风险情报是自建还是接第三方？误报和漏报怎么处理？——看安全提示是不是团队重点。',
-    '插件、手机、桌面是一套代码还是分开的？发版节奏和审批流程是什么样的？——了解工程成熟度和发版风险。',
-    '团队最近一次和钱包安全相关的事故或险情是什么？怎么复盘的？——看安全文化。',
-    '这个岗位会不会参与新链接入，比如 Solana、比特币？——了解技术栈的广度。',
-    '入职后前三个月最可能做的项目是什么？——判断岗位是否和你的方向一致。',
+    '团队现在支持多少条链、多少个币种？哪几条是自建节点，哪几条完全依赖第三方供应商？每月上新几个？（判断工作量和是否天天在处理上游故障。）',
+    '签名用的是 HSM、MPC 还是第三方托管？钱包组能接触到签名服务的代码吗？（判断你能学到多深的密钥体系。）',
+    '首页资产、交易历史和交易模拟是自研还是买的数据服务？延迟、成本和误报的目标是多少？（判断岗位是“做系统”还是“接 API”。）',
+    '对账做到什么粒度，日终还是准实时？差额谁负责跟？（看资金安全的成熟度。）',
+    '最近一年最严重的一次线上问题是什么？后来改了什么？值班怎么排，夜里出事谁拍板？（看复盘文化，也问清强度和职责边界。）',
+    '薪资里现金、奖金和代币各占多少？代币有没有锁仓和归属期？',
   ],
   red: [
-    '面试或“技术测试”要求你在自己的电脑上克隆并运行对方的仓库、安装某个插件或连接钱包签名：这是针对 Web3 开发者的常见木马和盗币手法。',
-    '公司说不清钱包是否开源、是否经过安全审计，或者把“托管用户助记词到服务器”说成“云备份功能”。',
-    '要求你用个人钱包收 USDT 工资且没有合同，或说不清发薪主体。',
-    '把大量真实功能开发当作带回家作业（如“做完整的多链钱包”），且要求几周时间：可能在白嫖开发。',
+    '要求你用个人钱包或个人账户“先垫付测试资金”“帮忙收款转账”。这是求职诈骗或洗钱的常见套路，直接拒绝。',
+    '面试中让你下载不明安装包、运行陌生仓库的“测试项目”，或者让你连接自己的钱包签名。冒充交易所和 Web3 公司招聘、在测试项目里藏木马偷钱包的事件屡见报道。',
+    '公司说不清主体、牌照和注册地，只用 Telegram 联系，没有正式邮箱和合同；或者薪资大部分用公司自己发的代币支付，没有流通和归属条款。',
+    '钱包组没有独立签名服务、私钥直接放在业务服务的配置文件里。入职后出事你很可能要背锅。',
+    '团队对“用户被钓鱼”的态度是“那是用户自己的事”，没有任何风险提示和应急流程。出了大规模盗币事件，压力会落在你身上。',
   ],
   check: [
-    '能画出插件钱包三层结构和一次 <code>request()</code> 的消息链路，说出私钥只在哪一层。',
-    '能说出 vault 加密用的 KDF 和对称算法，以及 MV3 下解锁状态放在哪里。',
-    '能说出 4001、4902、-32002 的含义和钱包一侧什么时候返回它们。',
-    '能讲清 EIP-6963 的两个事件，以及它和 WalletConnect 各解决什么问题。',
-    '能写出 BTC、ETH、Tron、SOL 的派生路径，说清“添加账户”改哪一层。',
-    '能在 45 分钟内写出本篇实操题，并说出至少 3 个没覆盖的高危场景。',
-    '能复述一次 Permit2 钓鱼的完整链路和钱包的改进点。',
-    '能讲清“加速”和“取消”的原理，以及为什么要按 nonce 归组跟踪交易。',
-    '能说出 Secure Enclave 为什么不能直接存以太坊私钥，以及手机端的替代方案。',
-    '能复盘 Bybit 和 Trust Wallet 插件两起事件，各说出一条客户端能做的防护。',
+    '能在 5 分钟内画出充值链路和提币状态机，并说出每一步落什么表。',
+    '能说出 ERC-20 充值识别的三个丢钱错误，解释部分唯一索引和 outbox 为什么必要。',
+    '能手写扫块器的重组检测与回滚，30 分钟内写完。',
+    '能讲清 nonce 分配、卡单加速、什么时候才能判提币失败，区分 dropped 和 replaced。',
+    '能说出签名服务的接口边界：只按提币单签、独立策略校验、出金限额封顶。',
+    '能说出 Tron、BTC、Solana 各一个和以太坊不同的充值识别和发交易要点。',
+    '能画出“首页资产”服务的架构，说出 RPC 网关里“块号钉住”和“按最终性缓存”两条规则。',
+    '能手写从模拟日志算资产变化、标危险授权的代码，说清 Permit / Permit2 为什么模拟看不出来。',
+    '能讲一次对账差额或线上事故的排查过程（作品里的也算），带时间线和数字。',
+    '简历里每个项目都能被追问三层“为什么”，并讲出一个带口径的数字。',
   ],
   sources: [
-    ['Phantom：Senior Software Engineer, Frontend（插件与 Web，2025-11 发布）', 'https://jobs.ashbyhq.com/phantom/e7b83c02-55c2-4037-9209-93deb3b7492c'],
-    ['OKX：Software Engineer, Mobile, Web3（新加坡）', 'https://job-boards.greenhouse.io/okx/jobs/7777043003'],
-    ['Glassdoor：MetaMask 面试评价', 'https://www.glassdoor.sg/Interview/MetaMask-Interview-E3857496-RVW91341766.htm'],
-    ['Chrome 开发者文档：扩展 service worker 的生命周期', 'https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle'],
-    ['The Block：Trust Wallet 插件事件（2025 年 12 月）', 'https://www.theblock.co/news/regulation/2025-12-25-trust-wallet-extension-incident-383735'],
-    ['Check Point：2025 年 9 月 npm 投毒事件分析', 'https://blog.checkpoint.com/crypto/the-great-npm-heist-september-2025/'],
-    ['ERC-7730：结构化数据清晰签名格式', 'https://eips.ethereum.org/EIPS/eip-7730'],
+    ['OKX：Staff/Senior Java Engineer, OKX Web3 Wallet（自托管钱包后端：资产同步、交易构建、状态跟踪、新链接入）', 'https://job-boards.greenhouse.io/okx/jobs/7821268003'],
+    ['Bybit：Principal/Lead Blockchain Development Engineer (Java)（交易所新链充提接入）', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947352101'],
+    ['rebase 招聘帖：头部交易所美国合规项目招“资深钱包后端开发工程师”（Rust / Java）', 'https://github.com/rebase-network/who-is-hiring/issues/1178'],
+    ['rebase 招聘帖：区块链基础设施公司招“资深钱包后端开发工程师”（交易接口、状态管理、重组处理）', 'https://github.com/rebase-network/who-is-hiring/issues/1027'],
+    ['imToken：Senior Backend Engineer（多链解析与索引、行情聚合、钱包 API）', 'https://careers.token.im/en/senior-backend-engineer'],
+    ['Kraken：Backend Crypto Engineer（充提与质押服务，已关闭）', 'https://jobs.blockchaincapital.com/companies/kraken/jobs/83806712'],
+    ['Glassdoor：Binance 后端面经汇总', 'https://static.glassdoor.sg/Interview/Binance-Backend-Engineer-Interview-Questions-EI_IE1816824.0,7_KO8,24.htm'],
+    ['Coinbase：How Coinbase interviews for engineering roles', 'https://www.coinbase.com/blog/how-coinbase-interviews-for-engineering-roles'],
   ]
 });
 })();

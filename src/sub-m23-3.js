@@ -1,7 +1,7 @@
-/* ---------- M18 钱包与托管（3/3）：M18.3 MPC 与密钥管理工程师 ---------- */
+/* ---------- M23 协议与密码学（3/4）：M23.3 密码学工程师（MPC） ---------- */
 (() => {
-CUR = 'm18-3';
-roleGuide({ id: 'm18-3', role: 'MPC 与密钥管理工程师', nav: 'MPC 与密钥管理工程师', title: 'M18.3 MPC 与密钥管理工程师：面试指导', desc: '推得出 Shamir、DKG 和刷新，讲清门限 ECDSA 与 FROST 的难点，排查“签名对了却上不了链”，设计签名服务和密钥全生命周期；12 道高频题',
+CUR = 'm23-3';
+roleGuide({ id: 'm23-3', role: '密码学工程师（MPC）', nav: '密码学工程师（MPC）', title: 'M23.3 密码学工程师（MPC）：面试指导', desc: '推得出 Shamir、DKG 和刷新，讲清门限 ECDSA 与 FROST 的难点，排查“签名对了却上不了链”，设计签名服务和密钥全生命周期；12 道高频题',
   jd: [
     ['精通门限签名（TSS）与 MPC，熟悉 GG18/GG20、CGGMP21、DKLs23、FROST 中至少一种', '白板推导：Shamir 插值、DKG、刷新为什么地址不变；追问门限 ECDSA 难在哪、预签名为什么只能用一次、FROST 为什么每人要两个随机数', '能不看资料推完 <a href="#m08-5">M08.5</a> 的 Shamir 与刷新算例；本篇实操题“DKG + Feldman 校验 + 刷新”带测试跑通'],
     ['Rust（部分团队 Go 或 C++）写过安全敏感的生产代码或密码学库', '问常数时间比较、秘密数据清零（zeroize）、随机数来源、FFI 和 gomobile 封装；让你现场审一段有问题的签名代码', '一个开源的小密码学库或给 tss-lib、cb-mpc 一类项目的 PR / issue，代码里有测试向量和 <code>zeroize</code>'],
@@ -16,7 +16,7 @@ roleGuide({ id: 'm18-3', role: 'MPC 与密钥管理工程师', nav: 'MPC 与密�
     { id: 'mpc-crypto', n: 'MPC / 门限签名密码学工程师', en: 'Cryptography Engineer (MPC/TSS)', alias: ['Rust Cryptography Engineer', 'Senior Staff/Staff Cryptography Engineer', 'Cryptography Architect', 'Applied Cryptographer', '密码学工程师'],
       who: '给托管和钱包产品写门限签名协议库，产出 DKG、签名、刷新、重分片的代码、测试向量和审计材料。',
       week: ['读一篇协议论文或审计报告，把要改的检查项写进规范和伪代码。', '实现或重构协议里的一个子步骤（MtA、零知识证明、预签名），配齐测试向量。', '给新链或新曲线（Ed25519、BIP340）接签名格式，在测试网各签一笔。', '和外部审计方开会，逐条回复发现，补恶意参与方测试。', '评审签名平台组提的接口改动，确认会话绑定和策略字段没丢。'],
-      not: '不做签名平台的业务后端（审批流、多租户、API 网关），那是下一张卡的密钥管理与签名平台工程师；不做红队式的密钥系统安全评审，那在 <a href="#m25-3">M25.3</a>；不做 ZK 证明系统和电路，那是 <a href="#m24-2">M24.2</a>。币安招的 Senior Android Developer - Cryptographic 是把 MPC 签名接进手机端，属于 <a href="#m18-1">M18.1</a> 客户端岗。',
+      not: '不做签名平台的业务后端（审批流、多租户、API 网关），那是下一张卡的密钥管理与签名平台工程师；不做红队式的密钥系统安全评审，那在 <a href="#m21-2">M21.2</a>；不做 ZK 证明系统和电路，那是 <a href="#m23-2">M23.2</a>。币安招的 Senior Android Developer - Cryptographic 是把 MPC 签名接进手机端，属于 <a href="#m20-3">M20.3</a> 客户端岗。',
       duties: [
         ['RedotPay：用 Rust 实现 MPC/TSS 核心，覆盖 DKG、门限签名、刷新、重分片和密钥恢复', '写协议状态机和消息序列化；每一轮收到消息先验证明再计算；校验失败就中止并标出作恶方', '白板推 Shamir 插值和刷新为什么地址不变；现场写 Feldman 校验', '本篇实操题“DKG + Feldman 校验 + 刷新”带测试跑通；对照 <a href="#m08-5">M08.5</a> 的算例'],
         ['RedotPay：至少支持 secp256k1 ECDSA 和 Ed25519，设计把充值地址池和业务金库隔开的派生方案', '在门限公钥上做非硬化派生；按链产出签名（low-s、v、Taproot tweak）；每条链一组测试向量', '问 MPC 里非硬化派生怎么做、硬化派生为什么难；给一笔上链被拒的签名让你排查', '同一门限公钥在 EVM、比特币测试网、Solana 各签一笔的记录（<a href="#m08-2">M08.2</a>、<a href="#m08-3">M08.3</a>）'],
@@ -31,7 +31,7 @@ roleGuide({ id: 'm18-3', role: 'MPC 与密钥管理工程师', nav: 'MPC 与密�
     { id: 'kms-platform', n: '密钥管理与签名平台工程师', en: 'Software Engineer, Security Platform (Key Management)', alias: ['Software Engineer - Wallets', 'Senior Backend Engineer, ZeroDev Wallet', 'Staff Software Engineer, Security Platform', 'Key Management Engineer', '签名服务后端工程师'],
       who: '给业务团队提供签名和密钥服务，产出签名 API、策略引擎、密钥生命周期流程，以及跑在 HSM / TEE 上的运行环境。',
       week: ['处理业务方接入：新链、新钱包类型（EOA、智能合约钱包、嵌入式钱包）要开签名能力。', '改策略引擎：加一条白名单、限额或多人审批规则，写测试后灰度上线。', '升级 enclave 镜像，更新 KMS 里绑定的度量值，跑一次远程证明。', '值班：签名延迟告警、HSM 或 MPC 节点掉线、证书快到期。', '写设计文档交安全团队评审，回复外部审计的问题。'],
-      not: '不自己设计门限协议，那是上一张卡的 MPC 密码学工程师；不管充值、提币、归集的业务流水，那是 <a href="#m18-2">M18.2</a> 和 <a href="#m19-1">M19.1</a>；不负责找密钥系统的漏洞和定安全标准，那是 <a href="#m25-3">M25.3</a>（Coinbase 把这块单独招成 Staff Blockchain Security Engineer）。',
+      not: '不自己设计门限协议，那是上一张卡的 MPC 密码学工程师；不管充值、提币、归集的业务流水，那是 <a href="#m18-1">M18.1 钱包后端开发工程师</a>；不负责找密钥系统的漏洞和定安全标准，那是 <a href="#m21-2">M21.2</a>（Coinbase 把这块单独招成 Staff Blockchain Security Engineer）。',
       duties: [
         ['Rain：设计托管、密钥管理、交易签名、授权和恢复的整体架构；签名层要能挂 MPC、HSM、enclave、TEE，不各自为政', '定义统一的签名接口，下面接不同后端；把“谁能签、签什么”从业务服务挪进签名层', '系统设计：一套签名服务同时支持托管和非托管钱包，边界怎么划', '一份签名服务设计文档：接口、信任边界、故障模式（<a href="#m08-9">M08.9</a>、<a href="#m08-10">M08.10</a>）'],
         ['Rain、Offchain（ZeroDev）：策略引擎、权限和审批；passkey、OAuth、OTP、2FA 作为签名的前置条件', '实现策略规则和多人审批；签名请求带上交易意图，签名节点内再校验一次', '问业务服务器被攻破时攻击者能不能签出恶意交易；让你设计限额和白名单的数据结构', '在 <a href="#m15-1">M15.1</a> 托管钱包 Demo 里加节点内策略校验，附攻击测试'],
@@ -122,17 +122,6 @@ roleGuide({ id: 'm18-3', role: 'MPC 与密钥管理工程师', nav: 'MPC 与密�
       pts: ['生成：DKG 仪式有书面脚本和见证人；节点镜像可复现构建并记录度量值；生成后立即用门限公钥签一笔测试消息，并在测试网上从该地址转出一笔小额，证明“能签、地址对”。', '备份：每个分片单独加密备份（用该分片持有方之外的密钥，如离线 HSM 或分段纸质备份），存放在不同地理位置；备份清单写明谁能取、需要几个人同时在场。备份也是分片，刷新后旧备份必须作废重做。', '恢复：定期演练（例如每季度）从备份恢复到一台全新节点，验证恢复后的公钥一致、能参与签出测试签名；演练结果写进记录。没有演练过的备份等于没有备份。', '刷新与重分片：定期刷新；人员离职、节点疑似被入侵时立即重分片。两阶段切换：全体拿到新分片并完成测试签名后才删除旧分片；任何一方失败就整体留在旧纪元重试。', '销毁与应急：退役节点要确认分片和全部备份被销毁并留证；判断同一纪元里已有 t 个分片可能泄露时，刷新已经来不及，唯一的办法是用新密钥生成新地址并立即转移资金。'],
       fu: ['一个云区域整体宕机，同时另一节点的分片存储损坏，2-of-3 还能签吗？（只剩一个可用分片，不能签；只能从备份恢复一个节点后再签。所以备份恢复的耗时就是你的 RTO。）', '审计方要求证明“没有任何人见过完整私钥”，你拿什么证明？'],
       trap: '只讲 DKG 和刷新的数学，不讲备份恢复和演练；或者把所有分片的备份放在同一个保险柜。现实里丢钱和锁死资金多半发生在运维环节，不在协议里。', ref: ['m08-10', 'm08-5', 'm02-12'] },
-  ],
-  en: [
-    { q: 'Why is threshold ECDSA better than just splitting a private key with Shamir, and what makes it hard?', zh: '门限 ECDSA（MPC）比“用 Shamir 把私钥拆开存”强在哪？门限 ECDSA 难在哪？生产上要防什么风险？',
-      pts: ['With Shamir you must rebuild the full key to sign, so the single point of failure comes back; with MPC, DKG creates the key and it is never reconstructed.', 'The hard part is that the ECDSA s value multiplies two secrets, k inverse and d, so you need an MtA sub-protocol with Paillier or OT plus zero-knowledge proofs.', 'Schnorr and EdDSA are linear in the key, so FROST is much simpler; the output is still a standard signature on a normal address.', 'Presignatures can be computed ahead of time, but each one is single use, because reusing one is the same as reusing k and leaks the key.', 'Real risks are implementation bugs like BitForge and TSSHOCK, presignature reuse, and all shares sitting with one operator.'],
-      fu: 'How should the key shares be deployed across trust domains?' },
-    { q: 'A new MPC signer on testnet gets about half of its EVM transactions rejected, and every Taproot transaction fails. How do you debug it?', zh: '新上线的 MPC 签名器在测试网上：EVM 链大约一半交易被节点拒绝（invalid signature 或 sender 不对），比特币 Taproot 交易全部被拒。你怎么排查？',
-      pts: ['First verify the signature locally against the threshold public key; if it verifies, the bug is in encoding, not in the protocol.', 'Half failing is a strong hint of high-s: EVM requires low-s, so if s is above n over 2, use n minus s and flip yParity.', 'Also check the signing hash: for EIP-1559 it is keccak256 of 0x02 plus the RLP fields, so compare it with a single-key reference like ethers.', 'For Taproot, BIP340 needs x-only keys with even y, the BIP341 sighash, and the Taproot tweak; missing the tweak makes every signature invalid.', 'Then add official test vectors per chain and a differential test against a single-key signer in CI, covering high-s and odd-y cases.'],
-      fu: 'Why do you hit the same problem when signing with an AWS KMS secp256k1 key?' },
-    { q: 'Design a 2-of-3 MPC signing service for an exchange that handles both automated hot-wallet payouts and large manual approvals.', zh: '设计一个基于 2-of-3 MPC 的企业签名服务（热钱包自动出款和大额人工审批共用）。重点讲：签名请求从哪来、每个分片节点在签之前验什么、怎么防止被攻破的业务服务器让它乱签。',
-      pts: ['Treat signing as the most trusted component: separate cluster and network, and accept only a structured intent plus approvals, never a raw hash.', 'Every share node runs its own policy engine and checks approver signatures, allowlists, cooldowns and limits, so one refusal blocks the signature.', 'Map approval rules to share combinations: auto payouts use nodes A and B within limits, while large ones need the approver’s phone node C to confirm the decoded intent.', 'Lock the nonce before signing, refuse a second different tx for the same nonce, and write every session to an append-only sign log.', 'Policies themselves are signed by multiple approvers, and you alert on reject reasons, presignature pool level and node health.'],
-      fu: 'An approver loses their phone. What do you do with their key share?' }
   ],
   hands: [
     { t: '实现：2-of-3 DKG + Feldman 校验 + 主动刷新（验证“分片全换、公钥不变”）', time: '60 分钟（take-home 常见）',

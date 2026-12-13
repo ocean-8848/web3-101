@@ -1,398 +1,338 @@
-/* ---------- M25 Web3 安全（3/5）：M25.3 钱包与密钥安全工程师 ---------- */
+/* ---------- M25 数据、风控与研究（3/4）：M25.3 区块链调查分析师 ---------- */
 (() => {
 CUR = 'm25-3';
-roleGuide({ id: 'm25-3', role: '钱包与密钥安全工程师', nav: '钱包与密钥安全工程师', title: 'M25.3 钱包与密钥安全工程师：面试指导', desc: '站在攻防和审计的角度准备钱包安全岗：随机数与本地存储审计、钓鱼签名识别、交易模拟的局限、硬件钱包与 MPC 实现的审计要点、客户端被投毒的应急；12 道高频题',
+roleGuide({ id: 'm25-3', role: '区块链调查分析师', nav: '区块链调查分析师', title: 'M25.3 区块链调查分析师：面试指导', desc: '帮你准备链上调查员（Blockchain Investigator）和 AML / KYT 分析师的面试：跨链追踪与聚类、置信度与污点口径、被盗与诈骗案件、执法调证、调查报告和制裁合规；15 道高频题',
   jd: [
-    ['负责冷、温、热钱包的安全架构和密钥全生命周期标准；熟悉 FIPS 140-2/3（Coins.ph、Dfns 等）', '问密钥从生成、备份、轮换到销毁每一步怎么防；追问密钥仪式（key ceremony）、备份恢复和灾备演练', '一份托管钱包的密钥生命周期与备份恢复设计（<a href="#m08-9">M08.9</a>、<a href="#m08-10">M08.10</a>），附一次恢复演练的记录'],
-    ['熟悉 MPC / TSS 门限签名和链上多签，能配置权限、调查风险', '让你说出审计一个门限 ECDSA 实现时看什么；BitForge、TSSHOCK、预签名重用这几类已知漏洞是常考点', '一份 MPC 实现的审计清单（<a href="#m08-5">M08.5</a>），能指出每条对应的真实漏洞'],
-    ['能审查 TypeScript / JavaScript、Rust 代码，写漏洞 PoC 并评审补丁（Phantom、Turnkey 的产品安全岗）', '现场给一段钱包代码，限时找出密钥生成、加密存储、消息通道里的问题，并给出修法', '本篇实操题 1 的完整作答；或者一份对开源钱包的审计报告，带可复现的 PoC'],
-    ['熟悉 Web、移动端、浏览器插件安全；有交易模拟、签名流程、自托管钱包经验者优先（Phantom 产品安全岗）', '问插件的 background、内容脚本、页面之间怎么隔离；手机端私钥放哪；交易模拟能被怎样绕过', '逆向或审计自己写的插件 / 移动钱包 Demo（<a href="#m03-12">M03.12</a>、<a href="#m08-12">M08.12</a>），写清威胁模型和修复'],
-    ['研究新链和 DeFi 的攻击手法，转成钱包的检测规则，兼顾安全与体验（Coins.ph、Bithumb 的钱包安全岗）', '给一个钓鱼签名或一笔被盗交易，让你讲攻击原理、钱包能在哪一步拦、规则怎么写才不误伤', '本篇实操题 2 的签名风险解码器，加一组覆盖 Permit、Permit2、setApprovalForAll、地址投毒的测试用例'],
-    ['负责软件供应链、CI/CD 和发布完整性；参与应急响应与根因分析', '场景题：插件新版本被植入窃取助记词的代码，前两小时做什么；追问商店发布凭证、依赖投毒', '能完整复盘 2023 年 Ledger Connect Kit 和 2025 年 Trust Wallet 插件两起事件，说出各自断在哪一环'],
-    ['硬件钱包与安全芯片方向：侧信道、故障注入、固件安全（Ledger Donjon 一类团队）', '问硬件钱包能防什么、防不了什么；恶意固件怎么外泄种子；评估一款硬件钱包看哪些点', 'Ledger Donjon CTF 等公开赛的成绩；没有硬件条件，就把 Dark Skippy、电压毛刺攻击的原理讲透'],
+    ['熟练使用 Chainalysis Reactor、TRM、Elliptic 等区块链分析平台（多数 JD 写“至少精通一种”）', '给一组地址或一笔交易哈希，让你讲追踪步骤：先看什么、在哪里停、为什么停；case study 里直接让你交一张资金流图', '一份用免费工具（Etherscan、Tronscan、Breadcrumbs、MetaSleuth）独立完成的公开事件追踪报告；CRC、CISC 这类厂商认证多为加分项'],
+    ['能跨 UTXO 和账户模型、跨链桥、跨链兑换、混币器追踪资金，识别混淆手法（obfuscation）', '问聚类启发式、剥离链（peel chain）、CoinJoin、跨链兑换的 memo；每说一跳都追问“置信度多少、凭什么”', '<a href="#m12-5">M12.5</a> 的追踪表练习：每一跳写交易哈希、证据、启发式和置信度'],
+    ['把链上发现和链下证据结合：KYC / KYB、登录与设备日志、OSINT、公开记录', '场景题：账户盗用、杀猪盘、内部人员作案，问你除了链上数据还要调哪些材料、向谁调', '一个案例复盘：链上路径 + 你会申请的链下数据清单，并说明每项证明什么'],
+    ['撰写调查报告、可疑活动报告（SAR / STR），向执法和管理层做简报', '让你口述或写一页摘要，看是否结论先行、事实和推断分开、写明置信度和局限', '一页纸的调查摘要样稿（本篇实操题 2），附可复核的交易哈希表'],
+    ['熟悉 AML / CFT、制裁（OFAC 等）、FATF 建议与旅行规则', '问 SAR 时限与保密、OFAC 50% 规则、对手方 VASP 尽调、旅行规则的门槛和对方不响应时怎么办', '<a href="#m12-2">M12.2</a>、<a href="#m12-3">M12.3</a>、<a href="#m12-6">M12.6</a> 的要点能脱稿讲清'],
+    ['响应执法调证请求（LE requests），支持资产冻结与追回', '问怎么核验请求真伪、“保全”和“披露”的区别、冻结要什么依据', '能讲出 2024 年 FBI 警告的伪造紧急数据请求，以及你的核验步骤'],
+    ['SQL、Python 加分；能直接用原始链上数据和 API 做批量分析', '高级岗会问你写过的脚本或自建分析；偶尔现场写 SQL 找共同 Gas 资助者', '本篇实操题 1 的多跳追踪脚本，haircut 和 FIFO 两种口径都能跑'],
+    ['AI 工具熟练度（2026 年 TRM 等公司的 JD 写明要求，并在面试中单独评估）', '问你用 LLM 做文档分诊、翻译、初步关系图，以及怎么发现它出错', '一个“AI 初筛 + 人工复核”的流程说明，附一个你亲手抓到的 AI 错误（例如把路由合约当成收款人）'],
   ],
   titles: [
-    { id: 'wallet-prodsec', n: '钱包产品安全工程师', en: 'Product Security Engineer', alias: ['Application Security Engineer', 'Staff Product Security Engineer', 'Security Operations Engineer（Trust Wallet，内容是漏洞挖掘和红队）', '应用安全工程师（钱包）'],
-      who: '给自托管钱包（浏览器插件、手机 App）和钱包基础设施 API 做设计评审、代码审计和攻防测试，产出威胁模型、漏洞报告和发布链路加固方案。',
-      week: ['评审一两个新功能的设计：新链接入、签名弹窗改版、交易模拟、Swap 或跨链流程，各写一份威胁模型。', '用 AI 辅助加人工复核，审高风险合并请求：插件消息通道、本地 vault、深链接、WebView。', '处理赏金平台和外部研究员的报告：复现、定级、跟修复、发版后回归。', '查 CI/CD 和发布：依赖升级、GitHub Actions 权限、商店发布凭证、构建产物签名。', '把本周新出现的钓鱼签名和 drainer 手法写成测试用例，回归签名解析和风险提示。'],
-      not: '不写钱包功能，那是钱包开发；不维护风险地址库、不写链上实时检测规则，那是 <a href="#m25-4">M25.4</a> 的检测与威胁研究；不审 DeFi 协议合约，那是 <a href="#m25-1">M25.1</a>。交易所 App 的反调试、风控 SDK 由交易所的移动安全岗负责，见 <a href="#m19-5">M19.5</a>。Trust Wallet 把这个岗位叫 Security Operations Engineer，内容其实是漏洞挖掘和红队，投递前看职责。',
+    { id: 'investigator', n: '区块链调查分析师', en: 'Blockchain Investigator', alias: ['Onchain Investigator', 'Crypto Investigator', 'Global Investigator', 'Senior Analyst, Blockchain Investigations', '链上调查员', '币流追踪师'],
+      who: '拿一个地址、一笔哈希或一起被盗事件，把钱追到能冻结、能调证的出口，产出资金流图、追踪表和调查报告。',
+      week: ['处理新线索：受害者投诉、执法请求、风控转来的地址，先判断值不值得立案。', '推进 1–2 个深案：多链展开资金流，每一跳记下哈希、启发式和置信度。', '把追到的交易所充值地址整理成调证或冻结请求，发给对方交易所或稳定币发行方。', '把案子里认出的地址簇和标签写回 Reactor、TRM 或内部图谱，交给风控做拦截名单。', '轮值处理突发事件：大额被盗、执法紧急请求，偶尔周末顶班。'],
+      not: '不清告警队列、不批量写 SAR，那是反洗钱调查专员；不做长期的主体画像和情报产品，那是威胁情报分析师。协议被黑后的止血在 <a href="#m21-5">M21.5 安全运营工程师</a>，链上检测规则在 <a href="#m21-6">M21.6 Web3 安全研究员</a>；交易所里写追踪平台、KYT 引擎的是工程岗，见 <a href="#m25-2">M25.2</a>。',
       duties: [
-        ['Phantom：主导新产品和重大架构变更的安全评审，重点看授权边界、交易完整性、密钥材料和第三方集成', '给新功能画数据流：dApp 请求从内容脚本到后台、到签名弹窗、到私钥解密，每一跳标出信任边界；写清“哪一层被攻破会怎样”', '给一张插件钱包架构图让你找信任边界；追问内容脚本能不能直接触发签名、弹窗内容由谁渲染', '插件或移动钱包 Demo 的威胁模型（<a href="#m03-12">M03.12</a>、<a href="#m08-12">M08.12</a>）；本篇实操题 1 的作答'],
-        ['Trust Wallet：测试钱包特有的攻击面：密钥管理、交易签名、dApp 与浏览器交互、跨链和 Swap 流程、钓鱼与 drainer', '对 iOS、Android 和插件做逆向和动态调试（Frida），查本地存储、Keystore 用法、深链接；拿真实 drainer 样本回归签名风险提示', '现场审一段钱包代码；或给一个钓鱼签名，让你讲钱包在哪一步能拦', '一份对开源钱包的审计报告，带可复现的 PoC；本篇实操题 2 的签名风险解码器和测试用例'],
-        ['Phantom：加固 CI/CD、构建和发布系统，防依赖投毒、密钥泄露，保证构建来源和产物完整', '收紧 GitHub Actions 的 token 权限、固定第三方 Action 版本；商店发布账号用硬件密钥加多人审批；给构建产物签名并生成来源证明', '场景题：插件新版本被植入窃取助记词的代码，前两小时做什么；追问怎么让任何一个人都不能单独发版', '复盘 2023 年 Ledger Connect Kit 和 2025 年 Trust Wallet 插件两起事件的笔记（<a href="#m03-8">M03.8</a>）'],
-        ['Phantom、Trust Wallet：处理内部测试、赏金和第三方评估的发现，判定真实影响，跟到修复验证', '复现外部报告，按“能不能拿到资产、需不需要用户确认”定级；和研发对修法，发版后回归', '给一份赏金报告让你定级；追问“需要用户点确认”的漏洞算几级', 'Immunefi、HackerOne 上的有效提交；一张按资产影响排序的定级表'],
-        ['Turnkey、Uniswap：负责应用安全评审，写自动化工具和护栏，让研发默认写出安全代码', '给密钥管理 API 写静态检查规则和单测模板；把反复出现的问题写进安全编码指南', '问你写过什么安全工具、怎么压误报；Turnkey 要求会 TypeScript、Go 或 Rust', 'GitHub 上一组 Semgrep 规则或检测脚本，附误报率说明'],
+        ['OKX：跨多链、跨链桥、混币器、DeFi、OTC 独立追踪资产，提出并检验归因假设，懂平台归因的方法和局限', '先用 Reactor 或 TRM 起图，再回浏览器逐跳核对；平台标签只当线索，证据自己写', '给一组地址限时追踪，追问“这一跳凭什么连上”“平台标签错了怎么办”', '<a href="#m12-5">M12.5</a> 的追踪表练习；本篇实操题 1 的多跳追踪脚本'],
+        ['Coinbase：对攻击 Coinbase 和 Base 的威胁行为者做聚类和归因，合并 OSINT 和链上证据，落到拦截和检测', '聚出诈骗网络的地址簇，写进情报平台；高置信度地址推给风控做提币拦截', '问你怎么验证 5 个地址同属一人（本篇题库），再追问怎么避免误伤', '一份公开诈骗网络的聚类报告：每个地址写入簇理由和置信度'],
+        ['Crypto.com：用 Chainalysis 或 TRM 追踪非法资金，按诈骗类型决定地址是否拉黑；对接执法，支持 314(b) 信息共享', '每个可疑地址对照诈骗类型写拉黑结论；给执法整理交易记录和资金流图', '场景题：执法发来调证请求，你核验什么、交什么、不交什么', '一份调证回复模板和核验清单（本篇题库“外国警方紧急冻结”题）'],
+        ['TRM：处理投诉线索，核验 AI 的分诊结果，抓出误报和被错合并的团伙，交给资产追回流程', '每周过几百条投诉，用四十多个数据源补全线索；AI 先分，人工复核', '现场给几条 AI 结论让你挑错；AI 能力单独测评', '一个“AI 初筛 + 人工复核”流程说明，附一个你抓到的 AI 错误'],
+        ['Chainalysis（新加坡，要求中英文流利）：给执法和客户的调查员做复杂案件支持和培训，复核他们的方法', '陪客户调查员过案子，指出断点和过度推断；讲培训课', '让你用中文和英文各讲一遍自己的追踪案例', 'CRC 等厂商认证；一份中英双语的追踪报告'],
       ],
-      lv: ['初级 / 中级（Trust Wallet、Turnkey 写 5 年以上）：Web、移动端、插件的漏洞基本功，能读 TypeScript 或 Rust 代码，讲清签名流程和本地密钥存储，带一个能复现的漏洞故事。', '资深 / Staff（Phantom 要 8 年以上）：多考整条产品线的威胁建模、供应链和发布完整性、AI 辅助审计的结果怎么验证，以及怎么在不拖慢发版的前提下推动修复。'],
-      must: ['插件钱包的内容脚本、后台 Service Worker、签名弹窗之间怎么传消息？哪一层必须校验来源？如果网页能伪造 origin，会发生什么？', '一个 npm 依赖被投毒，你们插件的 CI 会不会把它打进下一个版本？你会在构建和发布上加哪几道检查？', '白帽报告：用 Frida 能 hook 你们 App 的签名函数，root 检测也被绕过了。这算不算漏洞？你怎么定级，怎么回复？'],
-      study: ['m03-12', 'm03-8', 'm08-12', 'm02-12'],
-      src: [['Phantom · Staff Product Security Engineer', 'https://jobs.ashbyhq.com/phantom/7a9e300a-14bd-489f-aad8-7d1360941e80', '2026-09'], ['Trust Wallet · Security Operations Engineer', 'https://jobs.ashbyhq.com/trust-wallet/88fa5fae-9333-49b1-93b5-a18a440bef4d', '2026-12'], ['Turnkey · Senior Security Engineer, Application Security', 'https://jobs.ashbyhq.com/turnkey/6500be6b-0394-4e2b-8d70-9a18eb4207bf', '2026-01'], ['Uniswap Labs · Application Security Engineer', 'https://jobs.ashbyhq.com/uniswap/1862042f-2773-4b07-a38a-5228e942ace8', '2026-11']] },
-    { id: 'custody-sec', n: '钱包安全工程师（托管与密钥管理）', en: 'Wallet Security Engineer', alias: ['Wallet &amp; Crypto Security Engineer', 'Principal Wallet Security Engineer', 'Bitcoin Security Engineer', '钱包安全风控工程师'],
-      who: '为银行、上市公司金库、托管机构和交易所的机构钱包定密钥与签名的安全架构，再从攻击者角度验证它，产出密钥生命周期标准、MPC / HSM 评估报告和密钥仪式演练记录。',
-      week: ['评审签名服务或审批流的一次改动：新链接入、新签名算法、白名单和限额规则。', '核对一次密钥轮换或备份恢复演练：分片保管人、仪式脚本、审计日志。', '对一家 MPC 或 HSM 供应商做技术尽调：读白皮书和审计报告，追问恢复流程和已知漏洞的修复。', '检查 BTC、ETH、TRON 节点和 RPC 接口的暴露面，以及谁能访问签名机网段。', '把签名策略写成策略即代码，补测试和告警。'],
-      not: '不实现 MPC 协议本身，那是 <a href="#m18-3">M18.3 MPC 与密钥管理工程师</a>；这里审方案、定控制、做攻击验证。交易所里同类岗位常挂 Blockchain Security Engineer 标题，更偏提币链路和 24/7 值班，见 <a href="#m19-5">M19.5</a> 的岗位卡。不管员工电脑和办公网；不审 DeFi 协议合约，那是 <a href="#m25-1">M25.1</a>。',
+      lv: ['初级 / 中级（TRM 分诊岗 1–3 年即可）：交易结构、聚类启发式、跨链衔接；每一跳能说清证据和置信度；会用至少一种追踪平台。', '资深（Coinbase 要 5 年调查、其中 3 年链上）：多考调查方法论和带人，用 Python 或 Go 加 SQL 自建追踪管道，向管理层汇报并推动拦截决定。OKX 资深岗还要带一名分析师。'],
+      must: ['平台把一个地址标成“某交易所热钱包”，你的追踪就停在这里吗？你怎么核实这个标签？', '被盗资金到了 Tron 上的 USDT，又拆进 30 个新地址。你按什么顺序追？什么时候发冻结请求？', '你做过的案子里哪一跳置信度最低？你用什么额外证据去补？补不上时报告里怎么写？'],
+      study: ['m12-5', 'm06-1', 'm06-11', 'm06-12'],
+      src: [['OKX · Senior Fraud Risk Manager（Senior Analyst, Blockchain Investigations &amp; Fraud Intelligence）', 'https://job-boards.greenhouse.io/okx/jobs/8008766003', '2026-09'], ['Coinbase · Senior Onchain Investigator', 'https://www.coinbase.com/careers/positions/8051513?gh_jid=8051513', '2026-09'], ['Crypto.com · Blockchain Investigator, Financial Crimes, US', 'https://jobs.lever.co/crypto/01d75a3c-8456-4013-b827-f5df9a317c36', '2026-12'], ['TRM Labs · Global Investigator - Triage (EMEA)', 'https://jobs.ashbyhq.com/trm-labs/2ea1ad50-1bd6-4132-b76a-620c8a0d6835', '2026-10'], ['Chainalysis · Investigator - ASEAN (Mandarin Speaking)（已关闭）', 'https://jobs.techstars.com/companies/chainalysis/jobs/73511566-investigator-asean-mandarin-speaking', '2026-04']] },
+    { id: 'aml', n: '反洗钱调查专员', en: 'AML Investigator', alias: ['Financial Crimes Analyst', 'Compliance Analyst, AML Investigations', 'Senior AML Specialist, Investigations', 'Compliance Investigations Associate', '金融犯罪调查分析师', '可疑交易报告专员'],
+      who: '处理交易监控告警和内部转介的可疑账户，产出案件结论和可疑交易报告（SAR / STR）。',
+      week: ['清告警队列：每个告警看 KYC、交易历史和链上对手方暴露，决定关闭还是升级。', '写 2–4 份 SAR / STR 叙述：谁、什么时间、多少钱、为什么可疑。', '对高风险客户做强化尽调（EDD），需要时向客户发信息请求（RFI）。', '和 KYC、交易监控、MLRO 对接案件；参加质检，改被退回的报告。', '记下本周反复出现的可疑模式，提给规则团队调阈值。'],
+      not: '不自己定监控规则和阈值，那是 <a href="#m25-2">M25.2</a> 的风控策略分析师；不做几周的深度追踪和归因，那是区块链调查分析师。也不是 KYC 审核：KYC 看开户材料，这里看开户后的资金行为。',
       duties: [
-        ['Coins.ph、Bithumb：设计冷、温、热钱包架构，管密钥全生命周期，符合 FIPS 140-2/3', '写清密钥生成、备份、轮换、销毁每一步的控制和负责人；定每层钱包的余额上限和补充流程', '让你画三层钱包架构；追问热钱包被拿下时最多损失多少、靠什么限住', '一份密钥生命周期标准和三层钱包设计（<a href="#m08-9">M08.9</a>、<a href="#m08-10">M08.10</a>）'],
-        ['Barclays、Bithumb：评估 HSM、MPC 和企业密钥管理，设计安全签名链路和交易授权', '比较 HSM、MPC、TEE 三种方案在单点失守时的后果；把审批、白名单、限额绑定到签名会话，策略写成代码', '系统设计：给银行的代币化存款钱包设计签名服务；追问审批人电脑被控、签名节点被控各怎么防', '一份签名链路威胁模型；一份对照 BitForge、TSSHOCK 的 MPC 审计清单（<a href="#m08-5">M08.5</a>）'],
-        ['Strategy：对单签、多签、MPC 和硬件钱包方案做渗透测试；测试 HSM 和安全芯片的随机数、故障注入和侧信道', '验证熵来源、派生路径和 PSBT 处理；在授权范围内分析硬件钱包固件；每个问题写成带 PoC 的报告', '问硬件钱包能防什么、防不了什么；给一段 PSBT 签名代码让你找问题', '一份带复现步骤的多签或硬件钱包测试报告；能讲透 Dark Skippy 的原理'],
-        ['Strategy、Coins.ph：对密钥仪式和法定人数策略做对抗演练，做灾备恢复演练', '模拟内鬼、社工和共谋，例如两名保管人被同一封钓鱼邮件拿下会怎样；只用备份恢复出一个新签名节点，记录用时', '问密钥仪式要防哪些人；恢复演练怎么证明成功、又不暴露私钥', '一份恢复演练记录：步骤、用时、发现的问题'],
-        ['Coins.ph、V2EX 交易所钱包安全风控岗：加固全节点和 RPC，审与 USDT、USDC、DEX 合约的交互，做实时风控', '查节点 RPC 有没有暴露、谁能调签名接口；给异常提币写实时规则：新地址、大额、频率突增', '问假币充值和伪造充值通知怎么防（和 <a href="#m19-1">M19.1</a> 交叉）', '在 <a href="#m15-1">M15.1</a> 托管钱包 Demo 上补一套提币风控规则和测试'],
+        ['OKX：调查交易监控告警触发的账户，给出升级建议，起草 SAR 叙述，保存全部支撑材料', '每个案件写结论、证据清单和处置建议；材料按审计要求归档', '给一组账户流水和链上记录，限时判断要不要报 SAR，并口述理由', '一份脱敏 SAR 叙述样稿（<a href="#m12-2">M12.2</a>）'],
+        ['Robinhood：用 Chainalysis 或 TRM 分析链上交易，跨券商、加密和现金账户评估客户行为', '把法币入金、买币、提到外部地址串成一条线，查对手方暴露', '问“直接暴露”和“间接暴露”的区别；给一笔两跳外连到混币器的提币让你定性', 'Chainalysis 或 TRM 的课程认证（JD 写明优先）；讲清 <a href="#m12-8">M12.8</a> 的 KYT 评分'],
+        ['Bybit（吉隆坡）：从交易监控和内部升级开始做端到端调查，按时完成 STR / SAR，保留审计痕迹', '在案件系统里记录每一步；复杂和高风险案件升级给 MLRO', '问 SAR 时限、能不能先问客户（本篇题库“先问客户”题）', '一张“告警到结案”的流程图，标出每一步的时限和留痕'],
+        ['Coinbase：做主动调查，用 SQL、链上分析和 OSINT 找新的犯罪模式，转成控制改进；复核他人的报告，和执法共享信息', '写 SQL 拉出一类账户的共同特征；把发现写成新规则建议', '资深岗现场写 SQL：找出共用设备或共用提币地址的账户群', '一段能跑的 SQL，加一页“发现了什么、建议加哪条规则”（<a href="#m12-4">M12.4</a>）'],
       ],
-      lv: ['初级 / 中级（Coins.ph 招 1–3 年；V2EX 交易所岗要 3 年后端、其中 2 年钱包安全或风控）：UTXO 和账户模型、签名与派生、HSM / KMS 的用法，能设计三层钱包并讲清每层的限额。', '资深 / Principal（Strategy 要 6 年以上渗透或漏洞研究；Barclays 从 0 搭平台）：多考 MPC 与 HSM 选型和尽调、强监管下的威胁建模、验证托管商的安全声明，以及向高管讲清风险。'],
-      must: ['托管商说“我们用 MPC，私钥从不完整出现”。你做尽调时要他们拿出哪些证据？哪些回答会让你否决？', '签名私钥在 HSM 里，攻击者拿下了调用 HSM 的业务服务器。HSM 还能保护什么、保护不了什么？你在签名前加哪几道校验？', '设计一次密钥仪式：参与人、设备、场地、脚本和留痕各怎么安排？怎么防其中一人带着被篡改的电脑进场？'],
-      study: ['m08-9', 'm08-5', 'm08-10', 'm07-6', 'm15-1'],
-      src: [['Barclays · Principal Wallet Security Engineer – Digital Assets', 'https://workopia.io/jobs/c60b26226cfb01cdce493a8d0d6a40e9', '2026-07'], ['Strategy · Bitcoin Security Engineer', 'https://freehire.me/jobs/bitcoin-security-engineer-microstrategy1-2nuxvywb', '2026-11'], ['Bithumb · Wallet Security Engineer', 'https://freehire.me/jobs/wallet-security-engineer-bithumb-rfpxgeih', '2026-08'], ['Coins.ph · Wallet &amp; Crypto Security Engineer', 'https://jobs.lever.co/coins/8dbde7d6-b2e1-46f3-bd98-b7da70a97ffe', '2026-12'], ['V2EX（远程交易所）· 钱包安全风控工程师', 'https://www.v2ex.com/t/1182177', '2025-12']] },
+      lv: ['初级 / 中级（Robinhood、Crypto.com 要 2 年以上）：AML 基本概念、可疑特征、SAR 结构；能讲清一个自己结过的案子；会看链上对手方暴露即可。', '资深（Coinbase 要 5 年以上）：多考复核他人报告、多法域上报要求、用 SQL 做主动调查，以及把调查发现变成规则和流程改进。'],
+      must: ['一个客户每天从 10 个不同的个人地址收 USDT，当天全部提到另一家交易所。你看哪些材料？结论怎么写？', '链上分析工具给一笔提币打了“高风险 40%”。这个数字是什么意思？够不够直接报 SAR？', 'SAR 叙述要回答哪几个问题？质检最常把报告退回的原因是什么？'],
+      study: ['m12-2', 'm12-8', 'm12-5', 'm14-8'],
+      src: [['OKX · Compliance Analyst, AML Investigations（新加坡）', 'https://job-boards.greenhouse.io/okx/jobs/8200484003', '2026-11'], ['Robinhood · AML Investigator', 'https://boards.greenhouse.io/robinhood/jobs/8259642', '2026-11'], ['Bybit · Senior AML Specialist, Investigations（吉隆坡）', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4976023101', '2026-09'], ['Coinbase · Compliance Investigations Associate', 'https://www.coinbase.com/careers/positions/8386659?gh_jid=8386659', '2026-11'], ['Crypto.com · Financial Crimes Analyst (Global)', 'https://jobs.lever.co/crypto/fed3b986-bdb4-4c91-af88-472de83ca384', '2026-12']] },
+    { id: 'threat-intel', n: '区块链威胁情报分析师', en: 'Threat Intelligence Analyst (Crypto)', alias: ['Blockchain Intelligence Analyst', 'Senior Intelligence Analyst', 'Crypto Threat Analyst', '链上情报分析师'],
+      who: '长期盯一类犯罪主体（朝鲜黑客、华语洗钱网络、恐怖融资、跨国犯罪集团），产出主体画像、地址簇和给客户与执法的情报报告。',
+      week: ['跟新事件：制裁公告、交易所被盗、执法起诉书，几小时内把相关地址写进数据集。', '追一条长线：被盗资金进了哪些 OTC 和地下钱庄，补全网络图。', '读一手材料：中文 Telegram 担保群、法院文书、公司注册信息，和链上地址对上。', '写一篇情报简报或给客户讲一次；给年度报告提供数据和案例。', '调 AI 辅助的收集和归因流程，人工复核它找出的新地址。'],
+      not: '不按单个案件服务受害者，那是区块链调查分析师；不处理交易所内部告警。也不是网络安全 CTI：安全 CTI 看恶意软件和攻击基础设施（见 <a href="#m21-3">M21.3</a>），这里看资金和主体。协议被黑后的现场止血在 <a href="#m21-5">M21.5</a>。',
+      duties: [
+        ['Chainalysis：端到端负责朝鲜和华语网络的归因：Lazarus、朝鲜 IT 工人、华语 OTC 与地下钱庄、汇旺式担保市场', '维护这些主体的定义和地址；OFAC 新制裁一发布，抢时间把名单变成数据覆盖', '问 Lazarus 的被盗资金通常怎么洗：跨链桥、无 KYC 兑换、OTC 出金', '一份公开事件（例如 2025 年 Bybit 被盗）的洗钱路径复盘，标出 OTC 出口（<a href="#m12-5">M12.5</a>）'],
+        ['TRM：画出职业洗钱网络：经纪人、现金点、OTC、钱骡，把链上和法币账户连到真人和公司；要求中文阅读能力', '把链上地址和公司注册、法院记录、社交账号对上，做成执法能用的线索包：钱在谁手里、在哪、怎么冻', '给一个 OTC 商户的公开信息，问你怎么把它连到链上地址、置信度多高', '一张用中文一手材料加链上证据画的网络图，事实和推断分开写'],
+        ['Elliptic：研究恐怖融资相关的加密活动，按联合国、美、英、欧的不同认定口径出情报，向客户和监管做简报', '把新发现的实体和地址簇写进数据集；把案例总结成客户能用的检测逻辑', '问一个主体在美国被制裁、在欧盟没有，数据标签怎么写', '一页“某类犯罪的识别特征和检测规则”（<a href="#m12-2">M12.2</a>）'],
+        ['TRM（被盗事件方向）：大案出来时主持响应，几小时内把被盗地址和金额入库，事后写技术分析', '维护被盗事件数据：主体、地址、日期、金额、类型；跟着资金把标签往下传', '让你复盘一起 DeFi 或跨链桥被盗的根因和后续洗钱', '一篇公开事件分析：根因、被盗地址表、前 48 小时资金去向（<a href="#m06-12">M06.12</a>）'],
+      ],
+      lv: ['中级：扎实的链上追踪和 OSINT，加一门领域知识（地区、语言或犯罪类型）；写作分清事实和推断。', '资深 / Staff（TRM、Chainalysis 多要 5 年以上）：多考对外发言、设定收集方向、用 AI 搭自动收集并证明它的准确率，以及带外包或小团队。'],
+      must: ['OFAC 今天制裁了一批朝鲜相关地址。接下来 24 小时你做什么？产出交给谁？', '你怎么把一个华语担保群里的商户和链上地址关联起来？哪些证据只能算弱关联？', '你用 AI 自动发现新的洗钱地址，怎么证明它的准确率够上线？'],
+      study: ['m12-5', 'm07-5', 'm06-12', 'm12-6'],
+      src: [['Chainalysis · Senior Intelligence Analyst, DPRK &amp; China Focus', 'https://jobs.ashbyhq.com/chainalysis-careers/94f79db2-a49a-46ec-978e-5d453841087f', '2026-10'], ['Chainalysis · Senior Intelligence Analyst - Russia &amp; Eurasia Regional Focus', 'https://jobs.ashbyhq.com/chainalysis-careers/c8d62394-dfb4-40ac-9cf7-7224f32fcf76', '2026-10'], ['TRM Labs · Threat Intelligence Analyst, Money Laundering Networks', 'https://jobs.ashbyhq.com/trm-labs/7d323d8a-c53e-449c-ad0d-b727854e84ac', '2026-12'], ['TRM Labs · Blockchain Intelligence Analyst, Transnational Crime Organizations', 'https://jobs.ashbyhq.com/trm-labs/45d1bb73-86bf-4018-9f55-fd6752f47625', '2026-11'], ['TRM Labs · Senior / Staff Threat Intelligence Analyst, Hacks', 'https://jobs.ashbyhq.com/trm-labs/db211fc3-b7d2-4834-a696-99b03baf9ad1', '2026-09'], ['Elliptic · Senior Crypto Threat Analyst - Terrorism', 'https://jobs.ashbyhq.com/elliptic/48135887-a4ed-4a12-912d-1c735418fd13', '2026-10']] },
+    { id: 'sanctions', n: '制裁调查分析师', en: 'Sanctions Investigator', alias: ['Sanctions Crypto Investigator', 'Sanctions Operations Analyst', 'AML Specialist, Name Screening &amp; Travel Rule', '制裁合规专员', '名单筛查专员'],
+      who: '处理制裁名单命中和链上制裁暴露，决定冻结、拒绝还是放行，产出有审计痕迹的处置结论。',
+      week: ['清名单筛查告警：姓名、出生日期、国籍逐项比对，排除同名误报。', '查链上制裁暴露：充提币是否直接或间接连到被制裁地址，例如 Garantex、Grinex。', '处理旅行规则例外：对方 VASP 信息缺失或不回复的转账，决定挂起还是退回。', '新制裁公告当天回查历史交易和现有客户，列出要冻结或退出的账户。', '统计误报来源，提给规则团队调筛查阈值。'],
+      not: '不搭筛查系统和旅行规则接口，那是 <a href="#m25-2">M25.2</a> 的合规研发；不跑洗钱 SAR 的日常队列（有的公司放在一起，看 JD）。和法务的分工：这里给出事实和处置建议，法律意见和向监管自愿披露由法务决定。',
+      duties: [
+        ['Robinhood：调查加密相关制裁告警，包括筛查命中、充提币、钱包地址；用 TRM 评估直接和间接制裁暴露', '逐笔判断一个地址离被制裁实体几跳、涉及多少金额；需要冻结或拒绝的升级', '给一笔两跳外连到被制裁交易所的提币，问你怎么处置', '一张“直接 / 间接暴露 × 金额”的处置矩阵（<a href="#m12-2">M12.2</a>、<a href="#m12-8">M12.8</a>）'],
+        ['币安：调查制裁和恐怖融资嫌疑，用链上追踪找与被制裁主体的资金联系，按 OFAC、联合国、欧盟名单判断，必要时写 SAR / STR', '对命中案件做链上加 OSINT 调查；确认后推动客户退出', '问 OFAC 50% 规则；问怎么识别被制裁平台的继任平台', '能脱稿讲清 Garantex 被制裁后由 Grinex 接手的过程和识别方法'],
+        ['币安：作为高风险制裁案件的最终决定人，拆复杂股权结构，决定保留还是退出客户', '做股权穿透；每个决定写理由，留审计痕迹', '给一条持股链，让你算是否触发 50% 规则', '一份股权穿透练习，附判断过程（<a href="#m12-6">M12.6</a>）'],
+        ['Bybit（维也纳）：处理制裁、PEP、负面新闻筛查告警；处理旅行规则数据缺失和传输失败，和对手方 VASP 沟通', '每天过筛查队列；对方 VASP 不回复时按规则挂起或退回', '问旅行规则门槛和对方不响应时怎么办（本篇题库）', '脱稿讲清 <a href="#m12-3">M12.3</a> 的要点；一张旅行规则例外处理流程图'],
+      ],
+      lv: ['初级 / 中级（币安、Bybit 要 3 年以上）：主要制裁名单和规则、同名误报判断、旅行规则流程、链上暴露的基本判断。', '资深（币安调查岗要 5 年以上）：多考用链上追踪找规避路径、股权穿透、新制裁发布后的回查方案，以及在业务和风险之间取舍。'],
+      must: ['客户名字和制裁名单上的人只差一个拼写。你要核对哪些字段才能放行？', '一个客户的充值来源三跳之前经过 Garantex。你冻结、拒绝、放行还是继续查？依据是什么？', 'OFAC 新制裁了一批地址。你怎么回查过去 90 天的交易？查出来以后做什么？'],
+      study: ['m12-2', 'm12-3', 'm12-6', 'm12-8'],
+      src: [['Robinhood · Sanctions Crypto Investigator', 'https://boards.greenhouse.io/robinhood/jobs/8162450', '2026-10'], ['Binance · Sanctions Investigator (1 year contractor)', 'https://job-boards.eu.greenhouse.io/binance/jobs/5012269101', '2026-10'], ['Binance · Sanctions Operations Analyst (1 year contract)', 'https://job-boards.eu.greenhouse.io/binance/jobs/5027208101', '2026-11'], ['Bybit · [EU] AML Specialist, Name Screening &amp; Travel Rule', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4988006101', '2026-09']] },
   ],
   rounds: [
-    ['HR / 猎头初筛', '电话或视频 20–30 分钟', '方向是否对口：钱包客户端安全、密钥基础设施、钓鱼检测、硬件安全；工作地与远程；英文沟通', '只会说“懂区块链安全”，讲不出自己审过什么、找到过什么'],
-    ['技术一面：基础与简历深挖', '视频 60 分钟', '签名与哈希、BIP-39 / 32 派生、EIP-712、Permit、多签与 MPC 的区别；深挖简历里的一个漏洞或一次应急', '把“加密存储”当成万能答案，说不出熵、KDF、IV 各自防什么；漏洞讲不出根因和影响'],
-    ['技术二面：实操', '60–90 分钟现场审计，或 24–72 小时的带回作业（常见做法）', '审一段钱包代码或一个小仓库；分析一笔钓鱼签名或被盗交易；有的团队让你写 PoC', '只找到表面问题（日志、硬编码），漏掉消息通道越权、随机数、签名内容被替换这类致命问题；PoC 跑不起来'],
-    ['技术三面：系统设计与威胁建模', '60 分钟', '签名前风险检测、托管签名链路、密钥备份与恢复、硬件钱包或 MPC 的威胁模型', '只画正常流程，不说“某个组件被攻破后会怎样”；不讲失败时是放行还是拦截'],
-    ['负责人 / 交叉面 + HR', '45–60 分钟', '漏洞定级与沟通、和研发的协作方式、值班与应急；安全岗背调通常更严', '把漏洞说得越严重越好、不讲可利用性和前置条件；对保密要求和背调表现出抵触'],
+    ['招聘方初筛', '电话或视频 20–30 分钟', '背景（执法、银行 AML、安全公司、交易所合规）、语言、时区与远程、政府方向岗位是否能通过安全审查', '说不清自己做的是调查、情报还是合规运营；简历只列工具名，没有一个案件'],
+    ['用人经理深挖', '视频 45–60 分钟', '讲一个你主导的案件：起点线索、关键几跳、断点在哪、最终结果（冻结、移交、结案）', '说不出自己具体做了哪一步；把平台给的标签和评分直接当结论'],
+    ['技能面（1–2 轮）', '每轮 45–60 分钟', '追踪方法、聚类与污点口径、合规要求；部分公司单独做 AI 技能测评', '只会背概念，追问“这一跳置信度为什么是 0.75”就答不上；不知道 SAR 不能告知客户'],
+    ['案例实操（case study）', '限时作业（几小时到几天）或终面现场面板汇报 30–60 分钟', '给一组地址或一个事件，交资金流图 + 报告并答辩；面试官会扮演律师或客户追问', '结论写过头、没有置信度和局限；没有可复核的交易哈希；先画完图才想起通知冻结'],
+    ['文化面与背调', '30–45 分钟 + 背调', '价值观（如 TRM 的 Leadership Principles）、保密意识、动机；政府方向岗位还有安全审查', '对保密和数据最小化不在意；夸大过往案件战果被背调发现'],
   ],
-  roundsNote: '<p>这个岗位招得少，多为资深岗（JD 常写 5–10 年），但也有交易所钱包团队招 1–3 年经验的钱包安全工程师。公开面经很少，下面是从 JD 和同类安全岗面经里归纳的常见结构，不是某家公司的固定流程。偏硬件的团队（如 Ledger Donjon）还会看侧信道、故障注入和逆向能力，它每年办的公开 CTF 是了解题型的好窗口。和偏协议实现的 MPC 工程岗相比，本岗位更常考“怎么攻破”和“怎么审”。</p>',
+  roundsNote: '<p>TRM Labs 2026 年的公开职位页写明：多数流程包含一个 case study、一次 AI 技能测评和一次 Leadership Principles 面试，终面通常是面板形式的 hands-on case study，未经许可不能在面试中使用 AI 工具。交易所的调查和特别调查团队（如 OKX、Coinbase）更看重 AML 调查经验、执法协作和报告写作；Chainalysis 部分调查岗把 Reactor 认证（CRC）和调查专家认证列为入职第一年要完成的事项。国内常见的去向是安全公司、链上数据公司和海外交易所的华人合规团队，流程多为 2–3 轮面试加一个追踪作业。各公司具体题目没有可靠公开来源，下面写的是职位描述和公开资料里反复出现的方向。</p>',
   plan: {
     w2: [
-      ['第 1–2 天', '签名、哈希与助记词：手推一次 BIP-39 熵到助记词；背熟 Milk Sad、Trust Wallet 插件、Profanity 三起随机数事故的原理和数字', ['m00-3', 'm08-2']],
-      ['第 3–4 天', '签名链路：EIP-712、Permit / Permit2、setApprovalForAll、EIP-7702、Safe 的 safeTxHash；用 <code>cast calldata</code> 自己编几段 calldata 再手工解出来', ['m03-6', 'm08-4', 'm08-8']],
-      ['第 5–7 天', '前端安全、钓鱼与地址投毒；做本篇实操题 2，给每条规则写测试用例', ['m03-8', 'm00-6']],
-      ['第 8–9 天', '客户端存储：插件 vault、移动端 Keystore / Secure Enclave、Passkey；做本篇实操题 1', ['m03-12', 'm08-12']],
-      ['第 10–11 天', 'MPC、HSM、TEE 与硬件钱包：整理一份 MPC 审计清单和一份硬件钱包威胁模型', ['m08-5', 'm07-6', 'm08-1']],
-      ['第 12–14 天', '应急与托管：复盘两起客户端供应链事件，给托管钱包写威胁模型；刷 12 题，对着模拟面试出声练两遍', ['m02-12', 'm08-10', 'm15-1']],
+      ['第 1–2 天', '读交易结构：外部交易、内部交易（trace）、事件日志的区别；在 Etherscan 和 Tronscan 上各拆 5 笔真实交易，找出钱真正去了哪', ['m01-4', 'm12-4']],
+      ['第 3–4 天', '聚类与追踪：共同输入、找零、充值地址复用、共同 Gas 资助者；在比特币上认一条剥离链', ['m12-5', 'm06-1', 'm06-2']],
+      ['第 5–6 天', '穿越节点：DEX、跨链桥、跨链兑换 memo、混币器；按 M12.5 的练习追一段 Bybit 公开地址，写 4–6 跳追踪表', ['m12-5', 'm06-12', 'm07-5']],
+      ['第 7–8 天', '污点口径与工具：做本篇实操题 1，用同一份数据跑 haircut 和 FIFO，解释差异；读合规引擎 Demo 的 KYT 评分', ['m12-5', 'm15-5']],
+      ['第 9–11 天', '合规：KYC / AML、制裁与 50% 规则、旅行规则、SAR 与保密；整理一页速记', ['m12-2', 'm12-3', 'm12-6']],
+      ['第 12–14 天', '案例与报告：做本篇实操题 2，限时 3 小时写一页摘要；按模拟面试出声练两遍，录音回听', ['m12-5', 'm06-11', 'm16-5']],
     ],
     w4: [
-      ['第 1 周', '补基础：公私钥与签名、钱包分类、HD 派生、交易签名与广播。产出：一张“私钥从生成到签名”的生命周期图', ['m00-3', 'm08-1', 'm08-2', 'm08-3']],
-      ['第 2 周', '签名与钓鱼：EIP-712、Permit、多签、账户抽象与 7702、前端安全。产出：签名风险解码器和 20 条测试用例', ['m03-6', 'm03-8', 'm08-4', 'm08-8']],
-      ['第 3 周', '客户端与密钥基础设施：移动端、嵌入式钱包与 Passkey、MPC、企业钱包。产出：一份插件或移动钱包 Demo 的审计报告', ['m03-12', 'm08-12', 'm08-5', 'm08-9']],
-      ['第 4 周（前半）', '托管与应急：托管钱包设计与 Demo、团队 OpSec。产出：托管签名链路威胁模型 + 密钥备份恢复方案', ['m08-10', 'm15-1', 'm02-12']],
-      ['第 4 周（后半）', '整理作品 README、准备两个能讲 5 分钟的漏洞故事；按本页 12 题和模拟面试各过两遍', ['m16-5']],
+      ['第 1 周', '链上数据基础：交易结构、UTXO 与账户模型、DuneSQL；能用 SQL 找出同一资助者的新地址', ['m01-4', 'm06-1', 'm12-4']],
+      ['第 2 周', '追踪方法：聚类、跨桥、跨链兑换、混币器与去混启发式；完成一份公开事件的追踪报告', ['m12-5', 'm06-12', 'm07-5']],
+      ['第 3 周（前半）', '出入金与诈骗链路：Tron 上的 USDT、OTC 与法币出口、稳定币冻结机制', ['m06-11', 'm14-8', 'm05-1']],
+      ['第 3 周（后半）', '合规框架：KYC / AML、制裁、旅行规则、主要法域；读合规引擎设计', ['m12-2', 'm12-3', 'm12-6', 'm12-8']],
+      ['第 4 周', '作品与演练：实操题 1 和 2、作品 README；按本篇 15 题和模拟面试各过两遍', ['m15-5', 'm16-5']],
     ]
   },
   list: [
-    /* ---------- 密钥生成与本地存储 ---------- */
-    { sub: '密钥生成与本地存储', q: '钱包生成助记词时，随机数从哪来才算合格？举三起“随机数不够随机”导致资产被盗的真实事故。审计时你怎么查？', lv: '初', type: '八股',
-      pts: ['熵必须来自操作系统的密码学安全随机数生成器（CSPRNG）：浏览器和 Node 用 <code>crypto.getRandomValues</code>，Go 用 <code>crypto/rand</code>，Rust 用 <code>OsRng</code>。不能用 <code>Math.random</code>、<code>mt19937</code> 或时间戳做种子。12 个词 = 128 位熵，24 个词 = 256 位。', 'Milk Sad（2023 年 8 月披露，CVE-2023-39910）：Libbitcoin Explorer 3.x 的 <code>bx seed</code> 用 mt19937，只用 32 位时间做种子，全部 2^32 种可能在普通电脑上几天就能穷举完；披露方估算被盗超过 90 万美元。', 'Trust Wallet 浏览器插件（Ledger Donjon 发现，CVE-2023-31290）：Wallet Core 的 WASM 版本同样用了 mt19937，2022 年 11 月 14–23 日创建的钱包只有 32 位熵；媒体报道用户损失约 17 万美元，官方做了赔付。', 'Profanity 靓号地址工具：用 32 位种子扩展出私钥，可以从公钥反推；2022 年 9 月 Wintermute 一个靓号地址因此被盗约 1.6 亿美元。', '审计方法：搜出所有生成密钥、熵和签名 nonce 的地方，一路追到底层随机源；重点看 WASM、React Native 这类跨平台层有没有把 CSPRNG 换成 polyfill；签名 nonce 应按 RFC 6979 确定性生成。'],
-      fu: ['用户自己掷骰子生成助记词，比 CSPRNG 更安全吗？', '确认某个版本熵不足后，怎么通知和迁移受影响的用户？（只能让用户把资产转到新助记词。）'],
-      trap: '说“把随机数再做一次 SHA-256 就安全了”。哈希不增加熵：32 位种子哈希之后仍然只有 2^32 种可能。', ref: ['m08-2', 'm00-3'] },
-    { sub: '密钥生成与本地存储', q: '设计一个手机钱包的本地私钥存储方案。攻击者可能 root 或越狱手机、逆向 App、读剪贴板、截屏录屏，你怎么防？', lv: '中', type: '系统设计',
-      pts: ['存储：助记词或私钥用随机数据密钥加密后存盘；数据密钥由 iOS Keychain / Android Keystore 保护，包装密钥放在 Secure Enclave / StrongBox 里不出芯片，访问策略要求设备解锁和生物识别。Secure Enclave 只支持 P-256，不能直接做 secp256k1 签名，所以通常用它包装主密钥，签名时短暂解密到内存，用完清零。', 'iOS 设 <code>kSecAttrAccessibleWhenUnlockedThisDeviceOnly</code>，不进 iCloud 钥匙串同步、不随备份迁移到其他设备。', 'root / 越狱与逆向：检测 root、越狱、调试器和 Frida 等 Hook 框架，命中后提示风险并限制大额操作（检测能被绕过，只是提高成本）；代码混淆和完整性校验；任何加密密钥都不能硬编码在安装包或 JS bundle 里，拆包几分钟就能找到。', '剪贴板与截屏：助记词页面禁止截屏录屏（Android 用 <code>FLAG_SECURE</code>；iOS 无法阻止截屏，只能检测录屏并遮挡、截屏后提醒），不提供“复制助记词”；粘贴收款地址后完整比对，防剪贴板劫持替换地址；切到后台时遮挡界面。', '纵深：签名前在 App 内解析和模拟交易；大额转账二次确认；分层账户（小额日常账户在手机，大额交给硬件钱包或多签）。上报 root、Hook 检测命中等安全事件，但绝不上报任何密钥相关数据。'],
-      fu: ['用户换手机时怎么迁移？为什么不把助记词同步到云端？', 'MPC 钱包或 Passkey 钱包相比这个方案，改变了哪些风险？'],
-      trap: '把加密后的助记词存在 AsyncStorage 或普通文件里，却把加密密钥写死在代码中。密钥必须由系统 Keychain / Keystore 的硬件保护，否则加密形同虚设。', ref: ['m03-12', 'm08-1', 'm08-12'] },
-    { sub: '密钥生成与本地存储', q: '一天之内有几十个用户报告资产被转空。他们用的都是你们的插件钱包，用的 dApp 各不相同，钱包里也找不到可疑的签名记录。你怎么查？', lv: '中', type: '场景排障',
-      pts: ['先判断是“私钥泄露”还是“签名被骗”：看攻击交易的发送方。如果是受害地址自己发出的转账（攻击者拿着私钥直接签），且钱包没有对应的签名请求，优先怀疑私钥泄露；如果是第三方地址调用 <code>transferFrom</code>，就去找授权来源。', '找受害者的共同点：钱包创建或导入的时间、客户端版本、平台、是否同一批用户；集中在某个版本创建的钱包，先查那个版本的熵和派生代码（见第 1 题）。', '查自家代码会不会把密钥带出去：错误上报（Sentry 一类）、埋点、崩溃日志、远程加载的脚本、最近更新的依赖。2022 年 8 月 Slope 钱包就是把助记词发进了日志服务，约 9,000 多个 Solana 地址被盗。', '再排除外部原因：窃密木马（infostealer）偷走插件的加密 vault 后用弱密码离线破解；假冒的钱包安装包；用户把助记词存进云笔记或截图。', '处置：公告受影响范围，要求用户把资产转到新生成的助记词（改密码没用）；推强制更新；联系稳定币发行方和交易所冻结；复盘后在 CI 里加“日志和上报不得含助记词或私钥”的检测，上报字段改成白名单。'],
-      fu: ['从链上数据怎么快速区分“私钥泄露”和“授权被盗”？', '如果只有某个国家的用户中招，你会怎么调整排查方向？'],
-      trap: '第一反应是“用户自己被钓鱼了”。大量用户同一时间段、没有授权签名就被转空，应该先怀疑客户端自身泄露或熵出了问题。', ref: ['m03-12', 'm00-6', 'm12-5'] },
-    /* ---------- 签名与交易解析 ---------- */
-    { sub: '签名与交易解析', q: '什么是盲签？要做到“所见即所签”，硬件钱包或多签在签名前要解析和核对哪些内容？', lv: '中', type: '八股',
-      pts: ['盲签：设备只显示一串十六进制或一个哈希，签名者看不懂自己在签什么，等于在空白支票上签字。签名请求来自联网电脑，那台电脑上的软件可能已被篡改。', '所见即所签：在可信设备（硬件钱包屏幕）上把交易解码成能读懂的字段再签：目标合约、函数和参数、金额和收款地址、链 ID。EIP-712 消息要显示 domain（名称、chainId、verifyingContract）和每个字段。', '多签（Safe）额外核对：operation 应为 0（call），为 1（delegatecall）时必须格外警惕；nonce 是否连续；在独立设备上用 to、value、data、operation、nonce 重算 safeTxHash，与硬件钱包屏幕上的哈希逐字比对。', '签名前做交易模拟，看资产和授权变化是否符合预期；高风险操作（换实现、启用模块、改签名者、无限授权）默认拒绝，或要求额外审批。', '真实教训：2024 年 10 月 Radiant Capital 三名签名者的电脑被植入木马，界面显示正常交易，硬件钱包实际签下的是转移合约所有权的交易，损失约 5,000 万美元；2025 年 2 月 Bybit 约 15 亿美元的事件也是“前端被篡改 + 盲签”。'],
-      fu: ['硬件钱包解析不了某个合约调用，怎么办？', '交易模拟的结果一定可信吗？'],
-      trap: '认为“用了硬件钱包就不会被骗”。硬件钱包防的是私钥被远程偷走，它只能显示自己能解析的内容；显示哈希时，签名者必须用独立工具重算核对。', ref: ['m08-1', 'm08-4', 'm02-12'] },
-    { sub: '签名与交易解析', q: '常见的钓鱼签名有哪几类（permit / Permit2、setApprovalForAll、EIP-7702 委托与批量调用）？钱包怎么识别和拦截？', lv: '初', type: '八股',
-      pts: ['Permit（EIP-2612）和 Permit2：离线签名，不花 Gas，看起来像“登录”；签了之后对方可在有效期内转走额度内的代币。红旗：陌生 spender、巨大额度（2^256 − 1）、截止时间在多年以后。', '<code>setApprovalForAll(operator, true)</code>：一笔交易就把某个 NFT 系列的全部转移权交给 operator。红旗：operator 不是知名市场合约，页面却说在“领空投”。同类还有 NFT 挂单签名：对价为 0 或接收人不是你。', 'EIP-7702（2025 年 5 月 Pectra 升级后）：EOA 签一个授权，把账户代码委托给某个合约，委托会一直有效，直到被替换或清除；委托给恶意合约等于交出整个账户，授权里 chain_id 为 0 表示所有链有效。已升级的账户还能一次批量执行多笔调用：2025 年报道的几起案例（单笔最大约 154 万美元）都是在一次“确认”里夹带了授权和转账。', '钱包拦截：解析签名类型，用人话显示“允许谁、转走什么、多少、到什么时候”；对陌生 spender 或 operator 查地址风险库；模拟资产变化；批量调用逐笔展示；7702 委托只放行钱包白名单里的委托合约；dApp 域名命中钓鱼库直接拦截。', '用户止损：已签的 Permit 撤销不了，只能等过期或发交易消耗它的 nonce；Permit2 签名可以通过撤销代币对 Permit2 合约的授权来作废；setApprovalForAll 改回 false。'],
-      fu: ['钓鱼站为什么喜欢让用户签离线签名，而不是发交易？', '用户已经签了一个可疑的 Permit2 授权，第一步做什么？'],
-      trap: '认为“签名不花 Gas，所以没有风险”。Permit、Permit2、挂单签名和 7702 授权都能被别人提交上链，转走资产或接管账户。', ref: ['m03-6', 'm00-6', 'm08-8'] },
-    { sub: '签名与交易解析', q: '什么是地址投毒（address poisoning）？钱包在产品和代码上怎么防？', lv: '初', type: '八股',
-      pts: ['原理：攻击者批量生成和受害者常用收款地址首尾几位相同的地址，再给受害者发一笔 0 金额或假代币的转账，让这个假地址出现在交易历史里；受害者下次从历史里复制地址，就把钱转给了攻击者。', '真实案例：2024 年 5 月一名用户因此转出 1,155 枚 WBTC（当时约 6,800 万美元），攻击者事后归还了大部分。', '代码防护：历史列表隐藏 0 金额转账和未知代币转账；转账前把收款地址和地址簿、历史地址做相似度比对，首尾相同但中间不同就拦截；完整显示地址并突出中间部分。', '产品防护：首次向新地址转账时提示，并建议先小额试转；地址簿和 ENS 反查；剪贴板被替换（剪贴板劫持木马）是同一类问题，粘贴后要再比对。'],
-      fu: ['生成首尾各 4 位相同的地址大概要试多少次？（16^8 ≈ 43 亿次，GPU 上很快。）', '交易所的提币页面要不要做同样的检查？'],
-      trap: '只靠“提醒用户仔细核对地址”。人一般只看首尾几位，钱包必须用程序比对。', ref: ['m00-6', 'm08-3'] },
-    { sub: '签名与交易解析', q: '设计钱包的签名前风险检测（交易安全引擎）：dApp 发来交易或签名请求后，到用户点“确认”之前，系统怎么判断风险、怎么展示？', lv: '高', type: '系统设计',
-      pts: ['链路：客户端解析请求（方法、calldata、EIP-712 类型数据、批量调用）→ 安全服务查域名信誉、地址与合约风险库 → 在最新区块状态上模拟，输出资产变化和授权变化 → 规则引擎分级（放行、警告、拦截）→ 客户端用人话展示，用户确认后才签名。', '模拟的局限要正面回答：恶意合约可以按 <code>block.number</code>、<code>block.coinbase</code>、gas 价格等判断“是不是在模拟”，模拟时表现正常、上链才作恶；模拟和上链之间状态会变；离线签名（Permit、挂单）根本模拟不到“谁在什么时候提交”。所以对离线签名要模拟“签名被提交后”的效果，对规避特征（读取 coinbase 后分支）单独出规则。', '失败策略：安全服务超时或不可用时，客户端用本地规则兜底（白名单、无限授权、地址投毒、chainId 不一致）；高风险类型（setApprovalForAll、Permit、7702 授权）失败即拦截，普通转账放行但提示。隐私：只发必要字段，不上传任何密钥，不绑定用户身份。', '规则运营：钓鱼域名库、威胁情报、用户举报、新 drainer 合约的字节码相似度；规则灰度发布、可回滚；监控误报率（例如“被拦截后用户仍坚持继续”的比例）和漏报（事后被盗却没拦的案例逐一复盘）。', '算一算（示例）：1,000 万日活 × 每人每天 3 次签名 = 每天 3,000 万次 ≈ 平均 350 次/秒，峰值按 10 倍约 3,500 次/秒；模拟依赖自建节点和状态缓存，P99 控制在几百毫秒内，否则用户会嫌慢而关掉保护。'],
-      fu: ['drainer 合约在模拟时表现正常、上链后才转走资产，你怎么发现它？', '风险库误报拦了一个正规项目，怎么设计申诉和快速放行？'],
-      trap: '把交易模拟当成真相。模拟只说明“在这个状态和环境下”会发生什么；攻击者会专门针对模拟器作恶，离线签名更是模拟不到。', ref: ['m03-8', 'm03-6', 'm08-8'] },
-    { sub: '签名与交易解析', q: '用户投诉：“钱包模拟显示这笔交易只花 0.01 ETH 领空投，签完之后我的 USDC 全没了。”你怎么查？', lv: '中', type: '场景排障',
-      pts: ['先拿证据：客户端记录的原始请求（方法名、calldata 或 typed data，脱敏后）、模拟结果、用户签名的时间，以及 USDC 被转走的交易哈希。', '如果 USDC 是稍后被第三方地址用 <code>transferFrom</code> 转走：说明有授权。查这次请求或同一页面是否还让用户签了 Permit / Permit2，或者批量调用里除了“领空投”还夹带了 approve。', '如果是同一笔交易里转走、但模拟显示不同：用 <code>cast run</code> 重放上链交易，和模拟的调用轨迹逐步比对；常见原因是合约按区块号、coinbase、gas 价格分支，或攻击者在模拟和上链之间抢先改了状态。', '如果是展示问题：解析器没覆盖这个函数、批量调用只显示了第一笔、代币符号被仿冒（假 USDC）。', '修复：把合约和域名加入风险库；为发现的规避手法加规则和回归用例；批量调用逐笔展示；把案例写进复盘，统计同一合约还有多少用户中招并主动通知。'],
-      fu: ['用户签的是离线 Permit，钱包当时为什么“模拟不到”损失？', '用户的损失钱包要不要赔？这个决定应该由谁、按什么证据做？'],
-      trap: '先下结论“用户自己点错了”，不拿原始签名请求做对比；或者只看最后那笔转账，不去追授权从哪来。', ref: ['m03-6', 'm02-10', 'm12-5'] },
-    /* ---------- 硬件钱包与 MPC ---------- */
-    { sub: '硬件钱包与 MPC', q: '硬件钱包能防什么、防不了什么？如果让你评估一款硬件钱包的安全性，你看哪些方面？', lv: '高', type: '八股',
-      pts: ['能防：联网电脑被入侵时私钥不出设备；每次签名都要在设备上按键确认；设备屏幕是可信的显示，地址和交易内容应以屏幕为准。', '物理攻击：通用单片机可能被电压毛刺（voltage glitching）或侧信道读出秘密。2020 年 Kraken Security Labs 演示过在拿到设备的情况下约 15 分钟提取 Trezor 加密后的种子，再暴力破解 PIN。防护：安全芯片（Secure Element）、足够强的 passphrase。', '恶意或被篡改的固件：固件可以把种子藏进签名的随机数里外泄。2024 年披露的 Dark Skippy 只需两笔签名就能泄露 12 词种子。防护：固件签名与安全启动、防降级、可复现构建、anti-exfil 签名协议。', '供应链与主机端：二手或被拆封的设备、附带“预设助记词卡片”的骗局；电脑端伴侣软件或连接库被投毒（2023 年 12 月 Ledger Connect Kit 事件，约 60 万美元）。', '评估清单：芯片与认证等级、固件签名和更新流程、能解析多少种交易（clear signing 覆盖面）、随机数来源、备份与恢复服务的设计（2023 年 Ledger Recover 引发的争议说明固件有能力导出种子）、公开审计和漏洞赏金。'],
-      fu: ['安全芯片方案和“开源固件 + 通用单片机”方案各自要信任谁？', '为什么 passphrase（第 25 个词）能缓解物理提取？'],
-      trap: '说“硬件钱包的私钥永远导不出来”。能不能导出由固件决定：被篡改的固件或厂商推送的固件都可以导出或泄露种子，所以要看固件的签名、更新和可审计性。', ref: ['m08-1', 'm08-2', 'm06-2'] },
-    { sub: '硬件钱包与 MPC', q: '让你审计一个 MPC 钱包（门限 ECDSA）的实现，你重点看什么？', lv: '高', type: '八股',
-      pts: ['协议与版本：基于哪篇论文（GG18 / GG20、CGGMP21、DKLs 等），依赖库是否包含已披露漏洞的修复。BitForge（Fireblocks 2023 年 8 月披露，CVE-2023-33241 等）：GG18 / GG20 实现缺少对 Paillier 模数的零知识证明，恶意参与方经过少量签名就能提取别人的分片；TSSHOCK（Verichains 2023 年）：部分实现的离散对数证明安全参数不足，可被伪造。', '证明有没有真的被验证：每一步的零知识证明都要验，验证失败必须中止，而不是打一行日志继续；抽查错误处理分支和测试里有没有“跳过验证”的开关。', '随机数与预签名：每个预签名只能用一次，用数据库原子标记已消耗；nonce 分片必须来自 CSPRNG。同一个 k 用于两次签名，私钥可以直接解出。', '密钥刷新与备份：刷新后旧分片是否真的作废；刷新过程中节点崩溃会不会留下新旧混用；备份分片怎么加密、恢复路径谁能触发，这里往往是最弱的一环。', '系统层：策略（限额、白名单）只在 API 网关检查、签名节点直接相信请求，就能被绕过；每个签名节点应独立解析交易并校验策略；节点间通信要双向认证；分片是否真的分布在不同主体和不同云账户（2023 年 Multichain 的分片据称都由创始人一方掌控，是反例）。'],
-      fu: ['恶意参与方故意让协议中止，能造成什么？怎么识别是谁在捣乱？（identifiable abort）', 'MPC 签名服务的日志里最不能出现什么？'],
-      trap: '看到“用了知名开源库”就打勾。BitForge 正是出现在多个知名开源实现里；要看具体版本、补丁，以及证明有没有真的被校验。', ref: ['m08-5', 'm07-6'] },
-    { sub: '硬件钱包与 MPC', q: '设计一个机构钱包的密钥备份与灾难恢复方案，并说清你怎么演练。', lv: '中', type: '系统设计',
-      pts: ['先定威胁和目标：防单人作恶、防单点损毁（机房、云账户被封、关键人员失联）；定恢复目标，例如 24 小时内恢复签名能力（示例）。', '生成：离线密钥仪式（key ceremony）：断网设备、多人在场见证、全程录像和签字记录、设备用后销毁或封存；MPC 方案在 DKG 后把每个分片单独加密备份。', '备份：按 m-of-n 分散到不同地点、不同人、不同介质（例如 3-of-5，分存于两个城市的保险箱和 HSM 备份，示例）；备份介质加密，恢复必须多人到场，任何一个人都不能单独恢复。', '演练：定期（例如每半年）在隔离环境用备份恢复一个测试钱包，验证地址一致、能正常签名，记录用时；持有人变动时及时重分片。', '常见坑：备份从没恢复过；恢复步骤只在一个人脑子里；备份和它的解密口令放在同一个保险柜；云 KMS 的根密钥只在一个云账户里。'],
-      fu: ['持有备份分片的员工离职，你怎么处理？', '恢复演练本身会不会带来泄露风险？怎么控制？'],
-      trap: '只设计“怎么备份”，不设计“怎么恢复”和演练。从没成功恢复过的备份，等于没有备份。', ref: ['m08-9', 'm08-10', 'm08-5'] },
-    /* ---------- 供应链与应急 ---------- */
-    { sub: '供应链与应急', q: '凌晨收到情报：你们浏览器插件钱包刚发布的新版本里，有一段代码会把用户助记词发往一个陌生域名。你是安全负责人，前两小时做什么？之后怎么防？', lv: '高', type: '场景排障',
-      pts: ['前 30 分钟：确认真伪，下载商店里的安装包，和源码仓库的构建产物做 diff，找到外发代码和目标域名；立刻在商店下架这个版本、推送干净版本；拉起作战室，指定总指挥。', '30–120 分钟：圈定影响，哪些用户装了这个版本、期间是否解锁过钱包；发公告，让受影响用户把资产转到新生成的助记词，而不是“升级就好”；监控受影响地址的转出，联系稳定币发行方和交易所冻结。', '查根因：发布链路哪里被攻破。2025 年 12 月 Trust Wallet 插件 2.68 版事件中，攻击者用泄露的 Chrome 应用商店发布密钥绕过内部审批直接上架（官方称密钥很可能是在 11 月 Shai-Hulud npm 供应链攻击中泄露的），约 2,500 个地址受影响，损失约 700 万–850 万美元（先后披露口径不同）；2023 年 12 月 Ledger Connect Kit 则是前员工的 npm 账号被钓鱼。', '长期防护：商店发布要多人审批，发布凭证不放在 CI 明文变量里；可复现构建，上架前比对源码构建产物和商店包；依赖锁定与更新评审；插件 CSP 限制只能连白名单域名，外连新域名在构建时就报警。', '事后：按“影响多少地址、多少资产、怎么证明”定赔付口径；公开复盘时间线。'],
-      fu: ['如果恶意代码只在特定日期或特定地区才触发，你怎么确认影响范围？', '赔付需要哪些证据？怎么防止有人冒领？'],
-      trap: '只推新版本覆盖，不让用户换助记词。助记词已经外泄，更新客户端不能让它重新变成秘密。', ref: ['m02-12', 'm03-8', 'm03-12'] },
-  ],
-  en: [
-    { q: 'What are the common phishing signature patterns, like Permit and Permit2, setApprovalForAll and EIP-7702 delegations, and how should a wallet detect and block them?', zh: '常见的钓鱼签名有哪几类（permit / Permit2、setApprovalForAll、EIP-7702 委托与批量调用）？钱包怎么识别和拦截？',
-      pts: ['Permit and Permit2 are off-chain signatures with no gas, so they feel like a login, but the spender can pull tokens up to the allowance until the deadline; red flags are an unknown spender, an unlimited amount and a far-future deadline.', 'setApprovalForAll hands an operator every NFT in a collection; it is a red flag when the operator is not a known marketplace and the page says “claim airdrop”.', 'With EIP-7702, an EOA delegates its code to a contract until it is replaced or cleared, so a malicious delegate controls the whole account, and chain_id 0 means every chain.', 'The wallet should decode the request into plain language, check spenders against a risk list, simulate asset changes, show each call in a batch, and only allow allowlisted 7702 delegates.', 'For recovery: a signed Permit can’t be revoked, only expired or its nonce consumed; Permit2 signatures die if you revoke the token approval to Permit2.'],
-      fu: 'Why do phishing sites prefer off-chain signatures over transactions?' },
-    { q: 'A user says: the wallet simulation showed this transaction only costs 0.01 ETH to claim an airdrop, but after signing all my USDC was gone. How do you investigate?', zh: '用户投诉：“钱包模拟显示这笔交易只花 0.01 ETH 领空投，签完之后我的 USDC 全没了。”你怎么查？',
-      pts: ['First collect evidence: the raw request from the client logs, the simulation result, the signing time, and the hash of the transaction that moved the USDC.', 'If a third party later used transferFrom, there was an approval, so I check whether the same page also got a Permit or Permit2 signature, or a batch that hid an approve.', 'If the USDC left in the same transaction, I replay it with cast run and diff the trace against the simulation; contracts can branch on block number, coinbase or gas price, or state changed in between.', 'If it is a display problem, maybe the decoder didn’t cover the function, only the first call in a batch was shown, or the token symbol was a fake USDC.', 'Then fix it: add the contract and domain to the risk list, add rules and regression cases, and find other affected users to notify them.'],
-      fu: 'The user signed an off-chain Permit. Why couldn’t the simulation see the loss?' },
-    { q: 'Design a pre-signing transaction security engine: from the moment a dApp sends a request to when the user taps confirm, how do you assess and present the risk?', zh: '设计钱包的签名前风险检测（交易安全引擎）：dApp 发来交易或签名请求后，到用户点“确认”之前，系统怎么判断风险、怎么展示？',
-      pts: ['The pipeline is: decode the request, check domain reputation and address risk lists, simulate on the latest state to get asset and approval changes, score with a rule engine, then show it in plain language.', 'I am upfront about simulation limits: malicious contracts can detect simulation, state can change before inclusion, and off-chain signatures need a simulation of what happens once they are submitted.', 'If the service is down, the client falls back to local rules, and high-risk types like setApprovalForAll, Permit and 7702 authorizations are blocked on failure; we send only the fields we need and never any keys.', 'Rules are fed by phishing lists, threat intel and user reports, rolled out gradually with rollback, and we track false positives and review every missed theft.', 'Latency matters: at around 3,500 requests per second at peak, P99 should stay within a few hundred milliseconds or users turn protection off.'],
-      fu: 'A drainer contract behaves normally in simulation and only steals on-chain. How do you catch it?' },
+    /* ---------- 资金追踪与地址聚类 ---------- */
+    { sub: '资金追踪与地址聚类', q: '常见的地址聚类启发式有哪些？比特币和以太坊上分别能用哪些？', lv: '初', type: '八股',
+      pts: ['共同输入所有权（common-input-ownership，UTXO）：一笔交易的多个输入通常由同一钱包签名，属于同一控制者。遇到 CoinJoin 这类协作交易要作废。', '找零识别（change detection，UTXO）：新出现、只用一次、金额不是整数的输出更可能是找零。置信度中等。', '充值地址复用（deposit-address reuse，账户模型）：多个地址往同一个交易所充值地址转钱，大概率属于同一用户。研究认为它在以太坊上最有效。', '共同 Gas 资助者、行为指纹（交易时间、Gas 设置、调用顺序）：只能做辅助证据。', '所有启发式都是带置信度的推断，不是证据。'],
+      fu: ['OTC 对手方直接把钱打到你的充值地址，会造成什么误判？', '为什么共同输入启发式在以太坊上用不了？'],
+      trap: '把聚类结果写成“确认属于同一人”。置信度不够时只能写“可能关联”，否则可能让无辜者进入风险名单。', ref: ['m12-5', 'm06-1'] },
+    { sub: '资金追踪与地址聚类', q: '追踪一个以太坊地址时，为什么只看 Token Transfers 会漏钱？原生 ETH、内部交易和事件日志分别在哪里看？', lv: '初', type: '八股',
+      pts: ['ERC-20 转账靠 Transfer 事件记录；原生 ETH 写在交易的 value 字段里；合约转出的 ETH 是内部调用（internal transaction），不产生事件，要从 trace 里解析。', '浏览器分三个标签：Transactions（外部交易）、Internal Txns（内部转账）、Token Transfers（事件解码）。只看一个就会漏掉另外两类资金。', '一笔交易里可能有多次转账（DEX 兑换、聚合器、批量转账）。交易的 to 字段常是路由合约，要打开 Logs 按顺序读，找到真正的接收方。', '失败交易（status 0）不转钱，但仍付 Gas；approve 授权不转钱，不要算进资金流。', '换链要换方法：Tron 上的 USDT 是 TRC-20，同样看事件；比特币没有账户，要按 UTXO 的输入输出读。'],
+      fu: ['一笔交易的 to 是 1inch 路由合约，钱最后到了谁手里？怎么确定？', '为什么有些代币余额变了却没有 Transfer 事件？（rebase 代币，例如 stETH。）'],
+      trap: '把交易的 to 字段当成收款人。DEX、聚合器和桥的交易里 to 是合约，钱的去向要看事件和内部调用。', ref: ['m01-4', 'm12-4', 'm12-5'] },
+    { sub: '资金追踪与地址聚类', q: '比特币追踪里，剥离链（peel chain）长什么样？遇到 CoinJoin 交易怎么办？', lv: '中', type: '八股',
+      pts: ['剥离链：一个大额 UTXO 每次“剥”出一小笔付给某处（常是交易所充值地址），剩下的大额找零进一个新地址，再重复，形成一条很长的链。', '识别：每笔交易通常 1 个输入、2 个输出；小的输出去往服务，大的输出是新地址并很快被下一笔花掉。顺着找零走，把每一笔剥出的去向单独记录。', 'CoinJoin（例如 Wasabi，以及 2024 年创始人被起诉、服务关停的 Samourai Whirlpool）：多人输入、多个等额输出。共同输入启发式在这里失效，等额输出之间无法区分。', '处理：把 CoinJoin 记为断点，写清进入的金额、面额和轮次；之后只能按取出后的行为（与旧地址合并花费、时间、金额）做低置信度推断。', '剥离链上每一笔剥出都是独立线索，往往能找到多个交易所充值地址，冻结和调证的机会比主链更多。'],
+      fu: ['找零输出和付款输出怎么区分？（脚本类型是否和输入一致、金额是否为整数、是否为新地址。）', 'CoinJoin 之后，用户把几个等额输出合在一笔交易里花掉，说明什么？'],
+      trap: '对 CoinJoin 交易照用共同输入启发式，把几十个参与者聚成一个人。', ref: ['m06-1', 'm06-2', 'm12-5'] },
+    { sub: '资金追踪与地址聚类', q: '资金依次经过 DEX、跨链桥、混币器、交易所时，分别靠什么证据继续追？整条链路的置信度怎么算？', lv: '中', type: '八股',
+      pts: ['DEX：同一笔交易里有转入池子的 Transfer、Swap 事件和转出的 Transfer，按 recipient 继续追，置信度很高。', '跨链桥：用桥的消息 ID 或 nonce 匹配两条链上的锁定 / 铸造事件；没有 ID 只能按“金额 − 手续费 + 时间窗口”匹配，置信度降到中。跨链兑换协议（如 THORChain）的 memo 里写着目标地址。', '混币器：存取之间没有链上联系，只能按时间、面额、取出地址的 Gas 来源做概率推断，置信度低。', '交易所：识别充值地址后链上追踪到此为止，后续要交易所配合。', '算一算（示例）：1.00 × 0.98 × 0.75 × 0.95 ≈ 0.70；中间再过一次混币器（0.25）就降到约 0.17，不足以单独作为冻结依据。'],
+      fu: ['最弱的一跳怎么补强？（找桥的消息 ID、交易所内部记录等额外证据。）'],
+      trap: '认为“链上都公开，所以一定能追到底”。混币器、无 KYC 兑换服务和交易所内部账本都会让链上追踪中断。', ref: ['m12-5', 'm06-12'] },
+    { sub: '资金追踪与地址聚类', q: '一个地址里混着干净资金和赃款，之后转出一部分。转出的钱算多少“污点”（taint）？', lv: '高', type: '八股',
+      pts: ['常见三种口径：全部算污点（poison）、按比例（haircut）、先进先出（FIFO）。', '算一算（示例）：地址先收 10 ETH 干净资金，再收 10 ETH 赃款，然后转出 5 ETH。poison：5 ETH 全算；haircut：按 50% 算 2.5 ETH；FIFO：先进的是干净资金，算 0 ETH。', '口径不同，冻结金额和风险分完全不同。报告和风控规则里必须写明用了哪一种。', 'KYT 打分常用 haircut 往回追，并按跳数衰减；跳数要设上限，否则几乎所有地址几跳内都能连到交易所或混币器。'],
+      fu: ['为什么 poison 口径在实践中容易误伤？', '往回追时遇到环怎么办？（用当前路径集合识别并跳过，同时限制展开的边数。）'],
+      trap: '只给一个“被污染金额”不说口径。换个口径，同一个地址可以从“全部可疑”变成“完全干净”。', ref: ['m12-5', 'm15-5'] },
+    { sub: '资金追踪与地址聚类', q: '资金进入 Tornado Cash 一类固定面额的混币池。有没有办法把取款和存款关联起来？结论能写多强？', lv: '高', type: '八股',
+      pts: ['原理：存款时提交承诺（commitment），取款时用零知识证明证明“我在集合里”，链上没有存取对应关系；匿名集是同一面额池里的存款数。', '常见去匿名线索：同一地址既存又取；存取地址之后汇合或互相转账；少见的 Gas 价格或固定的时间习惯；存取数量组合唯一（例如存 3 × 10 ETH，不久后 3 × 10 ETH 取到同一地址）；取款地址的 Gas 来自与存款方相关的地址。', '每条线索都只是概率证据；多条独立线索同时成立才提高置信度，并写清时间窗内的匿名集有多大。', '拿不准时给“候选集”而不是单一结论：列出时间窗内可能的取款，按评分排序，交由有权调取链下证据的一方核实。', '法律背景会变：美国财政部 2022 年制裁 Tornado Cash，2025 年 3 月 21 日解除。混币暴露可以作为风险信号，但不能单独据此定性。'],
+      fu: ['用户通过 relayer 取款，哪条线索会失效？', '时间窗内同面额只有 5 笔存款，你的结论能写多强？'],
+      trap: '说“混币器是黑盒，完全追不了”，或者反过来只凭时间相近就写“确认”。前者放弃了能做的工作，后者会冤枉人。', ref: ['m07-5', 'm12-5'] },
+    { sub: '资金追踪与地址聚类', q: '有人给你 5 个以太坊地址，说它们属于同一个人。你怎么验证？结论怎么写？', lv: '中', type: '场景排障',
+      pts: ['列出可用证据并排强弱：都往同一个交易所充值地址转过钱（充值地址复用，中到高）；第一笔 Gas 来自同一地址（共同资助者，中）；交易时间段、Gas 设置、调用顺序相似（行为指纹，低，只做辅助）。', '主动找反例：资助地址是不是交易所热钱包、水龙头或批量转账服务；充值地址有没有被别人当收款地址用（例如 OTC 对手方直接打进来）；用同一钱包软件的人行为本来就相似。', '多条独立证据互相印证才往上提置信度；只有一条弱证据，结论停在“可能关联”。', '报告逐对写：用了哪条启发式、对应的交易哈希、置信度和已排除的反例；把链上事实（谁给谁转了多少）和推断（同一控制者）分开写。', '边界：不在公开渠道把地址对应到真实个人，结论只交给有权处理的一方。'],
+      fu: ['5 个地址的初始 ETH 都来自同一个交易所热钱包，能说明什么？（几乎说明不了什么，大量散户都是这样拿到第一笔 ETH 的。）', '什么证据能把“可能关联”升级为“确认”？（例如交易所依据 KYC 的回复、执法机构公告。）'],
+      trap: '把几条弱信号叠在一起写成“确认属于同一人”。聚类是推断不是证据，误聚可能让无辜者进入风险名单。', ref: 'm12-5' },
+    /* ---------- 事件响应与案件 ---------- */
+    { sub: '事件响应与案件', q: '你在链上调查团队值班。凌晨一个 DeFi 协议客户报告被盗约 2,000 万美元，攻击者地址已知。前 2 小时你做什么、按什么顺序？', lv: '高', type: '场景排障',
+      pts: ['先止血再分析：前 15 分钟确认攻击交易和攻击者地址，查它现在持有什么资产，优先找还能冻结的（USDT、USDC、有提款延迟期或能暂停的协议代币）。', '接着通知：把地址同步给稳定币发行方、主要交易所的调查团队和安全社区应急渠道（如 SEAL 911），附攻击交易哈希和一段说明；在自己平台打标签、开实时告警。', '持续追踪：每一跳记录交易哈希、时间、金额、证据和置信度；重点盯 DEX 兑换、跨链桥、跨链兑换（如 THORChain）和无 KYC 兑换服务，这些是资金离开可冻结位置的地方。', '固定节奏同步：每 30–60 分钟给客户和执法联系人发一版“已确认 / 推断 / 下一步”；数字被修正时说明原因。', '留证：保存原始数据和截图，交易哈希和区块高度可复核；后续可能用于执法、民事追回或诉讼，要经得起对方质疑。'],
+      fu: ['攻击者在链上留言要谈赏金，你怎么建议客户？（由客户和法务决定，调查方提供链上事实，不私下联系攻击者。）', '交易所回复“证据不足，不能冻结”，你还能补什么？'],
+      trap: '先花两小时画一张完整的资金流图，再通知各方。Bybit 事件里被盗代币几分钟内就被换成 ETH，冻结窗口按小时甚至分钟计。', ref: ['m12-5', 'm02-12', 'm06-12'] },
+    { sub: '事件响应与案件', q: '一位受害者说在一个“投资平台”被骗，给了你 6 笔 USDT-TRC20 转账哈希。你怎么追？最后交给谁、交什么？', lv: '中', type: '场景排障',
+      pts: ['先核实材料：在 Tronscan 打开每笔哈希，确认代币合约是真的 USDT（防仿冒代币）、金额和时间对得上、收款地址一致；受害者的转出地址和他的交易所提币记录对得上。', '顺着收款地址追：杀猪盘（pig butchering）常见“收款 → 归集 → 分散 → 换成其他资产或打进 OTC / 交易所充值地址”；归集地址往往收了大量来源不同的整数金额。', '找出口：交易所充值地址（看归集行为和标签），以及仍停在地址里的 USDT（Tether 可以冻结）。Tether、Tron 和 TRM 在 2024 年成立了 T3 金融犯罪部门（T3 FCU），专门协作冻结 Tron 上的 USDT。', '产出：按时间排列的追踪表 + 资金流图 + 每个出口的冻结或调证建议，交给受害者去报案；由执法机关向交易所和 Tether 发正式请求，个人不能直接要求交易所交出客户资料。', '提醒受害者防二次诈骗：主动联系、声称“先付费就能追回”的，常是第二轮骗局（recovery scam）。'],
+      fu: ['同一个收款地址收到了上百个不同地址的钱，这说明什么？对报告有什么用？', '钱被换成 TRX 再跨到以太坊，怎么接着追？'],
+      trap: '向受害者承诺“一定能追回”，或在社交媒体公开地址和猜测的身份。可追踪不等于可追回，公开指认还可能违法并打草惊蛇。', ref: ['m06-11', 'm12-5', 'm14-8'] },
+    { sub: '事件响应与案件', q: '交易所调查团队收到一封“外国警方”的邮件，要求立即冻结某用户账户并提供全部 KYC 资料，说情况紧急。你怎么处理？', lv: '中', type: '场景排障',
+      pts: ['先核验真伪：看发件域名和签名，通过官方公开渠道（不用邮件里留的电话）回拨核实。FBI 在 2024 年 11 月专门警告过：有人用被盗的政府和警方邮箱发伪造的紧急数据请求（EDR）骗取用户数据。', '区分“保全”和“披露”：冻结资产、保存数据可以按内部政策较快执行；对外提供 KYC 等个人数据必须有对应法域的法律依据（传票、法院命令、司法协助），紧急请求也要有书面说明并事后补齐手续。', '核对范围：请求的账户、时间段、资产是否和案件相符；只给必要的数据，记录给了什么、给了谁、依据是什么。', '走内部流程：法务审核、登记请求编号、按规定回复；如果该账户本身可疑，另行评估是否提交可疑报告，并且不向用户透露调查（防止泄密，tipping-off）。', '同时做链上核查：请求里的地址和交易哈希是否真的进了这个账户、金额是否吻合，把核查结果附在回复里。'],
+      fu: ['用户来问“为什么我的账户被冻结”，客服怎么答？', '请求方只给了一个链上地址、没给交易哈希，你怎么定位到账户？'],
+      trap: '看到“警方”“紧急”就把客户资料发出去。伪造执法请求是已知的攻击手法，泄露的数据可能被用于诈骗、绑架或勒索。', ref: ['m12-2', 'm12-6'] },
+    { sub: '事件响应与案件', q: '一份链上调查报告应该怎么写？怎样让它经得起律师或执法人员的质疑？', lv: '中', type: '八股',
+      pts: ['结论先行：第一段写清问题、结论、置信度和建议动作（例如“建议请交易所 X 对某充值账户做保全，涉及约 N USDT”）。', '事实和推断分开：事实是交易哈希、地址、金额、时间；推断是“同一控制者”“属于某交易所”，每条推断写依据和置信度。', '每一跳可复核：表格列出链、交易哈希、区块高度、资产、金额、所用启发式和置信度；资金流图上的每条边都能在表里找到。', '写明口径和局限：污点口径、跳数上限、价格来源、标签来源与日期、追踪在哪里中断、缺哪些数据。', '用词克制：没有链下确认时写“可能关联”“与……一致”；不写对个人身份的猜测；报告有版本号，修订注明原因。'],
+      fu: ['对方律师问“你的聚类方法误判率是多少”，你怎么答？', '同一份报告给非技术的管理层看，你会删掉什么、保留什么？'],
+      trap: '直接导出分析平台的截图当报告，或者写“地址 A 属于某某人”。平台结论不是证据，复核不了的结论在法庭上站不住。', ref: 'm12-5' },
+    { sub: '事件响应与案件', q: '设计一个内部链上调查平台（案件工作台）：分析师能导入线索、多链展开资金流、打标签、记录证据，并一键出报告。', lv: '高', type: '系统设计',
+      pts: ['数据层：多链的交易、trace、事件入列式库或图库；地址统一成“链 + 地址”；价格按区块时间取，金额同时保留原始数量和当时的美元价值。', '图模型：节点是地址或实体簇，边是转账（带交易哈希、时间、金额、资产）；标签带来源、作者、时间、置信度和版本，不覆盖旧值；聚类也是带版本的推断，不做硬合并。', '展开策略：按跳数、金额阈值、时间窗展开；到已标注的服务（交易所、桥、混币器）停下并提示下一步；高扇出地址（热钱包、DEX 池子）默认不展开，否则图会爆炸。', '证据与复现：每个案件保存快照（数据版本、标签版本、口径、参数），两年后打开结论不变；操作写审计日志；报告自动引用交易哈希和区块高度。', '权限与告警：按案件授权，KYC 等敏感数据隔离；被标注地址有新动向时推给值班分析师。'],
+      fu: ['标签源更新了，已经提交的报告要不要改？（不改原报告，生成新版本并注明差异。）', '怎么防止分析师把 AI 生成的关系图直接当结论？'],
+      trap: '把聚类直接合并成一个节点、不保留来源和版本。之后发现误聚，就无法知道哪些报告受了影响。', ref: ['m12-4', 'm12-5', 'm15-5'] },
+    /* ---------- 合规：制裁、旅行规则与可疑报告 ---------- */
+    { sub: '合规：制裁、旅行规则与可疑报告', q: '交易所要评估一个新的对手方 VASP（例如是否允许用户向它提币）。你从链上和链下看什么？制裁暴露怎么判断？', lv: '中', type: '八股',
+      pts: ['链下：注册地和牌照、KYC 政策、是否出现在制裁名单或执法公告里、实控人和股东。OFAC 的 50% 规则：被制裁方合计直接或间接持股 50% 以上的实体，即使不在名单上也视同被制裁。', '链上：用分析平台看它的资金来源和去向构成，包括直接和间接暴露到制裁实体、混币器、暗网市场、诈骗和被盗资金的比例与趋势。', '留意“换壳重开”：Garantex 2025 年 3 月被多国执法打击，同年 8 月 OFAC 重新制裁 Garantex，并制裁了由其员工建立的继任平台 Grinex。', 'OFAC 的 SDN 名单会直接列出部分加密地址，但名单不全；同一实体的其他地址要靠分析平台扩展，并标明是推断。', '输出：风险评级 + 允许 / 加强监控 / 禁止的建议，定期复评；决定和依据留档。'],
+      fu: ['对方说“我们的制裁暴露只占 0.5%”，你还要问什么？（直接还是间接、绝对金额、趋势、是否已整改。）', '名单上只有 3 个地址，分析平台把它扩展成 300 个，冻结时按哪个？'],
+      trap: '只查 SDN 名单上的地址就认为“没有暴露”。名单只是起点，被制裁方的大量地址和它控股的实体都不在名单上。', ref: ['m12-2', 'm12-6'] },
+    { sub: '合规：制裁、旅行规则与可疑报告', q: '旅行规则（Travel Rule）要求什么？信息在链上还是链下传？一笔提币因为对方 VASP 不响应被挂起，分析师怎么处置？', lv: '中', type: '八股',
+      pts: ['VASP 之间转账时，发起方要获取并传送付款人和收款人信息，受益方也要获取并保存。来源是 FATF 2019 年把第 16 号建议扩展到 VASP。', '信息在链下通过 VASP 之间的加密通道传，格式常用 IVMS101；链上只有地址和金额，两边用交易哈希对应。对手方发现和传输由 TRISA、TRP 等协议或网络完成，不同网络不一定互通。', '门槛：FATF 建议 1,000 美元 / 欧元；欧盟 TFR 自 2024-12-30 起适用，CASP 之间无金额门槛，向 / 从自托管地址超过 1,000 欧元要评估地址归属；美国联邦规则为 3,000 美元及以上。', '对方不响应（“日出问题”）：先确认对方是否为已识别的 VASP、在哪个法域、接了哪些网络；按策略等待并转人工，默认不先广播；仍无法交换时按法域规则和风险评估拒绝、退回或加强审查后放行，全程留证。', '目标是自托管地址：超过门槛时用签名消息（带 nonce 和过期时间）或小额测试验证归属，并保存证据。'],
+      fu: ['IVMS101 报文里有哪些主要字段？', '签名消息证明地址所有权时，怎么防重放？'],
+      trap: '以为“小于 1,000 欧元就不用管”，或为了体验“先广播、事后补报文”。欧盟 CASP 之间没有门槛；是否允许事后补发由法域规则决定，默认应在签名前完成交换。', ref: ['m12-3', 'm12-8'] },
+    { sub: '合规：制裁、旅行规则与可疑报告', q: '发现一个客户的交易可疑，下一步怎么做？能不能先问客户怎么回事？', lv: '初', type: '八股',
+      pts: ['告警合并成案件，调查后决定误报关闭、继续监控或提交可疑报告（SAR / STR）。关闭理由和证据同样要保存。', '美国 MSB 对涉及或累计至少 2,000 美元、知道或怀疑可疑的交易要提交 SAR，时限是初次发现可疑事实后 30 个日历日内；其他法域名称、门槛和时限不同。', '保密：很多法域禁止向客户透露已经或将要提交可疑报告。可以按正常流程要求补充资料，但不能泄露报告本身。', '记录保存常见为 5 年；保存期内严格限制访问，期满按策略删除或匿名化。'],
+      fu: ['反洗钱要求保存 5 年，和数据保护的“最少保存”冲突吗？'],
+      trap: '直接告诉客户“我们怀疑你洗钱，要上报”。这可能构成泄密（tipping-off）。', ref: 'm12-2' },
   ],
   hands: [
-    { t: '代码审计：浏览器插件钱包的助记词生成、加密存储与消息处理', time: '45 分钟',
-      prompt: `<p>下面是某插件钱包（Chrome MV3）后台脚本的简化代码。找出所有安全问题，按严重程度排序，说清每个问题怎么利用，并给出修复后的代码。<code>loadAndDecrypt</code>、<code>signTx</code> 是已有函数，假设它们本身没问题。内容脚本会把网页发来的消息原样转发给后台。</p>${code('ts', `
-// background.ts
-import { entropyToMnemonic } from '@scure/bip39';
-import { wordlist } from '@scure/bip39/wordlists/english';
-import { signTx, loadAndDecrypt } from './signer';
+    { t: '手写：多跳资金追踪（haircut 与 FIFO 两种污点口径）', time: '45 分钟',
+      prompt: '<p>给你一组按时间排列的转账记录 <code>Tx(哈希, 时间, 发出方, 接收方, 金额, 本跳置信度)</code>、一个攻击者地址和被盗金额、一份地址标签表（交易所充值地址、混币器等）。用 Python 实现 <code>trace(txs, seed, stolen, labels, mode)</code>，要求：</p><ul><li>按时间顺序重放转账，金额用整数最小单位；</li><li>支持两种口径：<code>haircut</code>（按比例）和 <code>fifo</code>（先进先出）；</li><li>每个命中的终点输出：标签、地址、污点金额、跳数、整体置信度（各跳连乘）、交易哈希；</li><li>到达已标注的服务就停止展开；设置跳数上限和粉尘阈值；</li><li>发出方余额不够时报错，不要静默继续。</li></ul><p>验收用例：<code>0xH1</code> 先从外部收 100 干净 USDT，再从攻击者收 100 赃款；然后转 50 到交易所 A 充值地址，转 150 到 <code>0xH2</code>（置信度 0.9）；<code>0xH2</code> 转 60 到混币器、90 到交易所 B 充值地址（置信度 0.95）。</p>',
+      ans: () => `<p>思路：每个地址维护总余额；haircut 口径再维护一份污点余额，转出时按“污点 ÷ 总余额”的比例带走污点；FIFO 口径给每个地址一个队列，记录每一批钱是否为污点、来自第几跳、置信度多少，转出时从队首开始取。外部地址第一次出现时视为干净资金来源。</p>${code('python', `
+from collections import deque
+from dataclasses import dataclass
 
-let unlocked: string | null = null; // 解锁后的助记词
+@dataclass
+class Tx:
+    h: str      # 交易哈希
+    ts: int     # 区块时间（秒）
+    src: str
+    dst: str
+    amt: int    # 最小单位整数，例如 USDT 的 6 位小数
+    conf: float = 1.0  # 这一跳“确实是同一笔钱”的置信度
 
-export function createWallet(): string {
-  const entropy = new Uint8Array(16);
-  for (let i = 0; i < 16; i++) entropy[i] = Math.floor(Math.random() * 256);
-  const mnemonic = entropyToMnemonic(entropy, wordlist);
-  console.log('wallet created', mnemonic); // 线上日志会上报到错误监控
-  return mnemonic;
-}
+def trace(txs, seed, stolen, labels, mode="haircut", max_hops=6, min_amt=1):
+    """从 seed 地址正向追踪被盗金额，按时间顺序重放转账。
+    mode: haircut 按比例；fifo 先进先出。返回每个终点的污点金额、跳数、置信度和路径。"""
+    bal = {}    # 地址 -> 总余额
+    taint = {}  # haircut: 地址 -> 污点余额
+    lots = {}   # fifo: 地址 -> deque[[金额, 是否污点, 跳数, 置信度, 路径]]
+    hops = {seed: (0, 1.0, [seed])}
+    bal[seed] = stolen
+    taint[seed] = stolen
+    lots[seed] = deque([[stolen, True, 0, 1.0, [seed]]])
+    hits = []
+    for t in sorted(txs, key=lambda x: (x.ts, x.h)):  # 同一时间按哈希排序，结果可复现
+        if t.src not in bal:  # 外部地址：视为干净资金流入
+            bal[t.dst] = bal.get(t.dst, 0) + t.amt
+            lots.setdefault(t.dst, deque()).append([t.amt, False, 0, 1.0, []])
+            continue
+        have = bal[t.src]
+        if t.amt > have:  # 数据不全：发出方余额不够，说明漏了入账，宁可报错也不要猜
+            raise ValueError(f"{t.h}: {t.src} 余额不足，检查是否漏抓了转入")
+        bal[t.src] = have - t.amt
+        bal[t.dst] = bal.get(t.dst, 0) + t.amt
+        moved = []  # [(污点金额, 跳数, 置信度, 路径)]
+        if mode == "haircut":
+            tv = taint.get(t.src, 0) * t.amt // have if have else 0
+            taint[t.src] = taint.get(t.src, 0) - tv
+            if tv:
+                h, c, p = hops[t.src]
+                moved.append((tv, h, c, p))
+        else:  # fifo：先进的那批钱先出
+            need, q = t.amt, lots.setdefault(t.src, deque())
+            out = deque()
+            while need > 0:
+                lot = q[0]
+                take = min(need, lot[0])
+                if lot[1]:
+                    moved.append((take, lot[2], lot[3], lot[4]))
+                    ok = take >= min_amt and lot[2] + 1 <= max_hops and t.dst not in labels
+                    out.append([take, ok, lot[2] + 1, lot[3] * t.conf, lot[4] + [t.dst]])
+                else:
+                    out.append([take, False, 0, 1.0, []])
+                lot[0] -= take
+                need -= take
+                if lot[0] == 0:
+                    q.popleft()
+            lots.setdefault(t.dst, deque()).extend(out)
+        for tv, h, c, p in moved:
+            if tv < min_amt or h + 1 > max_hops:
+                continue  # 粉尘或超过跳数上限：不再展开，避免全网都被“污染”
+            nh, nc, np = h + 1, c * t.conf, p + [t.dst]
+            if t.dst in labels:  # 到达已标注的服务：记录终点，不再往下展开
+                hits.append((labels[t.dst], t.dst, tv, nh, round(nc, 2), t.h))
+                continue
+            if mode == "haircut":
+                taint[t.dst] = taint.get(t.dst, 0) + tv
+                old = hops.get(t.dst)  # 一个地址只记最短跳数的路径，报告时再展开
+                if old is None or nh < old[0]:
+                    hops[t.dst] = (nh, nc, np)
+    return hits
 
-const IV = new Uint8Array(12); // 全 0
-const enc = new TextEncoder();
-
-async function keyFrom(password: string) {
-  const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt: enc.encode('my-wallet'), iterations: 1000, hash: 'SHA-1' },
-    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-}
-
-export async function saveVault(mnemonic: string, password: string) {
-  const key = await keyFrom(password);
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: IV }, key, enc.encode(mnemonic));
-  await chrome.storage.local.set({ vault: Array.from(new Uint8Array(ct)), hint: password.slice(0, 3) });
-}
-
-// 设置页和内容脚本（转发 dApp 请求）都发消息到这里
-chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (msg.type === 'unlock') loadAndDecrypt(msg.password).then(m => { unlocked = m; reply(true); });
-  if (msg.type === 'getMnemonic') reply(unlocked);            // 设置页“显示助记词”
-  if (msg.type === 'sign') reply(signTx(unlocked!, msg.tx));  // dApp 发起的签名
-  return true;
-});
-`)}`,
-      ans: () => `<p>按严重程度排列：</p><ol><li><b>严重：任何网页都能拿走助记词、免确认签名。</b>内容脚本原样转发网页消息，后台不检查 <code>sender</code>，任意网站发一条 <code>{type: 'getMnemonic'}</code> 就能读到已解锁的助记词；<code>sign</code> 不弹确认窗口，网页想签什么就签什么。修法：敏感操作只接受扩展自己页面的消息；网页请求只排队，必须在扩展自己的窗口里由用户确认。</li><li><b>严重：熵来自 <code>Math.random</code>。</b>它不是 CSPRNG，V8 的实现可以由若干输出推出内部状态，这和 Milk Sad、Trust Wallet 插件事故是同一类问题。改用 <code>crypto.getRandomValues</code>，生成 256 位熵。</li><li><b>高：助记词写进日志。</b>日志会被上报到错误监控，2022 年 Slope 钱包就是这样泄露的。删除，并在 CI 里扫描日志调用。</li><li><b>高：KDF 太弱。</b>PBKDF2-SHA1 只跑 1,000 次、全体用户用同一个固定盐。木马偷走 <code>chrome.storage</code> 里的 vault 后，可以用 GPU 极快地离线猜密码，固定盐还让攻击者能对所有用户预计算。改为每个钱包随机盐、PBKDF2-SHA256 600,000 次（OWASP 2023 年的建议值），条件允许用 scrypt 或 Argon2id。</li><li><b>中：AES-GCM 固定 IV。</b>同一密码加固定盐会得到同一把密钥，每次重新保存 vault 都在重用（密钥，IV）：两份密文异或就是两份明文异或，还能伪造认证标签。每次加密生成新的 12 字节随机 IV。</li><li><b>中：存了密码前 3 位做提示。</b>直接缩小穷举空间，删除。</li><li><b>低：解锁状态永不过期；未解锁时 <code>unlocked!</code> 会把 null 传给签名函数。</b>加自动锁定，未解锁直接拒绝。</li></ol><p>修复后的存储与鉴权代码（这一段已在 Node 26 下用 WebCrypto 实测：加解密往返一致、两次加密的盐和 IV 都不同、错误密码和被篡改的密文都会被拒绝、内容脚本来源的消息判定为非自己的页面）：</p>${code('ts', `
-// vault.ts
-const enc = new TextEncoder(), dec = new TextDecoder();
-const KDF_ITER = 600_000; // OWASP 2023 对 PBKDF2-HMAC-SHA256 的建议值；能用 scrypt / Argon2id 更好
-const AAD = enc.encode('vault:v1'); // 把格式版本绑进认证标签
-
-const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
-const unb64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-
-export type Vault = { v: 1; iter: number; salt: string; iv: string; ct: string };
-
-export function newEntropy(): Uint8Array {
-  return crypto.getRandomValues(new Uint8Array(32)); // CSPRNG，256 位 = 24 个词
-}
-
-async function deriveKey(password: string, salt: Uint8Array, iterations: number) {
-  const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
-    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-}
-
-export async function sealVault(secret: string, password: string): Promise<Vault> {
-  const salt = crypto.getRandomValues(new Uint8Array(16)); // 每个钱包不同
-  const iv = crypto.getRandomValues(new Uint8Array(12));   // 每次加密都换
-  const key = await deriveKey(password, salt, KDF_ITER);
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: AAD }, key, enc.encode(secret));
-  return { v: 1, iter: KDF_ITER, salt: b64(salt), iv: b64(iv), ct: b64(new Uint8Array(ct)) };
-}
-
-export async function openVault(vault: Vault, password: string): Promise<string> {
-  const key = await deriveKey(password, unb64(vault.salt), vault.iter);
-  const pt = await crypto.subtle.decrypt( // 密码错或密文被改都会抛异常
-    { name: 'AES-GCM', iv: unb64(vault.iv), additionalData: AAD }, key, unb64(vault.ct));
-  return dec.decode(pt);
-}
-
-type Sender = { id?: string; url?: string };
-// 只有扩展自己的页面（popup、设置页）能调用敏感操作；内容脚本的 sender.url 是网页地址
-export function isOwnPage(sender: Sender, extId: string): boolean {
-  return sender.id === extId && !!sender.url && sender.url.startsWith('chrome-extension://' + extId + '/');
-}
-`)}<p>消息处理改成“按来源分权”（这一段依赖 <code>chrome.*</code>，没有在浏览器里实测，面试时讲清结构即可）：</p>${code('ts', `
-// background.ts（修复后）
-let session: string | null = null;
-let timer: ReturnType<typeof setTimeout> | undefined;
-const touch = () => { clearTimeout(timer); timer = setTimeout(() => { session = null; }, 15 * 60_000); }; // 15 分钟无操作自动锁定
-
-chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  const own = isOwnPage(sender, chrome.runtime.id);
-  if (msg.type === 'unlock' && own) {
-    loadVault().then(v => openVault(v, msg.password))
-      .then(s => { session = s; touch(); reply(true); }, () => reply(false));
-    return true;
-  }
-  if (msg.type === 'revealMnemonic' && own) { // 显示助记词前必须重新输入密码
-    loadVault().then(v => openVault(v, msg.password)).then(reply, () => reply(null));
-    return true;
-  }
-  if (msg.type === 'dappRequest' && !own && sender.url) {
-    // 来自网页：只排队，打开扩展自己的确认窗口；用户确认后由确认窗口发起签名
-    enqueueApproval(new URL(sender.url).origin, msg.payload);
-    reply({ queued: true });
-    return false;
-  }
-  return false; // 其他消息一律拒绝
-});
-`)}<p>还可以主动补充：MV3 的后台 service worker 随时会被回收，解锁状态丢失后要求重新解锁是对的，不要为了体验把明文助记词写进 <code>chrome.storage.session</code> 以外的地方；签名时只在内存里短暂派生私钥，用完丢弃引用。</p>`,
-      rubric: ['找全两个“严重”问题：消息通道不检查来源导致任意网页读助记词和免确认签名，以及 <code>Math.random</code> 熵。只找到日志和硬编码不算过关。', '能说清 KDF 参数、盐、IV 各自防的是什么攻击，而不是笼统地说“加密不够强”。', '每个问题都给出利用方式（谁、在什么前提下、能拿到什么）和严重程度依据。', '修复代码正确：CSPRNG、随机盐、每次新 IV、足够的迭代次数、按来源分权、敏感操作二次输入密码。', '能提到真实事故（Milk Sad、Trust Wallet 插件、Slope）作为定级依据。'] },
-    { t: '手写：签名请求风险解码器（calldata 与 EIP-712）', time: '40 分钟',
-      prompt: '<p>用 TypeScript 写两个函数，不依赖任何 Web3 库：</p><ul><li><code>checkTx(tx, ctx)</code>：解析交易 calldata，识别 <code>approve</code> / <code>increaseAllowance</code>（陌生 spender、无限额度）、<code>setApprovalForAll(op, true)</code>、ERC-20 <code>transfer</code> 的地址投毒，以及 Safe 的 <code>execTransaction</code>（operation = 1、修改 Safe 自身配置）。</li><li><code>checkTyped(typed, ctx)</code>：解析 <code>eth_signTypedData_v4</code>，识别 Permit、Permit2（PermitSingle / PermitBatch）的陌生 spender 和过长有效期、chainId 与当前链不一致、无法解析的类型。</li><li>输出分三级：拦截、强警告、提示，每条附一句人话。</li></ul><p>函数选择器：approve <code>0x095ea7b3</code>，increaseAllowance <code>0x39509351</code>，setApprovalForAll <code>0xa22cb465</code>，transfer <code>0xa9059cbb</code>，execTransaction <code>0x6a761202</code>。</p>',
-      ans: () => `<p>思路：calldata 去掉 4 字节选择器后，每个参数占 32 字节（64 个十六进制字符）；地址取一个字的后 20 字节；动态参数 <code>bytes</code> 存的是偏移量，跳到偏移处先读长度再读内容。规则只做“能确定的判断”，拿不准的一律降级为提示，让用户二次确认。</p>${code('ts', `
-type Level = '拦截' | '强警告' | '提示';
-export type Finding = { level: Level; msg: string };
-export type Ctx = {
-  chainId: number;
-  now: number;            // 秒
-  known: Set<string>;     // 白名单：知名路由、市场、Permit2 等（小写）
-  bad: Set<string>;       // 风险库命中的地址（小写）
-  history: string[];      // 用户转过账的地址（小写）
-};
-
-const MAX = (1n << 256n) - 1n;
-const SAFE_ADMIN: Record<string, string> = {
-  '0x610b5925': 'enableModule', '0x0d582f13': 'addOwnerWithThreshold', '0x694e80c3': 'changeThreshold',
-  '0xe19a9dd9': 'setGuard', '0xf08a0323': 'setFallbackHandler', '0xe318b52b': 'swapOwner', '0xf8dc5dd9': 'removeOwner',
-};
-
-const strip = (h: string) => h.toLowerCase().replace(/^0x/, '');
-const word = (body: string, i: number) => body.slice(i * 64, i * 64 + 64);
-const asAddr = (w: string) => '0x' + w.slice(24);
-const asUint = (w: string) => BigInt('0x' + w);
-
-function who(a: string, ctx: Ctx, role: string): Finding[] {
-  if (ctx.bad.has(a)) return [{ level: '拦截', msg: role + ' ' + a + ' 命中风险地址库' }];
-  if (!ctx.known.has(a)) return [{ level: '强警告', msg: role + ' ' + a + ' 不在白名单，可能是钓鱼合约或个人地址' }];
-  return [];
-}
-
-// 地址投毒：没转过账，但首尾各 4 位和某个历史地址相同
-function poisoned(to: string, ctx: Ctx): string | undefined {
-  if (ctx.history.includes(to)) return undefined;
-  return ctx.history.find(h => h.slice(2, 6) === to.slice(2, 6) && h.slice(-4) === to.slice(-4));
-}
-
-export function checkTx(tx: { to: string; data?: string }, ctx: Ctx): Finding[] {
-  const d = strip(tx.data ?? ''), sel = '0x' + d.slice(0, 8), body = d.slice(8);
-  const out: Finding[] = [];
-  if (sel === '0x095ea7b3' || sel === '0x39509351') { // approve / increaseAllowance
-    const spender = asAddr(word(body, 0)), amt = asUint(word(body, 1));
-    out.push(...who(spender, ctx, '授权对象'));
-    if (amt === MAX || amt > 1n << 128n) out.push({ level: '提示', msg: '无限额度授权：建议改成本次需要的数量' });
-  } else if (sel === '0xa22cb465') { // setApprovalForAll
-    const op = asAddr(word(body, 0)), on = asUint(word(body, 1)) === 1n;
-    if (on) out.push(...who(op, ctx, '整个 NFT 系列的操作员'));
-  } else if (sel === '0xa9059cbb') { // transfer
-    const to = asAddr(word(body, 0)), look = poisoned(to, ctx);
-    if (look) out.push({ level: '拦截', msg: '收款地址 ' + to + ' 与历史地址 ' + look + ' 首尾相同，疑似地址投毒' });
-  } else if (sel === '0x6a761202') { // Safe execTransaction
-    const inner = asAddr(word(body, 0)), op = asUint(word(body, 3));
-    const off = Number(asUint(word(body, 2))) / 32, len = Number(asUint(word(body, off)));
-    const data = body.slice((off + 1) * 64, (off + 1) * 64 + len * 2);
-    if (op === 1n) out.push({ level: '强警告', msg: 'operation = 1（delegatecall）到 ' + inner + '：对方代码将以 Safe 的身份执行，可改写存储' });
-    const name = SAFE_ADMIN['0x' + data.slice(0, 8)];
-    if (name && inner === tx.to.toLowerCase()) out.push({ level: '强警告', msg: '修改 Safe 自身配置：' + name });
-  }
-  return out;
-}
-
-type Typed = { domain: { chainId?: number | string; verifyingContract?: string }; primaryType: string; message: any };
-
-export function checkTyped(t: Typed, ctx: Ctx): Finding[] {
-  const out: Finding[] = [];
-  if (t.domain.chainId !== undefined && Number(t.domain.chainId) !== ctx.chainId)
-    out.push({ level: '拦截', msg: '签名的 chainId ' + t.domain.chainId + ' 与当前链 ' + ctx.chainId + ' 不一致' });
-  const m = t.message, month = 30 * 86400;
-  if (t.primaryType === 'Permit') { // EIP-2612
-    out.push(...who(String(m.spender).toLowerCase(), ctx, 'Permit 授权对象'));
-    if (Number(m.deadline) > ctx.now + month) out.push({ level: '提示', msg: 'Permit 有效期超过 30 天' });
-  } else if (t.primaryType === 'PermitSingle' || t.primaryType === 'PermitBatch') { // Permit2
-    out.push(...who(String(m.spender).toLowerCase(), ctx, 'Permit2 授权对象'));
-    const details = [].concat(m.details);
-    if (details.some((x: any) => Number(x.expiration) > ctx.now + month)) out.push({ level: '提示', msg: 'Permit2 额度有效期超过 30 天' });
-  } else if (!ctx.known.has(String(t.domain.verifyingContract).toLowerCase())) {
-    out.push({ level: '提示', msg: '无法解析的签名类型 ' + t.primaryType + '：按盲签处理，要求用户二次确认' });
-  }
-  return out;
-}
-`)}<p>验证情况：这段代码在 Node 26 下直接运行过。用例包括：对白名单路由的无限 approve（只出“提示”）、对陌生地址的 approve 和 setApprovalForAll（强警告）、首尾 4 位相同的投毒地址（拦截）、正常历史地址（无告警）、用 <code>cast calldata</code> 编码的 Safe <code>execTransaction</code> 内嵌 <code>setGuard</code>（强警告）、operation = 1（强警告）、陌生 spender 的 Permit、chainId 为 56 的 Permit2（拦截）、未知类型的 EIP-712 订单（提示）。</p><p>已知简化（面试时主动说出来）：Safe 通过 delegatecall 调用官方 MultiSend 合约是正常用法，生产上要把 MultiSend 加白名单并继续解开里面的每一笔；没有处理 <code>transferFrom</code>、<code>permit</code> 交易形式、Seaport 挂单、7702 授权和 <code>wallet_sendCalls</code> 批量调用；地址投毒只比对首尾 4 位，实际可以按相似度打分；所有规则都应配合交易模拟，而不是替代模拟。</p>`,
-      rubric: ['ABI 解码正确：静态参数按 32 字节取字，地址取后 20 字节，动态 <code>bytes</code> 按偏移和长度读取。', '覆盖题目要求的五类交易和三类签名，且每条告警是“人话”，说清允许谁、做什么。', '分级合理：能确定是攻击的才拦截，拿不准的降级为提示；白名单对象的无限授权不该拦截。', '能说出这套规则的盲区（MultiSend、批量调用、模拟规避），以及为什么还需要交易模拟。', '写了测试用例，最好用 <code>cast calldata</code> 之类的工具生成真实编码来验证。'] },
+if __name__ == "__main__":
+    U = 10**6
+    labels = {"0xDEP1": "交易所 A 充值地址", "0xMIX": "混币器", "0xDEP2": "交易所 B 充值地址"}
+    txs = [
+        Tx("t1", 100, "0xCLEAN", "0xH1", 100 * U),        # 先进来 100 干净资金
+        Tx("t2", 200, "0xATT", "0xH1", 100 * U),          # 再进来 100 赃款
+        Tx("t3", 300, "0xH1", "0xDEP1", 50 * U),          # 转出 50 到交易所
+        Tx("t4", 400, "0xH1", "0xH2", 150 * U, 0.9),
+        Tx("t5", 500, "0xH2", "0xMIX", 60 * U),
+        Tx("t6", 600, "0xH2", "0xDEP2", 90 * U, 0.95),
+    ]
+    for mode in ("haircut", "fifo"):
+        print(mode)
+        for name, addr, amt, h, c, tx in trace(txs, "0xATT", 100 * U, labels, mode=mode):
+            print(f"  {name} {addr} 污点 {amt / U:.2f} 跳数 {h} 置信度 {c} 交易 {tx}")
+`)}<p>运行结果（本机 Python 3 实测）：</p>${code('bash', `
+$ python3 trace.py
+haircut
+  交易所 A 充值地址 0xDEP1 污点 25.00 跳数 2 置信度 1.0 交易 t3
+  混币器 0xMIX 污点 30.00 跳数 3 置信度 0.9 交易 t5
+  交易所 B 充值地址 0xDEP2 污点 45.00 跳数 3 置信度 0.85 交易 t6
+fifo
+  混币器 0xMIX 污点 10.00 跳数 3 置信度 0.9 交易 t5
+  交易所 B 充值地址 0xDEP2 污点 90.00 跳数 3 置信度 0.85 交易 t6
+`)}<p>怎么读这个结果：同一份数据，haircut 认为交易所 A 收到了 25 赃款，FIFO 认为是 0（先转出的是先到的干净资金）；交易所 B 从 45 变成 90。两种口径下污点总额都是 100，守恒，这是一个好用的自检。向交易所 A 申请冻结时，金额和口径必须一起写。</p><p>已知简化（面试时主动说出来）：一个地址只记最短跳数的路径，真实报告要能展开所有路径；同一笔交易里的多次转账（DEX 兑换）应先按事件合并成一跳；没有处理跨资产兑换和价格；比特币要按 UTXO 的输入输出建模，而不是账户余额；置信度连乘假设各跳相互独立。</p>`,
+      rubric: ['口径正确：haircut 按比例、FIFO 按到达顺序；能用“污点总额守恒”自检。', '边界：到达已标注服务停止展开；有跳数上限和粉尘阈值；余额不足时报错而不是猜。', '可复现：按（时间, 哈希）稳定排序，整数金额，同输入同输出。', '能解释结果：说清两种口径为什么在交易所 A 上差 25，以及报告和冻结请求里要怎么写口径。', '知道简化在哪：路径展开、同交易多次转账、UTXO 建模、置信度独立性假设。'] },
+    { t: '案例作业：3 小时写一页追踪摘要', time: '3 小时（终面前的限时作业；现场版常压缩到 30 分钟口述）',
+      prompt: '<p>材料：某借贷协议被盗 800 万 USDC。攻击者地址 A 在攻击后 10 分钟内把 400 万 USDC 在 DEX 换成约 1,300 ETH，剩下 400 万 USDC 仍在 A。1,300 ETH 中，800 ETH 进入一个跨链桥（有消息 ID），在目标链到达地址 B；500 ETH 分 5 笔、每笔 100 ETH 存进一个固定面额混币池。B 之后把 300 ETH 转到一个地址 C，C 在 20 分钟后整笔转给某交易所的已标注热钱包。</p><p>要求：交一页摘要，给客户（被盗协议的 CEO 和法务）看；附一张追踪表。</p>',
+      ans: () => `<p>参考摘要（结构比措辞重要）：</p><ul><li><b>结论（第一段）</b>：约 400 万 USDC 仍在攻击者地址 A，可冻结，建议立即请 Circle 处理；约 300 ETH 经跨链桥和地址 C 进入交易所 X，建议请交易所 X 对相关充值账户做保全；约 500 ETH 进入混币池，目前无法高置信度追踪；其余约 500 ETH 停在 B，持续监控。</li><li><b>建议动作与负责人</b>：法务今天向 Circle 和交易所 X 提交请求（附本报告和交易哈希）；安全团队监控 A、B 的新动向；报案并把地址提交给执法联系人。</li><li><b>关键事实</b>（可复核）：攻击交易哈希、A 收到 800 万 USDC 的交易、DEX 兑换交易（Swap 事件）、跨链桥的源链交易与目标链交易（消息 ID 一致）、B 到 C、C 到交易所热钱包的交易。</li><li><b>推断与置信度</b>：A 到 DEX 再到桥：同交易事件 + 消息 ID，高（约 0.95）；B 到 C 再到交易所：直接转账，高；C 是交易所 X 的充值地址：依据是“收款后整笔归集到已标注热钱包”，中到高（约 0.9），需交易所确认。混币池：5 笔 100 ETH，匿名集未评估，低。</li><li><b>局限</b>：标签来源与日期；未追踪 B 剩余余额之后的动向；混币池去匿名需要更多时间且结论只会是候选集；数字以本报告版本时间为准。</li></ul><div class="table-wrap"><table><tr><th>跳</th><th>从 → 到</th><th>资产与金额</th><th>证据</th><th>置信度</th><th>可冻结</th></tr><tr><td>1</td><td>受害合约 → A</td><td>800 万 USDC</td><td>攻击交易</td><td>1.00</td><td>是（USDC 在 A）</td></tr><tr><td>2</td><td>A → DEX → A</td><td>400 万 USDC → ~1,300 ETH</td><td>Swap 事件</td><td>0.98</td><td>否</td></tr><tr><td>3</td><td>A → 桥 → B</td><td>800 ETH</td><td>消息 ID 匹配</td><td>0.97</td><td>否</td></tr><tr><td>4</td><td>B → C → 交易所 X</td><td>300 ETH</td><td>直接转账 + 归集到已标注热钱包</td><td>0.90</td><td>是（需交易所配合）</td></tr><tr><td>5</td><td>A → 混币池</td><td>5 × 100 ETH</td><td>存款交易</td><td>之后中断</td><td>否</td></tr></table></div><p>整体置信度（到交易所 X 这条）：0.98 × 0.97 × 0.90 ≈ 0.86。</p>`,
+      rubric: ['顺序对：先写可冻结的 400 万 USDC 和建议动作，再写分析过程。', '可复核：每一跳都有交易哈希和证据类型，图和表能对上。', '事实与推断分开，置信度有依据；混币池只写“中断 / 候选”，不硬下结论。', '写了局限和版本时间；没有猜测个人身份。', '读者对：CEO 看第一段就知道做什么，法务拿着就能发请求。'] },
   ],
   proj: {
     best: [
-      ['一份钱包审计报告：审计一个开源插件或移动钱包（或你自己写的 Demo），每个问题附 PoC、严重程度和修复建议', '你能独立完成一次真实的钱包审计，并把问题讲到研发能直接修的程度', ['m03-12', 'm03-8']],
-      ['签名风险解码器 + 测试集：覆盖 approve、Permit / Permit2、setApprovalForAll、Safe 高风险操作、地址投毒', '你看得懂签名内容，知道钱包能在哪一步拦，也知道规则的盲区', ['m03-6', 'm08-8']],
-      ['托管钱包威胁模型与密钥生命周期文档：基于 M15.1 Demo，写出每个组件被攻破后的后果和对策，附备份恢复演练记录', '你能从攻击者视角审视密钥基础设施，而不只是画出正常流程', ['m08-10', 'm15-1', 'm08-9']],
-      ['弱随机数复现：在缩小到 2^24 的种子空间内复现 Milk Sad 一类的穷举攻击，从地址反推出助记词', '你真正理解“熵不足”意味着什么，能把事故讲成可演示的实验', ['m08-2']],
+      ['一个公开事件的追踪报告（例如 Bybit 的某个攻击者地址，追 4–6 跳，跨一次桥或一次跨链兑换）', '你能独立追踪、给每一跳标证据和置信度、知道在哪里停', ['m12-5', 'm06-12']],
+      ['多跳追踪脚本：haircut 与 FIFO 双口径、跳数上限、终点标签（本篇实操题 1 扩展成小工具）', '你理解污点口径，能用代码批量处理，而不是只会点平台', ['m12-5', 'm15-5']],
+      ['Dune SQL 小研究：找出由同一地址资助首笔 Gas 的新地址簇，并人工复核 10 个样本的误判', '你会用数据做聚类，也知道启发式会错、错在哪', ['m12-4', 'm12-5']],
+      ['一份对手方 VASP 或制裁暴露的尽调备忘录（用公开资料，如 Garantex 与 Grinex）', '你能把链上暴露和链下合规要求连起来，给出可执行的建议', ['m12-2', 'm12-6']],
     ],
-    resume: '<ul><li>审计开源浏览器插件钱包的密钥存储与消息通道：发现 2 个可导致资产被盗的高危问题（内容脚本转发消息未校验来源，任意网页可触发免确认签名；KDF 迭代次数不足且使用固定盐），附 PoC 提交给项目方，均已修复并获致谢（以你的真实经历为准）。</li><li>用 TypeScript 实现签名请求风险解码器，覆盖 approve、Permit / Permit2、setApprovalForAll、Safe delegatecall 与地址投毒五类规则；用 <code>cast</code> 生成 40 条真实编码的测试用例，对 20 个公开钓鱼样本命中 18 个，误报样本逐条记录原因。</li></ul>',
+    resume: '<ul><li>独立追踪 2025 年 Bybit 被盗事件中 3 个公开攻击者地址：共 17 跳，覆盖 DEX 兑换、THORChain 跨链兑换和 1 次跨链桥，整理出逐跳证据与置信度表；指出 2 处只能按金额和时间匹配的弱环节并给出补强方法（报告见作品集链接）。</li><li>用 Python 写多跳追踪工具，支持 haircut 与 FIFO 两种污点口径、跳数上限和终点标签；在同一份样例数据上演示两种口径对冻结金额的差异（交易所 A：25 vs 0 USDT），污点总额守恒作为自检。</li><li>用 DuneSQL 找出由同一资助者出资 Gas 的地址簇 42 个，人工抽查 10 个，发现 3 个是交易所热钱包或批量分发导致的误聚，据此补充了排除规则。</li></ul><p>以上数字是示例写法，换成你自己的实测。</p>',
     avoid: [
-      '把“熟悉 MPC、HSM、TEE”写成名词列表，却说不出任何一个已知漏洞或攻击面。',
-      '作品只有一份架构图，没有一个找到过的问题、一个 PoC 或一组测试用例。',
-      '把公开事故复盘当成自己的发现写进简历，面试一追问细节就露馅。',
-      '审计报告只列问题、不定级、不写利用前提，研发和面试官都无法判断你的水平。',
-      '在作品或演示里使用真实资产的私钥或助记词，哪怕是测试用的；面试官会直接质疑你的安全意识。',
+      '写“精通 Chainalysis”却没有一个案件或一份报告能拿出来；面试官会让你当场讲一次追踪。',
+      '作品集里公开点名某个人或把地址对应到真实身份。这本身就是取证岗的大忌。',
+      '追踪报告只有平台截图，没有交易哈希表和置信度，别人无法复核。',
+      '把在办案件或前雇主的客户数据放进作品集；用公开事件和公开数据做作品。',
+      '只写“发现可疑资金 X 万美元”却不写口径（haircut、FIFO 还是全部算污点）。',
     ]
   },
-  mock: { scene: '技术二面 · 60 分钟 · 自托管钱包公司的钱包安全组', turns: [
-    ['面', '我们做浏览器插件钱包。如果让你审计插件的私钥存储，你从哪几方面看？'],
-    ['差', '看助记词有没有用 AES 加密存储，加密了就基本没问题。', '只说了“有没有加密”，没讲熵从哪来、密码怎么变成密钥、IV 怎么用、谁能调用解锁和签名。面试官会认为你没有审计过真实钱包。'],
-    ['好', '分四层看。第一，熵：是不是 <code>crypto.getRandomValues</code>，有没有被跨平台层换掉。第二，口令到密钥：KDF 算法、迭代次数、盐是不是每个钱包随机。第三，加密：AES-GCM 每次是不是新 IV，密文格式有没有版本号。第四，边界：哪些消息能触发解锁、导出和签名，后台有没有校验来源，解锁状态多久失效。', '有结构，覆盖了真实事故出现过的每一层，最后一层“消息边界”是很多人漏掉的致命点。'],
-    ['面', 'KDF 迭代次数为什么重要？用户都设了密码了。'],
-    ['好', '威胁是 vault 文件被偷，比如窃密木马会专门打包浏览器插件的存储目录。之后攻击者离线猜密码，不受任何次数限制。迭代次数决定每猜一次有多贵：PBKDF2-SHA256 跑 60 万次，比 1,000 次慢 600 倍；能用 scrypt 或 Argon2id 更好，因为它们还消耗内存，GPU 不好并行。再配合创建时强制最低密码强度。', '把参数和具体攻击场景对上，说清离线穷举，还给出了算法取舍。'],
-    ['面', '好。一个 dApp 发来 <code>eth_signTypedData_v4</code>，primaryType 是 PermitSingle。你的钱包界面应该显示什么？'],
-    ['差', '显示 typed data 的 JSON，让用户自己看。', '这就是“半盲签”：普通用户看不懂 JSON，也不知道 Permit2 签了之后能被别人拿去转走代币。'],
-    ['好', '先用人话写结论：“允许 0x… 在 2026 年 6 月 1 日前，从你的钱包转走最多 1,000 USDC”。然后显示 spender 的身份（是知名路由还是陌生地址）、额度、到期时间、链和 verifyingContract 是不是官方 Permit2。陌生 spender 或额度巨大就强警告，命中风险库直接拦截。原始 JSON 折叠在“高级”里。', '把签名翻译成“允许谁、转走什么、多少、到什么时候”，并给出分级处理。'],
-    ['面', '模拟显示一切正常，用户签完还是被盗了。你第一步查什么？'],
-    ['差', '说明模拟服务有 bug，先去修模拟器。', '没有先拿证据就下结论。被盗可能来自离线授权、批量调用里夹带的操作、模拟规避或展示错误，修模拟器可能根本修错了地方。'],
-    ['好', '先拿原始请求和被盗交易。如果资产是第三方 <code>transferFrom</code> 拿走的，就追授权从哪来，可能是同一页面让用户签过 Permit。如果同一笔交易里就转走了，用 <code>cast run</code> 重放，和模拟的调用轨迹对比，看合约有没有按区块号或 coinbase 分支。最后再看是不是界面只显示了批量调用里的第一笔。', '按“授权、模拟规避、展示”三个方向分流排查，而且每个方向都有具体工具和判断依据。'],
-    ['面', '你简历上写在开源钱包里发现过一个高危漏洞，你当时是怎么定级的？'],
-    ['好', '看三件事：影响，任意网页能触发免确认签名，资产可被全部转走；前提，用户只需解锁钱包并访问恶意网页，不需要额外交互；规模，所有安装该版本的用户。所以定为严重。我附了一个最小 PoC 网页，项目方 48 小时内确认，两周内发版修复。', '定级依据清楚（影响、前提、规模），有 PoC 和时间线，可信度高。'],
+  mock: { scene: '终面 · 案例面板 · 60 分钟 · 链上调查团队（面试官扮演客户和律师）', turns: [
+    ['面', '案例是这样的：一个借贷协议被盗 800 万 USDC。攻击者 10 分钟内把一半换成 ETH，另一半还在原地址。你接手了，先做什么？'],
+    ['差', '我先把攻击者地址的所有交易导出来，在工具里把资金流图完整画出来，然后写一份详细报告给客户。', '顺序错了：400 万 USDC 还在原地址，可冻结窗口正在关闭。先画图再通知，等于把最好的机会让给攻击者。'],
+    ['好', '先确认攻击交易和攻击者地址，然后马上请客户通过 Circle 的渠道申请冻结那 400 万 USDC，附攻击交易哈希和受害合约地址。同时把地址发给主要交易所的调查团队和 SEAL 911，在我们平台上打标签、开告警。这些做完，再开始逐跳追踪 ETH 那一半。', '先抓可冻结资产，再追踪；通知对象和附带的证据都具体。'],
+    ['面', '（打断）Circle 那边问你凭什么认定这是赃款，万一冤枉了呢？'],
+    ['好', '这一跳是攻击交易本身：受害合约直接把 800 万 USDC 转给了攻击者地址，没有中间人，置信度是 1。我会附上交易哈希、调用的函数和协议方的公告；客户作为受害方提交请求。冤枉的风险主要在后面的推断跳，不在这一跳。', '分清了直接证据和推断，把争议点放在正确的位置。'],
+    ['面', 'ETH 有 800 枚进了跨链桥，到目标链后你找不到了。'],
+    ['差', '跨链之后就追不了了，只能放弃，或者让桥方去查。', '跨链桥通常有消息 ID 或 nonce，可以在目标链上精确匹配；直接放弃说明不熟悉桥的机制。'],
+    ['好', '先看是哪种桥。锁定铸造型的桥，源链事件里有消息 ID 或 nonce，到目标链按同一个 ID 找铸造或释放交易，基本是确定的。如果没有 ID，就按“金额减手续费、时间窗口”匹配，置信度降到中，并把候选都列出来。', '知道先找确定性证据，退而求其次时主动降置信度。'],
+    ['面', '你在目标链找到两个候选地址，金额只差 0.3 ETH。怎么写？'],
+    ['好', '两个都列为候选，分别给置信度和依据。然后看它们之后的行为：谁的钱又回到了已知攻击者地址、谁的 Gas 来自攻击者相关地址、谁马上转进交易所。有新证据再更新，没有就停在“候选”，不硬选一个。', '不确定时给候选集，说明会用什么证据来区分。'],
+    ['面', '其中一个候选后来把 300 ETH 转进了交易所 X 的充值地址。报告里怎么写？要不要冻结？'],
+    ['差', '写“攻击者在交易所 X 有账户，请立即冻结”。', '把一条中等置信度的推断写成了事实。交易所可能拒绝，若误冻还会伤到无辜用户，并削弱你之后报告的可信度。'],
+    ['好', '写“与被盗资金一致的路径进入交易所 X 的充值地址（整体置信度约 0.86，弱点在跨链匹配一跳）”，建议交易所 X 先对该账户做保全并内部核查，正式冻结和调取资料由执法机关发请求。报告附逐跳交易哈希和弱点说明。', '措辞和建议动作都和置信度匹配，也说清了谁有权做什么。'],
+    ['面', '这个岗位我们允许用 AI。你在这个案子里会怎么用？'],
+    ['好', '用它做初筛：摘要大量交易、翻译外语公告、列出候选地址。每条会进报告的结论，我都回原始交易核对。我遇到过它把聚合器路由合约当成收款人，所以凡是“钱到了谁手里”的判断，我都自己看事件日志。', '说清了 AI 用在哪、在哪里必须人工复核，还给了一个真实的出错例子。'],
   ] },
   ask: [
-    '团队主要保护什么：用户的自托管钱包、公司自己的热钱包，还是两者都管？——决定你的工作是产品安全还是基础设施安全。',
-    '签名前的风险检测是自研还是接第三方？误报率和漏报率怎么衡量？——看团队是否真的在运营规则。',
-    '客户端的发布流程是什么样的？商店发布凭证谁能用，有没有可复现构建？——看供应链防护是否落地。',
-    '最近一次密钥备份恢复演练是什么时候？用了多久？——看灾备是不是只停留在文档上。',
-    '外部审计和漏洞赏金怎么安排？安全团队对上线有没有一票否决权？——了解你的话语权。',
-    '这个岗位要不要轮值应急？出现大规模被盗时谁拍板对外公告和赔付？——了解职责边界和压力。',
+    '团队的案件主要从哪来：执法客户、受害者、内部告警还是情报研究？——决定你是做调查、情报还是合规运营。',
+    '一个分析师每周大概处理多少案件？有没有 on-call 轮值？——判断工作强度和节奏。',
+    '用哪些分析平台和数据？能不能直接查原始链上数据、写 SQL 或脚本？——判断你能不能做深。',
+    '报告由谁复核？分析师需要出庭作证或写专家意见吗？——了解质量要求和法律责任。',
+    'AI 工具用在调查流程的哪一步？最终结论由谁签字负责？——看团队是否有清楚的复核机制。',
   ],
   red: [
-    '面试中让你下载“测试项目”在本机运行，或让你连接钱包、签一笔“验证”交易：这是针对加密从业者的常见攻击手法，尤其是钱包安全岗。',
-    '公司说“我们的钱包用了 MPC / 硬件，所以很安全”，却说不出审计记录、漏洞赏金或应急流程。',
-    '要求你入职后能直接接触用户助记词或生产私钥，或者暗示安全团队“可以帮老板做一些特殊操作”。',
-    '无法说明公司主体、持牌情况和发薪主体，或者要求用个人钱包收 USDT 工资且没有合同。',
-    '安全团队只有一两个人，却要同时负责客户端、后端、合约、应急和合规，并且没有上线否决权。',
+    '业务是向受害者收预付费“保证追回”或按追回比例抽成且承诺一定成功：这常是追回诈骗（recovery scam），你可能在给骗子打工。',
+    '要求你把未经确认的归因发到社交媒体“引流”或施压，不经过任何法律流程。',
+    '说不清数据来源，或者暗示使用泄露的 KYC 数据库、购买的个人信息做“补充调查”。',
+    '面试作业要你调查一个真实的私人目标，或让你用自己的身份向第三方套取信息。',
   ],
   check: [
-    '能说出三起随机数事故（Milk Sad、Trust Wallet 插件、Profanity）的原理和大致损失。',
-    '能讲清插件钱包 vault 的四层：熵、KDF、加密模式与 IV、消息来源校验。',
-    '能把一个 Permit2 签名翻译成“允许谁、转走什么、多少、到什么时候”。',
-    '能手工解出一段 approve 或 setApprovalForAll 的 calldata。',
-    '能说出交易模拟的三个盲区：模拟规避、状态变化、离线签名。',
-    '能讲清地址投毒的原理和钱包侧的三种防护。',
-    '能说出硬件钱包防得住和防不住的攻击，并举出 Dark Skippy 或电压毛刺的例子。',
-    '能列出审计 MPC 实现的至少 4 个要点，并对应到 BitForge、TSSHOCK 或预签名重用。',
-    '能讲出插件被投毒后前两小时的处置顺序，并说明为什么必须让用户更换助记词。',
-    '能用“影响、前提、规模”给一个漏洞定级。',
+    '能说出 4 条聚类启发式、各自适用的模型和常见误判。',
+    '能在 Etherscan 上找到一笔 DEX 兑换的真正接收方，并说明为什么不能看 to 字段。',
+    '能认出比特币剥离链，并说明遇到 CoinJoin 时怎么处理。',
+    '能为一条多跳路径逐跳标置信度，算出整体置信度并指出最弱的一跳。',
+    '能用同一个例子算出 poison、haircut、FIFO 三种口径的污点金额。',
+    '能按顺序说出被盗事件前 2 小时的动作：先找可冻结资产和通知，再深入追踪。',
+    '能写出一页“结论先行、事实与推断分开、带局限”的调查摘要。',
+    '能说出 SAR 的时限与保密要求、OFAC 50% 规则和旅行规则的主要门槛。',
+    '能说出核验执法调证请求真伪的步骤，以及“保全”和“披露”的区别。',
   ],
   sources: [
-    ['Coins.ph：Wallet & Crypto Security Engineer', 'https://jobs.lever.co/coins/8dbde7d6-b2e1-46f3-bd98-b7da70a97ffe'],
-    ['Phantom：Staff Product Security Engineer', 'https://jobs.ashbyhq.com/phantom/7a9e300a-14bd-489f-aad8-7d1360941e80'],
-    ['Binance：Web3 Security Specialist（钱包安全规则）', 'https://jobs.lever.co/binance/4db16bfd-a8af-4ac9-b4d2-2f055a199785'],
-    ['Phantom：Staff KMS Security Engineer（已关闭）', 'https://web3.career/staff-kms-security-engineer-security-phantom/103853'],
-    ['Milk Sad：Libbitcoin Explorer 弱熵漏洞披露', 'https://milksad.info/disclosure.html'],
-    ['Ledger Donjon：Trust Wallet 插件钱包熵漏洞', 'https://www.ledger.com/blog/funds-of-every-wallet-created-with-the-trust-wallet-browser-extension-could-have-been-stolen'],
-    ['BleepingComputer：Trust Wallet 插件被盗与 Shai-Hulud 的关联', 'https://www.bleepingcomputer.com/news/security/trust-wallet-links-85-million-crypto-theft-to-shai-hulud-npm-attack/'],
-    ['Dark Skippy：恶意固件通过签名外泄种子', 'https://darkskippy.com/'],
+    ['TRM Labs：Global Investigator - Triage（EMEA，含面试流程）', 'https://www.trmlabs.com/careers/2ea1ad50-1bd6-4132-b76a-620c8a0d6835'],
+    ['TRM Labs：Blockchain Intelligence Analyst, Transnational Crime Organizations', 'https://www.trmlabs.com/careers/45d1bb73-86bf-4018-9f55-fd6752f47625'],
+    ['OKX：Senior Compliance Analyst, Special Investigations', 'https://job-boards.greenhouse.io/okx/jobs/8221876003'],
+    ['OKX：Blockchain Investigations & Fraud Intelligence（页面标题为 Senior Fraud Risk Manager）', 'https://job-boards.greenhouse.io/okx/jobs/8008766003'],
+    ['Coinbase：Senior Investigator, Global Intelligence（已关闭）', 'https://jobs.blockchaincapital.com/companies/coinbase/jobs/62170357-senior-investigator-global-intelligence'],
+    ['TRM Labs：Inside TRM’s Global Investigations Team', 'https://www.trmlabs.com/resources/blog/inside-trms-global-investigations-team'],
+    ['FBI：关于伪造紧急数据请求的行业通告（2024-11）', 'https://www.ic3.gov/CSA/2024/241104.pdf'],
+    ['美国财政部：制裁 Garantex 继任者 Grinex（2025-08-14）', 'https://home.treasury.gov/news/press-releases/sb0225'],
   ]
 });
 })();

@@ -90,6 +90,11 @@ function checkInterview(c, problems) {
   if (!c.track || !(general || [].concat(c.track).every(id => TRACKS.some(t => t.id === id)))) P('unknown track ' + c.track);
   checkQs(L, P);
   const share = lv => L.filter(x => x.lv === lv).length / (L.length || 1);
+  if (c.indMap) {
+    for (const d of INDUSTRY_DEFS) { const Q = m => P('industry ' + d.ind + ': ' + m); if (!JOB_INDUSTRIES.some(x => x.id === d.ind)) Q('unknown industry'); if (!range((d.common || []).length, 5, 8)) Q((d.common || []).length + ' common questions (5-8)'); checkQs(d.common || [], Q); }
+    for (const x of JOB_INDUSTRIES) if (!INDUSTRY_DEFS.some(d => d.ind === x.id)) P('industry ' + x.id + ' has no section');
+    return;
+  }
   if (c.dom) {
     const d = JOB_DOMAINS.find(x => x.id === c.dom);
     if (!d || d.mod !== c.id) return P('no JOB_DOMAINS entry with mod ' + c.id);
@@ -113,14 +118,7 @@ function checkInterview(c, problems) {
     rows('mock.turns', g.mock && g.mock.turns, 8, 16); for (const t of (g.mock && g.mock.turns) || []) { if (!['面', '好', '差'].includes(t[0])) P('mock who ' + t[0]); if (t[0] !== '面' && !t[2]) P('mock answer needs a comment'); }
     if (!g.mock || !g.mock.scene || !g.mock.turns.some(t => t[0] === '好') || !g.mock.turns.some(t => t[0] === '差')) P('mock needs a scene and both good and bad answers');
     rows('ask', g.ask, 4, 6); rows('red', g.red, 3, 5); rows('check', g.check, 6, 10); rows('sources', g.sources, 4, 8, 2);
-    if (g.en) {
-      if (!Array.isArray(g.en) || g.en.length !== 3) P('en needs exactly 3 items');
-      for (const x of g.en || []) {
-        if (!x.q || !x.zh || !x.fu || !Array.isArray(x.pts) || x.pts.length < 3 || x.pts.length > 5) P('en item needs q, zh, fu and 3-5 pts');
-        const eng = [x.q, x.fu].concat(x.pts || []).join(' ').replace(/<[^>]+>/g, '');
-        if (/[一-鿿]/.test(eng)) P('en text should be English: ' + (x.q || '').slice(0, 40));
-      }
-    }
+    if (g.en) P('English interview sections were removed (2026-12): drop en');
     if (g.titles) {
       rows('titles', g.titles, 1, 8);
       const tid = new Set();
@@ -181,6 +179,7 @@ for (const d of JOB_DOMAINS) {
   for (const r of d.roles) if (!r.id || !H.byId[r.id] || H.byId[r.id].role !== r.n) problems.push('domain ' + d.id + ': role ' + r.n + ' has no guide page');
   for (const r of d.roles) {
     const P = m => problems.push('role ' + r.n + ': ' + m);
+    if (!Array.isArray(r.ind) || !r.ind.length || r.ind.some(i => !JOB_INDUSTRIES.some(x => x.id === i))) P('ind must list industries from JOB_INDUSTRIES');
     if (!TRACKS.some(t => t.id === r.tr)) P('unknown track ' + r.tr);
     if (!d.tracks.includes(r.tr)) P('track ' + r.tr + ' missing from domain tracks');
     for (const m of r.mods) if (!H.byId[m] || H.byId[m].sub) P('unknown module ' + m);

@@ -1,362 +1,463 @@
-/* ---------- M24 公链与基础设施（1/4）：M24.1 公链核心与客户端工程师 ---------- */
+/* ---------- M24 交易系统与量化（1/3）：M24.1 撮合引擎 / 交易系统开发工程师 ---------- */
 (() => {
 CUR = 'm24-1';
-roleGuide({ id: 'm24-1', role: '公链核心与客户端工程师', nav: '公链核心与客户端工程师', title: 'M24.1 公链核心与客户端工程师：面试指导', desc: '讲清最终性、罚没与不活跃泄漏，手写 LMD-GHOST 分叉选择，说清区块导入与 Engine API，排查升级后的客户端分叉；15 道高频题',
+roleGuide({ id: 'm24-1', role: '撮合引擎 / 交易系统开发工程师', nav: '撮合引擎 / 交易系统开发工程师', title: 'M24.1 撮合引擎 / 交易系统开发工程师：面试指导', desc: '手写订单簿撮合、讲清确定性与主备切换、排查延迟抖动和行情错乱、算强平价；15 道高频题',
   jd: [
-    ['Go 或 Rust 系统编程，熟悉并发与分布式系统（2026 年不少新岗位写明 Rust 优先）', '现场写代码：一道数据结构题，或直接手写分叉选择、Merkle 证明校验；追问 goroutine / async 运行时、锁竞争、内存占用', '一个带测试和基准的 Go 或 Rust 项目；最好是给 Geth、Reth、Lighthouse、Prysm 这类客户端合入的 PR'],
-    ['深入理解 EVM 与执行层：交易执行、Gas 计量、状态访问', '问状态怎么存、冷热存储槽、快照同步凭什么可信；给一个区块问你怎么复现它的执行结果', '用 <code>debug_traceBlockByHash</code> 跑一个真实区块，能讲清某笔交易的 Gas 花在哪（<a href="#m02-1">M02.1</a>、<a href="#m04-2">M04.2</a>）'],
-    ['理解共识机制（PoS、BFT）与最终性', '问 slot / epoch / justified / finalized、罚没条件、不活跃泄漏；常让你手写或讲解 LMD-GHOST 分叉选择', '本篇实操题：LMD-GHOST 带测试，能讲清提议者加成和 proto-array 增量更新（<a href="#m04-3">M04.3</a>）'],
-    ['P2P 网络：libp2p、devp2p、Kademlia、GossipSub', '问节点发现、gossip 前的校验、日蚀攻击、带宽和消息放大', '读懂 <a href="#m04-14">M04.14</a>，能画出一个区块从提议者到全网的传播路径和每一步的校验'],
-    ['能读懂并实现 EIP 和协议规范，参与测试网与硬分叉', '问最近一次升级（如 2025 年的 Pectra、Fusaka）里某个 EIP 你会怎么实现、怎么测；问 hive、spec tests 这类测试套件', '一份 EIP 实现笔记：改了哪些模块、加了哪些测试；或参加以太坊协议学者计划（EPF）的项目报告'],
-    ['排查同步、状态管理和交易处理里的复杂问题；性能分析与调优', '场景题：升级后节点分叉、同步卡住、内存暴涨，你先看什么', '一份 pprof 或火焰图分析：区块导入延迟从多少降到多少，瓶颈在哪'],
-    ['L2 节点与排序器经验（OP Stack、Arbitrum Nitro、Reth 定制）加分', '问 unsafe / safe / finalized 怎么推导、排序器宕机怎么办、DA 怎么选', '本地起一条 OP Stack devnet，测出 unsafe 与 safe 的高度差，停掉 batcher 观察现象（<a href="#m04-12">M04.12</a>）'],
+    ['精通 Java 或 C++（大交易所以这两种为主；Rust 多见于新交易所和链上交易系统），熟悉并发、内存管理', '问对象生命周期、内存序（memory order）、GC 停顿或分配器；常让你手写一个无锁队列', '一个带单元测试的 SPSC 环形队列，能讲清每个 <code>Acquire</code> / <code>Release</code> 为什么在那里'],
+    ['低延迟：无锁、绑核、零拷贝，能量化 P99 / P999 延迟', '给一个“发布后延迟抖动”的现场，问你怎么定位：伪共享（false sharing）、缓存未命中、日志同步写、CPU 调度', '一份压测报告：同一负载下优化前后的 P50 / P99 / P999 对比，附火焰图'],
+    ['有订单簿（Order Book）交易所核心系统经验：撮合、订单管理、行情、风控', '手写价格时间优先撮合循环；追问撤单复杂度、FOK、Post-only、自成交防护（STP）', '<a href="#m09-5">M09.5</a> 的订单簿 + <a href="#m15-2">M15.2</a> Demo 跑通，自己补上 FOK 和 STP'],
+    ['多活与灾备、主备切换、RTO / RPO 指标', '问撮合为什么单线程、宕机后怎么恢复、怎么防脑裂（split brain）', '“快照 + 输入日志重放”的确定性回放测试：同一份输入跑两次，输出逐字节一致'],
+    ['熟悉永续合约：保证金、标记价格、强平、ADL', '现场算逐仓强平价；问强平引擎怎么触发、保险基金不够怎么办', '<a href="#m11-9">M11.9</a> 的公式写成函数，用定点数实现并附算例'],
+    ['行情推送：深度、成交、K 线，WebSocket 高并发', '问增量序列号、慢客户端、客户端订单簿对不上', '<a href="#m09-8">M09.8</a> 的“快照 + 增量”同步协议，能画出时序'],
+    ['证券、期货或高频交易系统背景优先', '问 LMAX Disruptor、Aeron、FIX 这类业界方案的取舍', '没有金融背景：读懂 LMAX 架构，能说出它和你作品的对应关系'],
   ],
   titles: [
-    { id: 'consensus', n: '区块链底层开发工程师（共识与网络）', en: 'Protocol Engineer, Consensus', alias: ['Software Engineer, Consensus', 'Blockchain Core Developer', 'Software Engineer, Node', 'Staff Engineer, AvalancheGo', '区块链开发工程师（共识算法方向）', '高级区块链协议工程师'],
-      who: '给一条链的节点写共识、P2P 和同步代码，产出能上主网的客户端版本、协议改动和测试。',
-      week: ['实现或评审一个协议改动，例如 Anza 的 Alpenglow 共识、Avalanche 的网络升级：从规范到代码到测试。', '在本地或测试网起多节点集群做故障注入：断网、加延迟、一半节点重启，看链能不能继续出块和最终确定。', '查一个测试网或主网问题：节点分叉、同步卡住、peer 数掉光；读日志和指标，写出复现用例。', '审同事和社区的 PR，重点看确定性、边界条件和升级兼容。', '升级周值班：盯激活高度前后的出块、投票和分叉选择。'],
-      not: '不写合约和 DApp。不运维 RPC 集群和验证者，那是 <a href="#m24-4">M24.4</a>；OKX 的“区块链节点开发工程师”偏这一类，主要改 Geth、Bitcoin Core 支持业务 RPC。不做证明系统，那是 <a href="#m24-2">M24.2</a>；不做跨链桥，那是 <a href="#m24-3">M24.3</a>。和协议研究员的区别：研究员写论文和规范，这个岗位把规范写成能上主网的代码。',
+    { id: 'matching', n: '撮合引擎开发工程师', en: 'Matching Engine Engineer', alias: ['Software Engineer, Matching Engine', '交易系统核心开发（撮合引擎）', '后端开发工程师（交易系统 / 撮合方向）', 'C++ 交易引擎系统开发工程师', 'Software Engineer, Institutional Exchange'],
+      who: '为交易所撮合组写和调优订单簿撮合核心，产出低延迟、可回放、能主备切换的撮合服务。',
+      week: ['给撮合加一个新规则或订单类型（如新的 STP 策略、Post-only 改价），同时写单测和回放用例。', '看上周压测和线上延迟直方图：P99 / P999 有没有退化，用 <code>perf</code> 和火焰图找热点。', '评审发布单：交易时段不发布；发布前用前一天的生产输入日志回放，对比订单簿哈希。', '轮值处理撮合告警：输入队列积压、主备 seq 差距、单个交易对延迟抖动。'],
+      not: '不管余额、仓位和保证金，那是交易柜台和合约系统；不做 K 线和推送网关，那是行情系统；不写量化策略。最容易和“做市系统后端（撮合 / 对冲）”混：做市团队说的撮合引擎是向外部交易所下单的执行系统，不维护自己的订单簿。',
       duties: [
-        ['Anza：设计、实现、优化 Solana 的共识机制，提升吞吐和稳定性；写压力测试、故障注入和性能基准', '改 Agave 客户端的投票、出块和最终确定路径；每个改动配多节点仿真和基准，对比改动前后的出块延迟', '讲一种 BFT 协议（Tendermint、HotStuff）的安全性和活性条件；追问网络分区时会发生什么', '一个带故障注入测试的共识实现：本篇 LMD-GHOST 实操题，或一个最小 Tendermint（<a href="#m01-3">M01.3</a>、<a href="#m04-3">M04.3</a>）'],
-        ['Matter Labs：负责节点的一个核心系统（P2P、共识、RPC、排序器或存储）；把协议改动从规范做到运行中的系统，不破坏升级路径', '读规范、写设计文档、实现、加属性测试和模糊测试；保证新旧版本节点能共存到激活高度', '给一个协议改动，问怎么灰度和回滚；问怎么用类型系统让非法状态写不出来', '一份 EIP 或协议改动的实现笔记：改了哪些模块、加了哪些测试、激活怎么切换'],
-        ['Ava Labs：做 AvalancheGo 的全职维护者，负责共识、P2P、状态同步、VM 插件接口和 C-Chain EVM 集成；网络升级时任技术负责人', '合并团队和社区的贡献；排协调升级的时间表；处理同步和网络层的线上问题', '场景题：升级后一批节点停在同一高度；资深岗追问怎么管外部贡献和发布节奏', '给 Geth、Lighthouse、Agave、AvalancheGo 这类客户端合入的 PR（<a href="#m04-14">M04.14</a>）'],
-        ['国内交易所公链团队：负责 P2P 网络、虚拟机、节点、存储模块；做治理、质押、验证人选举和奖惩；优化出块速度、TPS 和同步性能', '在 Cosmos SDK 或 Geth 分叉上改模块；写 libp2p / Kademlia 的节点发现和 gossip 传播；压测 TPS 和同步速度', '问 Kademlia 怎么找节点、gossip 怎么防消息放大；问 MPT 和 LevelDB / RocksDB 的状态快照与裁剪', '本地起一条 4 节点链，测出块时间和同步速度，写一页瓶颈分析'],
+        ['OKX：用 Java 或 C++ 构建和维护撮合引擎，要求低延迟、高吞吐、高可靠，必要时做汇编级调试', '维护按交易对分片的内存订单簿和撮合循环；改热路径时同步改单测和基准测试；必要时读 JIT 或编译器产物，确认没有多余分配', '手写价格时间优先的撮合循环，撤单要 O(1)；追问 FOK 和 STP 放在循环哪一步', '<a href="#m15-2">M15.2</a> 的撮合 Demo 补上 FOK 和 STP，附 10 个以上单测'],
+        ['Davion Labs：负责订单簿管理、撮合规则和订单处理，完善数据回放与故障恢复', '维护快照和输入日志；每次发版前用生产日志回放并对比输出；宕机后加载快照，从对应 seq 继续重放', '问撮合为什么单线程、宕机后怎么恢复、主备怎么防脑裂；给一段回放结果不一致的现场让你排查', '确定性回放测试：同一份输入跑两次，输出逐字节一致，写进作品 README（见 <a href="#m09-10">M09.10</a>）'],
+        ['Top5 交易所直招：新一代撮合引擎架构设计与落地，低延迟高吞吐；同一招聘方另一帖写“对微秒级延迟有追求”', '做延迟预算：网关、定序、撮合、输出各占多少微秒；换队列、换序列化、绑核，每项改动都用压测数字证明收益', '给“发布后 P99 抖动”的现场，问伪共享、热路径分配、GC、同步写日志各怎么查', '一份压测报告：同一负载下优化前后的 P50 / P99 / P999，附火焰图'],
+        ['C++ 交易引擎岗：必须做过交易引擎项目，精通 C++11/14/17、Linux 多线程和网络编程', '和网关、柜台、行情约定事件格式和 seq；处理输入乱序、重复和缺口', '手写 SPSC 无锁环形队列，讲清 <code>Acquire</code> / <code>Release</code> 和缓存行对齐', '一个 Rust 或 C++ 写的 SPSC 队列，附基准测试和多线程单测'],
       ],
-      lv: ['初级 / 中级（BNB Chain 写 2–3 年）：Go 或 Rust 基本功、并发和网络编程；能讲清 PoS 和一种 BFT；现场写一个带边界处理的小模块。', '资深 / Staff（Sei、Arch Network 写 5 年以上）：多考协议改动的设计取舍、带一次升级、当维护者（审外部 PR、排发布）、性能调优，以及主网分叉事故怎么处置。'],
-      must: ['节点收到一个父块未知的新区块，你的同步代码怎么处理？怎么防止被大量无效区块拖垮？', '把共识从概率最终性换成确定性最终性（例如 Solana 的 Alpenglow），节点哪些模块要改？升级当天怎么切换？', '主网上你的 gossip 层出现消息放大，带宽突然翻倍。你怎么定位，先改哪一层？'],
-      study: ['m01-3', 'm04-3', 'm04-14', 'm04-2', 'm06-5'],
-      src: [['Anza · Senior Software Engineer, Consensus', 'https://apply.workable.com/anza-xyz/j/D7974B0A15', '2026-01'], ['Ava Labs · Staff Engineer, AvalancheGo', 'https://jobs.ashbyhq.com/ava-labs/ca82ab76-549e-4002-8b3a-d7dc87437651', '2026-08'], ['Matter Labs · Software Engineer, Node', 'https://jobs.ashbyhq.com/matter-labs/23235c26-230f-42fe-a538-1a82dc18ca92', '2026-11'], ['Sei Labs · Protocol Software Engineer - Consensus（2025-05 发布，2026-12 仍在招）', 'https://jobs.ashbyhq.com/sei-labs/72cd8b10-46a3-4eff-a7ec-209843640ecc', '2026-12'], ['BNB Chain · BlockChain Core Developer（已截止）', 'https://jobs.bnbchain.org/companies/bnb-chain/jobs/84546177-blockchain-core-developer', '2026-06'], ['CMC 前 15 交易所 · 区块链开发工程师（共识算法方向）', 'https://github.com/rebase-network/who-is-hiring/issues/998', '2025-12'], ['Arch Network · 高级区块链协议工程师（Go / Rust，中国大陆远程）', 'https://github.com/rebase-network/who-is-hiring/issues/1347', '2026-11']] },
-    { id: 'execution', n: '执行层 / EVM 客户端工程师', en: 'Core Protocol Engineer (Execution Client)', alias: ['Reth Engineer', 'Rust Engineer for Reth', 'Golang/Blockchain Engineer', 'EVM 协议工程师', '区块链高级开发工程师（执行引擎）'],
-      who: '改造和扩展 Geth、Reth 这类执行客户端，产出新预编译、交易处理流水线、定制链的执行层和对应测试。',
-      week: ['在 Reth 或 Geth 分叉上实现一个改动：新预编译、新交易类型或 Gas 规则调整。', '写测试：执行规范测试、差分测试（同一区块在两个客户端上结果一致）、模糊测试。', '跑基准：区块导入耗时、状态读写次数、内存峰值；用火焰图找热点。', '跟上游：rebase 上游新版本，解决冲突，把通用修复提回上游。', '和研究或产品团队对规范：新功能先写成 EIP 风格的文档再动手。'],
-      not: '不写 Solidity 业务合约，那是合约工程师；不运维节点集群，那是 <a href="#m24-4">M24.4</a>。和共识工程师的分工：执行层管“一个区块执行完状态是什么”，共识层管“哪个区块算数”，两边通过 Engine API 对接。L2 团队的排序器工程师（如 OP Labs 的 Sequencing Protocol Engineer）也多是执行层出身，但 2025-12 以后能查到的公开 JD 不到 3 个，本页不单列。',
+      lv: ['初中级：手写订单簿和撮合循环，讲清 TIF、按 Maker 价成交、单线程撮合；Davion Labs 要求 5 年以上 Java，Top5 交易所的撮合岗写 5 年以上。', '资深 / Staff：多考整条链路的延迟预算、事件溯源和确定性回放、主备与多机房切换、发布门禁；Coinbase 的资深岗要求 10 年以上，负责过机房托管和云上两种部署，并做过事故指挥。'],
+      must: ['撮合引擎用 Java 写时，怎么不让 GC 停顿进入热路径？说出对象池、预分配、堆外内存各解决什么问题。', '主机宕机，备机接管前要核对哪两个 seq？差一条会造成什么事故？下游怎么去重？', '一个热门交易对的撮合线程打满了，其他线程空闲。能不能把这个交易对拆给两个线程？不能的话怎么扩容？'],
+      study: ['m09-5', 'm09-10', 'm15-2', 'm09-12'],
+      src: [['OKX · Staff / Senior Staff Software Engineer, Matching Engine', 'https://job-boards.greenhouse.io/okx/jobs/6543530003', '2026-11'], ['Davion Labs · 后端开发工程师（交易系统 / 撮合方向）', 'https://freehire.me/jobs/hou-duan-kai-fa-gong-cheng-shi-jiao-yi-xi-tong-cuo-he-fang-xiang-davion-labs-32b53he5', '2026-10'], ['Top5 交易所直招（名称面试时告知）· 交易系统核心开发（撮合引擎）', 'https://github.com/rebase-network/who-is-hiring/issues/1337', '2026-11'], ['V2EX 招聘帖（公司未具名）· C++ 交易引擎系统开发工程师', 'https://www.v2ex.com/t/1254890', '2026-11'], ['Coinbase · Senior Staff Software Engineer, Institutional Exchange', 'https://freehire.me/jobs/senior-staff-software-engineer-institutional-exchange-coinbase-uhglmrts', '2026-10']] },
+    { id: 'trading-core', n: '交易系统开发工程师（合约 / 交易柜台）', en: 'Trading Systems Engineer (Derivatives)', alias: ['Software Engineer, Trading Services', 'Principal Backend Development Engineer (C++)（Bybit 衍生品交易核心）', 'Rust Developer, Exchange OS Trading Engine', 'Founding Exchange Engineer', '高级服务端开发工程师（保证金 / 清算方向）'],
+      who: '为现货和衍生品交易写订单、仓位、保证金和实时账户风控（交易柜台），产出算得对、能回放的仓位和强平结果。',
+      week: ['把产品的新规则写成代码：如新增一档维持保证金率、调整全仓保证金参数，附算例和单测。', '跑对账：订单、成交、仓位、余额四方核对，查清每笔差异的根因。', '压测下单链路，找锁竞争和热点账户；检查重试时事件顺序和幂等有没有出错。', '大行情日值班：盯强平队列积压、保险基金余额、ADL 触发次数。'],
+      not: '不写订单簿撮合循环，那是撮合引擎组；不做 K 线和推送，那是行情系统；不定风险参数，那是风险管理岗，柜台只负责实现和执行。常和 M25.2 风控研发工程师混：这里的风控是下单前和账户层面的实时保证金风控，不做反洗钱和反欺诈。',
       duties: [
-        ['Ritual：扩展 Geth / Reth 支持有状态预编译；实现并行执行；解决状态访问冲突；实现 EIP', '写一个新预编译：定输入输出、Gas 计价和失败语义；给并行执行加冲突检测，冲突的交易回退重跑', '问 EVM 的调用栈、存储读写和 Gas 计量；问一个预编译怎么定价才不被 DoS', '一个在 Reth 或 revm 上加自定义预编译的仓库，带测试和 Gas 基准（<a href="#m02-1">M02.1</a>、<a href="#m02-7">M02.7</a>）'],
-        ['Conduit：设计、构建、扩展基于 Reth 的执行客户端；给 Reth 上游贡献 PR、SDK 和库；按客户需求定制 Reth', '给托管的 L2 链改 Reth：接内部云设施、加 tracer、调内存和网络；把通用修复提回上游', '读一段 Reth 代码讲数据流；问 debug / trace 接口怎么实现', '一个合入 Reth 的 PR。Conduit 把“对 Reth 有实际贡献”写成必须项'],
-        ['Injective：开发 Cosmos SDK 链的核心模块（订单簿、撮合、L2 执行环境）；要求熟悉 Geth 或 Erigon', '在链的状态机里写模块：每个区块里撮合订单、更新状态；保证所有节点算出的结果完全一致', '问链上代码为什么必须确定性：map 遍历、浮点数、本地时间各会出什么问题', '一个 Cosmos SDK 自定义模块，或一份 Geth 区块处理流程的读码笔记（<a href="#m06-10">M06.10</a>）'],
-        ['deltaping labs（深圳）：参与自研底层平台的网络通信、数据同步、任务调度和执行引擎；用并行化执行提升吞吐', '设计执行引擎的并行调度：哪些交易能同时跑，冲突怎么检测；压测吞吐和延迟', '问乐观并行执行（Block-STM）和预先声明读写集各有什么取舍', '一个小型并行执行 demo：同一批交易串行和并行结果一致，附吞吐对比'],
+        ['Bybit：设计衍生品交易核心，覆盖订单处理、仓位管理、实时账户风控，支持永续、交割和期权', '维护下单前校验（可用保证金、仓位上限、价格保护）；成交后更新仓位、开仓均价和已实现盈亏', '给一个逐仓仓位现场算强平价；追问分档维持保证金和手续费怎么改变结果', '<a href="#m11-9">M11.9</a> 的强平价公式写成定点数函数，附 3 个算例'],
+        ['Bybit：保证订单、成交、仓位、余额之间一致，处理事件顺序、幂等、状态一致和故障恢复', '每条事件带 seq 和业务号；重放时按业务号幂等；对不上时用对账脚本找到第一条出错的事件', '场景题：成交已结算但仓位没更新，或重试导致重复扣保证金，说排查顺序', '一个幂等记账函数和一个对账脚本（见 <a href="#m09-4">M09.4</a>、<a href="#m09-6">M09.6</a>）'],
+        ['OKX ExchangeOS：统一账户与撮合，覆盖现货、永续、预测市场的全仓保证金校验、结算、强平与风险引擎（ADL、保险基金）', '写强平引擎：标记价格变动时只检查越线的仓位；强平单成交后算穿仓，先用保险基金，不足再按排序做 ADL', '系统设计：百万仓位、标记价格每秒多次变动，怎么及时找出该强平的仓位；保险基金不够怎么办', '一份强平引擎设计稿：按强平价建索引、分片、可幂等重放'],
+        ['受监管衍生品交易所（Founding Exchange Engineer）：资金费率引擎、标记价格计算、保证金管理、强平流水线，对接清算所和 FCM', '写标记价格和资金费率的定时计算；处理指数成分交易所断连；每天和清算方核对结算结果', '问指数价、标记价、最新成交价的区别，资金费率怎么算、几点收', '<a href="#m11-8">M11.8</a> 的标记价格和资金费率算例，用代码复现一遍'],
       ],
-      lv: ['初级 / 中级（Conduit 写 3–5 年）：Rust 或 Go 熟练，能读懂 EVM 和客户端代码，会写测试和基准；有合入上游的 PR 很加分。', '资深：多考执行层的设计取舍（并行执行、状态访问、Gas 定价）、怎么长期维护一个分叉并跟住上游、怎么证明改动不会让节点分叉。'],
-      must: ['你给 Reth 加了一个新预编译。Gas 怎么定？怎么证明它在所有节点上结果一致？', '你维护的 Geth 分叉落后上游三个版本，其中一个是硬分叉版本。你的合并计划是什么？', '同一个区块在你的客户端和 Geth 上算出的状态根不同。你怎么定位到第一笔出错的交易？'],
-      study: ['m02-1', 'm04-2', 'm02-7', 'm02-13', 'm06-5'],
-      src: [['Ritual · Core Protocol Engineer（2025-01 发布，2026-12 仍在招）', 'https://job-boards.greenhouse.io/ritual/jobs/4614221007', '2026-12'], ['Conduit · Reth Engineer（2026-05 下架）', 'https://builtin.com/job/reth-engineer/7213388', '2026-05'], ['Injective Labs · Golang/Blockchain Engineer', 'https://jobs.ashbyhq.com/injective/d6d572f0-dab6-4045-826a-aa5cbc78c9c8', '2026-11'], ['deltaping labs · 区块链高级开发工程师（深圳）', 'https://github.com/rebase-network/who-is-hiring/issues/1166', '2026-05']] },
-    { id: 'storage', n: '存储与性能工程师（公链客户端）', en: 'Software Engineer, Storage', alias: ['Protocol Software Engineer - Storage', 'AccountsDB Engineer', 'Senior Software Engineer (Zig/Rust)', '公链性能优化工程师'],
-      who: '负责节点里存状态的那一层和整机性能，产出更快的读写路径、更小的内存和磁盘占用、可复现的基准。',
-      week: ['看基准看板：区块处理耗时、写放大、内存峰值；哪项回退了就查哪项。', '改一条存储路径：账户索引、读写缓存、快照生成或加载。', '调后台任务：刷盘、清理、压缩、裁剪，让高负载下资源占用仍然平稳。', '用 perf 和火焰图找热点；每个优化附前后对比数据。', '和执行层、共识层同事对接口：状态读写怎么批量，快照什么时候拍。'],
-      not: '不当 DBA 调数据库参数；不做 RPC 和索引服务扩容，那是 <a href="#m24-4">M24.4</a>；不做链上数据分析。常和执行层工程师同组：执行层关心“算对”，这个岗位关心“算得快、存得下”。',
+      lv: ['初中级：讲清保证金、强平价、标记价格，写幂等记账，能画订单状态机；国内远程岗常写 3 年以上 Go 或 Java，Bybit 的 C++ 岗写 5 年以上 C++。', '资深 / 负责人：多考全仓和组合保证金、强平与 ADL 的整体设计、事件溯源和故障恢复、和清算所对接；Coinbase FCM 岗要求 8 年以上，并亲手负责过期货交易生命周期中的结算、清算或保证金。'],
+      must: ['全仓账户同时持有 BTC 多仓和 ETH 空仓。ETH 暴涨时，系统怎么判断这个账户该不该强平？先平哪个仓？', '下单冻结保证金和成交后更新仓位分别由哪个服务做？撮合重放时，柜台怎么保证不重复扣保证金？', '大行情中强平队列积压了 3 分钟。你先看哪三项指标？积压会造成什么资金后果？'],
+      study: ['m11-7', 'm11-8', 'm11-9', 'm09-4', 'm09-6'],
+      src: [['Bybit · Principal Backend Development Engineer (C++)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5013054101', '2026-10'], ['OKX · Senior/Staff Software Engineer, Trading Services（C++ 交易柜台）', 'https://job-boards.greenhouse.io/okx/jobs/8004213003', '2026-09'], ['OKX · Rust Developer, Exchange OS Trading Engine', 'https://job-boards.greenhouse.io/okx/jobs/8014194003', '2026-10'], ['Jobgether 代招（受监管衍生品交易所）· Founding Exchange Engineer', 'https://freehire.me/jobs/founding-exchange-engineer-crypto-fintech-jobgether-exdgk4mx', '2026-11'], ['Coinbase · Staff Software Engineer (Institutional, FCM)', 'https://www.coinbase.com/careers/positions/8154342?gh_jid=8154342', '2026-09'], ['EVEDEX · 高级服务端开发工程师（订单撮合、保证金或清算优先）', 'https://github.com/rebase-network/who-is-hiring/issues/1403', '2026-12']] },
+    { id: 'market-data', n: '行情系统开发工程师', en: 'Market Data Engineer', alias: ['行情开发工程师', 'Staff Data Engineer, Market Data', 'Senior/Staff Engineer - Market Analysis（OKX 实时行情网关）', '区块链行情开发工程师'],
+      who: '为交易系统和外部用户提供实时行情，产出深度、成交、K 线和统一格式的行情流，以及能自检的推送协议。',
+      week: ['接入或维护行情源：撮合输出的事件，或外部交易所的 REST、WebSocket、FIX、组播 feed。', '查一条客户工单：本地订单簿和交易所对不上，按 seq 和校验和找原因。', '看推送延迟和慢连接指标，调整每个连接的缓冲上限和合并推送间隔。', '断线或链重组后回补 K 线和成交，保证历史数据和实时数据一致。'],
+      not: '不维护订单簿的权威状态，行情从撮合事件派生，只读不写；不做研究用的数据集和报表，那是交易数据工程岗（如 OKX Market & Trading Data Engineer，偏 Python、SQL、ClickHouse 管道）；不做 App 上的 K 线图前端。',
       duties: [
-        ['Anza：设计、实现、优化 AccountsDB 的核心存储路径（账户文件布局、账户索引、读写缓存）；降低内存和磁盘占用；优化快照生成和加载', '改账户文件格式和索引结构；缩短启动时重建索引的时间；控制刷盘和清理带来的写放大', '问 LSM 树和追加写存储的取舍；问快照怎么做才能让新节点启动快又可信', '一个存储小项目：键值存储加快照和崩溃恢复，附写放大测量（<a href="#m01-2">M01.2</a>）'],
-        ['Sei Labs：存储团队的 EVM 协议工程师，负责 Sei EVM 端到端性能；要求 2 年以上 EVM 专项和 L1 性能经验', '从交易执行一路追到落盘：哪里多读了状态、哪里写放大；改状态存储把 TPS 提上去', '问以太坊 MPT 为什么慢、扁平化存储和快照怎么帮忙；问并行 EVM 下状态冲突怎么处理', '一份 MPT 与扁平 KV 的读写次数对比；或一份火焰图分析：区块导入从多少毫秒降到多少（<a href="#m04-2">M04.2</a>）'],
-        ['Syndica：用 Zig 从零写 Solana 验证者客户端 Sig；读懂 Agave 的 Rust 实现再翻译和优化；用 SIMD 等手段做性能研究', '对照 Agave 读代码，写同等功能的 Zig 模块；每个组件配基准和测试', '现场读一段 Rust 代码讲它做了什么；问内存分配、缓存局部性、SIMD 能用在哪里', '一个带基准的系统级项目（Rust、Zig 或 C++），能讲清一次两倍以上的提速是怎么来的（<a href="#m06-8">M06.8</a>）'],
+        ['Coinbase：构建 feed handler、归一化管道、分发系统和交易场所连接', '为每个外部交易所写 feed handler：鉴权、心跳、断线重连、序列号缺口检测；把各家格式转成统一结构', '问先拿快照还是先订阅增量、缺口怎么发现和恢复', '<a href="#m09-8">M09.8</a> 的“快照 + 增量”同步客户端，断线后能自动重同步'],
+        ['Coinbase：熟练使用低延迟 Java（或 C++）和 Aeron、SBE 一类高吞吐消息框架，了解 FIX、ITCH/OUCH、组播', '把内部行情从 JSON 换成二进制编码，测序列化耗时；用组播或 Aeron 分发给交易和风控系统', '问内网行情为什么用组播或 UDP、丢包怎么补；JSON 和 SBE 怎么取舍', '一份序列化基准：同一条深度消息用 JSON 和二进制编码的大小与耗时对比'],
+        ['OKX：为现货、交割、永续、期权搭建实时行情网关，要求低延迟、高可用', '维护对外 WebSocket 推送：订阅管理、按档位合并、慢连接隔离、限流', '系统设计：百万连接的行情推送，现场算带宽和机器数', '一份推送网关容量估算（见 <a href="#m09-8">M09.8</a> 的算例）'],
+        ['区块链行情开发（远程）：用 Go 实时计算价格、成交量、流动性和 K 线，处理链重组、回补和异常数据', '写 K 线聚合任务：先按成交生成 1 分钟线，再合成更大周期；迟到数据和重组时重算', '问 K 线怎么从成交生成、迟到的成交怎么修正已经推送出去的 K 线', '一个从成交流生成多周期 K 线的小程序，附迟到数据的测试'],
       ],
-      lv: ['初级 / 中级：数据结构和操作系统基本功（页缓存、mmap、fsync），会用 profiler；能讲清 LSM 树和 B 树。', '资深（Sei 写 5 年以上）：多考存储引擎设计、状态增长的长期方案（裁剪、过期、无状态）、怎么拆性能目标、怎么保证优化不破坏共识确定性。'],
-      must: ['账户状态持续增长，验证者硬件快扛不住。你会从哪几条路降内存和磁盘？各有什么代价？', '节点重启后重建账户索引太慢。你怎么缩短？怎么证明重建结果和重启前一致？', '一次存储优化让 TPS 涨了 30%，但测试网有一个节点状态根不一致。你先怀疑什么？'],
-      study: ['m01-2', 'm04-2', 'm06-6', 'm06-8', 'm02-7'],
-      src: [['Anza · Software Engineer, Storage', 'https://apply.workable.com/anza-xyz/j/F834647187', '2026-11'], ['Sei Labs · Protocol Software Engineer - Storage', 'https://jobs.ashbyhq.com/sei-labs/765a0eca-f868-4ed2-a1ac-98911e1e2b7b', '2026-05'], ['Syndica · Senior Software Engineer (Zig/Rust)（Solana Jobs 2026-11 重新上架）', 'https://jobs.solana.com/companies/syndica/jobs/99283452-senior-software-engineer-zig-rust', '2026-11']] },
+      lv: ['初中级：讲清快照 + 增量协议、序列号缺口、慢客户端处理，能写 WebSocket 客户端和 K 线聚合；Coinbase 的 Senior 岗要求 3 年以上低延迟后端。', '资深 / Staff：多考多交易场所归一化、组播与二进制协议、跨机房分发、行情延迟的端到端测量；Coinbase 的 Staff 岗要求 5 年以上，并参与值班和事故处理。'],
+      must: ['行情服务收到的撮合事件 seq 跳了一号。推送网关该怎么做？客户端会看到什么？', '对接的外部交易所 WebSocket 每天断线几次。你的 feed handler 怎么做到断线期间不丢数据、重连后不重复？', '为什么对外推送常做合并（如每 100 毫秒一次），而给内部风控和做市的行情要逐笔？各自付出什么代价？'],
+      study: ['m09-8', 'm09-5', 'm09-10'],
+      src: [['Coinbase · Senior Market Data Engineer', 'https://www.coinbase.com/careers/positions/8180833?gh_jid=8180833', '2026-09'], ['Coinbase · Staff Data Engineer, Market Data', 'https://www.coinbase.com/careers/positions/8144836?gh_jid=8144836', '2026-08'], ['OKX · Senior/Staff Engineer - Trading Exchange Middle Platform - Market Analysis', 'https://job-boards.greenhouse.io/okx/jobs/6543531003', '2026-08'], ['V2EX 招聘帖（公司未具名）· 区块链行情开发工程师', 'https://www.v2ex.com/t/1259236', '2026-11']] },
   ],
   rounds: [
-    ['招聘方 / 猎头初筛', '电话或视频 20–30 分钟', '主语言（Go、Rust）、做过哪层（执行、共识、P2P、L2 节点）、开源贡献、远程时区', '只做过 DApp 或合约，却说不出自己读过哪个客户端的代码'],
-    ['技术面：协议知识', '视频 45–60 分钟', '共识与最终性、罚没、分叉选择、Engine API、状态存储与同步、Rollup 安全前提', '概念对但没有数量级：说不出最终确定大约多久、多少质押被罚才会扣光'],
-    ['编码：在线测评、现场编码或 take-home', '在线测评约 90–120 分钟，或现场 60 分钟，或 take-home 若干小时', '数据结构与并发题；或贴近客户端的题：分叉选择、Merkle 证明、消息去重、限速', '只写主路径，不处理未知父块、重复消息、平票这类边界；没有测试'],
-    ['团队面：项目与开源深挖', '60 分钟，常有 2–3 位客户端工程师', '讲一个你改过的模块或 PR；一次线上事故或升级；代码评审的习惯', '贡献说不清是自己做的哪一部分；不熟悉公开协作（规范讨论、ACD 会议、发布流程）'],
-    ['负责人 / 文化面', '30–45 分钟', '远程异步协作、硬分叉前后的值班强度、开源与公司利益冲突时怎么取舍', '对“升级当天全员在线、事故时公开写复盘”没有准备'],
+    ['HR / 猎头初筛', '电话或视频 15–30 分钟', '动机、主语言、能否中英文沟通、工作签证或工作地、期望薪资', '说不清为什么想做撮合；海外岗位没有当地工作权（如新加坡岗位常写明优先已有工作权的人）'],
+    ['技术一面：在线编码', '视频 + 共享编辑器 60 分钟', '1 道算法题 + 手写订单簿或撮合循环，边写边讲复杂度', '价格用浮点数；撤单线性扫描整个档位；成交价取 Taker 限价'],
+    ['技术二面：系统设计与深挖', '60–90 分钟', '撮合单线程、快照重放、主备切换、行情推送、延迟优化', '主张“多线程撮合更快”；主备切换不提 seq 和租约'],
+    ['技术三面 / 团队负责人', '45–60 分钟', '项目深挖：你做过的系统的吞吐、延迟、一次线上事故', '数字说不出来，或者数字和架构对不上（单机 Kafka 往返却说端到端 10 微秒）'],
+    ['HR / 文化面', '30 分钟', '值班与发布节奏、远程协作、薪资结构（常见含代币或奖金）', '对 7×24 值班和“交易时段不能发布”毫无准备'],
   ],
-  roundsNote: '<p>客户端团队人少、招人慢，很多人是先当开源贡献者再被招进去。以太坊协议学者计划（EPF）每期约 5 个月（第 7 期为 2026 年 6–11 月），以太坊基金会的公告说往期学员有人加入了客户端团队。海外团队的流程在 Glassdoor 上能看到的多是候选人自述：例如有 Nethermind 分布式系统岗候选人回忆“Codility 3 题共 120 分钟，再加一轮和工程师的现场编码”，有 Offchain Labs 候选人回忆“初筛、take-home、技术面”。国内公链团队的常见做法是 3–4 轮：算法题 + Go 或 Rust 基础，再深挖共识和项目。各公司的具体题目没有可靠的公开来源，下面写的是 JD 和面经里反复出现的方向。年限要求差别很大：BNB Chain 2026 年的核心开发岗写 2–3 年，资深岗常写 5 年以上。</p>',
+  roundsNote: '<p>公开面经显示，OKX、Binance 的工程岗一般 3–5 轮、2–4 周走完，HR 面的位置不固定；海外公司（如 Coinbase）常在前面加一轮 CodeSignal 一类的在线测评。撮合组普遍比普通后端更重视手写代码和延迟数字。各公司的具体题目没有可靠公开来源，下面写的是面经和招聘要求里反复出现的方向。</p>',
   plan: {
     w2: [
-      ['第 1–2 天', '区块、交易、默克尔树、共识机制补基础；手算一次“区块从出块到最终确定要多久”', ['m01-1', 'm01-2', 'm01-3']],
-      ['第 3–5 天', '以太坊两层架构、Engine API、状态存储；PoS 的奖惩、罚没、不活跃泄漏；做本篇实操题', ['m04-2', 'm04-3']],
-      ['第 6–7 天', 'P2P：devp2p、libp2p / GossipSub、节点发现、PeerDAS；画一个区块的传播与校验路径', ['m04-14', 'm04-6']],
-      ['第 8–10 天', 'Rollup 与 DA：派生规则、欺诈证明、排序器故障、应用链方案', ['m04-4', 'm04-5', 'm04-12']],
-      ['第 11–12 天', '比特币：UTXO、SegWit / Taproot、闪电网络（非比特币团队可压缩到 1 天）', ['m06-1', 'm06-2', 'm06-3']],
-      ['第 13–14 天', '复盘 2024 年 Nethermind、2025 年 Holesky、2025 年 Prysm 三次客户端事故；按本页模拟面试出声练两遍', ['m04-3', 'm16-5']],
+      ['第 1–2 天', '读懂订单类型、TIF、Maker / Taker；手算 3 个撮合例子（含部分成交、跨档、IOC 剩余撤销）', ['m09-2', 'm09-5']],
+      ['第 3–5 天', '不看资料手写订单簿：价格档位 + FIFO + 撤单索引，补 FOK 预扫描和 STP；写 10 个单元测试', ['m09-5', 'm15-2']],
+      ['第 6–7 天', '定序、快照、日志重放、主备租约；给自己的撮合加“同输入两次运行输出一致”的测试', ['m09-5', 'm09-10']],
+      ['第 8–9 天', '双分录账本与结算：冻结、扣减、入账；写幂等记账函数', ['m09-4', 'm09-6']],
+      ['第 10–11 天', '行情：快照 + 增量同步协议、慢客户端隔离；画一张撮合到推送的链路图', ['m09-8']],
+      ['第 12–14 天', '永续：标记价格、强平价公式、ADL；最后一天按本页模拟面试自问自答，录音回听', ['m11-8', 'm11-9']],
     ],
     w4: [
-      ['第 1 周', '基础与语言：区块、默克尔树、共识；用 Go 或 Rust 写一个带测试的小项目（Merkle 证明校验）', ['m01-1', 'm01-2', 'm01-3', 'm01-6', 'm06-5']],
-      ['第 2 周', '以太坊客户端：两层架构、Engine API、EVM 执行、状态存储与同步；本地跑一对执行层 + 共识层客户端并读日志', ['m02-1', 'm04-2', 'm04-6']],
-      ['第 3 周', '共识与网络：PoS、分叉选择、罚没、不活跃泄漏、P2P；完成 LMD-GHOST 实操题，再挑一个客户端的 good first issue 提 PR', ['m04-3', 'm04-13', 'm04-14']],
-      ['第 4 周（前半）', 'L2 与扩容：Rollup、DA、OP Stack devnet、欺诈证明；比特币三篇快速过一遍', ['m04-4', 'm04-5', 'm04-12', 'm06-1', 'm06-2']],
-      ['第 4 周（后半）', '整理作品 README 和 PR 链接，按本页 15 题和模拟面试各过两遍', ['m16-5']],
+      ['第 1 周', '业务与撮合：订单类型、订单簿数据结构、撮合循环，跑通迷你 CEX Demo', ['m09-2', 'm09-5', 'm15-2']],
+      ['第 2 周', '账本、结算与整条交易链路：从下单冻结到成交入账；完成迷你 CEX 设计稿', ['m09-4', 'm09-6', 'm09-11', 'm09-12']],
+      ['第 3 周', '高可用与低延迟：快照重放、主备、压测；用 Rust 或 C++ 写 SPSC 队列并测 P99 / P999', ['m09-10', 'm06-5', 'm01-6']],
+      ['第 4 周（前半）', '行情推送与永续合约：增量协议、强平价、强平引擎、ADL', ['m09-8', 'm11-7', 'm11-8', 'm11-9']],
+      ['第 4 周（后半）', '整理作品 README 与压测数据，按本页 15 题和模拟面试各过两遍', ['m16-5']],
     ]
   },
   list: [
-    /* ---------- 共识、分叉选择与最终性 ---------- */
-    { sub: '共识、分叉选择与最终性', q: '以太坊 PoS 里 slot、epoch、justified、finalized 分别是什么？一个区块从产生到最终确定大约要多久？', lv: '初', type: '八股',
-      pts: ['1 个 slot = 12 秒，最多出一个块；32 个 slot = 1 个 epoch ≈ 6.4 分钟。每个 epoch 的第一个 slot 是检查点。', '检查点获得 2/3 质押的证明投票，变为 justified；下一个检查点也被 justified 后，前一个变为 finalized。', '算一算（示例）：区块在 epoch N 的第 6 个 slot 产生，到 epoch N 结束还剩 26 × 12 = 312 秒；再过两个 epoch（2 × 384 秒），它的后代检查点被最终确定，累计 1,080 秒 = 18 分钟。实践中常见观测值约 13–15 分钟。', '要推翻已最终确定的区块，至少 1/3 的质押要因冲突投票被罚没，这就是“经济最终性”。', '链头由 LMD-GHOST 分叉选择决定，最终性由 Casper FFG 决定；客户端对外用 <code>finalized</code> / <code>safe</code> 区块标签暴露这两层结果。'],
-      fu: ['为什么门槛是 2/3，而不是过半？', '超过 1/3 的验证者离线时，链还会出块吗？最终性会怎样？'],
-      trap: '以为“出块即不可逆”或“等 6 个确认就够”。finalized 之前的块都可能被重组。', ref: ['m01-3', 'm04-2'] },
-    { sub: '共识、分叉选择与最终性', q: '以太坊 PoS 有哪几种可罚没的行为？为什么说罚没惩罚的是“协同作恶”，而不是孤立事故？', lv: '中', type: '八股',
-      pts: ['三种行为：双重提议（同一 slot 签两个块）、双重投票（同一目标 epoch 投两票）、环绕投票（一票的区间包住另一票的区间）。', '被罚没的验证者立即被踢出，约 36 天后才能提款，期间还要承担离线惩罚。', '相关性罚金与同一时期被罚没的总质押占比成正比。算一算（示例，全网质押 3,400 万 ETH）：单独一个验证者被罚，相关性罚金 ≈ 32 × 3 × 32 ÷ 34,000,000 ≈ 0.00009 ETH；1% 的质押同时被罚，每个验证者约损失 0.96 ETH；1/3 同时被罚，有效余额被全部扣光。', '对客户端工程师的含义：客户端 bug 是最典型的“相关性”来源。占比超过 1/3 的客户端出错会让链失去最终性；超过 2/3 且接受了无效块，错误的链可能被最终确定，运营者切回正确链时会因环绕投票被罚。所以客户端多样性是安全问题，不是口号。'],
-      fu: ['偶尔离线和被罚没，哪个损失更大？为什么不该为了在线率做主备双开？', '客户端的防罚没数据库（slashing protection DB）记录什么？为什么迁移验证者时不能丢？'],
-      trap: '说“被罚没就会丢掉全部 32 ETH”。孤立事故的损失通常很小，只有大规模同时罚没才会扣光。', ref: ['m04-3', 'm04-13'] },
-    { sub: '共识、分叉选择与最终性', q: 'Tendermint 类 BFT 链和以太坊在网络分裂时表现有什么不同？以太坊的“不活跃泄漏”是怎么让链恢复最终性的？', lv: '中', type: '八股',
-      pts: ['投票型 BFT 要求 n ≥ 3f + 1，法定人数超过 2/3，两个冲突的决定不可能同时拿到法定人数。算一算（示例）：100 个等权验证者，f ≤ 33，确认一个块至少要 67 票；攻击者控制 34 个就能让链停下，控制 67 个就能确认任意块。', 'Tendermint（CometBFT）提交即最终；凑不齐 2/3 时停链而不是分叉，选择的是安全优先。', '以太坊凑不齐 2/3 时继续出块但不最终确定，选择的是可用性优先。连续超过 4 个 epoch 无法最终确定时，启动不活跃泄漏。', '泄漏按“不活跃分数 × 有效余额”扣没有正确投票的验证者，离线越久扣得越快，直到在线质押重新超过 2/3，恢复最终确定。', '工程代价：长时间不最终确定时，客户端要保存大量未最终确定的分支和状态。2025 年 2 月 Holesky 测试网近两周无法最终确定，Lighthouse 的复盘提到磁盘从约 20 GB 涨到超过 1 TB、多次内存溢出，事后专门做了修复。'],
-      fu: ['对交易所充值来说，“停链”和“不最终确定”分别意味着什么？', '长期不最终确定时，客户端的数据库和内存为什么会膨胀？'],
-      trap: '说“BFT 能容忍一半节点作恶”。投票型 BFT 只能容忍少于 1/3 的拜占庭权重。', ref: ['m01-3', 'm04-3', 'm06-10'] },
-    { sub: '共识、分叉选择与最终性', q: '实现 LMD-GHOST 分叉选择：给出区块树和每个验证者的最新投票，求链头。说明提议者加成和 justified 检查点各起什么作用。', lv: '高', type: '手写代码',
-      pts: ['LMD（Latest Message Driven）：每个验证者只算最新一票，按有效余额加权；更旧 epoch 的票不能覆盖新票。', 'GHOST：从最新的 justified 检查点出发，每一层走向子树权重最大的孩子，直到叶子；平票取 root 较大者，保证所有节点算出同一个结果。', '子树权重 = 直接得票 + 所有子孙的得票。朴素实现每次 O(区块数 + 验证者数)；Lighthouse、Prysm 用 proto-array：把投票变化算成增量（delta），按数组从叶到根回传一次，只更新变化的部分。', '提议者加成（proposer boost）：当前 slot 内按时（前 4 秒）到达的区块临时获得一个 slot 委员会权重 40% 的加成，用来抵御平衡攻击和事后揭示的短程重组；slot 结束清零。', '边界：投给未知区块的证明先排队；父块未知的区块先缓存并向对等节点请求；被证明双重投票的验证者，权重从分叉选择里移除。'],
-      fu: ['proto-array 为什么用数组而不是指针树？投票变化时怎么增量更新？', '没有提议者加成时，攻击者怎么用少量验证者让诚实节点长期分成两半（平衡攻击）？'],
-      trap: '按“最长链”或“区块数最多”选链头，或者把每个验证者的历史投票全部累加。以太坊按最新投票的质押权重选。', ref: ['m04-3', 'm01-3'] },
-    /* ---------- 客户端工程 ---------- */
-    { sub: '客户端工程', q: '一个新区块从 P2P 网络到成为链头，共识层和执行层各做了什么？执行层返回 SYNCING 时共识层怎么办？', lv: '中', type: '八股',
-      pts: ['共识层通过 GossipSub 的区块主题收到区块，先做便宜的 gossip 校验再转发：slot 不在未来、提议者签名正确、该提议者本 slot 第一个块、父块已知。完整的状态转换不阻塞转发，否则传播会慢一拍；不合格的消息不转发，并给发送方扣分。', '共识层运行状态转换，把执行负载通过 <code>engine_newPayload</code> 交给执行层；执行层执行全部交易，核对 stateRoot、receiptsRoot、gasUsed 和 blockHash，返回 <code>VALID</code>、<code>INVALID</code>、<code>SYNCING</code> 或 <code>ACCEPTED</code>。', '共识层更新分叉选择，再调用 <code>engine_forkchoiceUpdated</code> 告诉执行层 head、safe、finalized；带出块参数时，执行层开始构建下一个块。合并后执行层不自己选链头。', '乐观同步：执行层还在同步时返回 <code>SYNCING</code>，共识层先“乐观地”导入，但不能基于乐观链头出块或证明；之后执行层判定 <code>INVALID</code>，要把这个块和所有后代标为无效，按 <code>latestValidHash</code> 回退并重算链头。', '时间预算：证明者在 slot 第 4 秒投票，区块必须在这之前到达并验证完，否则大家投给父块，这个块很可能被重组。区块导入延迟是客户端最重要的性能指标之一。'],
-      fu: ['为什么 gossip 校验不做完整执行？做了会有什么后果？', '执行层返回 INVALID 时，<code>latestValidHash</code> 用来做什么？'],
-      trap: '说“执行层收到区块后自己决定链头”。合并后链头完全由共识层的分叉选择决定，通过 forkchoiceUpdated 告诉执行层。', ref: ['m04-2', 'm04-14'] },
-    { sub: '客户端工程', q: '以太坊执行客户端是怎么存状态的？为什么“状态增长”是公链的难题？同步一个新节点有哪几种方式？', lv: '高', type: '八股',
-      pts: ['逻辑结构：世界状态是“地址 → 账户（nonce、balance、storageRoot、codeHash）”的 MPT，每个合约另有一棵存储树；stateRoot 写进区块头，两个节点比一个 32 字节哈希就知道状态是否一致。', '物理存储：树节点存进键值数据库。沿 MPT 逐层查要多次随机读盘，所以主流客户端另存一份“地址 / 槽位 → 值”的扁平数据加速读取（如 Geth 的快照层、Erigon 和 Reth 的扁平表），树只用来算根和出证明。全节点只保留最近一段的状态，任意历史状态要归档节点。', '状态增长难：合约存储写进去就长期占着，没有租金；每个全节点都要存，每笔交易都要随机读。状态越大，对磁盘随机读 IOPS 要求越高，慢盘会一直追不上链头。提高 Gas 上限也会加快增长，所以每次提 Gas 上限都要先看客户端的状态访问性能。', '同步方式：执行层有全量同步（从创世重放，数天到数周）、快照同步（Geth 的 snap，先下载近期状态再补齐校验，几小时到一天）；共识层用检查点同步，从可信的已最终确定检查点开始，几分钟完成。轻客户端（如 Helios）只跟踪同步委员会签过的区块头，数据靠证明自己验证。', '路线：EIP-4444 删的是历史（2025 年 7 月起执行客户端已支持删除合并前的区块历史），不会让当前状态变小；无状态客户端（区块附带见证，用 Verkle 树或二叉树替换 MPT）仍在研究中。'],
-      fu: ['快照同步没有重放历史交易，它凭什么相信下载来的状态是对的？', '无状态客户端为什么要先换掉 MPT？（MPT 是十六叉树，见证太大。）'],
-      trap: '把“状态”和“历史”混为一谈。EIP-4444 删的是旧区块和收据，不会让当前状态变小；全节点也回答不了任意历史区块的状态查询。', ref: ['m04-2', 'm04-14', 'm01-2'] },
-    { sub: '客户端工程', q: '主网升级激活 20 分钟后，你维护的执行客户端有一批节点报“invalid block”并停在同一高度，其他客户端正常出块。你是这个客户端的工程师，怎么处理？', lv: '高', type: '场景排障',
-      pts: ['先判断是哪种错：你的客户端“拒绝了有效块”（2024 年 1 月 Nethermind 1.23.0–1.25.1 那样，只有自己的用户卡住），还是其他客户端“接受了无效块”（2025 年 2 月 Holesky 上 Geth、Nethermind、Besu 因 depositContractAddress 配置错误接受了无效块，Erigon 和 Reth 拒绝）。对错只看协议规范，不看多数。', '定位：拿到出问题的区块，在你的客户端和一个参考客户端上分别跑 <code>debug_traceBlockByHash</code>，逐交易比状态差异，找到第一笔结果不同的交易，再逐个 opcode 对比 trace。同时查本次升级的链配置：激活时间、系统合约地址、新预编译、新交易类型。', '止血：尽快在客户端团队的公开渠道和运营者渠道发公告：临时切换到另一个执行客户端，或回滚到上一个支持本次升级的版本；修复后发 hotfix，说明是否需要重新同步。绝不能建议验证者删除防罚没数据库。', '评估影响：看你的客户端在验证者里的占比。超过 1/3 出错会让链失去最终性；如果是“接受了无效块”且超过 2/3，错误的链可能被最终确定。已经跟上无效链的共识层节点，可能需要标记坏区块才能回到正确的链（Holesky 之后 Lighthouse 加了排除指定区块根的选项）。', '复盘：把这个区块做成回归用例（如 execution-spec-tests 或 hive），给新 EIP 加差分模糊测试；公开写事故报告：时间线、根因、影响、改进。'],
-      fu: ['为什么“接受了无效块”比“拒绝了有效块”危险得多？', '为什么测试网跑了一个月没有触发的 bug，上主网后触发了？（2025 年 12 月 Prysm 的事故就是这样。）'],
-      trap: '只看自己节点的日志就下结论，或者认为“多数客户端接受了就是对的”。也不要一上来让所有用户重新同步，那会让问题持续更久。', ref: ['m04-2', 'm04-3', 'm04-6'] },
-    /* ---------- Rollup 与数据可用性 ---------- */
-    { sub: 'Rollup 与数据可用性', q: '什么是数据可用性（DA）？Rollup、Validium 和 Optimium 有什么区别？EIP-4844 的 blob 为什么能让 L2 变便宜？', lv: '初', type: '八股',
-      pts: ['DA 回答的是：重建状态所需的交易数据，是不是任何人都拿得到。', '没有数据，挑战者无法构造欺诈证明，用户也算不出自己的余额、无法自行提款。所以 DA 和证明同样重要。', 'Rollup 把数据发布到 L1；Validium 是 ZK 证明 + 数据放链下；Optimium 是欺诈证明 + 数据放外部 DA 委员会。后两者更便宜，但安全取决于外部 DA。', 'blob 是独立计价的数据空间，每个 128 KB、按整块收费，约 18 天后被共识节点删除。算一算（示例，blob gas 1 gwei、ETH = 3,000 美元）：一个 blob ≈ 0.39 美元，装约 3,276 笔压缩交易，每笔约 0.00012 美元；只装 300 笔时每笔约 0.0013 美元，贵约 10 倍。', '模块化区块链把执行、结算、共识、DA 拆开，整体安全取决于最弱的一层。'],
-      fu: ['有 ZK 证明的 Validium，链下数据丢了会怎样？', '2025 年 12 月 Fusaka 升级引入 PeerDAS 后，节点不再下载全部 blob，为什么还能确认数据可用？'],
-      trap: '认为“有 ZK 证明就绝对安全”。证明只保证计算正确，数据不可得时用户仍可能无法退出。', ref: ['m04-4', 'm04-5', 'm04-14'] },
-    { sub: 'Rollup 与数据可用性', q: 'OP Stack 节点怎么推导出 unsafe、safe、finalized 三个链头？下游系统入账应该看哪一层？', lv: '中', type: '八股',
-      pts: ['unsafe：排序器出块后通过 P2P 直接广播给其他节点，数据还没上 L1，顺序仍可能改变。', 'safe：节点从 L1 读到这批交易数据（calldata 或 blob），按派生规则（derivation）独立推出同样的 L2 区块。', 'finalized：推出这个 L2 块所用的 L1 数据所在的 L1 区块已经最终确定，此后顺序不可更改。', '排序器广播的 unsafe 块和从 L1 推出来的不一致时，以 L1 派生结果为准，unsafe 链被重组。这就是 L2 的“真相在 L1”。', '入账规则：不用 unsafe；至少等 safe，大额等 finalized。乐观 Rollup 约 7 天的挑战期只影响通过官方桥从 L2 提款到 L1，不影响 L2 内部到账。'],
-      fu: ['排序器能偷用户的钱吗？它能做哪些坏事？', 'ZK Rollup 的 L1 合约为什么分“提交、证明、执行”几步？'],
-      trap: '把 L2 回执里的 status = 1 当作已到账。那只是排序器的软确认。', ref: ['m04-5', 'm04-12'] },
-    { sub: 'Rollup 与数据可用性', q: '乐观 Rollup 的交互式欺诈证明是怎么工作的？它的安全前提是什么？', lv: '中', type: '八股',
-      pts: ['提议者把状态根提交到 L1；挑战期内，任何人都可以对它发起挑战。', '双方对执行轨迹做二分：每轮把有分歧的区间砍半，最后缩到一条指令，由 L1 合约执行这一步来裁决。算一算（示例）：20 亿步的轨迹需要 ⌈log₂(2×10⁹)⌉ = 31 轮；每方每轮用 1 小时，最多约 62 小时，远小于 7 天。', '安全前提是“至少一个诚实挑战者”在挑战期内在线，并且拿得到数据（又回到 DA）。', '工程现实：要看欺诈证明是否已上线、是否无需许可、谁能升级合约。OP Mainnet 2024 年 6 月上线无需许可的故障证明，Arbitrum One 2025 年 2 月启用 BoLD；L2BEAT 的 Stage 0/1/2 评估的就是这些。'],
-      fu: ['欺诈证明还没开放的“乐观 Rollup”，实际上在信任谁？', '为什么要把执行轨迹编译到一个简单的虚拟机（如 MIPS、RISC-V、WASM）里再二分？'],
-      trap: '说“乐观 Rollup 每笔交易都要等 7 天”，或者忽略“证明系统未上线时，安全实际依赖运营者诚实”。', ref: ['m04-5', 'm04-4'] },
-    { sub: 'Rollup 与数据可用性', q: '你在一条 OP Stack 链的核心团队值班：排序器已经 2 小时没出块，用户急着提款。你怎么查、怎么恢复、怎么告诉用户？', lv: '中', type: '场景排障',
-      pts: ['先分层定位：unsafe head 不涨，问题在排序器本身（排序节点或执行引擎）；unsafe 在涨但 safe 不涨，问题在 batcher（L1 账户余额、blob 费用、L1 RPC）；排序器选 L1 origin 依赖 L1 节点，L1 RPC 故障也会让出块停滞或只能出空块。', '高可用：如果用了多排序器加领导选举（OP 的 op-conductor 基于 Raft），查领导切换是否卡住；恢复时保证同一高度不会出现两个不同的 unsafe 块。', '告诉用户逃生通道：强制包含。把交易直接提交到 L1 上的 Rollup 合约（OP Stack 的 OptimismPortal、Arbitrum 的 Delayed Inbox），超过窗口后必须被纳入（示例：OP Stack 约 12 小时、Arbitrum 约 24 小时，以官方文档为准）。', '保护下游：依赖价格的协议要读排序器状态，恢复后设宽限期，避免恢复瞬间用陈旧价格清算用户；软确认交易可能被重排，下游按 safe 或 finalized 重新核对。', '复盘：给每一层加告警（unsafe 出块间隔、unsafe 与 safe 高度差、batcher 余额、L1 RPC 健康），写进应急手册。'],
-      fu: ['排序器是在审查某些地址而不是宕机，你怎么判断？', '为什么预言机价格在 L2 上要额外检查排序器状态？'],
-      trap: '回答“只能等官方恢复”。强制包含是设计好的逃生通道，排序器只能拖延，不能永久审查。', ref: ['m04-5', 'm04-12', 'm04-11'] },
-    { sub: 'Rollup 与数据可用性', q: '公司要为一款应用发一条自己的 Rollup 应用链。请设计整体方案。', lv: '高', type: '系统设计',
-      pts: ['架构：选框架（OP Stack、Arbitrum Orbit、ZK Stack，自建或 RaaS）；组件包括排序器、批次提交者（batcher）、状态根提交者（proposer）、证明系统、L1 桥合约、RPC 与索引。', 'DA 选型：以太坊 blob 是真正的 Rollup，安全最好；外部 DA 委员会是 Optimium 或 Validium，更便宜但安全降级，要写进用户文档。', '数据一致性：下游服务（充值、索引、跨链）按 safe 或 finalized 推进，不用软确认；把挑战期或证明延迟写进提款产品流程。', '故障处理：保留强制包含通道；batcher、proposer 的 L1 余额耗尽会让数据停止上链，要设余额告警；L1 桥的升级权交给多签 + 时间锁。', '监控：unsafe 与 safe 的高度差、批次提交间隔、L1 余额、状态根或证明延迟、排序器出块间隔；对照 L2BEAT 阶段自评。'],
-      fu: ['把自己的代币设为 Gas 币有什么问题？', '主网每月的固定运营成本主要来自哪里？', 'blob 费用暴涨时，批次策略怎么调？'],
-      trap: '以为用了 OP Stack 就自动继承以太坊的全部安全。DA 换成外部委员会、或桥升级权在项目方单签手里，安全等级会大幅下降。', ref: ['m04-12', 'm04-5', 'm04-4'] },
-    /* ---------- 比特币 ---------- */
-    { sub: '比特币', q: '比特币的 UTXO 模型和以太坊的账户模型有什么区别？比特币交易的手续费怎么算？', lv: '初', type: '八股',
-      pts: ['比特币链上只有 UTXO：交易整枚消耗旧 UTXO、创建新 UTXO。“地址余额”是钱包把属于这个地址的 UTXO 加起来得到的。', 'UTXO 由 outpoint（txid:vout）唯一标识；节点维护的是 UTXO 集合（Bitcoin Core 的 chainstate），校验交易只需查输入是否在集合里、脚本是否通过。', '交易里没有手续费字段：手续费 = 输入合计 − 输出合计，按体积（sat/vB）竞价，和金额无关。漏写找零，差额全给矿工。', '算一算（示例，12 sat/vB，一个输入、两个输出）：P2TR 钱包约 10.5 + 57.5 + 31 + 43 = 142 vB，手续费 1,704 sat；P2PKH 钱包约 10 + 148 + 31 + 34 = 223 vB，手续费 2,676 sat，多付约 57%。'],
-      fu: ['UTXO 模型为什么更容易并行校验？', '为什么 txid 不包含 witness 这么重要？'],
-      trap: '说“手续费写在交易的某个字段里”，或者“手续费和转账金额成正比”。', ref: 'm06-1' },
-    { sub: '比特币', q: 'SegWit 和 Taproot 分别解决了什么问题？Taproot 的密钥路径和脚本路径有什么区别？', lv: '中', type: '八股',
-      pts: ['SegWit：签名移进 witness，txid 不含签名，修复了交易延展性；权重 = 非见证字节 × 4 + 见证字节，区块上限 400 万 WU；BIP143 让签名覆盖输入金额。', 'Taproot：输出公钥 Q = P + H(P‖m)·G。密钥路径只要一个 Schnorr 签名，链上看起来像单签；脚本路径只公开用到的那片叶子和默克尔路径。2021 年 11 月在区块 709,632 激活。', 'Schnorr 支持 MuSig2 和 FROST，把多签合成一个签名，既省空间，又不暴露“这是多签”。', '算一算（示例）：P2WSH 2-of-3 输入约 104.5 vB，P2TR 密钥路径（FROST 门限签名）约 57.5 vB，每个输入少约 45%。', '两者都是软分叉：老节点仍认为新交易有效（只是看不懂），这是比特币升级的基本约束。'],
-      fu: ['为什么 P2TR 不一定在所有场景都更便宜？', '软分叉和硬分叉对节点升级的要求有什么不同？'],
-      trap: '说“SegWit 就是把区块从 1 MB 扩到 4 MB”。上限是 400 万权重单位，只有见证数据打折。', ref: 'm06-2' },
-    { sub: '比特币', q: '闪电网络怎么防止对方广播旧的通道状态？多跳付款里，中间节点为什么扣不下钱？', lv: '中', type: '八股',
-      pts: ['通道是一个 2-of-2 注资输出加上不断更新的承诺交易；先签好退款交易，再广播注资交易。', '每次更新都把旧状态的撤销秘密交给对方。对方广播旧状态时，他的输出被锁 to_self_delay 个区块，你在窗口内用撤销私钥拿走全部资金。', '算一算（示例）：容量 1,000,000 sat，最新状态 Alice 300,000 / Bob 700,000。Alice 广播旧状态（800,000 / 200,000），Bob 在 144 个区块内发惩罚交易，拿走全部 1,000,000 sat（减链上手续费），Alice 比诚实关闭多损失 300,000 sat。', 'HTLC：同一个 payment_hash 串起每一跳，“出示 r 就付款，否则到期退回”，到期高度从终点往发送方递增。中间节点只有拿到下游给的 r 才能领上游的钱，扣着不放只会让自己的 HTLC 超时退回。', '能付多少看出站余额，能收多少看入站余额，不是看通道容量。'],
-      fu: ['手机钱包长期离线有什么风险？瞭望塔解决什么问题？', '节点硬盘坏了，为什么不能从昨天的数据库备份恢复？'],
-      trap: '说“通道容量 1 BTC 就能收 1 BTC”。能收多少取决于对方那一侧的余额。', ref: 'm06-3' },
-  ],
-  en: [
-    { q: 'In Ethereum proof of stake, what are slots, epochs, justified and finalized? Roughly how long does a block take to finalize?', zh: '以太坊 PoS 里 slot、epoch、justified、finalized 分别是什么？一个区块从产生到最终确定大约要多久？',
-      pts: ['A slot is 12 seconds with at most one block; 32 slots make an epoch, about 6.4 minutes, and the first slot of each epoch is a checkpoint.', 'A checkpoint with attestations from two thirds of the stake becomes justified; when the next checkpoint is justified, the previous one is finalized.', 'So a block finalizes after roughly two to three epochs, commonly observed at around 13 to 15 minutes.', 'Reverting a finalized block requires at least one third of the stake to be slashed, which is economic finality.', 'LMD-GHOST picks the head and Casper FFG gives finality, and clients expose them as the safe and finalized block tags.'],
-      fu: 'If more than a third of validators go offline, does the chain keep producing blocks?' },
-    { q: 'Twenty minutes after a mainnet fork, a group of nodes running your execution client report invalid block and stall at the same height, while other clients keep going. What do you do?', zh: '主网升级激活 20 分钟后，你维护的执行客户端有一批节点报“invalid block”并停在同一高度，其他客户端正常出块。你是这个客户端的工程师，怎么处理？',
-      pts: ['First decide which failure it is: my client rejecting a valid block, or other clients accepting an invalid one; the spec decides, not the majority.', 'Localize it: trace the block with <code>debug_traceBlockByHash</code> on my client and a reference client, find the first diverging transaction, and check the fork config like activation time and system contract addresses.', 'Limit the damage: tell operators to switch execution clients or roll back to an earlier fork-ready version, ship a hotfix, and never tell validators to delete their slashing protection database.', 'Assess impact by client share: more than a third broken means loss of finality, and an invalid chain with over two thirds could get finalized.', 'Afterwards, turn the block into a regression test, add differential fuzzing for new EIPs, and publish a postmortem.'],
-      fu: 'Why is accepting an invalid block much more dangerous than rejecting a valid one?' },
-    { q: 'The company wants to launch its own rollup appchain. Walk me through your design.', zh: '公司要为一款应用发一条自己的 Rollup 应用链。请设计整体方案。',
-      pts: ['Pick a framework like OP Stack, Arbitrum Orbit or ZK Stack, and list the parts: sequencer, batcher, proposer, proof system, L1 bridge, RPC and indexing.', 'Choose DA: Ethereum blobs give a real rollup; an external DA committee makes it an optimium or validium, cheaper but less secure, and users must be told.', 'Downstream services like deposits and indexers advance on safe or finalized heads, never on soft confirmations, and withdrawals account for the challenge or proving delay.', 'Keep forced inclusion, alert on batcher and proposer L1 balances, and put bridge upgrades behind a multisig and timelock.', 'Monitor the unsafe-to-safe gap, batch intervals, proof latency and sequencer block times, and self-assess against L2BEAT stages.'],
-      fu: 'When blob fees spike, how do you adjust your batching strategy?' },
+    /* ---------- 订单与撮合 ---------- */
+    { sub: '订单与撮合', q: '限价、市价、止损单有什么区别？GTC、IOC、FOK、Post-only 分别管什么？Maker 和 Taker 怎么区分？改单会不会丢掉时间优先？', lv: '初', type: '八股',
+      pts: ['限价、市价、止损、止盈、OCO、冰山决定“怎么下单”；GTC、IOC、FOK、Post-only（TIF，Time in Force）决定“没成交的部分怎么办”。', 'GTC 剩余挂簿直到撤单；IOC 能成交多少算多少，剩余撤掉；FOK 必须全部立即成交，否则整单不成交；Post-only 会立即成交就拒绝。FOK 和 Post-only 要在成交前判断。', 'Maker 是挂在簿上被吃的一方，Taker 是主动吃单的一方。这是每笔成交里订单的角色：同一张限价单可以先作 Taker 吃一部分，剩余挂单后再作 Maker。', '改单：只减少数量通常保留队列位置；改价格或加数量等于撤单重下，排到新价格档的队尾。', '交易对 BASE/QUOTE：买单冻结计价币，卖单冻结基础币。'],
+      fu: ['止损单触发后一定按触发价成交吗？', '市价买单只给了数量，下单时冻结多少计价币？（常见做法：按价格保护上限估算冻结，成交后退回多冻结的部分。）'],
+      trap: '说“Maker 和 Taker 是两类用户”，或“改价格可以原地修改，保留时间优先”。后者等于让改单的人插队。', ref: ['m09-2', 'm09-5'] },
+    { sub: '订单与撮合', q: '设计订单簿的数据结构，并写出限价单的撮合循环。', lv: '中', type: '手写代码',
+      pts: ['买卖两侧各一个按价格排序的结构（红黑树、跳表，或按 tick 下标的数组）：买侧取最高价，卖侧取最低价。', '每个价格档内是 FIFO 队列（双向链表）；另建 orderId → 节点的哈希索引，撤单 O(1) 定位和删除。', '撮合循环：<code>while (剩余 > 0 && 对手最优价与限价交叉) { 取档首单; q = min(剩余, 档首剩余); 按 Maker 价输出成交; 更新或移除档首单; 档空则删档 }</code>，结束后剩余按 TIF 处理。', '价格用 tick、数量用 lot 的整数表示，不用浮点数。', '算一算（示例）：卖方 60,100 档依次有 #101 0.3、#105 0.4、#112 0.1。限价 60,100 买 0.5：#101 成交 0.3，#105 成交 0.2、剩 0.2 留在队首，#112 不动；两笔成交价都是 60,100。'],
+      fu: ['自成交防护（STP）放在循环的哪一步？', '买单限价 61,300，以 Maker 价 61,234.56 成交，多冻结的钱什么时候退？', '按 tick 下标的数组适合哪些交易对，不适合哪些？'],
+      trap: '成交价取 Taker 的限价，或撤单时线性扫描整个档位。规则是价格优先、时间优先、成交价取 Maker 价格。', ref: ['m09-5', 'm15-2'] },
+    /* ---------- 撮合链路、确定性与恢复 ---------- */
+    { sub: '撮合链路、确定性与恢复', q: '撮合引擎为什么通常是单线程的？宕机后怎么恢复？主备怎么切换？', lv: '中', type: '八股',
+      pts: ['同一交易对必须按定序后的顺序串行处理，才能保证时间优先和结果确定。并行发生在不同交易对之间。', '全内存撮合 + 定序输入日志：同样的输入序列一定得到同样的输出。时间戳由定序器写进命令，撮合时不读系统时钟。', '恢复：定期做快照（订单簿 + 已处理的输入 seq + 输出 seq），重启时加载快照，再从快照之后重放日志。', '主备消费同一份日志；切换前确认备机处理到的 seq 不落后于主机最后输出的 seq，并用租约（如 etcd lease）保证同一时刻只有一个主，下游按 seq 去重。', '撮合不碰钱：余额在下单前由账本冻结，撮合只依赖订单本身，只输出事件。'],
+      fu: ['为什么不能只用 Kafka 已提交的 offset 作为恢复点？', '撮合引擎要不要在成交前查用户余额？'],
+      trap: '说“多线程撮合更快”，或“主机挂了备机直接接管”。不检查 seq、不防脑裂，会出现两个主同时输出成交。', ref: ['m09-5', 'm09-12'] },
+    { sub: '撮合链路、确定性与恢复', q: '确定性回放测试报警：同一天的输入日志重放后，第 3,812,004 条命令开始，成交输出和生产不一致。你怎么查？', lv: '高', type: '场景排障',
+      pts: ['先二分定位：从最近的快照开始重放，对比每条命令处理后的订单簿哈希，找到第一条结果不同的命令。', '按已知的不确定来源逐项排查：读系统时钟、遍历无序容器（Go 的 map、C++ 的 <code>unordered_map</code>）、随机数、浮点运算、未初始化内存、多线程竞争。', '再查版本差异：生产和回放是否同一个二进制、同一份配置（如价格精度、STP 策略、手续费档位）；配置变更本身也要作为一条命令进日志。', '再查输入是否完整：日志有没有缺口或重复，快照的 seq 是否和日志衔接。', '修复后把这段日志加进回归用例，CI 每次发布前都跑。'],
+      fu: ['为什么配置热更新必须走输入日志，而不是直接改内存？', '快照本身怎么验证是对的？（加载快照后算哈希，和生成时记录的哈希比对。）'],
+      trap: '只盯着撮合逻辑找 bug，忽略配置、二进制版本和日志缺口。很多“不确定”其实是输入不同。', ref: ['m09-5', 'm09-10'] },
+    { sub: '撮合链路、确定性与恢复', q: '设计从“用户下单”到“成交回报”的交易链路：订单服务、定序、撮合、结算、回报。说清每一步失败了怎么办。', lv: '高', type: '系统设计',
+      pts: ['同步路径只到“冻结 + 写入定序日志”：校验 → 账本冻结 → 分配 seq 写日志 → 返回已接受。撮合、结算、行情全部异步。', '撮合按交易对单线程，输出带连续 seq 的事件（成交、撤单、剩余撤销）；结算按 trade_id 幂等记账，用 outbox 发回报事件；下游按 seq 去重并检测缺口。', '失败处理：冻结成功但写日志失败 → 解冻并返回失败；撮合宕机 → 快照 + 重放；结算失败 → 按 trade_id 重试，不影响撮合；回报丢失 → 客户端按订单号查询兜底。', '不变量：终态订单不能有残留冻结；每笔成交两边的借贷平衡；撮合输出的成交数 = 结算记录数。', '容量：撮合以单交易对的峰值 TPS 规划，热门交易对独占线程或独占机器。'],
+      fu: ['压测时瓶颈通常在哪？（账本热点账户、Kafka 往返、网关序列化。）', '目标可用性 99.95%，一年允许停机多少？（525,600 分钟 × 0.05% ≈ 263 分钟，约 4.4 小时。）'],
+      trap: '在撮合引擎里直接改余额，或者让下单接口同步等待撮合结果。前者拖慢撮合，后者让撮合的抖动直接变成接口超时。', ref: ['m09-11', 'm09-12', 'm09-6'] },
+    /* ---------- 低延迟 ---------- */
+    { sub: '低延迟', q: '撮合发布新版本后，吞吐没变，但命令处理的 P99 从几十微秒抖到毫秒级。你怎么定位、怎么修？', lv: '高', type: '场景排障',
+      pts: ['先确认测量本身：用 HdrHistogram 一类直方图统计，看抖动是周期性的还是随机的，和 GC、日志轮转、定时任务、快照时间是否对齐。', '对比两个版本：<code>perf record</code> 火焰图、<code>perf stat</code> 看缓存未命中和分支预测失败；查新代码有没有热路径上的内存分配、同步日志、锁。', '常见根因：热路径 <code>new</code> / 分配触发 GC 或分配器加锁；两个线程写的变量落在同一条缓存行（伪共享）；快照在撮合线程里同步执行；线程没绑核，被中断或其他进程抢占。', '修法：对象池和预分配；变量按 64 字节对齐隔开；快照用写时复制或交给备机做；撮合线程绑核（isolcpus）、忙等（busy-spin）代替睡眠唤醒。', '修完加门禁：发布前压测对比 P99 / P999，退化超过阈值就拦截。'],
+      fu: ['忙等和睡眠唤醒各有什么代价？（忙等占满一个核换延迟，唤醒有微秒级调度延迟。）', '为什么只看平均延迟会漏掉问题？'],
+      trap: '只看平均值或 P50 就说“性能没变”，或者一上来就加机器。延迟抖动加机器解决不了。', ref: ['m09-5', 'm09-10'] },
+    { sub: '低延迟', q: '手写一个单生产者单消费者（SPSC）无锁环形队列，解释内存序和伪共享。', lv: '高', type: '手写代码',
+      pts: ['两个下标：生产者只写 tail，消费者只写 head，各自只读对方的下标，所以不需要 CAS。容量取 2 的幂，用位与代替取模。', '内存序：生产者先写数据，再用 <code>Release</code> 发布 tail；消费者用 <code>Acquire</code> 读 tail 后再读数据。顺序反了，消费者可能读到没写完的槽位。', '伪共享：head 和 tail 分别对齐到 64 字节缓存行，否则两个核互相使对方缓存失效，吞吐大幅下降。', '满和空的判断：<code>tail - head == N</code> 为满，<code>head == tail</code> 为空；下标用不回绕的计数器，避免浪费一个槽位。', '业界对应：LMAX Disruptor 的环形缓冲、撮合输入和输出队列都是这种结构。'],
+      fu: ['多生产者时为什么不能直接用这个结构？要改什么？', '消费者每次都读对方的下标，能不能缓存一份减少缓存行争用？'],
+      trap: '两边都用 <code>Relaxed</code>，或者在 x86 上测试通过就说没问题。x86 内存模型较强会掩盖错误，换到 ARM 上就可能出错。', ref: 'm09-5' },
+    /* ---------- 行情 ---------- */
+    { sub: '行情', q: '线上有做市客户反馈：他们本地维护的订单簿和交易所页面对不上，偶尔还出现买一价高于卖一价。你怎么查、怎么修？', lv: '中', type: '场景排障',
+      pts: ['先看客户的同步顺序。先拿 REST 快照再连 WebSocket，中间的变化会丢。正确做法：先订阅并缓存增量，再取快照，丢弃序列号不晚于快照的增量，从衔接处开始应用。', '检查增量序列号是否连续。断线重连、消费太慢都会产生缺口；发现缺口必须丢弃本地订单簿，重新同步。', '查服务端：推送网关对慢连接是否丢了中间帧却没让客户端感知；对外提供订单簿校验和（checksum），让客户端能自检。', '如果服务端自己的深度也出现买一 ≥ 卖一（交叉盘），说明撮合或行情构建有 bug，要告警并停推该交易对排查。', '修复后加监控：交叉盘检测、校验和比对、推送延迟。'],
+      fu: ['为什么丢一条增量会让本地订单簿“永久”错误？'],
+      trap: '认为“增量偶尔丢一条没关系”，或者让客户端定时拉快照了事，不检查序列号缺口。', ref: 'm09-8' },
+    { sub: '行情', q: '设计行情推送系统：深度、成交、K 线，要支撑百万 WebSocket 连接。', lv: '中', type: '系统设计',
+      pts: ['链路：撮合事件 → 行情服务构建深度、K 线、Ticker → 消息总线 → 无状态推送网关水平扩容。', '协议：深度 = 快照 + 带连续序列号的增量；客户端发现缺口就重新同步。', '慢客户端隔离：每个连接有界缓冲，满了丢中间帧并通知重同步，或者断开，不能拖住整个网关。', '算一算（示例）：100 万连接 × 5 个 topic × 每秒 10 条 = 每秒 5,000 万条；× 300 字节 = 15 GB/s ≈ 120 Gbps。单台 10 Gbps 至少 12 台，留 50% 余量约 24 台。降本：合并推送间隔、压缩、只推前 N 档。', '存储与运维：历史成交存 ClickHouse 等列式库；按 IP 和 UID 限流；监控推送延迟、交叉盘和校验和。'],
+      fu: ['网关重启时大量客户端同时重连怎么办？（客户端随机退避重连，网关分批上线。）'],
+      trap: '让网关等所有客户端都收到再发下一条。一个慢连接就能拖垮整台网关。', ref: 'm09-8' },
+    /* ---------- 账本与结算 ---------- */
+    { sub: '账本与结算', q: '写一个幂等的记账函数：一个业务号对应多条分录，重试不能重复记，余额不能扣成负数。', lv: '中', type: '手写代码',
+      pts: ['幂等：业务表上建 <code>(biz_type, biz_id)</code> 唯一约束；插入冲突说明已处理过，直接返回原结果。', '一个数据库事务里完成：插入业务记录 → 每条分录做条件更新，例如 <code>UPDATE balance SET available = available - :amt WHERE account = :a AND asset = :c AND available >= :amt</code>，影响行数为 0 就整笔回滚 → 写流水 → 提交。', '提交前检查每种资产借贷平衡；任何一条失败，整笔都不生效。', '多个账户按固定顺序（如账户 id 升序）更新，避免死锁。金额用整数最小单位或精确小数。', '热点账户（如手续费账户）每笔成交都要入账，一行锁成为瓶颈：拆成 N 个桶随机入账，查询时汇总。'],
+      fu: ['分桶账户如果需要扣减，某个桶不够扣怎么办？', '怎么用不变量查询在线上发现账本 bug？'],
+      trap: '先 SELECT 查有没有记过、没有再 INSERT。并发下两个请求都会查到“没有”。幂等必须靠唯一约束或等价的原子操作。', ref: ['m09-4', 'm09-12'] },
+    { sub: '账本与结算', q: '日终对账发现：撮合输出的成交笔数比结算记账多了 37 笔，另有一批已撤销的订单还留着冻结。你怎么查、怎么处理？', lv: '高', type: '场景排障',
+      pts: ['先分清两类问题：成交没结算（少记账）和终态订单残留冻结（没解冻）；两者可能同源，也可能无关。', '对成交差异：按 trade_id 把撮合输出和结算记录做差集，看缺的 37 笔是否连续、是否集中在某个分区或某段时间，查结算消费者当时有没有重平衡、崩溃或跳过“毒消息”。', '对残留冻结：查这些订单的撤单或剩余撤销事件是否发出、是否被消费；常见原因是 IOC 剩余撤销没有单独发事件，或解冻时按“原始数量”而不是“剩余数量”算。', '处理：按 trade_id 幂等重放缺失的成交；残留冻结按订单终态重算后解冻。修数走工单和审批，不直接改余额表。', '加监控：成交数与结算数实时比对、终态订单冻结余额必须为 0 的不变量巡检。'],
+      fu: ['结算消费者遇到一条解析失败的消息，应该跳过还是卡住？（卡住并告警，或进死信队列并阻断对账，不能静默跳过。）', '链上余额和账本对不上的对账归谁负责？（主要是钱包与充提团队，撮合组负责交易侧的不变量。）'],
+      trap: '直接写 SQL 把差额补平。不找到原因，下一次还会发生，还可能掩盖真正的资金问题。', ref: ['m09-6', 'm09-9', 'm09-4'] },
+    /* ---------- 永续合约 ---------- */
+    { sub: '永续合约', q: '指数价格、标记价格、最新成交价有什么区别？为什么强平用标记价格？', lv: '初', type: '八股',
+      pts: ['指数价格：来自多家现货交易所的价格，剔除异常后加权。', '标记价格 = 指数价格 + 平滑后的基差，常取中位数防异常。', '最新成交价是本平台订单簿上的价格，可以被单一市场的插针或大单拉动。', '强平和未实现盈亏用标记价格，防止单一市场被操纵触发冤枉强平；成交仍按订单簿价格。'],
+      fu: ['某个成分交易所停机或报价异常，指数价格怎么处理？'],
+      trap: '把标记价格当成最新成交价。', ref: 'm11-8' },
+    { sub: '永续合约', q: '写一个函数算 U 本位逐仓仓位的强平价和破产价，并算一个例子。', lv: '初', type: '手写代码',
+      pts: ['初始保证金 = 名义价值 ÷ 杠杆 L；维持保证金 = 名义价值 × 维持保证金率 m。权益低于维持保证金就强平。', '多头强平价 = E × (1 − 1/L) ÷ (1 − m)；空头强平价 = E × (1 + 1/L) ÷ (1 + m)。破产价（权益归零）多头 = E × (1 − 1/L)，空头 = E × (1 + 1/L)。', '算一算（示例）：E = 60,000，L = 10，m = 0.5%。多头强平价 = 54,000 ÷ 0.995 ≈ 54,271.36，破产价 54,000；空头强平价 = 66,000 ÷ 1.005 ≈ 65,671.64，破产价 66,000。', '强平距离 ≈ 1/L − m，这里约 9.5%。代码里用定点数或十进制库，不用浮点。'],
+      fu: ['真实强平价为什么和公式算的不一样？（手续费、资金费、分档维持保证金。）', '全仓模式下强平价怎么变？'],
+      trap: '说“强平价就是保证金归零的价格”。那是破产价，强平在破产价之前触发，中间差的维持保证金用来覆盖平仓成本。', ref: ['m11-7', 'm11-9'] },
+    { sub: '永续合约', q: '强平引擎怎么工作？保险基金和自动减仓（ADL）在什么情况下起作用？工程上怎么实现？', lv: '高', type: '八股',
+      pts: ['标记价格触及强平价，引擎接管仓位并平仓。成交优于破产价，剩余进保险基金；差于破产价（穿仓），保险基金补；基金不足触发 ADL。', 'ADL 减的是对手方的盈利仓位，常见排序：盈利率 × 有效杠杆。算一算（示例）：甲 +50% × 20x = 10，乙 +200% × 3x = 6，丙 +10% × 50x = 5，减仓顺序甲、乙、丙。', '分档维持保证金：仓位越大维持保证金率越高、最大杠杆越低，大仓位可能分批强平。', '工程：按强平价建索引并分片，标记价格变动时只检查越线的仓位，不每秒遍历全部；同一账户串行处理；定点精度；强平任务幂等、可重放。', '2025 年 10 月大清算中多家平台触发 ADL，暴露了 ADL 会打破对冲组合。'],
+      fu: ['社会化分摊和 ADL 有什么区别？为什么主流平台改用 ADL？', '强平延迟会带来什么后果？'],
+      trap: '说“ADL 减的是亏损仓位”，或“强平后用户还欠交易所钱”。ADL 减盈利仓位；主流平台用户亏损以保证金为限。', ref: 'm11-9' },
   ],
   hands: [
-    { t: '手写：LMD-GHOST 分叉选择（最新投票、子树权重、平票规则、提议者加成）', time: '45 分钟',
-      prompt: '<p>用 Go（或 Rust）实现一个简化的以太坊分叉选择存储。区块用字符串 root 表示。要求：</p><ul><li><code>OnBlock(b)</code>：父块未知时返回错误；子块的 slot 必须大于父块。</li><li><code>OnAttestation(validator, vote)</code>：每个验证者只保留最新一票，按 epoch 判断新旧；投给未知区块返回错误。</li><li><code>Head()</code>：从 justified 检查点出发，每层选子树权重（按有效余额）最大的孩子；平票取 root 较大者。</li><li>支持提议者加成：被加成的区块额外获得“总有效余额 ÷ 32 × 40%”的权重。</li><li>验收用例：G 下有 A、D，A 下有 B、C；5 个各 32 ETH 的验证者，2 票投 B、1 票投 C、2 票投 D。链头应为 B；把投 B 的一票在更新的 epoch 改投 C 后，链头变为 C。</li></ul><p>面试里 Go 和 Rust 都常见；下面用 Go 给参考解，已用 <code>go test</code> 跑过验收用例。</p>',
-      ans: () => `<p>思路：投票只记最新一票；算权重时先给每个区块记直接得票，再按 slot 从大到小把权重加到父块（子块 slot 一定大于父块，所以一次遍历就够）；最后从 justified 往下贪心选最重的孩子。为了结果确定，排序和平票都用 root 做最后的比较键，从不依赖 map 的遍历顺序。</p>${code('go', `
-package forkchoice
+    { t: '手写：价格时间优先订单簿与撮合循环（支持 GTC / IOC / FOK / Post-only、撤单、STP）', time: '45 分钟',
+      prompt: '<p>实现一个单交易对的内存订单簿。价格用 tick、数量用 lot 的整数。要求：</p><ul><li><code>Submit(order)</code> 返回成交列表；规则是价格优先、时间优先、成交价取 Maker 价格。</li><li>支持 GTC、IOC、FOK、Post-only 四种 TIF。</li><li><code>Cancel(id)</code> 必须 O(1) 定位订单。</li><li>同一用户的买卖单相遇时做自成交防护（STP），策略为“撤旧单”。</li><li>验收用例：卖方挂 60100×3、60105×4、60110×1，再提交 GTC 买单 60105×5，应输出 2 笔成交 (60100, 3)、(60105, 2)，卖方 60105 档剩 2。</li></ul><p>面试时用 C++ 或 Rust 写的居多，数据结构完全相同；下面用 Go 给参考解，和 <a href="#m09-5">M09.5</a>、<a href="#m15-2">M15.2</a> 保持一致。</p>',
+      ans: () => `<p>思路：两侧各一个“价格 → 档位”的结构，档位内是 FIFO 双向链表，再加一个 orderId → 链表节点的哈希索引。撮合循环只看对手方最优档的队首。为了能在面试里 45 分钟写完，价格排序用一个有序切片 + 二分查找；生产环境换成红黑树、跳表或按 tick 下标的数组。哈希表只做查找，从不遍历，避免引入不确定的遍历顺序。</p>${code('go', `
+package book
 
 import (
+	"container/list"
 	"errors"
 	"sort"
 )
 
-type Block struct {
-	Root, Parent string
-	Slot         uint64
-}
+type Side int8
 
-// 每个验证者只保留“最新”的一票（LMD：Latest Message Driven）
-type Vote struct {
-	Root  string // 投给哪个区块（它认为的链头）
-	Epoch uint64 // 投票的目标 epoch，用来判断新旧
-}
-
-type Store struct {
-	blocks    map[string]Block
-	children  map[string][]string
-	votes     map[uint64]Vote   // 验证者编号 -> 最新投票
-	balances  map[uint64]uint64 // 验证者编号 -> 有效余额（Gwei）
-	justified string            // 从最新的 justified 检查点往下找链头
-	boostRoot string            // 本 slot 按时到达的提议区块，空表示没有
-}
-
-var (
-	ErrUnknownBlock = errors.New("unknown block")
-	ErrBadSlot      = errors.New("slot not after parent")
+const (
+	Buy Side = iota
+	Sell
 )
 
-func New(genesis string, balances map[uint64]uint64) *Store {
-	return &Store{
-		blocks:    map[string]Block{genesis: {Root: genesis}},
-		children:  map[string][]string{},
-		votes:     map[uint64]Vote{},
-		balances:  balances,
-		justified: genesis,
+type TIF int8
+
+const (
+	GTC TIF = iota
+	IOC
+	FOK
+	PostOnly
+)
+
+// 价格用 tick、数量用 lot 的整数；订单按定序后的 seq 顺序到达
+type Order struct {
+	ID, User uint64
+	Side     Side
+	Price    int64
+	Qty      int64 // 剩余数量
+	TIF      TIF
+}
+
+type Trade struct {
+	MakerID, TakerID uint64
+	Price, Qty       int64
+	Seq              uint64
+}
+
+type level struct {
+	price int64
+	q     *list.List // FIFO，元素是 *Order
+	total int64      // 档位总量，FOK 预扫描用
+}
+
+type sideBook struct {
+	better func(a, b int64) bool // 买侧 a > b，卖侧 a < b
+	prices []int64               // prices[0] 是最优价
+	levels map[int64]*level      // 只查找，不遍历
+}
+
+type Book struct {
+	bids, asks sideBook
+	index      map[uint64]*list.Element // orderID -> 节点，撤单 O(1)
+	tradeSeq   uint64
+}
+
+var ErrReject = errors.New("rejected")
+
+func New() *Book {
+	return &Book{
+		bids:  sideBook{better: func(a, b int64) bool { return a > b }, levels: map[int64]*level{}},
+		asks:  sideBook{better: func(a, b int64) bool { return a < b }, levels: map[int64]*level{}},
+		index: map[uint64]*list.Element{},
 	}
 }
 
-func (s *Store) OnBlock(b Block) error {
-	p, ok := s.blocks[b.Parent]
-	if !ok {
-		return ErrUnknownBlock // 真实客户端会先缓存，向对等节点请求父块
-	}
-	if b.Slot <= p.Slot {
-		return ErrBadSlot // 子块的 slot 必须大于父块，weights() 的排序依赖这一点
-	}
-	if _, dup := s.blocks[b.Root]; dup {
+func (s *sideBook) pos(p int64) int { // 第一个“不优于 p”的位置
+	return sort.Search(len(s.prices), func(i int) bool { return !s.better(s.prices[i], p) })
+}
+
+func (s *sideBook) best() *level {
+	if len(s.prices) == 0 {
 		return nil
 	}
-	s.blocks[b.Root] = b
-	s.children[b.Parent] = append(s.children[b.Parent], b.Root)
-	return nil
+	return s.levels[s.prices[0]]
 }
 
-func (s *Store) OnAttestation(validator uint64, v Vote) error {
-	if _, ok := s.blocks[v.Root]; !ok {
-		return ErrUnknownBlock // 投给未知区块：先排队，等区块到了再处理
+func (s *sideBook) add(o *Order) *list.Element {
+	lv, ok := s.levels[o.Price]
+	if !ok {
+		lv = &level{price: o.Price, q: list.New()}
+		s.levels[o.Price] = lv
+		i := s.pos(o.Price)
+		s.prices = append(s.prices, 0)
+		copy(s.prices[i+1:], s.prices[i:])
+		s.prices[i] = o.Price
 	}
-	if old, ok := s.votes[validator]; ok && v.Epoch <= old.Epoch {
-		return nil // 只有更新的 epoch 才能覆盖旧票
-	}
-	s.votes[validator] = v
-	return nil
+	lv.total += o.Qty
+	return lv.q.PushBack(o) // 同价按到达顺序排在队尾：时间优先
 }
 
-func (s *Store) SetJustified(root string) { s.justified = root }
-func (s *Store) SetBoost(root string)     { s.boostRoot = root } // 新 slot 开始时清空
-
-// 提议者加成：一个 slot 委员会总权重的 40%
-func (s *Store) boost() uint64 {
-	var total uint64
-	for _, b := range s.balances {
-		total += b
-	}
-	return total / 32 * 40 / 100
+func (s *sideBook) removeLevel(p int64) {
+	delete(s.levels, p)
+	i := s.pos(p)
+	s.prices = append(s.prices[:i], s.prices[i+1:]...)
 }
 
-// 子树权重：先给每个区块记直接得票，再按 slot 从大到小把权重加到父块
-func (s *Store) weights() map[string]uint64 {
-	w := make(map[string]uint64, len(s.blocks))
-	for val, v := range s.votes { // 求和与遍历顺序无关，结果确定
-		w[v.Root] += s.balances[val]
+func (b *Book) sides(sd Side) (own, opp *sideBook) {
+	if sd == Buy {
+		return &b.bids, &b.asks
 	}
-	if s.boostRoot != "" {
-		w[s.boostRoot] += s.boost()
+	return &b.asks, &b.bids
+}
+
+// taker 的限价能否吃到对手价 p
+func crosses(t *Order, p int64) bool {
+	if t.Side == Buy {
+		return p <= t.Price
 	}
-	order := make([]Block, 0, len(s.blocks))
-	for _, b := range s.blocks {
-		order = append(order, b)
+	return p >= t.Price
+}
+
+func (b *Book) Submit(t *Order) ([]Trade, error) {
+	own, opp := b.sides(t.Side)
+	if _, dup := b.index[t.ID]; dup || t.Qty <= 0 {
+		return nil, ErrReject
 	}
-	sort.Slice(order, func(i, j int) bool {
-		if order[i].Slot != order[j].Slot {
-			return order[i].Slot > order[j].Slot
+	switch t.TIF { // 成交前判断，不能边成交边回滚
+	case PostOnly:
+		if lv := opp.best(); lv != nil && crosses(t, lv.price) {
+			return nil, ErrReject
 		}
-		return order[i].Root > order[j].Root
-	})
-	for _, b := range order {
-		if b.Root != b.Parent && b.Parent != "" {
-			w[b.Parent] += w[b.Root]
+	case FOK:
+		if b.fillable(opp, t) < t.Qty {
+			return nil, ErrReject
 		}
 	}
-	return w
-}
-
-// Head：从 justified 检查点出发，每一步走向子树权重最大的孩子；
-// 权重相同时取 root 较大的一个，保证所有节点算出同一个结果
-func (s *Store) Head() string {
-	w := s.weights()
-	head := s.justified
-	for {
-		kids := s.children[head]
-		if len(kids) == 0 {
-			return head
+	var trades []Trade
+	for t.Qty > 0 {
+		lv := opp.best()
+		if lv == nil || !crosses(t, lv.price) {
+			break
 		}
-		best := kids[0]
-		for _, c := range kids[1:] {
-			if w[c] > w[best] || (w[c] == w[best] && c > best) {
-				best = c
+		e := lv.q.Front()
+		m := e.Value.(*Order)
+		if m.User == t.User { // STP：撤旧单，继续撮合
+			b.Cancel(m.ID)
+			continue
+		}
+		q := min(t.Qty, m.Qty)
+		b.tradeSeq++
+		trades = append(trades, Trade{MakerID: m.ID, TakerID: t.ID, Price: m.Price, Qty: q, Seq: b.tradeSeq})
+		t.Qty -= q
+		m.Qty -= q
+		lv.total -= q
+		if m.Qty == 0 {
+			lv.q.Remove(e)
+			delete(b.index, m.ID)
+			if lv.q.Len() == 0 {
+				opp.removeLevel(lv.price)
 			}
 		}
-		head = best
 	}
+	if t.Qty > 0 && (t.TIF == GTC || t.TIF == PostOnly) {
+		b.index[t.ID] = own.add(t)
+	}
+	// IOC 的剩余直接丢弃：调用方据此输出“剩余撤销”事件并解冻
+	return trades, nil
 }
-`)}<p>按验收用例走一遍：直接得票 B 64、C 32、D 64 ETH；A 的子树 = 96，D = 64，从 G 走向 A；A 下 B 64 &gt; C 32，链头 B。验证者 0 在 epoch 2 改投 C 后，B 32、C 64，链头 C。同一 epoch 的重复投票不会覆盖旧票。</p><p>复杂度：每次 <code>Head()</code> 是 O(B log B + V)，B 为区块数、V 为验证者数。主网有上百万验证者、每个 slot 都要算链头，所以生产客户端用 proto-array：区块按插入顺序放进数组，父块下标一定小于子块；投票变化时只记“哪个区块加减了多少”，从数组尾部往前一次回传，同时维护每个节点的“最佳孩子”和“最佳后代”，求链头接近 O(1)。</p><p>已知简化（面试时主动说出来加分）：没有过滤“不在 justified / finalized 检查点之后”的分支（规范里的 <code>filter_block_tree</code>）；没有移除双重投票验证者的权重；提议者加成没有检查区块是否按时到达，也没有在新 slot 开始时自动清零；投给未知区块的投票应该排队重试，而不是直接丢弃。</p>`,
-      rubric: ['正确性：只计最新一票且旧 epoch 不能覆盖新票；子树权重包含所有子孙；从 justified 出发而不是从创世出发。', '确定性：平票规则明确；不依赖哈希表遍历顺序；不同节点输入相同，链头一定相同。', '边界：父块未知、子块 slot 不大于父块、投给未知区块、重复区块都有处理。', '能说出提议者加成防的是什么（平衡攻击、事后揭示的重组），以及加成值怎么算。', '能讲清朴素实现的复杂度，以及 proto-array 为什么能做增量更新。'] },
+
+func (b *Book) fillable(opp *sideBook, t *Order) int64 {
+	var sum int64
+	for _, p := range opp.prices { // 按价格从优到劣，提前退出
+		if sum >= t.Qty || !crosses(t, p) {
+			break
+		}
+		sum += opp.levels[p].total
+	}
+	return sum
+}
+
+func (b *Book) Cancel(id uint64) bool {
+	e, ok := b.index[id]
+	if !ok {
+		return false
+	}
+	o := e.Value.(*Order)
+	s, _ := b.sides(o.Side)
+	lv := s.levels[o.Price]
+	lv.q.Remove(e)
+	lv.total -= o.Qty
+	delete(b.index, id)
+	if lv.q.Len() == 0 {
+		s.removeLevel(o.Price)
+	}
+	return true
+}
+`)}<p>按验收用例走一遍：买单 60105×5 先看卖一 60100，交叉，队首 3 全部成交，档空删档；再看 60105，交叉，成交 2，Maker 剩 2 留在队首；买单剩 0，循环结束。60110 档不动。</p><p>复杂度：撮合每笔成交 O(1)，删档和新建档在有序切片里是 O(档位数)，换成红黑树是 O(log 档位数)，换成 tick 数组是 O(1)；撤单 O(1)（不计删档）；FOK 预扫描 O(交叉的档位数)。</p><p>已知简化：FOK 预扫描没有扣掉会被 STP 撤掉的同用户挂单，严格实现要在扫描时跳过同用户订单；市价单在这里表示为“极端限价 + IOC”，生产上还要加价格保护带。</p>`,
+      rubric: ['正确性：价格优先、时间优先、成交价取 Maker 价；部分成交后 Maker 留在队首而不是排到队尾。', '数据结构：撤单 O(1)（哈希索引 + 双向链表），能说出有序切片、红黑树、tick 数组三者的取舍。', 'TIF：FOK 和 Post-only 在成交前判断；IOC 剩余不挂簿；能说出 FOK 预扫描和 STP 的交互。', '边界：数量为 0 或重复 ID 拒绝；档位变空要删档；价格和数量全程整数。', '能讲清确定性：不遍历哈希表、不读时钟、不用浮点，同样的输入得到同样的输出。'] },
+    { t: '手写：SPSC 无锁环形队列（撮合输入 / 输出通道）', time: '30 分钟',
+      prompt: '<p>用 Rust（或 C++）实现一个固定容量的单生产者单消费者队列：<code>push</code> 满了返回失败，<code>pop</code> 空了返回空。不准用锁和 CAS。写完回答：每个原子操作为什么用这个内存序？怎么避免伪共享？</p>',
+      ans: () => `<p>思路：生产者只写 tail，消费者只写 head；双方只读对方的下标。写数据在前、发布下标在后（Release），读下标在前、读数据在后（Acquire）。两个下标各占一条缓存行。</p>${code('rust', `
+use std::cell::UnsafeCell;
+use std::mem::MaybeUninit;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+#[repr(align(64))] // 独占一条缓存行，避免伪共享
+struct Pad(AtomicUsize);
+
+pub struct Spsc<T, const N: usize> {
+    buf: [UnsafeCell<MaybeUninit<T>>; N],
+    head: Pad, // 只由消费者写
+    tail: Pad, // 只由生产者写
+}
+
+// 调用方必须保证只有一个生产者线程、一个消费者线程
+unsafe impl<T: Send, const N: usize> Sync for Spsc<T, N> {}
+
+impl<T, const N: usize> Spsc<T, N> {
+    pub fn new() -> Self {
+        assert!(N.is_power_of_two());
+        Self {
+            buf: std::array::from_fn(|_| UnsafeCell::new(MaybeUninit::uninit())),
+            head: Pad(AtomicUsize::new(0)),
+            tail: Pad(AtomicUsize::new(0)),
+        }
+    }
+
+    pub fn push(&self, v: T) -> Result<(), T> {
+        let tail = self.tail.0.load(Ordering::Relaxed); // 自己的下标
+        let head = self.head.0.load(Ordering::Acquire); // 看到消费者已读完的槽位
+        if tail.wrapping_sub(head) == N {
+            return Err(v); // 满
+        }
+        unsafe { (*self.buf[tail & (N - 1)].get()).write(v) };
+        self.tail.0.store(tail.wrapping_add(1), Ordering::Release); // 先写数据，再发布
+        Ok(())
+    }
+
+    pub fn pop(&self) -> Option<T> {
+        let head = self.head.0.load(Ordering::Relaxed);
+        let tail = self.tail.0.load(Ordering::Acquire); // 之后读到的数据一定已写完
+        if head == tail {
+            return None; // 空
+        }
+        let v = unsafe { (*self.buf[head & (N - 1)].get()).assume_init_read() };
+        self.head.0.store(head.wrapping_add(1), Ordering::Release); // 归还槽位
+        Some(v)
+    }
+}
+`)}<p>为什么这样排内存序：生产者的 Release store 和消费者的 Acquire load 配对，保证消费者看到新 tail 时，槽位里的数据一定可见；反方向同理，保证生产者覆盖槽位前，消费者已经把旧值读走。读自己的下标用 Relaxed 即可，因为只有自己写它。</p><p>还缺什么（面试时主动说出来加分）：没有实现 Drop，队列销毁时残留元素会泄漏；单生产者单消费者的约束最好用类型系统保证，例如拆成 Producer 和 Consumer 两个句柄；可以各自缓存一份对方的下标，只在看起来满或空时才重新读，减少缓存行争用。</p>`,
+      rubric: ['正确性：满和空判断正确，下标回绕不出错，容量是 2 的幂。', '内存序：说清 Release / Acquire 配对保护的是什么；不能全部 Relaxed，也不必全部 SeqCst。', '伪共享：head 和 tail 分开对齐到缓存行，并能解释原因。', '工程意识：提到 Drop、单生产者单消费者约束、对方下标缓存，以及在 ARM 上测试的必要性。'] },
   ],
   proj: {
     best: [
-      ['LMD-GHOST + proto-array 实现，用共识规范测试（consensus-spec-tests 的 fork_choice 用例）验证', '你能把规范翻译成正确、确定的代码，这是客户端工程的日常', ['m04-3', 'm01-3']],
-      ['给一个以太坊客户端合入的 PR，或一期 EPF 项目报告', '你能在大型开源代码库里协作，读得懂规范讨论，经得起代码评审', ['m04-2', 'm04-14']],
-      ['本地多客户端 devnet（如 Kurtosis 的 ethereum-package）：故意让一部分节点离线，记录最终性丢失和不活跃泄漏的过程', '你见过共识在异常情况下的真实行为，而不只是背过定义', ['m04-3', 'm04-6']],
-      ['本地 OP Stack devnet：测 unsafe 与 safe 的高度差，停掉 batcher 和 L1 RPC 观察排序器表现', '你懂 L2 节点的派生规则和故障模式，能接 L2 客户端的活', ['m04-12', 'm04-5']],
+      ['价格时间优先撮合引擎 + 确定性回放测试', '你能写出正确的订单簿，并理解“同输入同输出”是撮合的生命线', ['m09-5', 'm15-2']],
+      ['迷你 CEX 端到端：下单冻结 → 撮合 → 结算 → 行情推送', '你知道撮合在整条链路里的边界：不碰钱、只出事件、下游按 seq 去重', ['m09-11', 'm09-12']],
+      ['低延迟压测报告：SPSC 队列、绑核、对象池前后的 P99 / P999 对比', '你会量化延迟，而不是只会说“很快”', ['m09-10']],
+      ['强平价计算器 + ADL 排序模拟', '你懂永续合约的风险链路，能接合约组的活', ['m11-7', 'm11-9']],
     ],
-    resume: '<ul><li>用 Go 实现以太坊 LMD-GHOST 分叉选择与 proto-array 增量版，通过 consensus-spec-tests 中的 fork_choice 用例；在 10 万区块、100 万验证者的模拟数据上，单次求链头从约 180 毫秒降到约 0.3 毫秒（数字以你自己的实测为准，注明机器和数据规模）。</li><li>向某以太坊客户端提交 3 个 PR（已合入 2 个）：修复 P2P 层重复消息的计数错误、为 Engine API 增加一项超时指标；PR 链接附后。</li><li>用 Kurtosis 搭建 4 客户端 devnet，模拟 40% 验证者离线，记录 epoch 级别的参与率、不活跃分数和恢复最终确定所需时间，整理成一篇技术博客。</li></ul>',
+    resume: '<ul><li>用 Rust 实现单交易对内存撮合引擎（价格时间优先，支持 GTC / IOC / FOK / Post-only 与 STP）；输入日志 + 每 100 万条快照恢复，200 万条命令回放两次输出逐字节一致；单核压测 50 万命令/秒，P99 18 微秒、P999 45 微秒（本机 8 核笔记本，数字以你自己的实测为准）。</li><li>为迷你 CEX 设计“冻结 → 撮合 → 结算”链路：结算按 trade_id 幂等、outbox 发回报；加入“终态订单冻结为 0”和“成交数 = 结算数”两条不变量巡检，在压测中发现并修复 IOC 剩余未解冻的 bug。</li></ul>',
     avoid: [
-      '简历写“精通共识算法”，但只做过 DApp 或合约，说不出自己读过哪个客户端的哪个模块。',
-      '只罗列 PoW、PoS、PBFT、Raft 的定义，没有一个自己写过、测过的共识或网络组件。',
-      '把 fork 一个开源链、改改参数当成“自研公链”，面试一问共识和状态存储的细节就答不上来。',
-      'PR 链接里全是改文档错别字，却在简历里写成“核心贡献者”。',
-      '性能数字不写测量方法（什么机器、多少数据、测的是哪一段），面试官会直接认为不可信。',
+      '写“精通高并发、低延迟”却没有一个延迟数字，或只写平均延迟。',
+      '把开源撮合项目原样放进作品集，面试一问细节答不上来。',
+      '延迟数字不注明测量方法（端到端还是引擎内部、什么机器、什么负载），面试官会直接认为不可信。',
+      '项目里价格和金额用 float / double，面试官看到代码就会扣分。',
+      '堆砌技术名词（Disruptor、DPDK、FPGA），但项目里一个都没用过。',
     ]
   },
-  mock: { scene: '技术二面 · 60 分钟 · 以太坊客户端团队（共识与区块导入方向）', turns: [
-    ['面', '先说说，一个区块在你的节点里被认为是“链头”，需要满足什么？'],
-    ['差', '它是最长链的最后一个块。', '以太坊 PoS 不用最长链规则。没提投票权重、justified 检查点，说明没读过分叉选择。'],
-    ['好', '分叉选择从最新的 justified 检查点开始，每层选子树里最新投票质押权重最大的孩子，这是 LMD-GHOST。这个块本身还要通过共识层的状态转换，执行负载也被执行层判为 VALID；如果执行层还在同步，只能乐观导入，这时节点不能基于它出块或投票。', '把分叉选择、状态转换和执行层校验三件事分开讲，还主动提到了乐观同步的限制。'],
-    ['面', '为什么要加提议者加成？去掉会怎样？'],
-    ['差', '为了奖励按时出块的提议者，多给他一点收益。', '把分叉选择权重和奖励混为一谈。提议者加成不产生任何收益，只影响分叉选择。'],
-    ['好', '去掉以后，攻击者可以控制少量验证者，选择性地在 slot 边界附近发投票，让诚实节点看到不同的视图，长期在两个分支之间摇摆，这是平衡攻击；还可以事后揭示投票，把刚出的块重组掉。加成让当前 slot 按时到达的块临时多出一个委员会 40% 的权重，诚实节点在这个 slot 内会一致地站在它这边。', '说出了攻击方式和加成的量级，理解它是一个“临时、只在本 slot 有效”的权重。'],
-    ['面', '好。主网上有上百万验证者，每个 slot 都要算链头，你会怎么实现得快一点？'],
-    ['好', '不每次从头算。用 proto-array：区块按插入顺序放进数组，父块下标一定比子块小。每次只收集投票变化，算出每个区块的权重增量，从数组尾部往前回传一次，同时更新每个节点的最佳孩子和最佳后代。求链头就是从 justified 节点读它的最佳后代。最终确定后把数组前面的部分裁掉。', '具体到数据结构和更新顺序，还提到了裁剪，面试官会相信你读过真实客户端的实现。'],
-    ['面', '假设升级后，你的客户端有 15% 的节点卡在一个区块上，说它无效。你第一件事做什么？'],
-    ['差', '先让用户都重新同步一遍，可能是数据库坏了。', '没有先判断是谁错，重新同步不仅浪费几小时，还可能把问题带到更多节点。'],
-    ['好', '先判断是我们错拒了有效块，还是别人接受了无效块。拿到那个区块，用 debug_traceBlockByHash 在我们和一个参考客户端上分别跑，比到第一笔状态不同的交易，再比 opcode。同时查这次升级的链配置。如果确认是我们的 bug，马上在运营者渠道发公告：临时切换客户端或回滚版本，同时提醒不要动防罚没数据库，然后出 hotfix 和回归测试。', '顺序清楚：先判断、再定位、再止血，并且记得防罚没这个最容易出大事的点。'],
-    ['面', '如果反过来，是别的客户端接受了无效块，而它们占了 70% 的质押呢？'],
-    ['好', '那正确的链只有不到 1/3 的质押，没法最终确定，无效链有可能被最终确定。已经在无效链上投过票的验证者，切回正确链时可能触发环绕投票，被罚没。这时需要所有客户端团队协调：修复版本、标记坏区块，让节点回到正确的链。Holesky 2025 年 2 月就接近这种情况，花了近两周才恢复最终确定。这也是为什么任何一个客户端都不该超过 2/3。', '能推到罚没和社会层协调，并用真实事件佐证，体现了客户端工程师对“正确性高于可用性”的理解。'],
+  mock: { scene: '技术一面 · 60 分钟 · 撮合组', turns: [
+    ['面', '先说说你会怎么设计一个订单簿，不用写代码。'],
+    ['差', '用一个数组存所有订单，来了新单就排序，然后从头找能成交的。', '没有区分买卖两侧和价格档位，每次排序 O(n log n)，撤单也要扫描。说明没想过撮合的热路径。'],
+    ['好', '买卖各一棵按价格排序的树，买侧取最大、卖侧取最小；每个价格档内一个 FIFO 双向链表保证时间优先；再加一个订单号到链表节点的哈希表，撤单 O(1)。价格和数量用整数 tick 和 lot。', '先讲规则约束再选结构，主动覆盖撤单和精度两个常见追问。'],
+    ['面', '撤单量是下单量的十倍以上，你这个结构哪里会成为瓶颈？'],
+    ['好', '撤单本身 O(1)，但档位被撤空要从树里删档，是 O(log 档位数)，还会有分配和释放。热门交易对价格集中，可以换成按 tick 下标的数组，删档 O(1)；节点用对象池预分配，避免热路径分配内存。代价是数组要预留价格范围，tick 很细的交易对不适合。', '能指出真正的热点并给出取舍，而不是重复“已经 O(1) 了”。'],
+    ['面', '好，那 FOK 怎么处理？'],
+    ['差', '先照常撮合，最后发现没成交完就把成交都回滚。', '撮合输出的成交已经发给下游，回滚会让结算和行情都出错；而且被吃掉的 Maker 失去了队列位置。'],
+    ['好', '成交前先预扫描：沿对手方从最优价往下累加能成交的数量，够了才真正撮合，不够直接拒绝。每个档位维护一个总量，预扫描只需要遍历交叉的档位。还要注意 STP：会被自成交防护撤掉的同用户挂单不能算进可成交量。', '知道“成交前判断”，还提到了档位总量和 STP 的交互，细节到位。'],
+    ['面', '假设撮合进程挂了，重启后怎么恢复？恢复期间下单怎么办？'],
+    ['差', '订单都在 Redis 里存着，重启后从 Redis 读回来就行。', '每次撮合都写 Redis 会拖慢热路径；而且读回的状态和下游已收到的成交是否一致，无法证明。'],
+    ['好', '输入先定序写入持久日志，撮合只是消费者。定期做快照，记录截至的输入 seq。重启时加载快照，从 seq + 1 重放到最新，输出带 seq，下游按 seq 去重。恢复期间订单服务继续收单写日志，撮合追上后自然处理；如果要求不接单，就把交易对切到“只撤不下”状态。生产上一般有热备，备机消费同一份日志，切换前确认它的 seq 不落后，并用租约防止两个主同时输出。', '讲清确定性、去重、恢复期间的业务状态和脑裂，覆盖了二面会深挖的点。'],
+    ['面', '你简历上写 P99 18 微秒，怎么测的？'],
+    ['好', '在引擎线程里给每条命令打进出时间戳，用 HdrHistogram 统计；负载是回放一份 200 万条的真实形态日志，撤单比例 80%。这是引擎内部延迟，不含网络和网关。8 核笔记本，撮合线程绑核。', '说清测量位置、负载、机器和口径，面试官会信这个数字。'],
   ] },
   ask: [
-    '团队现在主要在做哪次升级的哪些 EIP？我入职后第一个模块是什么？——判断你是做核心路径还是外围工具。',
-    '客户端的测试体系是什么样的：spec tests、hive、模糊测试、devnet 分别覆盖什么？——看工程成熟度。',
-    '上一次线上事故或测试网事故是怎么发现、怎么处理的？有没有公开复盘？——看团队对事故的态度。',
-    '工作里多少时间花在规范讨论和 ACD 会议上，多少花在写代码上？——了解岗位的实际节奏。',
-    '团队的资金来自哪里（基金会资助、公司业务、代币）？未来两年的预算稳定吗？——客户端团队的存续很依赖这一点。',
-    '升级当天和事故时的值班怎么安排？跨时区怎么协作？——了解工作强度。',
+    '撮合是自研还是基于开源改的？用什么语言？——判断你入职后是写核心还是做外围。',
+    '一个热门交易对峰值多少命令每秒？当前 P99 是多少，瓶颈在哪？——看团队是否真的量化性能。',
+    '主备切换上次演练是什么时候？有没有发生过脑裂或回放不一致？——看高可用是否真落地。',
+    '发布流程是什么样的？交易时段能不能发布，有没有回放门禁？——看工程成熟度和你的值班压力。',
+    '这个岗位要不要轮值 on-call？撮合出事时谁拍板暂停交易对？——了解职责边界。',
+    '团队现在最想解决的技术问题是什么？——了解你入职后的第一个项目。',
   ],
   red: [
-    '所谓“自研公链”只是 fork 一个开源链改名发币，团队说不出共识和状态存储改了什么：岗位技术含量低，项目存续风险高。',
-    '薪资主要用项目代币支付，又说不清解锁时间表和发薪主体，或者要求用个人钱包收款且没有合同。',
-    '面试作业要求你实现一个完整模块、工作量以周计，却没有报酬：可能在白嫖开发。',
-    '面试中要求你在自己的电脑上运行对方给的程序、脚本或“测试节点”，或者让你连接钱包签名：典型求职诈骗手法，常用于植入木马或盗币。',
-    '团队对升级、回滚、事故复盘没有流程，“出了事大家一起扛”：意味着高压，且风险由个人承担。',
+    '说“撮合引擎已经很成熟，主要做需求”，却答不出延迟和吞吐数字：可能是外包或白标系统，岗位技术含量低。',
+    '无法说明公司主体、持牌情况和发薪主体，或者要求用个人钱包收 USDT 工资且无合同。',
+    '“试用期先做个真实交易系统模块”当面试作业、要求几周工作量：可能在白嫖开发。',
+    '面试中要求你在自己的设备上运行对方给的程序或“测试脚本”，或者让你连接钱包签名：典型求职诈骗手法，常用于植入木马或盗币。',
+    '团队对暂停交易、回滚、事故复盘没有明确流程，“出了事大家一起顶”：意味着高压且风险由个人承担。',
   ],
   check: [
-    '能算出一个区块从产生到最终确定大约要多久，并说清 justified 和 finalized 的区别。',
-    '能说出三种可罚没行为，以及相关性罚金为什么让“客户端占比超过 1/3”成为安全问题。',
-    '能解释不活跃泄漏怎么让链恢复最终性，以及 BFT 链在同样情况下为什么会停链。',
-    '能在 45 分钟内写出 LMD-GHOST 并通过验收用例，说出提议者加成和 proto-array 的作用。',
-    '能画出一个区块从 gossip 校验、状态转换、newPayload 到 forkchoiceUpdated 的完整路径。',
-    '能说出 Engine API 的四种返回状态和乐观同步的限制。',
-    '能区分“状态”和“历史”，并解释快照同步为什么可信。',
-    '能按“判断谁错、定位、止血、评估影响、复盘”五步处理一次升级后的客户端分叉。',
-    '能说出 OP Stack 的 unsafe、safe、finalized 怎么来的，以及排序器宕机时用户的逃生通道。',
-    '能拿出一个 PR 链接或一个可运行的作品，并用带测量口径的数字介绍它。',
+    '能在 30 分钟内不看资料写出订单簿和撮合循环，并通过“3 张卖单 + 1 张买单”的验收用例。',
+    '能说出 GTC、IOC、FOK、Post-only 的区别，以及 FOK 为什么要预扫描。',
+    '能讲清撮合单线程的原因，以及快照 + 日志重放的恢复流程。',
+    '能说出主备切换前必须确认的两件事：备机 seq 不落后、旧主已失去租约。',
+    '能列出至少 4 个破坏确定性的来源。',
+    '能写出 SPSC 队列并解释 Release / Acquire 配对。',
+    '能给出 3 个延迟抖动的根因和对应排查工具。',
+    '能现场算出逐仓多头和空头的强平价、破产价。',
+    '能画出“快照 + 增量”行情同步时序，说出序列号缺口怎么处理。',
+    '能用一个带测量口径的数字介绍自己的作品。',
   ],
   sources: [
-    ['Ritual：Core Protocol Engineer（Geth / Reth 执行客户端）', 'https://job-boards.greenhouse.io/ritual/jobs/4614221007'],
-    ['BNB Chain：Blockchain Core Developer（2026 年 6 月发布，已截止）', 'https://jobs.bnbchain.org/companies/bnb-chain/jobs/84546177-blockchain-core-developer'],
-    ['Conduit：Reth Engineer（已截止）', 'https://builtin.com/job/reth-engineer/7213388'],
-    ['V2EX：Cryptape 招聘区块链底层研发工程师（Rust，2025 年 11 月）', 'https://v2ex.com/t/1171258'],
-    ['Ethereum Foundation Blog：Ethereum Protocol Fellowship Cohort 7', 'https://blog.ethereum.org/2026/04/30/epf-7'],
-    ['Sigma Prime：The Pectra Holesky Incident', 'https://sigmaprime.io/blog/pectra-holesky-incident/'],
-    ['Cointelegraph：Prysm 主网事故复盘（2025 年 12 月）', 'https://cointelegraph.com/news/month-old-ethereum-client-bug-blamed-prysm-outage'],
-    ['Cointelegraph：Nethermind 1.23–1.25 无法处理主网区块后发布热修复（2024 年 1 月）', 'https://cointelegraph.com/news/nethermind-hotfix-after-client-versions-caused-invalid-blocks-ethereum'],
+    ['OKX：Staff / Senior Staff Software Engineer, Matching Engine', 'https://job-boards.greenhouse.io/okx/jobs/6543530003'],
+    ['Kraken：Senior Software Engineer - C++ - Trading Technologies（已关闭）', 'https://www.workingnomads.com/jobs/senior-software-engineer-c-trading-technologies-kraken-1698770'],
+    ['V2EX：资深后端开发工程师（Rust 交易系统方向）', 'https://www.v2ex.com/t/1160883'],
+    ['techinterview.org：The limit order book question every trading interview reaches', 'https://www.techinterview.org/post/3233477310/limit-order-book-matching-engine-interview/'],
+    ['Glassdoor：OKX（OKG）面试评价', 'https://www.glassdoor.com/Interview/OKG-Interview-E2442097-RVW98566966.htm'],
+    ['Glassdoor：Binance 后端面试评价', 'https://www.glassdoor.co.uk/Interview/Binance-Backend-Developer-Interview-Questions-EI_IE1816824.0,7_KO8,25.htm'],
+    ['Coinbase：How Coinbase interviews for engineering roles', 'https://www.coinbase.com/blog/how-coinbase-interviews-for-engineering-roles'],
   ]
 });
 })();
