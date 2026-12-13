@@ -1,7 +1,7 @@
 /* ---------- M19 中心化交易所（5/5）：M19.5 交易所安全工程师 ---------- */
 (() => {
 CUR = 'm19-5';
-roleGuide({ id: 'm19-5', role: '交易所安全工程师', nav: '交易所安全工程师', title: 'M19.5 交易所安全工程师：面试指导', desc: '帮你准备交易所的应用安全、红队、云安全、检测与应急、办公网与终端安全、钱包与密钥安全这几类安全岗面试；14 道高频题',
+roleGuide({ id: 'm19-5', role: '交易所安全工程师', nav: '交易所安全工程师', title: 'M19.5 交易所安全工程师：面试指导', desc: '帮你准备交易所的应用安全、红队、云安全、检测与应急、办公网与终端、钱包与密钥、AI 安全和安全开发这几类安全岗面试；14 道高频题',
   jd: [
     ['对 Java、Go 业务代码做人工安全审计并输出报告；熟悉 Spring、Gin 等框架', '现场给一段几十行的接口代码，限时找漏洞、说利用方式和修法；问 Java 反序列化、SpEL、MyBatis <code>${}</code> 这类“框架特有的危险点”', '一份脱敏的审计报告，或在开源项目上复现一个公开 CVE 并写清根因；本篇实操题 1 的完整作答'],
     ['精通 OWASP Top 10 及以外的常见漏洞原理、发现方法与利用', '每个漏洞连问三层：原理、怎么利用到最大危害（例如 SSRF 打云元数据拿 AK/SK）、怎么从根上修', 'SRC 或漏洞赏金平台的有效提交记录、CTF 成绩；没有就拿自己审计 <a href="#m15-2">M15.2</a> 迷你 CEX 的报告'],
@@ -44,7 +44,7 @@ roleGuide({ id: 'm19-5', role: '交易所安全工程师', nav: '交易所安全
     { id: 'cloudsec', n: '云安全工程师', en: 'Cloud Security Engineer', alias: ['Infrastructure Security Engineer', '基础设施安全工程师', 'Platform Security Engineer', 'DevSecOps 工程师'],
       who: '给云账号、容器和主机定规则并自动执行，产出 IAM 权限框架、安全基线、策略即代码和云上告警。',
       week: ['看 CSPM 和配置扫描结果，把新冒出的公开存储桶、过宽 IAM 策略派给负责团队。', '评审一两个架构变更：新 VPC、新 K8s 集群、新的第三方接入。', '写或改 Terraform 模块和 OPA 策略，让错误配置在合并前就被拦下。', '做一轮 AK/SK、API Key 的权限复核和轮换。', '轮值 on-call，处理云上安全告警。'],
-      not: '不审业务代码，那是应用安全；不管员工电脑和办公 SaaS，那是办公网安全。和 SRE、DevOps 的边界最模糊：云安全定规则和护栏，SRE 管可用性和发布。',
+      not: '不审业务代码，那是应用安全；不管员工电脑和办公 SaaS，那是办公网安全。不写扫描平台和供应链工具本身，那是安全开发（安全平台）。和 SRE、DevOps 的边界最模糊：云安全定规则和护栏，SRE 管可用性和发布。',
       duties: [
         ['Bybit：在 AWS、腾讯云、华为云、阿里云上设计和加固安全架构：容器隔离、IAM、VPC 分段', '按 CIS 基线检查每个云账号，出合规报告；把生产、测试、签名服务所在网段隔开', '问 GitHub 上发现公司 AK 已泄露 3 小时，你怎么处理', 'AK 泄露应急步骤（本篇题库）；一份 CIS 基线检查报告'],
         ['Bybit：设计云 IAM 权限框架，管 AK/SK、API Key、Token 的生命周期，做最小权限和定期权限复核', '把长期 Key 换成角色和短期凭证；每季度拉权限清单，收回不用的权限', '给一段 IAM 策略让你找过宽权限；问 IMDSv2 和 SSRF 的关系', '一次凭证收口的数据：长期 Key 从多少个降到多少个'],
@@ -97,6 +97,36 @@ roleGuide({ id: 'm19-5', role: '交易所安全工程师', nav: '交易所安全
       must: ['HSM 里的私钥拷不走，攻击者为什么还能把钱转走？签名服务自己要校验哪几项？', '2025 年 Bybit 事件里硬件钱包签了一笔 <code>delegatecall</code>，你会在签名流程里加哪两道检查？', '设计热、温、冷三层钱包：每层放多少钱、谁能动、多快能动？'],
       study: ['m08-10', 'm15-1', 'm08-9', 'm08-5', 'm02-12'],
       src: [['Coinbase · Staff Blockchain Security Engineer', 'https://www.coinbase.com/careers/positions/8448640?gh_jid=8448640', '2026-12'], ['Coinbase · Senior Blockchain Security Engineer', 'https://jobs.blockchaincapital.com/companies/coinbase/jobs/70029574', '2026-03'], ['Bullish · Specialist, Digital Asset Security', 'https://jobs.theblockchainassociation.org/companies/bullish-2/jobs/75732519-specialist-digital-asset-security', '2026-04'], ['Binance · Software Engineer - Blockchain Security (Full-stack)', 'https://job-boards.eu.greenhouse.io/binance/jobs/5002691101', '2026-10']] },
+    { id: 'aisec', n: 'AI 安全工程师', en: 'AI Security Engineer', alias: ['Staff Software Engineer, AI Security', 'AI Security Engineer (Offensive &amp; Defensive)', 'LLM Security Engineer', 'AI Security Architect', 'Agentic AI Security Lead'],
+      who: '给公司内部的大模型应用和 Agent 定身份、权限和护栏，同时用 AI 做安全自动化，产出 Agent 安全框架、AI 红队用例和 AI 安全工具。',
+      week: ['评审一两个新接入的 AI 集成：第三方 MCP 服务器、AI 编码助手、客服 Agent，看它能调哪些工具、拿哪些凭证。', '跑一轮 Agent 红队回归：提示注入、工具越权、上下文投毒用例，模型或提示词变更后重跑。', '写护栏代码：工具调用白名单、高风险动作的人工审批、Agent 运行审计日志。', '调 AI 告警研判或漏洞分析工具，统计误报率和省下的人工时间。', '查影子 AI：谁在用未审批的 AI 工具，往外传了什么数据。'],
+      not: '不训练模型，不管模型效果和内容审核，那是算法和风控团队；不做 AI 产品功能。和红队的区别：红队打整个公司，这里只盯 AI 系统，还要自己写防护代码。和应用安全的区别：应用安全审传统接口，这里审 Agent 的工具、凭证和数据流。Robinhood 这类标题是 Software Engineer 的岗位，主要写给安全团队用的 AI 平台，编码面按后端开发考。',
+      duties: [
+        ['币安：为 LLM 应用和单、多 Agent 系统设计安全控制：Agent 身份与记忆、工具执行权限、凭证管理，高风险动作加人工审批', '给每个 Agent 单独身份和最小权限；工具调用走网关校验参数；转账、改配置这类动作加人工审批和独立校验', '系统设计：一个能查订单、能撤单的客服 Agent，怎么让提示注入也撤不了别人的单', 'Agent 权限和审批的设计文档；把 <a href="#m13-4">M13.4</a>、<a href="#m13-5">M13.5</a> 的防御方案写成代码'],
+        ['Ripple：评审所有进生产的 AI 集成，包括 LLM API、AI 编码工具、第三方 MCP 服务器、供应商内置 AI；建影子 AI 发现能力', '每个集成填一张评审表：能读哪些数据、拿什么凭证、日志去哪；扫网络和 SaaS 日志，找未审批的 AI 工具', '给一个第三方 MCP 服务器让你讲风险：工具投毒、权限过宽、凭证落盘', '一份 MCP 服务器安全评审清单（<a href="#m13-2">M13.2</a>）'],
+        ['Coins.ph、币安：做 Agent 渗透测试和 AI 红队，覆盖工具滥用、上下文投毒、提示注入', '建可复现的攻击用例集，接进 CI，模型或提示词每次变更后自动回归，按通过率出报告', '现场让你构造一条间接提示注入（藏在网页或工单里），再说怎么防', '一组带评测结果的 Agent 红队用例；一张 OWASP LLM Top 10 对照表'],
+        ['币安、Coins.ph：用 LLM 做安全自动化：告警研判、攻击溯源、漏洞分析，并量化效果', '写告警分诊 Agent，结论和证据链交值班人复核；记录检测覆盖、误报、平均处理时间的前后变化', '问 AI 判定告警是误报时，怎么防它被攻击者诱导下错结论', '一个 AI 告警研判小工具和它的误报统计'],
+        ['Robinhood：为安全团队建 AI 平台，提供身份、认证、授权、加密这些安全原语和 SDK', '写平台服务和 SDK，让各安全团队在上面跑自己的 Agent；统一处理凭证、权限和审计日志', '分布式系统设计题，追问 Agent 调内部 API 时用谁的身份', '一个带鉴权和审计日志的 Agent 工具网关 demo'],
+      ],
+      lv: ['中级（Coins.ph 要 3 年攻防加 1 年大模型攻防）：提示注入和工具越权的原理和实操，会用 LangChain 一类框架自己搭 Agent 再去打它，用 Python 或 Go 写工具。', '资深 / Staff（币安要 5 年以上，Robinhood 要 8 年开发，Ripple 要 10 年安全）：多考 AI 安全路线图、多 Agent 权限模型、用 MITRE ATLAS 做威胁建模、怎么推 AI 使用规范又不拖慢研发，以及和监管沟通。'],
+      must: ['交易所内部有个能调提币审批接口的运维 Agent，你怎么设计它的身份、权限和人工审批，保证提示注入也转不走钱？', '研发要把一个开源 MCP 服务器接进 AI 编码工具，你评审时看哪几项？发现它会读本地 <code>~/.aws</code> 怎么办？', '你做的 AI 安全自动化省了多少人工？误报和漏报怎么统计？'],
+      study: ['m13-5', 'm13-2', 'm13-4', 'm13-1'],
+      src: [['Binance · AI Security Engineer (APAC Remote)', 'https://job-boards.eu.greenhouse.io/binance/jobs/5030531101', '2026-11'], ['Ripple · Senior Staff Security Engineer, AI Security', 'https://ripple.com/careers/all-jobs/job/7961902?gh_jid=7961902', '2026-05'], ['Robinhood · Staff Software Engineer, AI Security', 'https://boards.greenhouse.io/robinhood/jobs/8214383', '2026-10'], ['Coins.ph · AI Security Engineer (Offensive &amp; Defensive)', 'https://jobs.lever.co/coins/d1ae5824-741f-4e97-a1bd-86ada42eea66', '2026-09']] },
+    { id: 'secplat', n: '安全开发工程师（安全平台）', en: 'Security Software Engineer', alias: ['Software Engineer, Security Platform', 'Security Platform Development Engineer', 'Security Software Engineer (DevSecOps)', 'Senior Software Engineer (Security)', 'DevSecOps 平台开发工程师'],
+      who: '用写后端的方式造安全产品，产出扫描平台、RASP、供应链防护、证书和密钥服务，让研发默认走安全的路。',
+      week: ['写代码：扫描平台的新规则引擎、流水线插件或 RASP 探针，照常提 PR、写测试、上线。', '看平台指标：扫描耗时、误报率、被拦下的构建数，挑最影响研发的一项去优化。', '处理研发反馈：某个门禁误拦了发布，查规则，走例外流程。', '跟一次供应链事件：新出的恶意 npm 包或被投毒的 GitHub Action，查自家有没有用，加进拦截名单。', '参加设计评审，看新服务能不能接入统一的签名、凭证和审计能力。'],
+      not: '不靠人工找业务漏洞，那是应用安全；平台扫出的问题由应用安全定级、跟修。不管云账号权限和主机基线，那是云安全：云安全定规则，这里把规则做成研发每天用的工具和服务。标题带“DevSecOps”时看职责：写平台代码、考系统设计的是这张卡（如 Bybit Security Software Engineer），管云和主机的是云安全（如币安 Infrastructure Security Engineer）。Coinbase 安全平台组还管签名用的密钥，靠近钱包与密钥安全，但面试按后端开发考。',
+      duties: [
+        ['OKX：主导端到端 DevSecOps 平台和安全产品开发，覆盖代码、构建、制品、镜像、部署和运行时', '把 SAST、DAST、IAST、SCA、镜像扫描接进 CI/CD，做成“扫描、门禁、修复、复验”闭环；对接 SonarQube、Coverity', '系统设计：每天几千条流水线，扫描平台怎么做到不拖慢构建、误报可控、能按团队灰度', '一个接进 GitHub Actions 的扫描门禁 demo，附误报统计；<a href="#m04-15">M04.15</a> 的流水线实践'],
+        ['OKX：负责 RASP 和 Java Agent 运行时防护，用 ASM、ByteBuddy、Instrumentation 做字节码增强', '在 JVM 里挂钩 SQL 执行、反序列化、命令执行，命中就记录或阻断；压测探针对延迟和稳定性的影响', '问 Java Agent 怎么加载、ClassLoader 怎么隔离；追问 RASP 挂上后 P99 延迟涨了怎么办', '一个能拦截反序列化的最小 Java Agent，附压测数据'],
+        ['Bybit、币安：建软件供应链安全平台：依赖完整性、制品签名与溯源、SBOM、部署时校验，防流水线注入和 Runner 被拿下', '每次构建出 SBOM 和签名，部署时校验来源；搭依赖代理拦恶意包和仿冒包；把 CI 的长期密钥换成 OIDC 短期凭证', '问依赖混淆怎么发生、怎么防；场景题：一个第三方 GitHub Action 被投毒，你的平台在哪一步挡住', '一条带签名、SBOM 和部署校验的示例流水线；一份依赖混淆复现笔记'],
+        ['币安：做开发者 CLI 和本地工具链：Git 凭证助手、提交前密钥扫描、包管理器安全默认值、IDE 插件和 AI 编码助手管控', '让凭证不落盘，提交前几秒内查出密钥；给 npm、pip 配内部源和白名单', '问怎么让安全的做法同时是最快的做法；研发绕过 pre-commit 钩子怎么办', '一个 pre-commit 密钥扫描钩子和它的误报率'],
+        ['Coinbase、Robinhood：开发证书管理、签名密钥基础设施、令牌化和数据脱敏服务，给全公司提供认证、授权和加密', '写高可用的 Go 或 Java 服务：证书签发和轮换、KMS 与 HSM 调用、敏感数据令牌化；按 Tier-0 标准做容灾', '标准后端系统设计，加安全追问：签名服务怎么做零信任调用，密钥怎么不停机轮换', '托管钱包签名服务的设计（<a href="#m08-10">M08.10</a>、<a href="#m15-1">M15.1</a>）'],
+      ],
+      lv: ['中级（Bybit 要 5 年后端、安全或 DevSecOps 开发）：按后端开发考 Java 或 Go、并发、数据库和算法，再考 SAST、SCA 原理和 CI/CD 门禁怎么做。', '资深 / Staff（Coinbase、Robinhood 要 8 年以上）：多考大规模系统设计和平台推广：怎么让几百个团队接入，怎么定例外流程，怎么用数据证明平台有效。OKX 专家岗还深挖 JVM 和字节码。'],
+      must: ['你的扫描门禁上线一周，研发投诉误拦了三次发布。你怎么查，怎么改规则，怎么设计例外流程？', '从开发者电脑到生产，一个恶意 npm 包能在哪几个环节被拦下？你先做哪一个？', 'CI 换成 OIDC 短期凭证后，还有哪些地方可能留着长期密钥？怎么把它们找出来？'],
+      study: ['m04-15', 'm15-2', 'm08-10', 'm09-10'],
+      src: [['OKX · Senior/Staff Engineer, Security Platform Development', 'https://job-boards.greenhouse.io/okx/jobs/7795714003', '2026-07'], ['Bybit · Security Software Engineer (DevSecOps)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4948720101', '2026-11'], ['Binance · Senior Software Engineer (Security) – Platform &amp; Supply Chain Security', 'https://job-boards.eu.greenhouse.io/binance/jobs/5048967101', '2026-11'], ['Coinbase · Staff Software Engineer, Security Platform', 'https://www.coinbase.com/careers/positions/8431811?gh_jid=8431811', '2026-12'], ['Robinhood · Staff Software Engineer, Security Platform', 'https://boards.greenhouse.io/robinhood/jobs/8167546', '2026-09']] },
   ],
   rounds: [
     ['HR / 猎头初筛', '电话或视频 20–30 分钟', '方向（应用安全、红队、云安全、检测与应急、办公网安全、钱包与密钥安全，少数公司单独招移动安全）是否对口；注意“安全运营”在国内团队常指漏洞管理和安全基线，在海外指 SOC；语言（中英，欧洲岗有时要德语等）；远程与地点', '方向说不清，什么都“懂一点”；简历只有工具名，没有发现过的漏洞和影响'],

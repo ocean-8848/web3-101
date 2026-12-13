@@ -114,7 +114,7 @@ function checkInterview(c, problems) {
     if (!g.mock || !g.mock.scene || !g.mock.turns.some(t => t[0] === '好') || !g.mock.turns.some(t => t[0] === '差')) P('mock needs a scene and both good and bad answers');
     rows('ask', g.ask, 4, 6); rows('red', g.red, 3, 5); rows('check', g.check, 6, 10); rows('sources', g.sources, 4, 8, 2);
     if (g.titles) {
-      rows('titles', g.titles, 2, 6);
+      rows('titles', g.titles, 1, 8);
       const tid = new Set();
       for (const t of g.titles) {
         const Q = m => P('title ' + (t.n || '?') + ': ' + m);

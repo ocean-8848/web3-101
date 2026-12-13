@@ -6,11 +6,56 @@ roleGuide({ id: 'm18-2', role: '钱包后端与链接入工程师', nav: '钱包
   jd: [
     ['Go、Java 或 Node.js（TypeScript）后端；MySQL / PostgreSQL、Redis、Kafka，高并发与高可用', '不考框架 API，考“读多写少的链上数据怎么缓存才不出错”：余额缓存什么时候失效、按哪个区块取数、一个上游挂了怎么降级。', '一个带压测数字的资产查询服务：缓存命中率、P99 延迟、上游故障时的表现（<a href="#m04-9">M04.9</a> 的 RPC 网关可以直接拿来改）'],
     ['多链 RPC / API 集成、区块与交易解析、多链多资产索引（imToken、Trust Wallet 等 JD 原文）', '问 429 和节点落后怎么处理、负载均衡到不同节点后数据为什么前后矛盾、重组时历史记录怎么改。', '<a href="#m01-8">M01.8</a> 索引器 + 重组测试用例；一份“这条链接了几家供应商、怎么切换”的设计说明'],
-    ['资产同步、价格与行情聚合、Token / NFT / Account API（MetaMask API 平台、OKX Wallet 的职责描述）', '系统设计必考：“打开钱包首页，几十条链的余额和历史怎么在 1 秒内出来”；追问垃圾代币、地址投毒、rebase 代币。', '一个多链资产与历史聚合 API：Multicall 批量查余额、按地址分区的转账表、垃圾代币过滤规则'],
+    ['资产同步、价格与行情聚合、Token / NFT / Account API（OKX Web3 Wallet、Gate 钱包方向的职责描述）', '系统设计必考：“打开钱包首页，几十条链的余额和历史怎么在 1 秒内出来”；追问垃圾代币、地址投毒、rebase 代币。', '一个多链资产与历史聚合 API：Multicall 批量查余额、按地址分区的转账表、垃圾代币过滤规则'],
     ['交易构建与广播、Gas、nonce、交易状态跟踪；排查卡单、重复交易', '问 <code>eth_feeHistory</code> 怎么用、L2 的 L1 数据费怎么估、交易“消失”了是 dropped 还是 replaced。', '本篇实操题 2 的费用估算函数；<a href="#m15-1">M15.1</a> 托管钱包 Demo 里加一段故障注入测试'],
-    ['交易模拟、DApp 签名请求、授权管理与风险提示（Alchemy Transactions Engine 写明 simulation；OKX Wallet 有授权管理和相似地址检测）', '让你设计模拟服务，再追问：链下签名（Permit）模拟不出来怎么办、模拟成功上链却失败是为什么。', '本篇实操题 1：从模拟日志算出资产变化并标出危险授权；能讲 2025 年 Bybit 事件里“签名界面被篡改”的教训'],
+    ['交易模拟、DApp 签名请求、授权管理与风险提示（OKX Web3 Wallet、Gate 钱包方向写明授权管理和交易模拟，国内钱包团队的招聘帖写明“钱包预执行：交易模拟”）', '让你设计模拟服务，再追问：链下签名（Permit）模拟不出来怎么办、模拟成功上链却失败是为什么。', '本篇实操题 1：从模拟日志算出资产变化并标出危险授权；能讲 2025 年 Bybit 事件里“签名界面被篡改”的教训'],
     ['接入新链与 L2：EVM、Tron、Solana，部分团队还有 BTC、Cosmos、Move 链', '问一条非 EVM 链从“能查余额”到“能发交易”要做哪些事；Solana 的 blockhash 过期、Tron 的能量估算是高频点。', '一份接入笔记：同一套接口（余额、历史、构建、广播、状态）在 EVM 和一条非 EVM 链上的实现差异'],
     ['加分：账户抽象（ERC-4337、EIP-7702）、Gas 代付、WalletConnect、Swap 与跨链接入', '问 Bundler 和 Paymaster 后端做什么、代付怎么防薅、EIP-7702 授权该怎么提示用户。', '<a href="#m08-8">M08.8</a> 的账户抽象笔记，加一个带额度策略的代付签名服务原型'],
+  ],
+  titles: [
+    { id: 'wallet-backend', n: '钱包后端开发工程师', en: 'Wallet Backend Engineer', alias: ['Staff/Senior Java Engineer, OKX Web3 Wallet', 'Backend Engineer, Java - Web3 Wallet', 'Senior Backend Engineer (Go)', 'Senior Backend Engineer, Cloud Wallet', 'Web3 研发工程师（钱包方向）', '资深钱包后端开发工程师', 'Web3 钱包开发工程师'],
+      who: '为自托管钱包 App 写服务端，产出资产、代币列表、交易历史、交易构建与广播、状态跟踪这些接口。用户私钥在客户端，不经过它。',
+      week: ['接一个产品需求：新链开 Swap 入口、给某类 DApp 签名请求补解析、交易历史加一种类型。拆成接口和表结构，写设计说明。', '查两三单用户反馈：余额不对、交易一直“处理中”、链上成功但 App 没更新。查日志、节点数据和回执，给结论并修。', '跟一条新链或新 L2 的接入：地址格式、手续费、确认规则、节点供应商，配进资产同步和广播链路。', '看服务面板：上游 RPC 错误率、资产接口 P99、广播成功率，调限流、降级和缓存失效规则。', '做代码评审，补监控和告警；轮到值班就处理夜里的告警。'],
+      not: '不做交易所的充值、提币和热钱包，那是 <a href="#m19-1">M19.1</a> 的充提开发。最容易投错：OKX、Binance 名字带“Web3 Wallet”的岗是这张卡，交易所钱包岗是那张卡。不写钱包 App 的界面和本地签名，那是 <a href="#m18-1">M18.1</a> 钱包客户端；不实现 MPC 签名协议，那是 <a href="#m18-3">M18.3</a>。全链区块解析和链上行情交给下一张卡的链上数据开发。',
+      duties: [
+        ['负责地址管理、资产同步、交易构建、广播、上链确认、Gas 估算、nonce 管理和交易状态跟踪（OKX Web3 Wallet）；资产管理、代币列表、交易历史、亿级数据存储（Gate 钱包方向）', '每个模块一套接口和表。资产表按地址和链分区；交易表记下从构建到最终状态的每一步。日常就是改这些链路、加新资产类型。', '系统设计：钱包首页几十条链的资产 1 秒内出来；追问缓存什么时候失效、垃圾代币怎么不计入总资产。', '本篇高频题“资产与交易历史服务”的口述稿，加 <a href="#m04-9">M04.9</a> RPC 网关的压测数字'],
+        ['排查卡单、重复提交、状态不一致、链上成功但业务系统没反映（OKX Web3 Wallet）；网络拥堵、Nonce 冲突时保持稳定（Gate 钱包方向）', '按交易哈希查节点、交易池和回执，判断是 dropped、replaced 还是根本没广播出去；写补偿任务把状态补齐。', '场景排障：用户说转账 20 分钟没到。面试官给出 nonce、Gas 和节点返回，让你说下一步查什么。', '<a href="#m08-6">M08.6</a> 和 <a href="#m08-7">M08.7</a> 的笔记，加本篇实操题 2'],
+        ['已支持 EVM、Tron、Solana，持续接入新公链、L2 和资产标准（OKX Web3 Wallet）；熟悉 EVM 与 Solana，Move / Sui 优先（Gate 钱包方向）', '给新链补地址校验、余额和历史同步、交易构建、费用估算、确认判断。每条链留一份接入文档。', '问一条非 EVM 链从“能查余额”到“能发交易”要做哪些事；Solana blockhash 过期、Tron 能量是常考点。', '一份 EVM 和 Solana 的对照接入笔记（<a href="#m06-8">M06.8</a>、<a href="#m06-11">M06.11</a>）'],
+        ['钱包预执行：交易模拟、Gas 估算与错误检测；跟踪失败、替换、重组（区块链基础设施公司，rebase 招聘帖）；加分：EIP-4337 / EIP-7702 智能账户，熟悉 Turnkey、Privy 等托管方案（Gate 钱包方向）', '发交易前用 <code>eth_call</code> 或 trace 预执行，把失败原因翻成用户看得懂的话；把智能账户和普通账户接进同一套交易接口。', '问模拟成功、上链却失败的原因；问 UserOperation 和普通交易在状态跟踪上有什么不同。', '本篇实操题 1；<a href="#m08-8">M08.8</a> 账户抽象笔记'],
+        ['Java 5–10 年，并发、JVM、Spring；幂等、重试、补偿、缓存、消息队列、分布式锁（OKX、Binance）；Go 微服务、Kafka、亿级数据存储（Gate、Trust Wallet）', '国内团队 Java 和 Go 各半；海外多用 Go、TypeScript，Ledger 用 Scala。面试先过语言和中间件，再考链上。', '一面：线程池参数、Redis 缓存一致性、Kafka 重复消费；手写一道 LRU 或限流。', '一个带压测数据的 Go 或 Java 服务，README 写清幂等和降级设计']
+      ],
+      lv: ['考语言、MySQL、Redis、Kafka，再加交易结构、nonce、Gas 和一道卡单排障。能独立负责一个模块，例如交易历史或广播，就够了。', '多考多链资产平台怎么设计、新链接入怎么标准化、上游供应商出事怎么降级，以及你怎么推动产品、客户端、安全几方一起上线。OKX、Gate 2026 年的 JD 还写了用 AI 编程工具，资深面会问你怎么校验 AI 写的代码。'],
+      must: ['用户一笔 EVM 转账在 App 上显示“处理中”已经 30 分钟。列出你要查的 5 个数据（库里的字段和链上接口），说明每个能排除什么。', '同一用户在手机和浏览器插件上同时发交易，nonce 冲突，其中一笔被替换。后端能做什么？哪些只能交给客户端？', '产品要在交易历史里把一笔 Swap 显示成“用 100 USDC 换了 0.03 ETH”。从一份交易回执开始，说出你怎么解析出这两条资产变化，哪些情况会解析错。'],
+      study: ['m04-9', 'm01-8', 'm08-6', 'm08-7', 'm03-3', 'm08-8'],
+      src: [['OKX · Staff/Senior Java Engineer, OKX Web3 Wallet', 'https://job-boards.greenhouse.io/okx/jobs/7821268003', '2026-07'], ['Binance · Backend Engineer, Java - Web 3 Wallet', 'https://job-boards.eu.greenhouse.io/binance/jobs/5002679101', '2026-10'], ['Gate · Web3 研发工程师（资深）— 钱包方向', 'https://jobs.lever.co/gate/895f9630-5b85-4785-88c8-40b5ff077ef0', '2026-09'], ['区块链基础设施公司 · 资深钱包后端开发工程师（rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1027', '2026-01'], ['Trust Wallet · Senior Backend Engineer (Go)', 'https://jobs.ashbyhq.com/trust-wallet/f368ed72-a108-47dd-9599-916e20f603d4', '2025-12'], ['Ledger · Senior Backend Engineer（Cloud Wallet 团队）', 'https://jobs.ashbyhq.com/ledger/802e6373-8b58-4a64-b30a-74f7e84ee00c', '2026-10']] },
+    { id: 'onchain-data', n: '链上数据开发工程师（多链解析）', en: 'Onchain Data Engineer', alias: ['Senior/Staff Engineer - Blockchain Parsing', 'Senior/Staff Engineer - Web3 - Onchain Data', 'Senior Engineer, Backend (Data Platform)', 'Web3 研发工程师（资深）— 行情 / 数据中台方向', '链上数据开发工程师', 'Web 钱包开发工程师（交易解析 / 链上数据）'],
+      who: '把几十到几百条链的原始区块解析成钱包、DEX、浏览器能直接用的数据，产出代币、价格、交易解析和垃圾代币标签这些数据服务。',
+      week: ['给一条新链写或改解析器：取块、解码交易和日志、还原内部转账，接进统一数据模型。', '看数据质量面板：各链延迟、缺块、解析失败率、价格异常，挑最差的一条修。', '处理一个业务方需求：钱包要新的交易类型展示，DEX 榜单要新指标，风控要一类地址标签。', '回填或重算一段历史数据，和节点数据比对一致后再切换。', '调实时链路：Kafka 积压，计算任务的延迟和背压。'],
+      not: '不写看板和研究报告，也不定义协议指标口径，那是 <a href="#m22-1">M22.1</a> 链上数据分析；不负责钱包的交易构建和广播，那是上一张卡；不运维节点集群，那是 <a href="#m24-4">M24.4</a> 节点与 RPC 基础设施。容易混的是交易所行情系统（<a href="#m19-2">M19.2</a>）：这张卡的行情来自链上 DEX 池子，不来自撮合引擎。',
+      duties: [
+        ['解析 EVM、UTXO、Cosmos、Move 等数百条链的数据，转成钱包、浏览器、CeFi 要的数据，管理每条链 PB 级的完整历史（OKX Blockchain Parsing）', '按链的类型写解析框架：区块和交易结构化、事件解码、余额变化计算。历史数据分冷热存储。', '系统设计：同一套数据模型怎么同时装下 UTXO 和账户模型；重组时已经下发的数据怎么撤回。', '<a href="#m01-8">M01.8</a> 索引器的重组回滚测试，加一条 UTXO 链的解析笔记（<a href="#m06-1">M06.1</a>）'],
+        ['区块、交易、事件日志的解析与解码（Log Decode、Trace 解析、内部交易还原），抽象多链数据模型和通用解析框架（Gate 数据中台方向）', '用 ABI 解码事件，用 trace 还原合约内部的原生币转账；没有 ABI 的合约，按函数选择器和事件签名库识别。', '现场给一段回执日志，让你说出是哪种代币转账、金额多少；追问为什么只看 Transfer 事件会漏数据。', '<a href="#m03-3">M03.3</a> 和 <a href="#m02-5">M02.5</a> 的练习，加一个自己写的事件解码小工具'],
+        ['流式区块链数据平台：代币、价格和垃圾代币数据的摄取、转换与交付，建数据质量和可观测体系（Phantom Data Platform）；地址标签、风险检测、DEX 热榜、代币评分（OKX Onchain Data）', '维护代币元数据和价格：从 DEX 池子算价格，剔除低流动性池子的假价格；给空投钓鱼代币打标签。', '问一个新代币的价格从哪来、池子被操纵怎么办；问垃圾代币的判定规则和误杀怎么处理。', '一份价格与垃圾代币规则说明，配样例数据和误判记录'],
+        ['链上行情、DEX 池子数据、K 线的实时采集、聚合与推送（WebSocket / gRPC Streaming），熟悉状态管理、背压、Exactly-Once（Gate 行情方向）；链上数据采集、DEX 协议解析、实时处理（rebase 招聘帖）', '把池子的 Swap 事件聚合成成交流和 K 线，推给 App 和交易模块；断线重连后不重不漏。', '问 Kafka 加流计算怎么做到 Exactly-Once；问 Uniswap V3 池子价格怎么从 <code>sqrtPriceX96</code> 算出来。', '<a href="#m10-7">M10.7</a> 聚合器后端的池子状态部分；<a href="#m09-8">M09.8</a> 行情系统的推送设计']
+      ],
+      lv: ['考 Java 或 Go、Kafka、数据库索引，再加一道日志解码和一道重组处理。能独立维护一两条链的解析就够。', '多考统一数据模型和解析框架怎么设计、PB 级历史怎么存和回填、多区域部署，以及怎么给钱包、DEX、风控几个业务方定数据接口和质量标准。'],
+      must: ['一笔交易里，一个合约先收了 1 ETH，又转给三个地址。回执里没有任何日志。你怎么找出这三笔转账并写进交易历史？', '某代币昨天价格正常，今天在一个小池子里被拉高 100 倍，用户钱包首页总资产跟着暴涨。你的价格服务应该怎么防？', '某条链出现 5 个块的重组，下游钱包和推送已经消费了旧数据。你的管道怎么发撤回？下游怎么做到幂等？'],
+      study: ['m01-8', 'm04-10', 'm03-3', 'm12-4', 'm10-7', 'm09-8'],
+      src: [['OKX · Senior/Staff Engineer - Blockchain Parsing', 'https://job-boards.greenhouse.io/okx/jobs/8157974003', '2026-11'], ['OKX · Senior/Staff Engineer - Web3 - Onchain Data', 'https://job-boards.greenhouse.io/okx/jobs/7990958003', '2026-09'], ['Phantom · Senior Engineer, Backend (Data Platform)', 'https://jobs.ashbyhq.com/phantom/b7d0a7f7-c1d0-43c3-936f-c97ff46ee72e', '2026-11'], ['Gate · Web3 研发工程师（资深）— 行情 / 数据中台方向', 'https://jobs.lever.co/gate/a98691de-7f6e-47c4-be78-1ebe7fd504c1', '2026-09'], ['香港交易平台 · 链上数据开发工程师（rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1399', '2026-12']] },
+    { id: 'waas', n: '嵌入式钱包 / 钱包基础设施后端工程师', en: 'Backend Engineer, Wallet Infrastructure', alias: ['Software Engineer, Privy', 'Backend Engineer, Privy', 'Infrastructure Engineer, Privy', 'Engineering - Backend（Turnkey）', 'Software Engineer, Developer (Wallets and Onchain Tools)'],
+      who: '给别的公司的 App 提供开箱即用的钱包 API 和 SDK，产出多租户的钱包创建、签名策略、登录身份和链上抽象接口；私钥放在 TEE 或 MPC 里。',
+      week: ['和一个客户（交易 App、支付公司）对需求：服务端钱包、批量建地址、一条新链的签名。写规格，很多时候你就是产品经理。', '改签名服务或策略引擎：加一种签名格式，或加一条“单笔超过限额要二次确认”的策略。', '值守多租户 API：看每月几十亿次请求的延迟和错误率；大客户流量突增时调配额。', '写对外文档、SDK 示例和变更说明；回答客户工程师的集成问题。', '和安全团队评审一次改动：enclave 镜像更新、私钥导出流程、审计日志。'],
+      not: '不实现 MPC 和门限签名协议本身，那是 <a href="#m18-3">M18.3</a>；不负责某一个钱包 App 的资产页和交易历史，那是第一张卡。Privy、Alchemy 另招 Forward Deployed / Solutions Engineer，主要帮客户集成，写的生产代码少得多，别混。也不同于机构托管（Fireblocks、Cobo 的企业托管）：这里的终端用户大多是普通 C 端用户，按租户和调用量计费。',
+      duties: [
+        ['设计和构建支撑钱包、身份和链上基础设施的后端系统，做给 Privy 和 Stripe 内部团队用的平台原语和 API（Privy Software / Backend Engineer）', '设计多租户 API：每个开发者应用是一个租户，钱包、用户、策略都挂在租户下；接口要向后兼容。', '系统设计：设计一个钱包即服务 API，用邮箱登录后建钱包并签名；追问租户隔离、限流、幂等键。', '一个小型 WaaS 原型：建钱包、签名、查余额三个接口，带 API Key 和租户隔离；参考 <a href="#m08-12">M08.12</a>'],
+        ['开发运行在安全计算环境里的签名基础设施；加分：TEE、HSM、门限签名（Turnkey）；硬件 enclave 和多区域低延迟 API（Privy）', '把签名放进 enclave：业务服务只发签名请求和策略上下文，enclave 校验策略后才签，私钥不出 enclave。', '问为什么不直接用云 KMS；问 enclave 怎么证明自己跑的是哪个版本的代码（远程证明）；问私钥导出流程怎么防滥用。', '<a href="#m07-6">M07.6</a> 和 <a href="#m08-5">M08.5</a> 的笔记，加一张签名请求从 API 到 enclave 的时序图'],
+        ['管理每月服务数十亿请求的多租户基础设施，负责构建、部署和可观测性（Privy Infrastructure Engineer）', '维护 TypeScript、Terraform、Cloudflare、AWS 这套栈：发布流水线、灰度、按租户拆分的监控。', '问一个租户流量暴涨怎么不拖垮别人；问签名服务多区域部署时，怎么避免两个区域用掉同一个 nonce。', '一份 Terraform 部署脚本，加一张按租户拆分的监控面板截图'],
+        ['服务端 API 加多语言客户端库，重视 API 与 SDK 设计、文档和上手流程；要求懂用户认证、IAM 和公钥密码学（Coinbase CDP Wallets and Onchain Tools）', '每个接口同时出 TypeScript、Go、Python SDK 和文档；把邮箱、Passkey、社交账号登录接到钱包创建上。', '现场评审一个 API 设计：错误码、分页、幂等；问 Passkey 登录后怎么解锁钱包。', '一个发布过的 SDK 或开源贡献，带完整 README 和示例；<a href="#m03-6">M03.6</a> 的后端验签练习']
+      ],
+      lv: ['考 TypeScript 或 Go 后端、API 设计、数据库迁移和测试，加一道认证题（OAuth、JWT、WebAuthn）。这类公司海外居多，面试全英文。', '多考多租户架构、TEE 和密钥生命周期、事故处理，以及没有产品经理时能不能和客户一起定需求。Privy 的 JD 直接写了“你常常就是 PM”。'],
+      must: ['设计一个“邮箱登录就有钱包”的服务：用户换手机、丢了邮箱怎么恢复？哪一步最容易让平台方单方面拿到私钥？', '一个大客户要求服务端钱包每秒发 200 笔 USDC 转账。签名、nonce 和广播分别怎么扩展？限流放在哪一层？', '开发者在控制台配了策略“只能和白名单合约交互”。这条策略在哪里执行才可信？如果在 enclave 外执行，会怎样被绕过？'],
+      study: ['m08-12', 'm08-5', 'm07-6', 'm03-6', 'm08-6', 'm08-8'],
+      src: [['Stripe · Software Engineer, Privy（2025-09 发布，仍在招）', 'https://stripe.com/jobs/search?gh_jid=7235875', '2026-12'], ['Stripe · Infrastructure Engineer, Privy', 'https://stripe.com/jobs/search?gh_jid=7462961', '2026-01'], ['Stripe · Backend Engineer, Privy（已关闭）', 'https://jobs.generalcatalyst.com/companies/stripe/jobs/89442000-backend-engineer-privy', '2026-08'], ['Turnkey · Engineering - Backend（2025-04 发布，仍在招）', 'https://jobs.ashbyhq.com/turnkey/346afd67-a6b9-4fb4-b3fb-19e54baf71e0', '2026-12'], ['Coinbase · Software Engineer, Developer (Wallets and Onchain Tools)（已关闭）', 'https://jobs.blockchaincapital.com/companies/coinbase/jobs/70029669', '2026-03']] }
   ],
   /* 2. 面试流程 */
   rounds: [
