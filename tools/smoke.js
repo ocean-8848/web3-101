@@ -113,6 +113,22 @@ function checkInterview(c, problems) {
     rows('mock.turns', g.mock && g.mock.turns, 8, 16); for (const t of (g.mock && g.mock.turns) || []) { if (!['面', '好', '差'].includes(t[0])) P('mock who ' + t[0]); if (t[0] !== '面' && !t[2]) P('mock answer needs a comment'); }
     if (!g.mock || !g.mock.scene || !g.mock.turns.some(t => t[0] === '好') || !g.mock.turns.some(t => t[0] === '差')) P('mock needs a scene and both good and bad answers');
     rows('ask', g.ask, 4, 6); rows('red', g.red, 3, 5); rows('check', g.check, 6, 10); rows('sources', g.sources, 4, 8, 2);
+    if (g.titles) {
+      rows('titles', g.titles, 2, 6);
+      const tid = new Set();
+      for (const t of g.titles) {
+        const Q = m => P('title ' + (t.n || '?') + ': ' + m);
+        if (!t.id || !/^[a-z0-9-]+$/.test(t.id) || tid.has(t.id)) Q('needs a unique ascii id'); tid.add(t.id);
+        if (!t.n || !t.en || !t.who || !t.not) Q('needs n, en, who, not');
+        if (!Array.isArray(t.alias) || !t.alias.length) Q('needs alias');
+        if (!Array.isArray(t.week) || !range(t.week.length, 3, 5)) Q('week needs 3-5 items');
+        if (!Array.isArray(t.duties) || !range(t.duties.length, 3, 5) || t.duties.some(x => !Array.isArray(x) || x.length !== 4 || x.some(y => !y))) Q('duties need 3-5 rows of 4');
+        if (!Array.isArray(t.lv) || t.lv.length !== 2 || t.lv.some(x => !x)) Q('lv needs 2 items');
+        if (!Array.isArray(t.must) || t.must.length !== 3) Q('must needs 3 questions');
+        if (!okRef(t.study || [])) Q('bad study ids ' + t.study);
+        if (!Array.isArray(t.src) || t.src.length < 3 || t.src.some(x => x.length !== 3 || !/^https?:/.test(x[1]) || !/^20[0-9][0-9]-[01][0-9]$/.test(x[2]) || x[2] < '2025-12')) Q('src needs 3+ JDs [label, url, YYYY-MM] from 2025-12 on');
+      }
+    }
     return;
   }
   if (!general) return P('a question bank must be the general bank (track all)');

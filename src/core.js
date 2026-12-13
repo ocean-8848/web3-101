@@ -377,45 +377,62 @@ ${IQ_NOTE}`;
   } });
 }
 const MOCK_WHO = { '面': ['mock-q', '面试官'], '好': ['mock-good', '✓ 好回答'], '差': ['mock-bad', '✗ 差回答'] };
+/* 真实岗位卡：一个岗位族在招聘时被拆成的具体岗位。def.titles = [{ id, n, en, alias, who, week, not, duties: [[JD 原文, 实际在做什么, 面试怎么考, 你拿什么证明]], lv: [初级, 资深], must: [3 题], study: [文章 id], src: [[公司 · 岗位名, url, 'YYYY-MM']] }] */
+function titleCards(def) {
+  const T = def.titles;
+  return `<p>招聘时，这个岗位族很少用本篇标题这个名字，而是按下面 ${T.length} 个具体岗位分别招人。先用这张表找到和你经历最接近的一个，再看它的岗位卡。每张卡都从至少 3 份近 12 个月的真实 JD 归纳，来源在卡片末尾。</p>
+${tbl(['具体岗位', '招聘时常见叫法', '核心产出'], T.map(t => [`<a href="#${def.id}" data-jump="${def.id}-${t.id}"><strong>${t.n}</strong></a>`, [t.en, ...t.alias].join('、'), t.who]))}
+${T.map(t => `<h3 id="${def.id}-${t.id}">${t.n}<span class="muted small">（${t.en}）</span></h3>
+<p><strong>常见叫法</strong>：${t.alias.join('、')}。<strong>一句话</strong>：${t.who}</p>
+<div class="iqk">一周实际在做什么</div><ul>${t.week.map(x => `<li>${x}</li>`).join('')}</ul>
+${call('info', `<p><strong>不做什么、容易和谁混</strong>：${t.not}</p>`)}
+${tbl(['JD 原文（摘要）', '实际在做什么', '面试怎么考', '你拿什么证明'], t.duties)}
+${tbl(['职级', '面试侧重'], [['初级 / 中级', t.lv[0]], ['资深 / 负责人', t.lv[1]]])}
+<div class="iqk">必会 3 题</div><ol>${t.must.map(x => `<li>${x}</li>`).join('')}</ol>
+<p class="small">先读：${chLinks(t.study)}</p>
+<p class="small muted">来源 JD：${t.src.map(([a, u, d]) => extA(a + '（' + d + '）', u)).join('、')}</p>`).join('')}`;
+}
 function roleGuide(def) {
   const list = def.list;
   addCh({ id: def.id, kind: 'interview', role: def.role, rg: def, track: [(roleOf(def.role) || {}).tr], nav: def.nav, title: def.title, desc: def.desc, iq: list, html: () => {
     const r = roleOf(def.role), d = r.dom, trName = (TRACKS.find(t => t.id === r.tr) || {}).name || '';
     const ans = h => typeof h.ans === 'function' ? h.ans() : h.ans;
+    let hn = 0; const H2 = t => `<h2>${++hn}. ${t}</h2>`;
     return `<h1>${def.title}</h1>
 <div class="meta"><div class="k">这一篇帮你</div><ol><li>看懂这个岗位招什么人、JD 里每句话面试时怎么考。</li><li>知道面试有几轮、每轮在哪里刷人，按两周或四周路线备考。</li><li>刷 ${list.length} 道高频题，练一道完整的实操题和一轮模拟面试，面试前逐项自检。</li></ol>
 <div>领域：<a href="#${d.mod}">${d.mod.toUpperCase()} ${d.name}</a> · 招聘量：${r.freq} · 学习路线：${trName} · 本篇 ${iqStats(list)}</div></div>
-<h2>1. 岗位画像</h2>
+${H2('岗位画像')}
 <p><strong>${r.n}</strong>（${r.en}）：${r.what}</p>
 ${tbl(['要求', '内容'], [['必备', `<ul>${r.req.map(x => `<li>${x}</li>`).join('')}</ul>`], ['加分', r.plus.join('；')], ['学完应该能', `<ul>${r.can.map(x => `<li>${x}</li>`).join('')}</ul>`]])}
 <h3>JD 怎么读</h3>
 <p>招聘要求里的每一句，面试时都会变成具体的问题。左边是 JD 的常见写法，中间是面试官实际会怎么考，右边是你能拿出来的证明。</p>
 ${tbl(['JD 里常见的写法', '面试实际怎么考', '你拿什么证明'], def.jd)}
-<h2>2. 面试流程</h2>
+${def.titles ? H2('真实岗位拆解') + titleCards(def) : ''}
+${H2('面试流程')}
 ${tbl(['轮次', '形式与时长', '考什么', '常见刷人点'], def.rounds)}
 ${def.roundsNote || ''}
-<h2>3. 备考路线</h2>
+${H2('备考路线')}
 <p>两条路线二选一：已经有相关工作经验、只差补齐 Web3 部分的，用两周版；转行或基础薄弱的，用四周版。每一步都对应本手册的文章。</p>
 <h3>两周冲刺版</h3>
 ${tbl(['时间', '做什么', '读哪几篇'], def.plan.w2.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
 <h3>四周扎实版</h3>
 ${tbl(['时间', '做什么', '读哪几篇'], def.plan.w4.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
-<h2>4. 高频题</h2>
+${H2('高频题')}
 <div class="meta"><div class="k">怎么用</div><ol>${IQ_HOW}<li>本篇之外，还要刷 ${chLink('m17-1')} 和 <a href="#${d.mod}">${d.mod.toUpperCase()} 总览</a>里的本领域通用题。</li></ol><div>本篇 ${iqStats(list)}</div></div>
 ${iqCards(list)}
-<h2>5. 实操题示范</h2>
+${H2('实操题示范')}
 <p>笔试、在线编程或现场白板最常考的形式。先按建议用时自己做一遍，再看参考解，最后按评分点给自己打分。</p>
 ${def.hands.map((h, i) => `<h3>${i + 1}. ${h.t}</h3><p class="small muted">建议用时：${h.time}</p>${h.prompt}<details class="ex"><summary>参考解与讲解</summary><div class="ex-a">${ans(h)}</div></details><div class="iqk">评分点</div><ul>${h.rubric.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}
-<h2>6. 作品与简历</h2>
+${H2('作品与简历')}
 ${tbl(['作品', '向面试官证明什么', '在本手册哪里做'], def.proj.best.map(([a, b, ids]) => [a, b, chLinks(ids) || '—']))}
 <h3>简历怎么写</h3>
 ${def.proj.resume}
 <h3>简历常见雷</h3>
 <ul>${def.proj.avoid.map(x => `<li>${x}</li>`).join('')}</ul>
-<h2>7. 模拟面试</h2>
+${H2('模拟面试')}
 <p class="small muted">${def.mock.scene}。先遮住回答，自己接每一句，再对照好回答和差回答的点评。</p>
 <div class="mock">${def.mock.turns.map(([w, s, c]) => { const [cls, lb] = MOCK_WHO[w]; return `<div class="mock-t ${cls}"><div class="mock-w">${lb}</div><div class="mock-s">${s}${c ? `<div class="mock-c">点评：${c}</div>` : ''}</div></div>`; }).join('')}</div>
-<h2>8. 反问、危险信号与面试前自检</h2>
+${H2('反问、危险信号与面试前自检')}
 <h3>反问面试官</h3>
 <ul>${def.ask.map(x => `<li>${x}</li>`).join('')}</ul>
 <h3>危险信号</h3>
@@ -554,46 +571,46 @@ const JOB_DOMAINS = [
   { id: 'cex', name: '中心化交易所', mod: 'm19', learn: ['m09', 'm12'], tracks: ['cex', 'backend', 'data', 'security'], who: 'Binance、OKX、Bybit、Bitget、Gate、Coinbase、Kraken',
     what: '撮合用户交易、托管用户资产，对稳定性、资金安全和合规要求最高；国内 Web3 工程师最大的雇主之一。',
     roles: [
-      { id: 'm19-1', n: '钱包与充提后端工程师', en: 'Blockchain Engineer (Wallet) · 公链接入工程师 · Backend Crypto Engineer', tr: 'backend', freq: '多',
-        what: '接入新链和新代币，做充值扫块、入账、归集、提币签名与广播、热钱包调度和对账。',
-        req: ['Java（Spring）或 Go 为主，部分团队用 TypeScript 或 Rust；熟悉高并发、幂等、消息队列和分布式锁', 'MySQL、Redis、Kafka', '懂 EVM、Tron、BTC、Solana 的交易结构，会处理重组、卡单和对账', '3–5 年以上后端经验，资深岗 5 年以上'],
+      { id: 'm19-1', n: '钱包与充提后端工程师', en: 'Wallet Backend Engineer · Software Engineer, Blockchain Platform · Software Engineer, Financial Integrity', tr: 'backend', freq: '多',
+        what: '招聘时分三类：交易所钱包后端 / 充提开发、区块链开发（公链接入）、资金对账 / 账务开发；共同目标是让链上资金进出不重不漏、账实相符。',
+        req: ['Java（Spring）或 Go 为主，部分团队用 TypeScript 或 Rust；熟悉高并发、幂等、消息队列和分布式锁', 'MySQL、Redis、Kafka', '懂 EVM、Tron、BTC、Solana 的交易结构，会处理重组、卡单和对账（资深岗常写成加分项：后端功底扎实可以入职后补链上知识）', '3–5 年以上后端经验，资深岗 5 年以上'],
         plus: ['MPC、多签、硬件签名', 'ERC-4337 / EIP-7702', '地址风险检测', '日常使用 AI 编程工具并能审查它的输出（2025–2026 年的 JD 里越来越常见）'],
         test: '常问卡单、重复入账、重组、nonce 管理和对账差异这类线上问题，再加一道提币系统设计。',
         can: ['用 go-ethereum 读块、订阅日志、处理重组', '设计不重不漏的入账流程和 Nonce 管理', '说清热钱包水位、归集和提币风控'],
         mods: ['m01', 'm08', 'm09'], proj: ['m01-9', 'm08-10', 'm15-1'],
-        src: [['Bybit 新链充提接入（Java）', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947352101'], ['Binance Wallet', 'https://jobs.lever.co/binance/b20adcce-7e6a-4d8b-b178-f55c521fe097'], ['OKX Wallet 后端（Web3 钱包，职责相近）', 'https://job-boards.greenhouse.io/okx/jobs/7821268003']] },
-      { id: 'm19-2', n: '撮合与交易系统工程师', en: 'Trading Engine / Matching Engine Engineer', tr: 'cex', freq: '中',
-        what: '做订单簿与撮合、定序与恢复、账本与清算、永续合约的保证金与强平，以及低延迟行情推送。',
+        src: [['Bybit · Lead Blockchain Development Engineer (Java)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947347101'], ['Coinbase · Senior Software Engineer - Blockchain Network', 'https://www.coinbase.com/careers/positions/8094196?gh_jid=8094196'], ['Coinbase · Senior Software Engineer, Financial Integrity', 'https://www.coinbase.com/careers/positions/8395582?gh_jid=8395582']] },
+      { id: 'm19-2', n: '撮合与交易系统工程师', en: 'Matching Engine Engineer · Trading Systems Engineer (Derivatives) · Market Data Engineer', tr: 'cex', freq: '中',
+        what: '招聘时分三类：撮合引擎开发、交易系统开发（合约 / 交易柜台：订单、仓位、保证金、强平）、行情系统开发。',
         req: ['C++、Java 或 Rust（大交易所以 Java 和 C++ 居多，新交易所和永续 DEX 常用 Rust）', '低延迟技术：无锁队列、缓存行、线程绑核、内核旁路，会量化和排查 P99/P999 延迟', '懂订单类型、双分录账本和永续合约机制', '有订单簿交易所核心经验者优先'],
         plus: ['证券、期货或高频交易系统背景', 'Aeron、SBE 等低延迟消息与序列化'],
         test: '常要求手写订单簿撮合循环，并讲单线程撮合、确定性回放、宕机恢复和主备切换。',
         can: ['实现价格时间优先的撮合引擎', '量化并排查 P99/P999 延迟抖动', '算出逐仓仓位的强平价，说清 ADL'],
         mods: ['m09', 'm11'], proj: ['m09-11', 'm09-12', 'm15-2'],
-        src: [['OKX Matching Engine', 'https://job-boards.greenhouse.io/okx/jobs/6543530003'], ['V2EX Rust 交易系统', 'https://www.v2ex.com/t/1160883']] },
-      { id: 'm19-3', n: '风控与反洗钱工程师', en: 'Risk Control / AML / Compliance Engineer', tr: 'data', freq: '中',
-        what: '做充提与交易风控、反洗钱与制裁筛查、实时决策引擎、关联账户识别和链上资金追踪。招聘分两类：偏工程的风控与合规开发，偏策略的风控分析与运营。',
-        req: ['工程方向：Java 或 Go，Flink、Kafka 实时计算，规则或决策引擎；状态机、幂等、不可篡改的审计日志', '策略方向：SQL、Python，能设计规则、调阈值、处理案件；3 年以上风控策略经验', '懂 KYC、KYT、制裁筛查和旅行规则'],
+        src: [['OKX · Staff / Senior Staff Software Engineer, Matching Engine', 'https://job-boards.greenhouse.io/okx/jobs/6543530003'], ['Bybit · Principal Backend Development Engineer (C++)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5013054101'], ['Coinbase · Senior Market Data Engineer', 'https://www.coinbase.com/careers/positions/8180833?gh_jid=8180833']] },
+      { id: 'm19-3', n: '风控与反洗钱工程师', en: 'Software Engineer, Risk · Risk Strategy Analyst · Compliance Engineer · Data Scientist, Risk · Market Surveillance Analyst', tr: 'data', freq: '中',
+        what: '招聘分五类：风控研发工程师、合规研发工程师、风控算法工程师写系统和模型；风控策略分析师、市场监察分析师用 SQL 定规则、查告警，不写生产代码。',
+        req: ['工程方向：Java 或 Go，Flink、Kafka 实时计算，规则或决策引擎；状态机、幂等、不可篡改的审计日志', '策略方向：SQL、Python，能设计规则、调阈值、处理案件；3–5 年以上风控策略经验（各家要求不同）', '懂 KYC、KYT、制裁筛查和旅行规则'],
         plus: ['机器学习异常检测、图算法', 'Chainalysis、TRM、Elliptic 等链上追踪工具', 'CAMS 证书', '用 LLM 做名单消歧、分析员辅助'],
         test: '常让你设计一条监控规则或一个合规引擎，说出误报和漏报怎么处理；策略岗常有 SQL 笔试。',
         can: ['设计充提筛查和规则引擎', '说清 KYT 的直接暴露和间接暴露', '建立案件管理与审计日志'],
         mods: ['m12', 'm09'], proj: ['m12-8', 'm15-5'],
-        src: [['OKX Compliance Engineering', 'https://job-boards.greenhouse.io/okx/jobs/7736920003'], ['Bybit 风控运营工程师', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5019114101'], ['Binance Risk Specialist', 'https://jobs.lever.co/binance/0de37732-ab17-4b6d-8507-58039706abda']] },
-      { id: 'm19-4', n: '交易运维与 SRE', en: 'SRE / DevOps · 交易运维 · 节点运维', tr: 'backend', freq: '中',
-        what: '保障交易、行情和钱包系统 7×24 小时可用：发布、监控告警、节点与容量、故障处理、复盘和混沌演练。',
+        src: [['Bybit · Principal Backend Development Engineer (Risk)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4962938101'], ['Bybit · Senior Risk Strategy Analyst', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4856962101'], ['OKX · Principal / Staff Engineer - Compliance', 'https://job-boards.greenhouse.io/okx/jobs/7736920003'], ['OKX · Sr Data Scientist, Risk Strategy', 'https://job-boards.greenhouse.io/okx/jobs/7552740003'], ['OKX · Compliance Analyst, Market Surveillance (San Francisco)', 'https://job-boards.greenhouse.io/okx/jobs/8231765003']] },
+      { id: 'm19-4', n: '交易运维与 SRE', en: 'Site Reliability Engineer · DevOps Engineer · Database Administrator · Blockchain Node Operations Engineer · Trading Systems Infrastructure Engineer · Incident Manager', tr: 'backend', freq: '中',
+        what: '招聘分为 SRE、DevOps、DBA、区块链节点运维、交易系统低延迟运维和事件经理六类，共同目标是交易、行情和钱包系统 7×24 小时可用。',
         req: ['Linux、Kubernetes、Terraform、Prometheus/Grafana', 'Go、Python 或 Shell', '3–5 年以上运维经验，资深岗 5–8 年以上；能 7×24 值班处理线上事故'],
         plus: ['以太坊或 Cosmos 节点、验证者运维', '混沌工程与故障演练', 'Vault、Consul、Nomad 等'],
         test: '常问一次线上事故的处理过程：怎么止血、怎么定位、怎么写复盘；现场排查题和命令行题也常见。',
         can: ['搭建有监控和告警的多链节点集群', '用 SLO 和燃烧率告警治理告警噪音', '按流程写一份事故复盘'],
         mods: ['m04', 'm09'], proj: ['m04-8'],
-        src: [['Bybit Senior Principal SRE', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4948647101'], ['Kraken Sr. SRE', 'https://jobs.dcg.co/companies/kraken/jobs/68054689-sr-site-reliability-engineer-cie'], ['V2EX 节点运维', 'https://www.v2ex.com/t/1210793']] },
-      { id: 'm19-5', n: '交易所安全工程师', en: 'Security Engineer (AppSec / Cloud / Red Team / Wallet Security)', tr: 'security', freq: '中',
-        what: '保护交易所的资金和用户数据：审计业务代码、加固账户与 API、守住签名与密钥系统、管好云和办公网、做红蓝对抗和应急响应。招聘按方向细分，很少直接叫“交易所安全工程师”。',
+        src: [['Bybit · Senior Principal Site Reliability Engineer', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4948647101'], ['OKX · Staff/Senior Staff Engineer, Kubernetes', 'https://job-boards.greenhouse.io/okx/jobs/7767880003'], ['OKX · Database Administrator', 'https://job-boards.greenhouse.io/okx/jobs/7766919003'], ['Bybit · Lead DevOps Engineer（多链节点与质押）', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5020274101'], ['FalconX · Senior Trading Systems DevOps Engineer', 'https://job-boards.greenhouse.io/falconx/jobs/4744168005'], ['Bybit · Incident Management Specialist — TechOps', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5044189101']] },
+      { id: 'm19-5', n: '交易所安全工程师', en: 'Application Security Engineer · Offensive Security Engineer · Cloud Security Engineer · Detection & Response Engineer · Corporate Security Engineer · Blockchain Security Engineer', tr: 'security', freq: '中',
+        what: '按方向分开招：应用安全（代码审计）、红队攻防、云安全、检测与应急响应、办公网与终端安全、区块链钱包与密钥安全；很少直接叫“交易所安全工程师”。',
         req: ['Java 或 Go 代码审计，精通 OWASP Top 10 和业务逻辑漏洞的原理、利用与修复', '渗透测试或红队经验；熟悉云 IAM、AK/SK 与零信任', '能按资金影响给风险排序，推动研发修复', '3–5 年以上安全经验，资深岗 6 年以上'],
         plus: ['HSM、MPC、多签与签名策略', '移动端逆向与加固', 'AI 应用与 Agent 的红队测试', '漏洞赏金记录或 CTF'],
         test: '常现场审一段提币或划转接口代码，并问凭证泄露、员工中招、热钱包异常这类应急场景先做什么。',
         can: ['在交易所业务代码里找出并发超扣、越权、精度类漏洞并给出修复', '说清业务机器失守时签名服务怎么独立兜底', '按止血、定位、恢复、复盘处理一次凭证泄露'],
         mods: ['m09', 'm08', 'm02', 'm13'], proj: ['m15-2', 'm08-10'],
-        src: [['Bybit AppSec', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4941261101'], ['Binance AppSec Architect', 'https://job-boards.eu.greenhouse.io/binance/jobs/5002487101'], ['Coinbase Blockchain Security', 'https://www.coinbase.com/careers/positions/8448640?gh_jid=8448640'], ['OKX Mobile Security', 'https://job-boards.greenhouse.io/okx/jobs/7795766003']] }
+        src: [['Bybit · [Security] Senior Application Security Engineer', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4941261101'], ['Bybit · Principal Security Operation Engineer (Red Team)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4941220101'], ['Bybit · Cloud Security Engineer', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5019139101'], ['Bitpanda · Senior SOC Analyst, Security Operations', 'https://job-boards.eu.greenhouse.io/bitpanda/jobs/5012693101'], ['Coinbase · Security Engineer, Corporate Security', 'https://www.coinbase.com/careers/positions/8319444?gh_jid=8319444'], ['Coinbase · Staff Blockchain Security Engineer', 'https://www.coinbase.com/careers/positions/8448640?gh_jid=8448640']] }
     ] },
   { id: 'defi', name: 'DeFi 协议与 DApp', mod: 'm20', learn: ['m05', 'm10', 'm02'], tracks: ['contract', 'frontend', 'backend'], who: 'Uniswap、Aave、Morpho、1inch、ether.fi、Ethena、Pendle、Hyperliquid 生态、Jupiter、Kamino',
     what: '用合约实现兑换、借贷、稳定币、收益等金融产品，再配上前端、索引和清算等链下服务。',

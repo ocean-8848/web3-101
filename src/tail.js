@@ -86,6 +86,7 @@ H.byId.home.after = view => {
   });
   $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
   $('#main').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  $('#main').addEventListener('click', e => { const a = e.target.closest('[data-jump]'); if (!a) return; const t = document.getElementById(a.dataset.jump); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   $('#q').addEventListener('input', e => search(e.target.value));
   $('#results').addEventListener('click', e => { if (e.target.closest('a')) { $('#q').value = ''; search(''); } });
   const rerender = () => { mmdReady = false; const v = $('#view'); renderDiagrams(v); };

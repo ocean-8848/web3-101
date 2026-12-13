@@ -12,6 +12,51 @@ roleGuide({ id: 'm19-1', role: '钱包与充提后端工程师', nav: '钱包与
     ['加分：MPC、多签、硬件签名、TEE；地址风险筛查', '问签名服务怎么和业务隔离、签名前谁来校验交易内容、HSM 和 MPC 怎么选。', '<a href="#m08-9">M08.9</a> 企业钱包的密钥分层图，能讲出签名服务的策略校验'],
     ['7×24 值班、监控告警、事故处理；会用 AI 编程工具并校验输出（2025–2026 年 JD 新增）', '行为题问一次线上事故；有的面试官会问你怎么审 AI 生成的签名或金额代码。', '一份按“影响、时间线、根因、改进”写的复盘；<a href="#m09-10">M09.10</a>']
   ],
+  /* 1b. 真实岗位拆解 */
+  titles: [
+    { id: 'wallet', n: '交易所钱包后端 / 充提开发工程师', en: 'Wallet Backend Engineer', alias: ['Blockchain Development Engineer (Java)', 'Backend Crypto Engineer', 'Software Engineer, Wallets', '钱包底层开发', '钱包架构师'],
+      who: '为交易所的充值、提币和热钱包写后端服务，产出不重不漏的入账和出款链路。',
+      week: ['处理一两单充值未到账或提币卡单：查链上交易、查扫块游标、查提币单状态，给客服一个结论。', '开发一个需求：某个币改确认数，提币加一道地址校验，或者归集改阈值。', '看热钱包水位和归集报表，调补币和归集任务的参数。', '轮到值班就盯告警：扫块落后、广播失败率升高、热钱包余额低于下限。', '和风控、财务对一次账，跟进差额单。'],
+      not: '不负责新链的节点和链适配层，那是下一张卡的公链接入工程师；不做签名算法和 MPC 协议，那是 <a href="#m18-3">M18.3</a> MPC 与密钥管理工程师；不做钱包 App 的资产聚合和交易模拟，那是 <a href="#m18-2">M18.2</a> 钱包后端。最容易投错的是名字带 “Web3 Wallet” 的岗（OKX、Binance 都有）：做的是用户自己保管私钥的钱包，不是交易所充提。',
+      duties: [
+        ['参与新链接入，支持交易所充值和提币（Bybit）；负责托管产品全部收发服务，构造、签名、广播、入账链上交易（Coinbase Wallets）', '写和维护扫块、入账、提币状态机、广播和确认跟踪。日常产出是一条条链的充提流程和它们的配置。', '系统设计：设计提币系统，要求不重复出款；追问提币单有几种状态、哪一步可以重试。', '<a href="#m15-1">M15.1</a> 托管钱包 Demo 的提币状态机，配一张状态图和每步落库说明'],
+        ['熟悉分布式系统设计，熟练使用 MySQL、Redis、Kafka（Bybit）', '把“钱不重不漏”落到表结构和事务上：唯一索引、条件更新、outbox、消费去重。', '现场写 SQL：提币冻结的条件更新；问 Kafka 重复投递时下游怎么去重。', '<a href="#m01-10">M01.10</a> 入账服务的重放测试；<a href="#m09-4">M09.4</a> 账本冻结笔记'],
+        ['交易所核心钱包系统架构；冷热存储策略、HSM / KMS / 签名机集成；资金清算和对账（CEX 钱包架构师岗）', '定热钱包水位和补币规则，设计归集任务，对接签名服务。业务服务不碰私钥，只调签名服务。', '问热钱包水位怎么算、归集什么时候做、gas 谁出；问业务服务被攻破后签名服务怎么拦。', '<a href="#m08-9">M08.9</a> 的密钥分层图，加一页你算的归集成本'],
+        ['负责充值、提币和质押的加密服务，接入新链（Kraken）', '轮值处理卡单、漏入账、扫块落后。每次事故写复盘。', '场景排障：提币广播 2 小时没上链；行为题：讲一次你处理过的资金事故。', '一份按时间线写的复盘；<a href="#m09-10">M09.10</a>']
+      ],
+      lv: ['考语言、MySQL 事务和索引、ERC-20 充值识别、入账幂等，再加一道排障题。能把一条链的充提讲到字段级就够。', '多考提币系统整体设计、多实例 nonce 分配、热钱包和归集策略、出事时的止损顺序，以及怎么带人上新币不出事。'],
+      must: ['提币单签名后、广播结果写库前进程崩溃。重启后你怎么判断这笔要不要重发？说出要查的表、字段和链上接口。', '热钱包余额只够付待处理提币的 60%。你按什么顺序出款？什么时候从冷钱包补，谁审批？', '一个币的充值确认数要从 12 改成 64。上线这个改动要注意什么？已经在途的充值怎么处理？'],
+      study: ['m09-7', 'm01-10', 'm08-6', 'm08-9', 'm15-1'],
+      src: [['Bybit · Lead Blockchain Development Engineer (Java)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947347101', '2026-08'], ['Coinbase · Software Engineer, Wallets, Liquidity and Bridging Team', 'https://www.coinbase.com/careers/positions/8139750?gh_jid=8139750', '2026-11'], ['Kraken · Backend Crypto Engineer - L1（已关闭）', 'https://jobs.blockchaincapital.com/companies/kraken/jobs/83806712', '2026-06'], ['2018 年成立的欧美市场 CEX · 钱包底层 / 钱包架构师（rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/995', '2025-12']] },
+    { id: 'chain', n: '区块链开发工程师（公链接入）', en: 'Software Engineer, Blockchain Platform', alias: ['Software Engineer - Blockchain Network', 'Staff Software Engineer, Blockchain', 'Blockchain Development Engineer (Java)', '公链接入工程师'],
+      who: '把新链和新资产接进公司的钱包平台，产出统一的链适配层、确认规则和上新评估。',
+      week: ['读一条候选新链的文档和浏览器，填上新评估表：账户模型、确认规则、手续费、可升级合约、黑名单。', '写这条链的适配器：取块、解析转账、构造交易、估费、查交易状态，接进统一接口。', '在测试网和主网小额跑通充提，补重组和失败交易的测试。', '看各链指标：交易成功率、节点高度差、索引延迟，挑最差的一条链修。', '跟进硬分叉和升级公告，排期升级节点和 SDK。'],
+      not: '不写充值入账、提币审核这些业务流程，那是上一张卡的充提开发；不做节点机器的部署、扩容和值守，那是 <a href="#m19-4">M19.4</a> 交易运维与 SRE 或 <a href="#m24-4">M24.4</a> 节点与 RPC 基础设施工程师；不改公链本身的共识和 P2P 代码，那是公链底层开发。Gate 的“区块链开发工程师”要求 Cosmos SDK、共识和 libp2p，就是底层开发，名字一样，别投错。',
+      duties: [
+        ['开发可复用的平台抽象，加快新链和新资产接入（Paxos）；把复杂的链上操作和状态机抽象成可靠的平台 API（Coinbase Blockchain Network）', '定一套所有链都要实现的接口：取块、解析、构造、估费、查状态。每接一条链，就是实现这套接口再补测试。', '系统设计：多链钱包的链适配层怎么定接口，才能同时容纳 UTXO、账户模型和 Solana。', '<a href="#m08-10">M08.10</a> 多链托管钱包的链适配接口，自己再加一条非 EVM 链'],
+        ['处理交易终局性、链重组、nonce、手续费、流动性和对账问题（Paxos）', '为每条链定确认规则和最大回滚深度，写重组测试和卡单处理策略。', '逐链追问：以太坊 finalized、Tron 固化、BTC 确认数、Solana commitment 各怎么用；手写重组回滚。', '<a href="#m01-8">M01.8</a> 索引器的重组测试；<a href="#m06-11">M06.11</a> 和 <a href="#m06-1">M06.1</a> 的逐链笔记'],
+        ['主导新链接入、重构和数据迁移；为自己的系统定义 API、SLO 和监控，并值班（Coinbase Blockchain Network）；平台覆盖节点、钱包、索引和资产生命周期（Coinbase Blockchain Platform）', '给每条链出指标面板：交易成功率、节点高度差、索引延迟。换节点或迁移数据时双写比对。', '问 SLO 怎么定、节点落后怎么切换、换 RPC 供应商怎么保证不漏块。', '<a href="#m04-9">M04.9</a> 高可用 RPC 网关的多节点切换和高度差监控'],
+        ['评估新协议、基础设施供应商和新技术，给出工程和产品建议（Paxos）；参与新链接入，支持交易所或 Web3 充提（Bybit）', '写上新评估报告：这条链能不能接、要多久、风险在哪、用哪家节点供应商。', '开放题：给你一条新 L2，一周内能不能上充提？先确认哪 5 件事。', '一份你写的新链接入评估表（拿 Sui、TON 或任一 L2 练）']
+      ],
+      lv: ['考一两条链的交易结构和确认规则，能独立写一个链适配器并补测试。', '多考跨链抽象怎么设计、节点和供应商选型、迁移方案，以及怎么把上新周期从几周压到几天。'],
+      must: ['给你一条从没接过的链，写出接入前必须回答的 8 个问题，并说明其中哪 3 个答不上就不能上线。', '统一接口里有一个 getTransactionStatus。对 BTC、以太坊、Solana，它分别怎么判断“成功且不会回滚”？', '节点供应商 A 比自建节点落后 30 个块，偶尔还返回和 B 不一致的数据。适配层怎么兜住？'],
+      study: ['m08-10', 'm01-8', 'm04-6', 'm04-9', 'm06-11'],
+      src: [['Coinbase · Senior Software Engineer - Blockchain Network', 'https://www.coinbase.com/careers/positions/8094196?gh_jid=8094196', '2026-09'], ['Coinbase · Senior Staff Software Engineer - Blockchain Platform', 'https://www.coinbase.com/careers/positions/7366208?gh_jid=7366208', '2026-06'], ['Paxos · Staff Software Engineer, Blockchain', 'https://jobs.ashbyhq.com/paxos/1e3d91f2-ac26-4377-a2ab-f69acb8fb4a4', '2026-12'], ['Bybit · Principal/Lead Blockchain Development Engineer (Java)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947352101', '2026-09']] },
+    { id: 'recon', n: '资金对账 / 账务开发工程师', en: 'Software Engineer, Financial Integrity', alias: ['Staff Software Engineer, Backend - FinHub (Transfers)', 'Senior Software Engineer, Web3 Backend', '资深 Java 工程师（资金安全与对账方向）'],
+      who: '保证链上余额、钱包库和用户账本三方一致，产出对账任务、差额告警和可审计的资金流水。',
+      week: ['看昨天的日终对账，逐条认领差额单：是时间差、手续费没记账，还是真少了钱。', '给新上线的币或新产品补对账规则和告警阈值。', '和财务、资金（Treasury）对一次资金流向，改报表口径。', '写或改一条数据管道（SQL、Python、Airflow），把对账延迟往下压。', '参与一次资金事故的止损和复盘，补一条自动校验。'],
+      not: '不开发充提业务本身，那是第一张卡的充提开发；不写反洗钱和交易监控规则，那是 <a href="#m19-3">M19.3</a> 风控与反洗钱工程师；不做会计做账，那是财务岗。容易混的是“清算结算”：撮合成交后的结算属于 <a href="#m19-2">M19.2</a> 交易系统，这张卡管的是资金进出和余额一致。',
+      duties: [
+        ['负责对账、资金流向跟踪和库存（inventory）管理的后端服务，搭异常检测管道（Coinbase Financial Integrity）', '写三方对账：链上余额、钱包库、用户账本，按币种、按钱包比对，输出差额明细。', '场景题：日终发现某币链上少了一笔钱，从哪张表、哪个时间点开始查，面试官会追问到 SQL。', '<a href="#m09-9">M09.9</a> 的对账脚本，加一份你造数据跑出来的差额报告'],
+        ['建设通道对账、内部对账和多方对账，处理差异并闭环；建设资金损失告警，主导资金事故排查和止损（一线交易所资金安全岗）', '给每类差额定规则和负责人，能自动关的自动关；超过阈值就告警，并暂停该币出款。', '问差额怎么分类、阈值怎么定、误报多了怎么办；问告警响了先停什么。', '一张差额分类表和处置流程，写进作品 README'],
+        ['了解清算结算流程和复式记账，保证资金流和账本一致（一线交易所）；重视幂等、财务对账和账本一致性（Robinhood Web3 Backend）', '维护双分录账本：每笔资金变动有借贷两边，冲正不删原记录。', '手写分录：一笔充值被重组撤掉，账本怎么记；问为什么不能直接改余额字段。', '<a href="#m09-4">M09.4</a> 账本设计和 <a href="#m09-6">M09.6</a> 的分录练习，加一组重组冲正测试'],
+        ['资金流动系统要保证交易完整、幂等、可审计（Coinbase FinHub Transfers）；用大模型做异常检测和差异归因（一线交易所）', '把对账从日终批量改成准实时，异常自动归类，少靠人翻流水。', '问批量对账和流式对账怎么取舍；问你怎么验证 AI 给出的差额归因。', '一条能重跑的对账管道（Airflow 或 cron 都行）和它的运行记录']
+      ],
+      lv: ['考 SQL、事务、复式记账基础，能写出一类差额的定位步骤。', '多考控制点设计（哪一步不通过就拒绝放款）、审计证据怎么留，以及怎么让财务、合规和业务团队按你的规则接入。'],
+      must: ['用户余额总和比链上余额少 0.5 BTC（账本多记了）。列出 5 种可能原因，按“先查哪个最省事”排序。', '一笔充值已入账，后来被链重组撤掉。用复式记账写出入账和冲正两组分录，再说用户余额变负时怎么处理。', '对账从日终改成每 5 分钟一次，在途的充值和提币会造出大量假差额。怎么设计才不误报？'],
+      study: ['m09-9', 'm09-4', 'm09-6', 'm01-10'],
+      src: [['Coinbase · Senior Software Engineer, Financial Integrity', 'https://www.coinbase.com/careers/positions/8395582?gh_jid=8395582', '2026-11'], ['一线交易所 · 资深 Java 工程师（资金安全与对账方向，rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1352', '2026-11'], ['Robinhood · Senior Software Engineer, Web3 Backend', 'https://boards.greenhouse.io/robinhood/jobs/8255840', '2026-10'], ['Coinbase · Staff Software Engineer, Backend - FinHub (Transfers)', 'https://www.coinbase.com/careers/positions/8287662?gh_jid=8287662', '2026-10']] }
+  ],
   /* 2. 面试流程 */
   rounds: [
     ['HR / 猎头初筛', '电话或视频 15–30 分钟', '动机、为什么来加密行业、能否接受值班、地区与远程、期望薪资', '说不清钱包岗和撮合岗的区别；对行业监管和交易所倒闭风险没有认识'],
@@ -285,10 +330,9 @@ COMMIT;
     '简历里每个项目都能被追问三层“为什么”。'
   ],
   sources: [
-    ['OKX：Staff/Senior Java Engineer, OKX Wallet（职责含 nonce、卡单、重组与对账）', 'https://job-boards.greenhouse.io/okx/jobs/7821268003'],
+    ['OKX：Staff/Senior Java Engineer, OKX Web3 Wallet（自托管钱包岗，nonce、卡单、重组的职责与充提相通）', 'https://job-boards.greenhouse.io/okx/jobs/7821268003'],
     ['Bybit：Principal/Lead Blockchain Development Engineer (Java)（新链充提接入）', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947352101'],
-    ['Binance：Blockchain Engineer - Binance Wallet', 'https://jobs.lever.co/binance/b20adcce-7e6a-4d8b-b178-f55c521fe097'],
-    ['Kraken：Backend Crypto Engineer（充提与质押服务）', 'https://jobs.blockchaincapital.com/companies/kraken/jobs/83806712'],
+    ['Kraken：Backend Crypto Engineer（充提与质押服务，2026-06 发布，已关闭）', 'https://jobs.blockchaincapital.com/companies/kraken/jobs/83806712'],
     ['Glassdoor：Binance 后端面经汇总', 'https://static.glassdoor.sg/Interview/Binance-Backend-Engineer-Interview-Questions-EI_IE1816824.0,7_KO8,24.htm'],
     ['Glassdoor：Coinbase 后端面经汇总', 'https://www.glassdoor.com.au/Interview/Coinbase-Backend-Developer-Interview-Questions-EI_IE779622.0,8_KO9,26.htm']
   ]
