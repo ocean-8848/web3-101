@@ -473,7 +473,8 @@ CUR = 'm04-6';
 addCh({ id: 'm04-6', nav: '节点运维与 RPC', title: 'M04.6 节点运维与 RPC：部署、监控、安全与排障', desc: '从硬件选型到 Prometheus 告警，学会自己运行和守护以太坊节点', html: `
 <h1>M04.6 节点运维与 RPC：部署、监控、安全与排障</h1>
 ${meta(['根据业务需求选择节点类型（全节点、归档节点、轻节点）和同步模式，并估算硬件。', '用 Docker Compose 或 systemd 部署“执行客户端 + 共识客户端”，并接入 Prometheus / Grafana 监控。', '在自建节点和 RPC 服务商之间做取舍，配置 RPC 安全，并按步骤排查常见故障。'], '<a href="#m04-2">M04.2 以太坊架构</a>、<a href="#m01">M01 区块链基础</a>')}
-${beginner(`<p><strong>节点（Node）</strong>：运行区块链客户端软件的电脑。它下载区块、验证交易、保存状态。</p>
+${beginner(`<p>没有运维经验？先读 <a href="#m04-15">M04.15 Web3 运维基础</a>，再回来读本篇。</p>
+<p><strong>节点（Node）</strong>：运行区块链客户端软件的电脑。它下载区块、验证交易、保存状态。</p>
 <p><strong>JSON-RPC</strong>：节点对外提供的接口协议。应用发送 JSON 格式的请求，例如 eth_getBalance，节点返回结果。</p>
 <p><strong>同步（Sync）</strong>：新节点从网络下载并验证历史数据，追上最新区块的过程。</p>
 <p><strong>对等节点（Peer）</strong>：和你的节点直接相连、交换区块和交易的其他节点。</p>
