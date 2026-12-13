@@ -43,7 +43,7 @@ roleGuide({ id: 'm22-9', role: '链上数据平台后端工程师（索引与流
       fu: ['客户的 Webhook 接口返回 200 但其实没处理成功，平台能做什么？'],
       trap: '对外承诺“恰好一次”，实际靠的是“一般不会重复”。重启或网络抖动一次，客户就会收到重复数据。', ref: ['m01-8', 'm01-10'] },
     { sub: '投递语义与链特性', q: 'Solana 的 slot、跳过的 slot，以及 processed、confirmed、finalized 三个确认级别是什么？给客户推实时数据应该在哪个级别推？', lv: '初', type: '八股',
-      pts: ['slot 是 leader 出块的时间窗口，约 400 毫秒；leader 没出块或块没被接受，这个 slot 就被跳过。slot 号不连续是正常的，不能把“slot 缺号”当成丢数据。', 'processed：节点收到了包含这笔交易的块，但投票还不够，仍可能被回滚。confirmed：超过 2/3 质押投票确认了这个块。finalized：Tower BFT 下，它之上又有 31 个以上被确认的块，不会再回滚。Anza 文档说明 Alpenglow 共识下 confirmed 与 finalized 等价，升级后以官方文档为准。', '推送选择：要低延迟的客户可以订阅 processed 或 confirmed，但必须能处理撤回；入账、对账类用 finalized。最好让客户选级别，并在每条消息里标明级别。', 'Geyser 插件在节点内部推送账户和交易更新，比轮询 JSON-RPC 快得多；同一个 slot 的状态会从 processed 走到 finalized，下游按（slot、级别）处理。', '存储：按 slot 分区要允许空洞；processed 级别写入的数据要能按 slot 回滚，或者历史库只收 finalized。'],
+      pts: ['slot 是 leader 出块的时间窗口，约 400 毫秒；leader 没出块或块没被接受，这个 slot 就被跳过。slot 号不连续是正常的，不能把“slot 缺号”当成丢数据。', 'processed：节点收到了包含这笔交易的块，但投票还不够，仍可能被回滚。confirmed：超过 2/3 质押投票确认了这个块。finalized：不会再回滚。旧的 Tower BFT 共识要求它之上再有 31 个以上被确认的块，约 12.8 秒。Alpenglow 于 2026-10-21 在主网激活后，改为凭最终确认证书判定，目标约 150 毫秒；confirmed 和 finalized 指向同一个块，confirmed 仍保留以兼容旧代码，官方计划在后续版本移除，新代码直接用 finalized。', '推送选择：要低延迟的客户可以订阅 processed 或 confirmed，但必须能处理撤回；入账、对账类用 finalized。最好让客户选级别，并在每条消息里标明级别。', 'Geyser 插件在节点内部推送账户和交易更新，比轮询 JSON-RPC 快得多；同一个 slot 的状态会从 processed 走到 finalized，下游按（slot、级别）处理。', '存储：按 slot 分区要允许空洞；processed 级别写入的数据要能按 slot 回滚，或者历史库只收 finalized。'],
       fu: ['客户发现某个 slot 在你们的数据里没有，在区块浏览器上也没有，这是 bug 吗？'],
       trap: '把 slot 号当成连续的块号来检测缺口，到处报“丢块”；或者把 processed 级别的数据直接当最终结果写进历史库。', ref: ['m06-6', 'm06-8'] },
     { sub: '重组与一致性', q: '流式推送服务把一个块的事件推给了客户，几秒后这个块被重组掉了。协议上你怎么通知客户？客户端要怎么处理？', lv: '中', type: '系统设计',
