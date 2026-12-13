@@ -41,7 +41,7 @@ roleGuide({ id: 'm19-1', role: '钱包与充提后端工程师', nav: '钱包与
       lv: ['考一两条链的交易结构和确认规则，能独立写一个链适配器并补测试。', '多考跨链抽象怎么设计、节点和供应商选型、迁移方案，以及怎么把上新周期从几周压到几天。'],
       must: ['给你一条从没接过的链，写出接入前必须回答的 8 个问题，并说明其中哪 3 个答不上就不能上线。', '统一接口里有一个 getTransactionStatus。对 BTC、以太坊、Solana，它分别怎么判断“成功且不会回滚”？', '节点供应商 A 比自建节点落后 30 个块，偶尔还返回和 B 不一致的数据。适配层怎么兜住？'],
       study: ['m08-10', 'm01-8', 'm04-6', 'm04-9', 'm06-11'],
-      src: [['Coinbase · Senior Software Engineer - Blockchain Network', 'https://www.coinbase.com/careers/positions/8094196?gh_jid=8094196', '2026-09'], ['Coinbase · Senior Staff Software Engineer - Blockchain Platform', 'https://www.coinbase.com/careers/positions/7366208?gh_jid=7366208', '2026-06'], ['Paxos · Staff Software Engineer, Blockchain', 'https://jobs.ashbyhq.com/paxos/1e3d91f2-ac26-4377-a2ab-f69acb8fb4a4', '2026-12'], ['Bybit · Principal/Lead Blockchain Development Engineer (Java)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947352101', '2026-09']] },
+      src: [['Coinbase · Senior Software Engineer - Blockchain Network', 'https://www.coinbase.com/careers/positions/8094196?gh_jid=8094196', '2026-09'], ['Coinbase · Senior Staff Software Engineer - Blockchain Platform', 'https://www.coinbase.com/careers/positions/7366208?gh_jid=7366208', '2026-06'], ['Paxos · Staff Software Engineer, Blockchain', 'https://jobs.ashbyhq.com/paxos/1e3d91f2-ac26-4377-a2ab-f69acb8fb4a4', '2026-12'], ['Bybit · Principal/Lead Blockchain Development Engineer (Java)', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4947352101', '2026-09'], ['Bitget · 区块链开发工程师（Bitget 中文招聘页）', 'https://hire-r1.mokahr.com/social-recruitment/bitget/100000079#/job/b50e2329-79ff-432c-8ea6-7d897ff463a2', '2026-10'], ['Bitget · 区块链工程师（资产托管方向）（Bitget 中文招聘页）', 'https://hire-r1.mokahr.com/social-recruitment/bitget/100000079#/job/ca7dbd9a-441a-4ea5-8a60-bea6a3a9ee32', '2026-11']] },
     { id: 'recon', n: '资金对账 / 账务开发工程师', en: 'Software Engineer, Financial Integrity', alias: ['Staff Software Engineer, Backend - FinHub (Transfers)', 'Senior Software Engineer, Web3 Backend', '资深 Java 工程师（资金安全与对账方向）'],
       who: '保证链上余额、钱包库和用户账本三方一致，产出对账任务、差额告警和可审计的资金流水。',
       week: ['看昨天的日终对账，逐条认领差额单：是时间差、手续费没记账，还是真少了钱。', '给新上线的币或新产品补对账规则和告警阈值。', '和财务、资金（Treasury）对一次资金流向，改报表口径。', '写或改一条数据管道（SQL、Python、Airflow），把对账延迟往下压。', '参与一次资金事故的止损和复盘，补一条自动校验。'],
@@ -171,6 +171,17 @@ roleGuide({ id: 'm19-1', role: '钱包与充提后端工程师', nav: '钱包与
     fu: ['为什么链上余额应该“大于等于”账本，而不是正好相等？（平台手续费收入、自有资金都在链上。）'],
     trap: '对不上就写一条调整分录把差额抹平。抹平会把真实的漏洞或盗币藏起来。', ref: ['m09-9', 'm09-4'] },
   /* 旧 m17-2 */
+  ],
+  en: [
+    { q: 'How does your block scanner detect a reorg, and what happens to a deposit you already credited?', zh: '扫块器怎么发现链重组（reorg）？确认数阈值怎么定？已经入账的充值遇到重组怎么办？',
+      pts: ['For every block, store height, hash and parent hash; if the next block’s parent hash doesn’t match, you have a reorg.', 'Walk back block by block to the common ancestor, mark later blocks and uncredited deposits as orphaned, and reset the cursor.', 'Set confirmation thresholds per chain and amount, for example finalized for large ETH deposits and 1 to 6 confirmations on Bitcoin; it’s a safety versus speed trade-off.', 'If a credited deposit is reorged out, post a reversal entry instead of deleting it, freeze that user’s withdrawals and alert a human.', 'Cap the rollback depth, and stop and page someone if a reorg goes deeper.'],
+      fu: 'Why can’t you just DELETE the old deposit record after a reorg?' },
+    { q: 'A withdrawal was broadcast two hours ago and still isn’t on chain. Support wants to refund the user. What do you do?', zh: '线上一笔提币广播了 2 小时还没上链，用户催，客服想直接退款。你怎么查、怎么处理？',
+      pts: ['Don’t refund yet, because the original tx can still land and the user would get paid twice.', 'Check whether it’s still in the mempool, whether a lower nonce is stuck, whether maxFeePerGas is below the base fee, and whether it was really broadcast.', 'Speed it up with a same-nonce replacement at a higher fee, or rebroadcast the raw tx if the node never got it.', 'Only refund once that nonce is used by another tx, or on UTXO chains once the inputs are spent, so the original can’t land.', 'Afterwards, alert on broadcast-but-unconfirmed time and add auto speed-up with limits on attempts and fees.'],
+      fu: 'How would you speed up a stuck Bitcoin withdrawal?' },
+    { q: 'Design an exchange withdrawal system that never loses funds, never pays out twice, and can be stopped instantly.', zh: '设计交易所的提币系统，要求不丢钱、不重复出款、出事能马上止损。',
+      pts: ['Start with the state machine: freeze on request, then risk checks, approval, sign, broadcast, confirm and deduct; unfreeze only on real failure.', 'Keep signing in a separate MPC or HSM service, and give each hot wallet address a single writer that assigns nonces.', 'Manage hot wallet levels, and route payouts larger than the hot wallet can handle to a manual cold-wallet queue.', 'Add allowlists, a cooldown for new addresses and a kill switch per chain or asset, and roll out with testnet tests and small mainnet amounts.', 'Monitor withdrawal latency, hot wallet balance, unconfirmed time, and the gap between on-chain balances and the ledger.'],
+      fu: 'A user sends two withdrawals at the same time. How do you stop them from overdrawing?' }
   ],
   /* 5. 实操题完整示范 */
   hands: [

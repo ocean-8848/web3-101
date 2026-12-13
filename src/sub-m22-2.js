@@ -161,6 +161,17 @@ roleGuide({ id: 'm22-2', role: '链上取证与合规分析师', nav: '链上取
       fu: ['反洗钱要求保存 5 年，和数据保护的“最少保存”冲突吗？'],
       trap: '直接告诉客户“我们怀疑你洗钱，要上报”。这可能构成泄密（tipping-off）。', ref: 'm12-2' },
   ],
+  en: [
+    { q: 'What address clustering heuristics do you use, and which ones work on Bitcoin versus Ethereum?', zh: '常见的地址聚类启发式有哪些？比特币和以太坊上分别能用哪些？',
+      pts: ['On UTXO chains, common-input-ownership says the inputs of one transaction are usually signed by the same wallet, but it breaks on CoinJoin.', 'Change detection flags a fresh, single-use, non-round output as likely change, with medium confidence.', 'On Ethereum, deposit-address reuse is the strongest: addresses sending to the same exchange deposit address probably belong to one user.', 'Common gas funders and behavioral fingerprints are only supporting evidence.', 'Every heuristic is an inference with a confidence level, not proof.'],
+      fu: 'How could an OTC counterparty paying into your deposit address fool that heuristic?' },
+    { q: 'It’s 3 a.m. and a DeFi client reports a hack of about 20 million dollars with a known attacker address. Walk me through your first two hours.', zh: '你在链上调查团队值班。凌晨一个 DeFi 协议客户报告被盗约 2,000 万美元，攻击者地址已知。前 2 小时你做什么、按什么顺序？',
+      pts: ['Stop the bleeding first: confirm the exploit transaction and find which assets the attacker still holds that can be frozen, like USDT or USDC.', 'Then notify stablecoin issuers, major exchange investigation teams and emergency channels like SEAL 911, with transaction hashes and a short summary.', 'Keep tracing and log every hop with hash, time, amount, evidence and confidence, watching DEXs, bridges and no-KYC swap services closely.', 'Send the client and law enforcement an update every 30 to 60 minutes, split into confirmed, inferred and next steps.', 'Preserve raw data and screenshots so every hop can be verified later in court.'],
+      fu: 'The attacker posts an on-chain message offering to negotiate a bounty. What do you advise the client?' },
+    { q: 'How do you write an investigation report that holds up when a lawyer or law enforcement pushes back on it?', zh: '一份链上调查报告应该怎么写？怎样让它经得起律师或执法人员的质疑？',
+      pts: ['Lead with the conclusion: the question, the finding, the confidence level and the recommended action.', 'Separate facts from inferences: hashes, amounts and times are facts; same-owner or exchange attributions are inferences with a stated basis and confidence.', 'Make every hop verifiable with a table of chain, hash, block height, asset, amount, heuristic and confidence.', 'State the method and limits: taint method, hop limit, price and label sources with dates, and where the trace stops.', 'Use careful wording like consistent with, don’t guess identities, and version the report.'],
+      fu: 'Opposing counsel asks for the error rate of your clustering method. How do you answer?' },
+  ],
   hands: [
     { t: '手写：多跳资金追踪（haircut 与 FIFO 两种污点口径）', time: '45 分钟',
       prompt: '<p>给你一组按时间排列的转账记录 <code>Tx(哈希, 时间, 发出方, 接收方, 金额, 本跳置信度)</code>、一个攻击者地址和被盗金额、一份地址标签表（交易所充值地址、混币器等）。用 Python 实现 <code>trace(txs, seed, stolen, labels, mode)</code>，要求：</p><ul><li>按时间顺序重放转账，金额用整数最小单位；</li><li>支持两种口径：<code>haircut</code>（按比例）和 <code>fifo</code>（先进先出）；</li><li>每个命中的终点输出：标签、地址、污点金额、跳数、整体置信度（各跳连乘）、交易哈希；</li><li>到达已标注的服务就停止展开；设置跳数上限和粉尘阈值；</li><li>发出方余额不够时报错，不要静默继续。</li></ul><p>验收用例：<code>0xH1</code> 先从外部收 100 干净 USDT，再从攻击者收 100 赃款；然后转 50 到交易所 A 充值地址，转 150 到 <code>0xH2</code>（置信度 0.9）；<code>0xH2</code> 转 60 到混币器、90 到交易所 B 充值地址（置信度 0.95）。</p>',

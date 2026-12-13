@@ -113,6 +113,14 @@ function checkInterview(c, problems) {
     rows('mock.turns', g.mock && g.mock.turns, 8, 16); for (const t of (g.mock && g.mock.turns) || []) { if (!['面', '好', '差'].includes(t[0])) P('mock who ' + t[0]); if (t[0] !== '面' && !t[2]) P('mock answer needs a comment'); }
     if (!g.mock || !g.mock.scene || !g.mock.turns.some(t => t[0] === '好') || !g.mock.turns.some(t => t[0] === '差')) P('mock needs a scene and both good and bad answers');
     rows('ask', g.ask, 4, 6); rows('red', g.red, 3, 5); rows('check', g.check, 6, 10); rows('sources', g.sources, 4, 8, 2);
+    if (g.en) {
+      if (!Array.isArray(g.en) || g.en.length !== 3) P('en needs exactly 3 items');
+      for (const x of g.en || []) {
+        if (!x.q || !x.zh || !x.fu || !Array.isArray(x.pts) || x.pts.length < 3 || x.pts.length > 5) P('en item needs q, zh, fu and 3-5 pts');
+        const eng = [x.q, x.fu].concat(x.pts || []).join(' ').replace(/<[^>]+>/g, '');
+        if (/[一-鿿]/.test(eng)) P('en text should be English: ' + (x.q || '').slice(0, 40));
+      }
+    }
     if (g.titles) {
       rows('titles', g.titles, 1, 8);
       const tid = new Set();
@@ -148,7 +156,8 @@ for (const c of H.ch) {
   else if (c.kind === 'summary') { c._kb = (html.length / 1024).toFixed(1); checkSummary(c, problems); }
   else if (c.kind === 'interview') { c._kb = (html.length / 1024).toFixed(1); checkInterview(c, problems); }
   else if (c.sub > 0) {
-    if (!/class="quiz"/.test(html)) problems.push(c.id + ': no quiz');
+    if (c.modNo < 17 && !/class="quiz"/.test(html)) problems.push(c.id + ': no quiz');
+    if (c.modNo >= 17 && !/class="ex"/.test(html)) problems.push(c.id + ': job article needs exercises');
     if (!/class="mmd"/.test(html)) problems.push(c.id + ': no diagram');
     if (!c.desc) problems.push(c.id + ': no desc');
     c._kb = (html.length / 1024).toFixed(1);
@@ -156,6 +165,15 @@ for (const c of H.ch) {
 }
 for (const m of H.ch.filter(c => c.mod && c.sub === 0 && c.modNo < 17)) if (!H.byId[m.mod + '-sum']) problems.push(m.mod + ': module has no chapter summary');
 for (const t of TRACKS) if (!H.ch.some(c => c.kind === 'interview' && [].concat(c.track).includes(t.id))) problems.push('track ' + t.id + ': no interview bank');
+for (const t of TRACKS) {
+  const ws = t.works || [];
+  if (ws.length < 2 || ws.length > 3) problems.push('track ' + t.id + ': needs 2-3 works');
+  for (const w of ws) {
+    if (!w.n || !w.proves || !H.byId[w.final]) problems.push('track ' + t.id + ': work ' + w.n + ' needs n, proves and a real final');
+    if (!w.parts || !w.parts.length) problems.push('track ' + t.id + ': work ' + w.n + ' needs parts');
+    for (const [id, what] of w.parts || []) if (!H.byId[id] || !what) problems.push('track ' + t.id + ': work ' + w.n + ' bad part ' + id);
+  }
+}
 for (const d of JOB_DOMAINS) {
   const m = H.byId[d.mod];
   if (!m || m.dom !== d.id) problems.push('domain ' + d.id + ': no overview page ' + d.mod);
@@ -169,6 +187,8 @@ for (const d of JOB_DOMAINS) {
     for (const x of r.proj) if (!H.byId[x]) P('unknown article ' + x);
     if (!['多', '中', '少'].includes(r.freq)) P('freq ' + r.freq);
     if (!r.req.length || !r.can.length || !r.src.length || !r.test) P('missing req/can/src/test');
+    if (!r.entry || !r.entry.from || !r.entry.proof || !r.entry.first) P('needs entry { from, proof, first }');
+    for (const m of [].concat(r.entry ? [r.entry.from, r.entry.proof, r.entry.first] : []).join(' ').match(/href="#[a-z0-9-]+"/g) || []) { const x = m.slice(7, -1); if (!H.byId[x]) P('entry links unknown article ' + x); }
   }
 }
 for (const [id, L] of Object.entries(H.labs)) { if (!H.byId[L.ch]) problems.push('lab ' + id + ': unknown chapter ' + L.ch); if (typeof L.mount !== 'function') problems.push('lab ' + id + ': no mount'); }

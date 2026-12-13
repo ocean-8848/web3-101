@@ -181,6 +181,17 @@ roleGuide({ id: 'm18-2', role: '钱包后端与链接入工程师', nav: '钱包
       fu: ['归集交易本身也要走签名服务吗？目标地址怎么防篡改？（走同一套签名策略，目标地址只能是客户配置并审批过的主地址。）'],
       trap: '有入账就立刻补 Gas 并归集。小额归集的 Gas 可能比资产本身还贵，还会被粉尘入账刷光补给账户。', ref: ['m08-7', 'm08-9', 'm06-11'] },
   ],
+  en: [
+    { q: 'When the backend suggests fees to the wallet app, how do you pick the gas limit and the EIP-1559 fee parameters?', zh: '后端给钱包客户端返回“建议费用”时，gas limit 和 EIP-1559 的费用参数怎么定？',
+      pts: ['Gas limit is eth_estimateGas times about 1.2 to 1.3, because state can change; if estimation fails, the tx will likely revert, so return the reason.', 'Use eth_feeHistory to get recent base fees and tip percentiles, and offer slow, standard and fast tiers with a cap.', 'A common maxFee is two times base fee plus tip, because base fee can rise 12.5% per block, which covers about five full blocks.', 'The user only pays base fee plus tip, but the balance must cover gas limit times maxFee plus value, so show estimated fee and max fee separately.'],
+      fu: 'How do you estimate fees on an L2, where there is also an L1 data fee?' },
+    { q: 'A custody client says every transaction from their address is stuck, and the explorer shows dozens pending. How do you debug and fix it?', zh: '一个客户反馈：他托管地址上的交易全部卡住，浏览器里能看到后面几十笔 pending。你怎么查、怎么修？',
+      pts: ['Compare the on-chain latest nonce with the highest nonce we assigned, and find the first nonce that didn’t land; everything else waits on it.', 'If that tx is in the mempool but underpriced, replace it with the same nonce and raise both maxFee and tip by at least 10%.', 'If it’s not in the mempool, rebroadcast the saved raw tx, or fill the gap with a zero-value self-transfer at that nonce.', 'Then find the root cause: no broadcast retry, a node switch that lost pending txs, an allocation race, or the client using a nonce outside our system.', 'Never mark it failed and resend with a new nonce, because if the old one lands, the same payment runs twice.'],
+      fu: 'Why can’t you just skip ahead and keep sending from a higher nonce?' },
+    { q: 'Design a multi-chain RPC gateway for the wallet backend, with several providers per chain, that never shows users inconsistent data.', zh: '设计钱包后端的多链 RPC 网关：几十条链、每条链接两三家供应商加自建节点，既要扛住 App 的读请求，又不能让用户看到前后矛盾的数据。',
+      pts: ['Route by chain and method: normal reads go to full nodes, trace and historical calls go to archive nodes, and sendRawTransaction fans out to several providers.', 'Health-check each upstream by its chain head, drop nodes that lag by more than a few blocks, and score by error rate, P99 latency and 429s with circuit breakers.', 'For consistency, resolve latest to a concrete block number once and pin every call in the same user request to it, or stick to one upstream.', 'Cache finalized data like blocks and receipts for a long time, cache latest results for one block, and never cache nonces or sends.', 'Size it with rough numbers: daily users times app opens times chains, then check that the cache hit rate keeps you within provider quotas.'],
+      fu: 'How would you detect a provider that returns stale or wrong data instead of an error?' }
+  ],
   /* 5. 实操题完整示范 */
   hands: [
     { t: '手写：从模拟日志算出资产变化并标出危险授权（Go）', time: '45 分钟',
