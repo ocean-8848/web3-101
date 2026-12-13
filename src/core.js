@@ -179,6 +179,10 @@ function mm(title, src, notes) {
 function tbl(head, rows) {
   return `<div class="table-wrap"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+/* 窄屏时每行堆叠成卡片，列名放在每格前面 */
+function stackTbl(head, rows) {
+  return `<div class="table-wrap tbl-stack"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td data-l="${head[i]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
 /* tiny syntax highlighter: comments, strings, numbers, keywords, types, calls. Output is escaped text wrapped in <span class="tk-*"> */
 const HLK = (() => {
   const w = s => new Set(s.split(' '));
@@ -444,7 +448,7 @@ ${tbl(['要求', '内容'], [['必备', `<ul>${r.req.map(x => `<li>${x}</li>`).j
 ${H2('真实 JD 拆解')}
 <p>下面每一行取自一份近 12 个月的真实招聘（来源见文末），按“JD 怎么写 → 实际在做什么 → 面试怎么考 → 你拿什么证明”拆开。</p>
 <p class="small muted">JD 最后核对：${CARDS_CHECKED[def.id] || CARDS_CHECKED._}。招聘信息变化快，投递前以公司官网招聘页为准。</p>
-${tbl(['JD 原文（摘要）', '实际在做什么', '面试怎么考', '你拿什么证明'], def.duties)}
+${stackTbl(['JD 原文（摘要）', '实际在做什么', '面试怎么考', '你拿什么证明'], def.duties)}
 <h3>不同职级考什么</h3>
 ${tbl(['职级', '面试侧重'], [['初级 / 中级', def.lv[0]], ['资深 / 负责人', def.lv[1]]])}
 ${H2('面试流程')}
