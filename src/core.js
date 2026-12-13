@@ -384,6 +384,7 @@ function titleCards(def) {
 ${tbl(['具体岗位', '招聘时常见叫法', '核心产出'], T.map(t => [`<a href="#${def.id}" data-jump="${def.id}-${t.id}"><strong>${t.n}</strong></a>`, [t.en, ...t.alias].join('、'), t.who]))}
 ${T.map(t => `<h3 id="${def.id}-${t.id}">${t.n}<span class="muted small">（${t.en}）</span></h3>
 <p><strong>常见叫法</strong>：${t.alias.join('、')}。<strong>一句话</strong>：${t.who}</p>
+${t.thin ? call('warn', `<p><strong>样本少</strong>：${t.thin}</p>`) : ''}
 <div class="iqk">一周实际在做什么</div><ul>${t.week.map(x => `<li>${x}</li>`).join('')}</ul>
 ${call('info', `<p><strong>不做什么、容易和谁混</strong>：${t.not}</p>`)}
 ${tbl(['JD 原文（摘要）', '实际在做什么', '面试怎么考', '你拿什么证明'], t.duties)}
@@ -632,7 +633,7 @@ const JOB_DOMAINS = [
         mods: ['m06', 'm02', 'm05'], proj: ['m06-7', 'm06-8', 'm06-9'],
         src: [['Solana Foundation：Solana Program Engineer', 'https://jobs.ashbyhq.com/Solana%20Foundation/6be29283-a2e0-48f4-b388-d06f48e240b3'], ['Global Settlement Network：Senior Protocol Engineer (Move VM)', 'https://web3.career/senior-protocol-engineer-move-vm-globalsettlementnetwork/155675'], ['R3：Senior Engineer, Solana', 'https://careers.r3.com/jobs/8433229-senior-engineer-solana']] },
       { id: 'm20-3', n: 'DApp 前端工程师', en: 'Web3 Frontend Engineer', tr: 'frontend', freq: '中',
-        what: '招聘上分三类：Web3 前端（DApp 方向）做连钱包、读写合约和交易状态；交易前端做永续、预测市场的订单簿和 K 线；Web3 全栈从合约事件做到页面。',
+        what: '招聘上分两类：Web3 前端（DApp 方向）做连钱包、读写合约和交易状态；Web3 全栈从合约事件做到页面。做永续、预测市场订单簿和 K 线的交易前端单独成篇，见 M20.5。',
         req: ['React / Next.js、TypeScript，有上线过的产品', 'wagmi + viem（部分岗位仍写 ethers.js、web3.js）', '钱包集成与签名标准：EIP-1193、EIP-6963、WalletConnect、EIP-712', '处理拒签、切链、加速、回滚等交易状态', '前端安全：依赖与发布安全、签名前解释', '3 年以上前端经验（资深岗 5–8 年）；不少岗位把 Web3 经验列为加分项'],
         plus: ['账户抽象：EIP-5792 批量调用、EIP-7702、ERC-1271 验签', 'RainbowKit / Reown AppKit、嵌入式钱包', 'The Graph 等索引方案', 'Solana 前端（@solana/web3.js、钱包适配器）', 'E2E 测试与 CI/CD'],
         test: '常考精度与 bigint 手写、完整写入流程、交易状态与替换、SIWE 与合约钱包验签、前端防篡改；不少团队用 2–3 小时的 take-home 代替现场编码。',
@@ -646,7 +647,15 @@ const JOB_DOMAINS = [
         test: '常见带回家作业是写一个小索引器；面试问聚合器报价、清算机器人设计、交易回滚和余额对不上的排查。',
         can: ['写一个能处理重组、可从头重放的索引器', '实现多池报价与拆单路由，并在返回前模拟', '算出一次清算扣除滑点、闪电贷费和 Gas 后的净利'],
         mods: ['m10', 'm05', 'm01', 'm04'], proj: ['m10-7', 'm10-8', 'm15-3', 'm01-8'],
-        src: [['1inch：Senior Software Engineer, Smart Order Router', 'https://jobs.lever.co/1inch/6d94cd07-e9e6-4230-a107-25fe4f3a5c9b'], ['OKX：Senior/Staff Engineer - Web3 - Onchain Data', 'https://job-boards.greenhouse.io/okx/jobs/7990958003'], ['Morpho：Staff Backend Engineer', 'https://jobs.ashbyhq.com/morpho/d420c03b-280a-4339-8f5f-2881de30eb0b']] }
+        src: [['1inch：Senior Software Engineer, Smart Order Router', 'https://jobs.lever.co/1inch/6d94cd07-e9e6-4230-a107-25fe4f3a5c9b'], ['OKX：Senior/Staff Engineer - Web3 - Onchain Data', 'https://job-boards.greenhouse.io/okx/jobs/7990958003'], ['Morpho：Staff Backend Engineer', 'https://jobs.ashbyhq.com/morpho/d420c03b-280a-4339-8f5f-2881de30eb0b']] },
+      { id: 'm20-5', n: '交易前端工程师', en: 'Senior Web Engineer, Perps · Trading Frontend Engineer', tr: 'frontend', freq: '中',
+        what: '给永续 DEX、预测市场和交易平台做下单界面：WebSocket 订单簿、K 线、持仓、资金费率和强平价，要求实时、准确、不卡。',
+        req: ['React + TypeScript，3 年以上前端经验（资深岗 5–6 年以上）', 'WebSocket 实时数据：快照加增量合并、序号缺口重同步、断线重连', '高频渲染性能：按帧批量更新、虚拟列表、性能剖析', '懂下单精度：tick size、lot size、价格与数量的大整数处理'],
+        plus: ['TradingView Charting Library 二开（datafeed、图上画单）', '永续机制：标记价格、资金费率、保证金与强平', 'Hyperliquid、dYdX、Polymarket 等签名下单（EIP-712 订单）', '前端可观测性与事故复盘'],
+        test: '常考订单簿组件设计、每秒数百条消息的渲染优化、断线重连后的数据一致性、强平价与盈亏计算，以及链上签名下单的状态显示。',
+        can: ['实现一个快照加增量、能处理序号缺口的订单簿', '把高频行情页优化到不掉帧，并拿出剖析前后对比', '算出并展示未实现盈亏、强平价和资金费率', '做完从签名下单到成交回报的完整界面状态'],
+        mods: ['m09', 'm11', 'm03'], proj: ['m09-8', 'm11-7', 'm11-9', 'm11-10'],
+        src: [['Polymarket：Senior Web Engineer, Perpetuals', 'https://jobs.generalcatalyst.com/companies/polymarket/jobs/89947208-senior-web-engineer-perps'], ['Superis Labs：Software Engineer, Frontend (Solana Perp DEX)', 'https://jobs.solana.com/companies/ergonia/jobs/65168113-solana-perp-dex-superis-labs-software-engineer-frontend'], ['LI.FI：Senior Frontend Engineer, Perps', 'https://jobs.framework.ventures/companies/swell-network/jobs/73761477-senior-frontend-engineer-perps']] },
     ] },
   { id: 'trading', name: '交易与量化', mod: 'm21', learn: ['m11', 'm10'], tracks: ['cex', 'data'], who: 'GSR、Jump Crypto、Wintermute、Amber、Keyrock、Flowdesk、Flashbots、Jito，以及 Kalshi、Polymarket、Deribit 等交易所与预测市场的自营交易和交易系统团队',
     what: '站在交易场所外面做市、套利、期权交易和链上交易执行，赚价差、资金费和 MEV；交易所和永续 DEX 内部的撮合清算属于场内岗位，见 M19。',

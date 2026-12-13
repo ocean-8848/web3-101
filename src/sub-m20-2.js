@@ -1,4 +1,4 @@
-/* ---------- M20 DeFi 协议与 DApp（2/4）：M20.2 Solana 与 Move 合约工程师 ---------- */
+/* ---------- M20 DeFi 协议与 DApp（2/5）：M20.2 Solana 与 Move 合约工程师 ---------- */
 (() => {
 CUR = 'm20-2';
 roleGuide({ id: 'm20-2', role: 'Solana 与 Move 合约工程师', nav: 'Solana 与 Move 合约工程师', title: 'M20.2 Solana 与 Move 合约工程师：面试指导', desc: '讲清账户模型与对象模型、手写带 PDA 金库的 Anchor 程序、排查 CU 超限与账户替换攻击、设计可升级的程序与 Move 包；14 道高频题',
@@ -26,7 +26,7 @@ roleGuide({ id: 'm20-2', role: 'Solana 与 Move 合约工程师', nav: 'Solana �
       must: ['一条指令要让 10 万用户同时下单，你怎么设计账户，避免所有交易抢同一个写锁？', 'Token-2022 的 transfer hook 是怎么被调用的？你的金库接这种代币时，要多传哪些账户、多做哪些检查？', '程序的升级权限你会放在哪里？什么时候应该把程序设为不可升级？'],
       study: ['m06-6', 'm06-7', 'm06-8', 'm02-10'],
       src: [['Solana Foundation · Solana Program Engineer（2025-11 发布，仍在招）', 'https://jobs.ashbyhq.com/Solana%20Foundation/6be29283-a2e0-48f4-b388-d06f48e240b3', '2026-12'], ['Baton（pump.fun）· Staff Solana Program Engineer', 'https://jobs.ashbyhq.com/batoncorporation/1b2ef7c1-b5a4-40e0-8bad-40f3ca790ed6', '2026-01'], ['Dinari · Solana Smart Contract Engineer', 'https://jobs.theblockchainassociation.org/companies/dinari-2/jobs/89025804-solana-smart-contract-engineer', '2026-08'], ['Saifuro · Web3 Smart Contract Engineer (Rust, Solana)', 'https://web3.career/smart-contract-engineer-rust-solana-saifuro/155567', '2026-10'], ['Tervanio · Senior Rust Solana Developer（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1354', '2026-11']] },
-    { id: 'move', n: 'Move 合约工程师（Sui / Aptos）', en: 'Move Smart Contract Engineer', alias: ['Move (Sui) Engineer', 'Senior Protocol Engineer (Move VM)', 'DeFi Engineer (Sui)', '智能合约工程师（SUI 链）'],
+    { id: 'move', thin: 'Move（Sui / Aptos）岗位远少于 Solana，公开 JD 少，多集中在生态基金和少数协议团队。', n: 'Move 合约工程师（Sui / Aptos）', en: 'Move Smart Contract Engineer', alias: ['Move (Sui) Engineer', 'Senior Protocol Engineer (Move VM)', 'DeFi Engineer (Sui)', '智能合约工程师（SUI 链）'],
       who: '在 Sui、Aptos 或 Move 系新链上写 DeFi 和资产模块，产出 Move 包、测试、形式化规格和升级方案。',
       week: ['写或改一个 Move 模块：定对象或资源结构、能力和入口函数。', '跑 <code>sui move test</code> 或 <code>aptos move test</code>，给关键不变量写 Move Prover 规格。', '和前端对接口：用 TypeScript SDK 拼可编程交易块（PTB），确认对象参数和版本。', '准备包升级：加版本号字段，写迁移入口，排多签。', '读同类协议（DeepBook、Cetus）的源码和事故复盘。'],
       not: '不改 Move VM、共识和存储，那是 Mysten、Aptos 核心团队的客户端岗（<a href="#m24-1">M24.1</a>）。只审 Move 代码的岗位（例如 Movement 的安全工程师）属于 <a href="#m25-1">M25.1</a>。岗位数量少，常和 Solidity 混招：Momentum 要求懂 Solidity，GSN 写明“只会 Solidity 的不要”。投递前看 JD 偏哪一边。',

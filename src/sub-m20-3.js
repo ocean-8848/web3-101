@@ -1,4 +1,4 @@
-/* ---------- M20 DeFi 协议与 DApp（3/4）：M20.3 DApp 前端工程师 ---------- */
+/* ---------- M20 DeFi 协议与 DApp（3/5）：M20.3 DApp 前端工程师 ---------- */
 (() => {
 CUR = 'm20-3';
 roleGuide({ id: 'm20-3', role: 'DApp 前端工程师', nav: 'DApp 前端工程师', title: 'M20.3 DApp 前端工程师：面试指导', desc: '用 wagmi + viem 读写合约、算对精度、把交易状态和签名登录做完整，守住前端被篡改这条防线；15 道高频题',
@@ -15,7 +15,7 @@ roleGuide({ id: 'm20-3', role: 'DApp 前端工程师', nav: 'DApp 前端工程�
     { id: 'dapp-fe', n: 'Web3 前端开发工程师（DApp 方向）', en: 'Senior Frontend Engineer (Web3 / DeFi)', alias: ['Web3 Frontend Engineer', 'DApp 前端工程师', '区块链前端工程师', 'web 前端开发专家（web3 方向）', 'Front-End Engineer (React)', 'Frontend Infrastructure Engineer'],
       who: '给协议或交易所的链上产品做网页：连钱包、读写合约、展示资产和交易状态，产出用户每天用的兑换、质押、借贷页面。',
       week: ['从 Figma 接一个新页面，例如新的质押池或金库存取页，先列出要读的合约和事件。', '写合约交互层：模拟、发送、等回执、刷新缓存，每个失败分支都有界面。', '处理用户反馈：某个钱包连不上、切链后余额不对、合约报错看不懂。', '升级依赖（wagmi、viem、钱包 SDK），看变更记录，跑一遍回归。', '评审一次前端安全改动：依赖锁定、CSP、合约地址白名单。'],
-      not: '不写合约，那是 <a href="#m20-1">M20.1</a>；不做钱包 App 或插件本身，那是 <a href="#m18-1">M18.1</a> 钱包客户端（Phantom 的“Frontend”岗其实是做插件）；不做订单簿和 K 线这类高频行情，那是下面的交易前端；不建索引服务，那是 <a href="#m20-4">M20.4</a>。OK 和 Blockchain.com 的岗位只把 Web3 经验当加分，主要考 React 基本功。',
+      not: '不写合约，那是 <a href="#m20-1">M20.1</a>；不做钱包 App 或插件本身，那是 <a href="#m18-1">M18.1</a> 钱包客户端（Phantom 的“Frontend”岗其实是做插件）；不做订单簿和 K 线这类高频行情，那是 <a href="#m20-5">M20.5</a> 交易前端；不建索引服务，那是 <a href="#m20-4">M20.4</a>。OK 和 Blockchain.com 的岗位只把 Web3 经验当加分，主要考 React 基本功。',
       duties: [
         ['ether.fi：做 DeFi 集成，让用户在客户端签名交易、管理资金', '给质押、金库、卡充值页面写读写合约的 hook；金额全程用 bigint；交易状态分成待签名、已广播、已确认、失败', '手写金额换算和 minOut；讲一次完整写入每一步失败时的界面', '本篇实操题 1；<a href="#m03-11">M03.11</a> 兑换前端的线上链接'],
         ['SynFutures：实现钱包连接、链上数据读取、交易签名，和合约工程师对齐功能', '接 RainbowKit 或 Reown AppKit；读 ABI 生成类型；和合约同学对一遍事件和错误码', '现场排障“切链后余额不对”“刷新后连接丢失”', '一个能演示连接、切链、断线重连的组件（<a href="#m03-2">M03.2</a>）'],
@@ -27,21 +27,6 @@ roleGuide({ id: 'm20-3', role: 'DApp 前端工程师', nav: 'DApp 前端工程�
       must: ['同一个合约读请求，页面上有 5 个组件都要用。你怎么让它只发一次 RPC？新区块来了谁负责让它失效？', '用户点了兑换，钱包弹窗一直没回应，用户又点了一次。你的界面和状态机怎么防止发出两笔交易？', '你要把 wagmi 升一个大版本。你怎么评估影响、怎么灰度，出了问题怎么回滚？'],
       study: ['m03-5', 'm03-7', 'm03-8', 'm03-11'],
       src: [['ether.fi · Senior Frontend Engineer', 'https://jobs.ashbyhq.com/ether.fi/655bb667-020e-49ae-bc37-427dcf2b9916', '2026-09'], ['Uniswap Labs · Senior Frontend Infrastructure Engineer', 'https://jobs.ashbyhq.com/uniswap/c9fe612e-7c29-47a4-b2a3-2a9d1185f5ef', '2026-03'], ['SynFutures · 前端工程师（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/960', '2025-12'], ['OK · web 前端开发专家（web3 方向）（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/982', '2025-12'], ['Blockchain.com · Front-End Engineer (React)', 'https://job-boards.greenhouse.io/blockchain/jobs/7480518', '2025-12']] },
-    { id: 'trading-fe', n: '交易前端工程师（DEX / 永续 / 预测市场）', en: 'Senior Web Engineer, Perps', alias: ['Trading Frontend Engineer', 'Senior Frontend Engineer, Perps', 'Software Engineer, Frontend (Perp DEX)', '交易所前端开发工程师', '区块链前端工程师（DEX 方向）'],
-      who: '给永续 DEX、预测市场和交易平台做下单界面：订单簿、K 线、持仓、资金费率、强平价，产出又快又准的实时交易页面。',
-      week: ['接一个新交易功能，例如止盈止损或逐仓切换，先和后端对 WebSocket 消息格式和下单接口。', '调实时渲染：订单簿每秒上百次更新时不卡、不丢、不乱序。', '二开 TradingView 图表：加指标、在图上画委托单和强平线。', '看前端监控和用户反馈，查“价格跳动”“下单按钮没反应”。', '行情大波动的晚上轮值，盯前端报错和连接数。'],
-      not: '不写撮合引擎和行情服务，那是 <a href="#m19-2">M19.2</a>；不做普通兑换和质押页面（那是上面的 DApp 前端），重点是高频实时数据；不做做市和量化策略。CEX 的交易前端也考这套，但签名和钱包占比更低。',
-      duties: [
-        ['Polymarket：端到端负责订单簿、持仓、成交记录、资金费率、强平展示等交易界面', '订单簿按价格档合并增量更新；持仓表实时算未实现盈亏；强平价和资金费率倒计时跟着标记价格变', '设计一个订单簿组件：快照加增量怎么合并，序号断了怎么办', '一个接公开 WebSocket 的订单簿演示（<a href="#m09-8">M09.8</a>）'],
-        ['Polymarket、Superis Labs：低延迟数据流和状态管理，在高频交互下保持流畅', '把 WebSocket 消息先进缓冲区，按帧批量更新；长列表虚拟化；断线后重连并补数据', '问每秒 500 条消息怎么渲染不卡；问断线重连后怎么保证数据不乱', '一份性能剖析截图：优化前后的帧率和长任务'],
-        ['deltaping labs：集成 TradingView Charting Library 并深度二开：自定义指标、订单簿叠加、WebSocket 实时行情', '写 datafeed 适配器；在 K 线上画委托和持仓线，拖动就改单', '问 TradingView datafeed 要实现哪几个方法；问实时 K 线怎么和历史数据拼接', '一个接了 Charting Library 的交易页演示'],
-        ['Superis Labs、LI.FI：把 Solana 或 EVM 钱包流程接进实时交易界面；接 Hyperliquid 等永续交易所的入金和下单', '做入金桥接、签名下单、订单状态回显；处理签名被拒和链上确认慢', '问链上下单从签名到成交，界面每一步显示什么', '一个对接 Hyperliquid 测试网 API 的下单演示'],
-        ['Polymarket：负责自己模块的可观测性和事故响应', '给前端埋性能和错误指标；行情高峰时看看板；事故后写复盘', '问大选夜流量涨 10 倍，前端怎么扛；问你处理过的一次线上事故', '一份前端事故复盘：时间线、根因、改进项'],
-      ],
-      lv: ['初级 / 中级（Superis Labs 要 3 年以上，Polymarket 要 3–5 年）：React 和 TypeScript，WebSocket，订单簿和 K 线基本实现，性能优化手段。', '资深 / Staff（LI.FI 要 6 年以上，Bullet 要 5 年以上）：多考前端系统设计、渲染性能剖析、可观测性和事故处理；懂永续机制（资金费率、标记价格、强平）是明显加分。'],
-      must: ['订单簿 WebSocket 推快照和增量。你怎么合并？序号跳了、断线重连后，你怎么保证盘口不出错？', '行情每秒几百条更新，React 页面开始卡。你先怎么定位，再用哪几种办法解决？', '用户说“我看到的强平价和成交后的不一样”。你怎么查是前端计算、标记价格还是数据延迟的问题？'],
-      study: ['m09-8', 'm11-7', 'm11-9', 'm11-10'],
-      src: [['Polymarket · Senior Web Engineer, Perpetuals', 'https://jobs.generalcatalyst.com/companies/polymarket/jobs/89947208-senior-web-engineer-perps', '2026-08'], ['Polymarket · Senior Web Engineer', 'https://jobs.ashbyhq.com/polymarket/80a2f94a-2c20-492a-8878-608671bd6c35', '2026-10'], ['Superis Labs（Ergonia）· Software Engineer, Frontend（Solana Perp DEX）', 'https://jobs.solana.com/companies/ergonia/jobs/65168113-solana-perp-dex-superis-labs-software-engineer-frontend', '2026-01'], ['Bullet · Senior Frontend Engineer', 'https://jobs.electriccapital.com/companies/bullet-2-479aed29-c02d-408c-af2d-d7fa109c9498/jobs/64607613-senior-frontend-engineer', '2026-01'], ['LI.FI · Senior Frontend Engineer, Perps', 'https://jobs.framework.ventures/companies/swell-network/jobs/73761477-senior-frontend-engineer-perps', '2026-04'], ['deltaping labs · 区块链前端工程师（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1164', '2026-05'], ['Quant/AI+DEX 公司 · 全端前端工程师（Flutter + React）（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1217', '2026-07']] },
     { id: 'fullstack', n: 'Web3 全栈工程师', en: 'Full Stack Engineer (Web3)', alias: ['Staff Fullstack Engineer', 'Senior Full Stack Software Engineer', '全栈工程师（偏前端）', 'Web3 Full Stack Developer'],
       who: '一个人把一条功能从合约事件做到页面：前端、API、索引和数据库都写，产出能直接上线的 DeFi 产品功能。',
       week: ['拿一个产品需求，自己拆成合约读写、索引表、API 和页面四块。', '给索引服务加一个新事件，补数据库表和回填脚本。', '写 GraphQL 或 REST 接口，前端用它替换直接打 RPC 的读请求。', '查一次“页面数字和链上对不上”：比对索引延迟、重组和缓存。', '轮值看 Sentry 和 Grafana，修前后端报错。'],

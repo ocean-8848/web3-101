@@ -121,6 +121,7 @@ function checkInterview(c, problems) {
         if (!t.id || !/^[a-z0-9-]+$/.test(t.id) || tid.has(t.id)) Q('needs a unique ascii id'); tid.add(t.id);
         if (!t.n || !t.en || !t.who || !t.not) Q('needs n, en, who, not');
         if (!Array.isArray(t.alias) || !t.alias.length) Q('needs alias');
+        if (t.thin !== undefined && (typeof t.thin !== 'string' || !t.thin)) Q('thin must be a non-empty string');
         if (!Array.isArray(t.week) || !range(t.week.length, 3, 5)) Q('week needs 3-5 items');
         if (!Array.isArray(t.duties) || !range(t.duties.length, 3, 5) || t.duties.some(x => !Array.isArray(x) || x.length !== 4 || x.some(y => !y))) Q('duties need 3-5 rows of 4');
         if (!Array.isArray(t.lv) || t.lv.length !== 2 || t.lv.some(x => !x)) Q('lv needs 2 items');
