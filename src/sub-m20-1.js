@@ -1,70 +1,40 @@
-/* ---------- M20 前端与客户端（1/3）：M20.1 Web3 前端开发工程师 ---------- */
+/* ---------- M20 前端与客户端 · DApp 前端：M20.1 Web3 前端开发工程师（DApp 方向） ---------- */
 (() => {
 CUR = 'm20-1';
-roleGuide({ id: 'm20-1', role: 'Web3 前端开发工程师', nav: 'Web3 前端开发工程师', title: 'M20.1 Web3 前端开发工程师：面试指导', desc: '用 wagmi + viem 读写合约、算对精度、把交易状态和签名登录做完整，守住前端被篡改这条防线；15 道高频题',
-  jd: [
-    ['React / Next.js + TypeScript，有上线过、有真实用户的产品', '和普通前端一样考 React 基础：渲染与状态、SSR 与水合、性能；再追问“链上数据放在哪一层缓存”', '一个线上可访问的 DApp（测试网也行），README 写清架构图和你踩过的坑'],
-    ['熟悉 wagmi、viem（不少岗位仍写 ethers.js、web3.js）', '问 viem、wagmi、TanStack Query 各管什么；手写一次完整的合约写入：模拟 → 发送 → 等回执 → 刷新数据', '<a href="#m03-5">M03.5</a> 的写入流程自己从零写一遍，能讲每一步失败时的界面'],
-    ['钱包集成：MetaMask、WalletConnect、Coinbase、Phantom 等，处理钱包和网络的边界情况', '问 EIP-1193、EIP-6963、WalletConnect 的区别；现场排障“切链后数据错乱”“刷新后连接丢失”', '一套连接、切链、断线重连都能演示的连接组件（<a href="#m03-2">M03.2</a>）'],
-    ['理解签名标准：personal_sign（EIP-191）、typed data（EIP-712）、EOA 与智能账户', 'SIWE 登录全流程、EIP-712 和 personal_sign 的区别、合约钱包为什么用 ERC-1271 验签', '本篇实操题 2：一个同时通过 EOA 和合约钱包用例的 SIWE 验签端点'],
-    ['帮用户在客户端签名交易、管理资金，懂 DeFi 产品的交互', '精度与 bigint 手写题、滑点 minOut、授权流程、交易被加速或取消后的状态', '本篇实操题 1：金额工具 + 交易状态机，附单元测试'],
-    ['前端安全最佳实践', '问前端被篡改的真实事件（2025 年 Bybit 经 Safe{Wallet} 前端被盗、2023 年 Ledger Connect Kit 供应链攻击），以及你会怎么防', '一页“安全设计说明”：依赖锁定、CSP、地址白名单、签名前解释、发布哈希（<a href="#m03-8">M03.8</a>）'],
-    ['加分：账户抽象、EIP-7702、批量调用、The Graph 等索引方案', '问“一键授权 + 兑换”怎么做、钱包不支持时怎么降级；历史记录从哪里来', '在作品里接入 <code>wallet_sendCalls</code> 并保留两步授权的降级路径（<a href="#m08-8">M08.8</a>）'],
+roleGuide({ id: 'm20-1', role: 'Web3 前端开发工程师（DApp 方向）', nav: 'Web3 前端开发工程师（DApp 方向）', title: 'M20.1 Web3 前端开发工程师（DApp 方向）：面试指导', desc: '用 wagmi + viem 读写合约、算对精度、把交易状态和签名做完整，管好链上数据缓存和依赖升级，守住前端被篡改这条防线；15 道高频题',
+  alias: ['Senior Frontend Engineer (Web3 / DeFi)', 'Web3 Frontend Engineer', 'DApp 前端工程师', '区块链前端工程师', 'web 前端开发专家（web3 方向）', 'Front-End Engineer (React)', 'Frontend Infrastructure Engineer'],
+  week: ['从 Figma 接一个新页面，例如新的质押池或金库存取页，先列出要读的合约函数和要监听的事件。', '写合约交互层：模拟、发送、等回执、让缓存失效，每个失败分支都有界面。', '处理用户反馈：某个钱包连不上、切链后余额不对、合约报错看不懂。', '升级依赖（wagmi、viem、钱包 SDK），读变更记录，跑一遍回归和 E2E。', '评审一次前端安全改动：依赖锁定、CSP、合约地址白名单。'],
+  not: '不写合约，那是 <a href="#m19-1">M19.1 DeFi 协议合约工程师</a>；不做钱包 App 或插件本身，那是 <a href="#m20-4">M20.4 钱包前端工程师（插件 / React Native）</a>（Phantom 的“Frontend”岗其实是做插件）；不做订单簿、K 线这类高频行情界面，那是 <a href="#m20-3">M20.3 交易前端工程师</a>；不建索引服务和 API，那是 <a href="#m20-2">M20.2 Web3 全栈工程师</a> 或 <a href="#m18-6">M18.6 链上数据开发工程师</a>。OK 和 Blockchain.com 的这类岗位只把 Web3 经验当加分，主要考 React 基本功。',
+  duties: [
+    ['ether.fi：做 DeFi 集成，让用户在客户端签名交易、管理资金', '给质押、金库、卡充值页面写读写合约的 hook；金额全程用 bigint；交易状态分成待签名、已广播、已确认、失败', '手写金额换算和 minOut；讲一次完整写入每一步失败时的界面', '本篇实操题；<a href="#m03-11">M03.11</a> 兑换前端的线上链接'],
+    ['SynFutures：实现钱包连接、链上数据读取、交易签名，和合约工程师对齐功能', '接 RainbowKit 或 Reown AppKit；从 ABI 生成类型；和合约同学对一遍事件和自定义错误', '现场排障“切链后余额不对”“刷新后连接丢失”“合约报错只有一串 0x”', '一个能演示连接、切链、断线重连的组件（<a href="#m03-2">M03.2</a>）'],
+    ['ether.fi：在前端代码库落实安全最佳实践，参与大型重构', '锁依赖版本、加 CSP、发布前比对构建哈希；签名前把交易内容翻译成人话', '问前端被篡改怎么防；给一段 Permit2 签名请求，问用户会看到什么', '一页安全设计说明（<a href="#m03-8">M03.8</a>）'],
+    ['Uniswap Labs：维护共享前端基础设施：设计系统、组件库、React Query 数据层，主导大型迁移', '把链上读请求收进统一的数据层，定缓存和失效规则；带一次依赖大版本升级或样式库迁移', '问“5 个组件读同一个合约，怎么只发一次 RPC、新区块谁来失效”；问你主导过的一次迁移怎么灰度和回滚', '一次缓存改造前后 RPC 请求量的对比数据'],
+    ['Blockchain.com、OK：面向数百万用户的钱包、DEX、行情页面；保证稳定、性能和体验', '优化首屏和长列表；做多语言；看前端监控，修高频报错', '和普通大厂前端一样考 React、浏览器原理、性能，Web3 只占一两题', '一份性能优化记录：指标、做法、改前改后'],
   ],
-  titles: [
-    { id: 'dapp-fe', n: 'Web3 前端开发工程师（DApp 方向）', en: 'Senior Frontend Engineer (Web3 / DeFi)', alias: ['Web3 Frontend Engineer', 'DApp 前端工程师', '区块链前端工程师', 'web 前端开发专家（web3 方向）', 'Front-End Engineer (React)', 'Frontend Infrastructure Engineer'],
-      who: '给协议或交易所的链上产品做网页：连钱包、读写合约、展示资产和交易状态，产出用户每天用的兑换、质押、借贷页面。',
-      week: ['从 Figma 接一个新页面，例如新的质押池或金库存取页，先列出要读的合约和事件。', '写合约交互层：模拟、发送、等回执、刷新缓存，每个失败分支都有界面。', '处理用户反馈：某个钱包连不上、切链后余额不对、合约报错看不懂。', '升级依赖（wagmi、viem、钱包 SDK），看变更记录，跑一遍回归。', '评审一次前端安全改动：依赖锁定、CSP、合约地址白名单。'],
-      not: '不写合约，那是 <a href="#m19-1">M19.1</a>；不做钱包 App 或插件本身，那是 <a href="#m20-3">M20.3</a> 钱包客户端（Phantom 的“Frontend”岗其实是做插件）；不做订单簿和 K 线这类高频行情，那是 <a href="#m20-2">M20.2</a> 交易前端；不建索引服务，那是 <a href="#m18-2">M18.2</a>。OK 和 Blockchain.com 的岗位只把 Web3 经验当加分，主要考 React 基本功。',
-      duties: [
-        ['ether.fi：做 DeFi 集成，让用户在客户端签名交易、管理资金', '给质押、金库、卡充值页面写读写合约的 hook；金额全程用 bigint；交易状态分成待签名、已广播、已确认、失败', '手写金额换算和 minOut；讲一次完整写入每一步失败时的界面', '本篇实操题 1；<a href="#m03-11">M03.11</a> 兑换前端的线上链接'],
-        ['SynFutures：实现钱包连接、链上数据读取、交易签名，和合约工程师对齐功能', '接 RainbowKit 或 Reown AppKit；读 ABI 生成类型；和合约同学对一遍事件和错误码', '现场排障“切链后余额不对”“刷新后连接丢失”', '一个能演示连接、切链、断线重连的组件（<a href="#m03-2">M03.2</a>）'],
-        ['ether.fi：在前端代码库落实安全最佳实践，参与大型重构', '锁依赖版本、加 CSP、发布前比对构建哈希；签名前把交易内容翻译成人话', '问前端被篡改怎么防；给一段签名请求让你说用户会看到什么', '一页安全设计说明（<a href="#m03-8">M03.8</a>）'],
-        ['Uniswap Labs：维护共享前端基础设施：设计系统、组件库、React Query 数据层，主导大型迁移', '把链上读请求收进统一的数据层，定缓存和失效规则；带一次样式库迁移', '问链上数据放哪层缓存、新区块来了怎么失效；问你主导过的一次迁移', '一次缓存改造前后 RPC 请求量的对比数据'],
-        ['Blockchain.com、OK：面向数百万用户的钱包、DEX、行情页面；保证稳定、性能和体验', '优化首屏和长列表；做多语言；看前端监控，修高频报错', '和普通大厂前端一样考 React、浏览器原理、性能，Web3 只占一两题', '一份性能优化记录：指标、做法、改前改后'],
-      ],
-      lv: ['初级 / 中级（ether.fi 要 3 年以上，Blockchain.com 要 3 年以上）：React 和 TypeScript 基本功，bigint 精度，一次完整的合约写入，钱包连接的边界情况。', '资深 / 专家（Uniswap、OK 专家岗要 5 年以上）：多考数据层和缓存架构、组件库和迁移、前端安全方案、带人和定规范；OK 专家岗还要求能写一点 Java 或 Node 后端。'],
-      must: ['同一个合约读请求，页面上有 5 个组件都要用。你怎么让它只发一次 RPC？新区块来了谁负责让它失效？', '用户点了兑换，钱包弹窗一直没回应，用户又点了一次。你的界面和状态机怎么防止发出两笔交易？', '你要把 wagmi 升一个大版本。你怎么评估影响、怎么灰度，出了问题怎么回滚？'],
-      study: ['m03-5', 'm03-7', 'm03-8', 'm03-11'],
-      src: [['ether.fi · Senior Frontend Engineer', 'https://jobs.ashbyhq.com/ether.fi/655bb667-020e-49ae-bc37-427dcf2b9916', '2026-09'], ['Uniswap Labs · Senior Frontend Infrastructure Engineer', 'https://jobs.ashbyhq.com/uniswap/c9fe612e-7c29-47a4-b2a3-2a9d1185f5ef', '2026-03'], ['SynFutures · 前端工程师（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/960', '2025-12'], ['OK · web 前端开发专家（web3 方向）（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/982', '2025-12'], ['Blockchain.com · Front-End Engineer (React)', 'https://job-boards.greenhouse.io/blockchain/jobs/7480518', '2025-12']] },
-    { id: 'fullstack', n: 'Web3 全栈工程师', en: 'Full Stack Engineer (Web3)', alias: ['Staff Fullstack Engineer', 'Senior Full Stack Software Engineer', '全栈工程师（偏前端）', 'Web3 Full Stack Developer'],
-      who: '一个人把一条功能从合约事件做到页面：前端、API、索引和数据库都写，产出能直接上线的 DeFi 产品功能。',
-      week: ['拿一个产品需求，自己拆成合约读写、索引表、API 和页面四块。', '给索引服务加一个新事件，补数据库表和回填脚本。', '写 GraphQL 或 REST 接口，前端用它替换直接打 RPC 的读请求。', '查一次“页面数字和链上对不上”：比对索引延迟、重组和缓存。', '轮值看 Sentry 和 Grafana，修前后端报错。'],
-      not: '不以合约为主，只读懂并调用，写和审合约是 <a href="#m19-1">M19.1</a>；不做大规模清算机器人和报价路由，那是 <a href="#m18-2">M18.2</a>；比纯 DApp 前端多管后端和数据。交易所里叫“Node.js 全栈”的岗位多数做运营活动和后台，不碰链。',
-      duties: [
-        ['Morpho：负责从 React / Next.js 前端、GraphQL / REST API 到链上数据索引器的端到端交付，保证亚秒级响应', '给借贷市场页面设计 API；索引器按事件更新仓位表；加缓存把 p95 压下来', '系统设计：给借贷协议做一个“我的仓位”页面，数据从哪来、怎么保证新鲜', '一个 Ponder 或 The Graph 索引加 Next.js 页面的完整作品（<a href="#m16-3">M16.3</a>）'],
-        ['Morpho：设计给集成方用的 API 和 SDK，处理 15 条以上链的数百万事件', '定 API 版本规则；多链事件进同一套表；重组时回滚已写数据', '问重组后索引怎么回滚；问多链同一个合约地址怎么区分', '一份 API 文档和重组处理测试'],
-        ['VanEck：开发并集成 Solidity 合约和 Web3 API，用 Subgraph 等方式索引合约事件，Node.js 后端', '读懂合约后写部署脚本和前端调用层；写子图映射；后端存 PostgreSQL', '现场读一段 Solidity，说前端要调哪些函数、要监听哪些事件', '一个带子图和测试的 ERC-20 或 NFT 小项目（<a href="#m04-10">M04.10</a>）'],
-        ['ether.fi：端到端交付产品功能：链上资产报表、DApp 界面、转账、通知系统', '从需求到上线一个人负责；和设计对范围；上线后看采用率和错误率', '问你独立上线过的一个功能：拆解、取舍、指标', '一个有真实用户的上线作品和它的数据'],
-        ['中文团队全栈（偏前端）：主导 Chrome 扩展和多链（Solana、EVM）接入，用 Node.js 做链上数据同步、交易解析、API 聚合', '写扩展的内容脚本和后台脚本；Node 服务解析交易并推给前端', '问交易构造和签名流程；问扩展里怎么安全地和页面通信', '一个能解析并展示交易内容的小扩展'],
-      ],
-      lv: ['中级（ether.fi 要 5 年以上，VanEck 要 5 年以上、其中 2 年 Web3）：React / Next.js 加一门后端语言，SQL，能读 Solidity，会用一种索引方案。', '资深 / Staff（Morpho 要 8–10 年以上）：多考整条链路的架构和性能（API p95、缓存、查询优化）、SDK 设计、可观测性和事故处理，以及带 5–10 个工程师定标准。'],
-      must: ['你的索引器落后链上 30 个区块，页面却显示“已确认”。你怎么设计，让用户看到的状态既快又不出错？', '遇到 2 个区块的重组，你的数据库里已经写了被回滚的存款记录。怎么发现，怎么修正？', '“我的仓位”页面，哪些数据直接读链、哪些走自己的 API？说出你的划分标准。'],
-      study: ['m04-10', 'm16-3', 'm03-3', 'm10-7'],
-      src: [['Morpho · Staff Fullstack Engineer', 'https://jobs.ashbyhq.com/morpho/c3f651fe-5df8-4aba-8db2-e936f2cdbcf6', '2026-04'], ['VanEck · Full Stack Engineer (Web3)', 'https://web3.career/full-stack-engineer-web3-vaneck/154235', '2026-09'], ['ether.fi · Senior Full Stack Software Engineer', 'https://jobs.ashbyhq.com/ether.fi/187143a7-922b-4622-a0d2-e5b6f4b59e4c', '2026-12'], ['AI+DEX 公司 · 全栈工程师（偏前端）（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1159', '2026-05']] },
-  ],
+  lv: ['初级 / 中级（ether.fi、Blockchain.com 要 3 年以上）：React 和 TypeScript 基本功，bigint 精度，一次完整的合约写入，钱包连接的边界情况。', '资深 / 专家（Uniswap、OK 专家岗要 5 年以上）：多考数据层和缓存架构、组件库和依赖迁移、前端安全方案、带人和定规范；OK 专家岗还要求能写一点 Java 或 Node 后端。'],
   rounds: [
     ['HR / 猎头初筛', '电话或视频 15–30 分钟', '动机、技术栈、有没有上线过 DApp、远程与时区、英文沟通、期望薪资（常见含代币）', '说不出用过哪个钱包库、做过哪个链上功能；作品链接打不开'],
-    ['技术一面：前端基础 + Web3 基础', '视频 45–60 分钟', 'React 与 TypeScript 基础，精度与 bigint，viem / wagmi 分层，钱包连接', '用 <code>Number</code> 算金额；把“拿到 txHash”当成功；说不清 wagmi 和 viem 的关系'],
-    ['在线编码或 take-home', '现场 60 分钟；或带回家 2–3 小时，个别公司要求 10 小时以上', '做一个小功能：连钱包、读余额、发一笔转账或兑换、展示交易列表；或修一个故意埋了 bug 的 DApp', '只做顺利路径：没有拒签、切链、回滚、加载态；单位没换算；没有 README 和测试'],
-    ['技术二面：系统设计 + 项目深挖', '60–90 分钟', '设计兑换或借贷前端；交易状态、签名登录、前端安全、性能与 RPC 用量', '设计里没有模拟、没有 minOut 和 deadline；完全不谈前端被篡改的风险'],
-    ['团队负责人 / 文化面', '30–45 分钟', '和设计、合约、后端的协作；线上事故怎么处理；对加密产品的理解', '没用过任何 DeFi 产品，说不出一个你觉得体验好或差的例子'],
+    ['技术一面：前端基础 + Web3 基础', '视频 45–60 分钟', 'React 与 TypeScript 基础，精度与 bigint，viem / wagmi / TanStack Query 分层，钱包连接', '用 <code>Number</code> 算金额；把“拿到 txHash”当成功；说不清 wagmi 和 viem 的关系'],
+    ['在线编码或 take-home', '现场 60 分钟；或带回家 2–3 小时，个别公司要求更长', '做一个小功能：连钱包、读余额、发一笔转账或兑换、展示交易列表；或修一个故意埋了 bug 的 DApp', '只做顺利路径：没有拒签、切链、回滚、加载态；单位没换算；没有 README 和测试'],
+    ['技术二面：系统设计 + 项目深挖', '60–90 分钟', '设计兑换或金库前端；交易状态、签名、缓存与 RPC 用量、前端安全', '设计里没有模拟、没有 minOut 和 deadline；完全不谈前端被篡改的风险'],
+    ['团队负责人 / 文化面', '30–45 分钟', '和设计、合约、后端的协作；一次线上事故怎么处理；对加密产品的理解', '没用过任何 DeFi 产品，说不出一个你觉得体验好或差的例子'],
   ],
-  roundsNote: '<p>公开的 DApp 前端面经很少，各公司的具体题目没有可靠来源，下面写的是招聘要求和候选人自述里反复出现的方向。几个可核实的点：一些团队用 take-home 代替现场编码，例如 Colony 公开过的一道题，要求在一个 React + TypeScript 的转账应用里修钱包连接、修发送交易的流程、把 wei 换算成 ETH，预期 2–3 小时；Glassdoor 上也有候选人抱怨 Web3 公司的 take-home 要做 10 小时甚至 20 小时以上，接之前先问清范围。海外交易所和大公司（如 Coinbase）的前端岗走标准大厂流程，前面常有一轮在线测评。2025–2026 年的 JD 有两个变化：wagmi + viem 已是默认栈，ethers.js 多作“也可以”；EIP-712、ERC-1271、EIP-7702 这类签名和账户标准从加分项变成了常见要求。</p>',
+  roundsNote: '<p>公开的 DApp 前端面经很少，各公司的具体题目没有可靠公开来源，下面写的是面经和招聘要求里反复出现的方向。几个可核实的点：一些团队用 take-home 代替现场编码，例如 Colony 公开过的一道题，要求在一个 React + TypeScript 的转账应用里修钱包连接、修发送交易的流程、把 wei 换算成 ETH，预期 2–3 小时；海外交易所和大公司（如 Coinbase）的前端岗走标准大厂流程，前面常有一轮在线测评。2025–2026 年的 JD 有两个变化：wagmi + viem 已是默认栈，ethers.js 多作“也可以”；EIP-712、ERC-1271、EIP-7702 这类签名和账户标准从加分项变成常见要求。基础设施方向（如 Uniswap 的 Frontend Infrastructure）会多一轮数据层或迁移相关的深挖。</p>',
   plan: {
     w2: [
       ['第 1–2 天', '搭好 Next.js + wagmi + viem 脚手架；实现连接、切链、断线重连，弄懂 EIP-1193 和 EIP-6963', ['m03-1', 'm03-2']],
-      ['第 3–4 天', '读合约与精度：multicall 批量读、刷新策略；手写 parseUnits / formatUnits 和 minOut，写单元测试', ['m03-3', 'm03-4']],
-      ['第 5–7 天', '写合约全流程：模拟、授权、发送、等回执、错误解码；做完本篇实操题 1 的交易状态机', ['m03-5', 'm03-7', 'm02-5']],
-      ['第 8–9 天', '签名：SIWE 登录、EIP-712、Permit / Permit2；做完本篇实操题 2，覆盖合约钱包', ['m03-6', 'm08-8']],
-      ['第 10–11 天', '前端安全和工程化：CSP、依赖锁定、发布流程；包体积、RPC 用量、E2E 测试', ['m03-8', 'm03-9']],
-      ['第 12–14 天', '按 DEX 兑换前端的设计稿讲一遍系统设计；整理作品 README；按本页模拟面试自问自答', ['m03-10', 'm03-11']],
+      ['第 3–4 天', '读合约与缓存：multicall 批量读、queryKey 设计、按区块失效；手写 parseUnits / formatUnits 和 minOut，写单元测试', ['m03-3', 'm03-4']],
+      ['第 5–7 天', '写合约全流程：模拟、授权、发送、等回执、错误解码；做完本篇实操题的交易状态机', ['m03-5', 'm03-7', 'm02-5']],
+      ['第 8–9 天', '签名：SIWE、EIP-712、Permit / Permit2、EIP-5792 批量调用和降级', ['m03-6', 'm08-8']],
+      ['第 10–11 天', '前端安全和工程化：CSP、依赖锁定、发布流程；一次依赖升级演练；E2E 测试', ['m03-8', 'm03-9']],
+      ['第 12–14 天', '按 DEX 兑换前端的设计稿讲一遍系统设计；整理作品 README；按本页 15 题和模拟面试自问自答', ['m03-10', 'm03-11']],
     ],
     w4: [
       ['第 1 周', '补链上基础和前端分层：交易、签名、ABI；连接钱包与读合约，做出余额页', ['m01-4', 'm00-3', 'm03-1', 'm03-2', 'm03-3']],
       ['第 2 周', '精度、写合约、授权与交易状态，跑通“授权 → 兑换 → 等回执 → 刷新”', ['m03-4', 'm03-5', 'm03-7', 'm02-5']],
-      ['第 3 周', '签名登录、账户抽象与嵌入式钱包；前端安全威胁模型和发布流程', ['m03-6', 'm08-8', 'm08-12', 'm03-8']],
-      ['第 4 周（前半）', '完成 DEX 兑换前端，补监控、E2E 测试和 IPFS 部署；理解报价从哪来', ['m03-9', 'm03-10', 'm03-11', 'm10-2']],
+      ['第 3 周', '签名登录、账户抽象与批量调用；前端安全威胁模型和发布流程', ['m03-6', 'm08-8', 'm03-8']],
+      ['第 4 周（前半）', '完成 DEX 兑换前端，补监控、E2E 测试和缓存策略；理解报价从哪来', ['m03-9', 'm03-10', 'm03-11', 'm10-2']],
       ['第 4 周（后半）', '做第二个作品（凭证徽章领取页），整理简历；按本页 15 题和模拟面试各过两遍', ['m15-7', 'm16-5']],
     ]
   },
@@ -99,15 +69,19 @@ roleGuide({ id: 'm20-1', role: 'Web3 前端开发工程师', nav: 'Web3 前端�
       pts: ['先看缓存键：自己写的 <code>useQuery</code> 的 queryKey 里没有 chainId（或没有账户地址），切链后命中了旧链的缓存。wagmi 自带的 Hook 会带上 chainId，自定义查询要自己加。', '再看合约地址：同一个代币在两条链上地址不同，地址表要按 chainId 取；用错链的地址去读，可能读到另一个合约或读不到。', '修法：queryKey 统一带 <code>[chainId, address, ...]</code>；切链和切账户时让按钮先回到“加载中”，数据就绪前不允许提交；提交前再按当前链重新模拟一次。', '读请求指定 chainId，不依赖“钱包当前在哪条链”；写之前比对钱包链和目标链，不一致先切链。', '验证：写一个 E2E 用例，连接后切链、切账户，断言按钮在新数据到达前是禁用的。'],
       fu: ['<code>placeholderData: keepPreviousData</code> 在这里为什么危险？', '用户同时开着两个标签页，一个切了链，另一个会怎样？'],
       trap: '只靠“切链后整页刷新”掩盖问题。根因是缓存键没有区分链和账户，旧数据会在别的地方再次出现。', ref: ['m03-3', 'm03-9'] },
+    { sub: '钱包连接与链上数据', q: '同一个合约读请求（比如金库的总资产和份额价格），页面上有 5 个组件都要用。你怎么让它只发一次 RPC？新区块来了，谁负责让它失效？', lv: '中', type: '系统设计',
+      pts: ['去重靠 TanStack Query 的 queryKey：键相同的查询在途时只发一次请求、结果共享。wagmi 的 <code>useReadContract</code> 会用 chainId、合约地址、函数名和参数生成键，所以 5 个组件只要参数完全一致就天然合并。', '实际出问题的地方是“参数看起来一样但键不同”：有的组件传 bigint、有的传字符串，有的带了 chainId、有的没带。做法是封一个 <code>useVaultState(chainId, vault)</code> 自定义 hook，所有组件只调它，组件里用 <code>select</code> 取自己要的那一小块，只在这一块变化时重渲染。', '不同函数的读请求合并成一次：<code>useReadContracts</code> 走 multicall，或在 viem 的 transport 上开 <code>batch</code>；同一区块的数据一次取完，也保证几个数字来自同一个区块，不会出现“总资产是新的、份额是旧的”。', '失效只在一处做：一个顶层组件订阅新区块（wagmi 的 <code>useBlockNumber({ watch: true })</code> 或 viem 的 <code>watchBlockNumber</code>），区块号变化时 <code>invalidateQueries</code> 只命中标记为“随区块变化”的键；decimals、symbol 这类不变的数据 <code>staleTime: Infinity</code>。', '自己的写操作单独处理：交易回执成功后，精确失效受影响的键（余额、授权、金库状态），不要整页 <code>invalidateQueries()</code>。'],
+      fu: ['Arbitrum 这类出块很快的链，每个区块都失效会怎样？怎么调？（按时间节流，例如最多 4–5 秒失效一次；或者只在页面可见时订阅。）', '用户切到后台标签页一小时再回来，页面该怎么刷新？'],
+      trap: '每个组件在 <code>useEffect</code> 里自己调 <code>publicClient.readContract</code>：5 个请求、没有缓存、几个数字还可能来自不同区块。', ref: ['m03-3', 'm03-9'] },
     /* ---------- 签名与交易状态 ---------- */
     { sub: '签名与交易状态', q: '讲一下 SIWE（Sign-In with Ethereum）登录的完整流程。和 EIP-712 签名有什么区别？前后端各要校验什么？', lv: '中', type: '八股',
       pts: ['流程：前端向后端要一次性 nonce → 拼出 EIP-4361 格式的消息（domain、address、uri、chainId、nonce、issuedAt、expirationTime）→ 钱包用 <code>personal_sign</code> 签名 → 后端验签并建立会话（HttpOnly Cookie）。', '后端必须校验：nonce 存在且一次性（用完即删）、domain 是自己的域名、chainId 在支持列表、未过期；然后验签。', 'personal_sign（EIP-191）签的是一段人能读的文本；EIP-712 签的是带类型和域（name、version、chainId、verifyingContract）的结构化数据，钱包能按字段展示，常用于链上要验的签名，如 Permit、链下订单。', '登录签名不花 Gas、不授权任何资产；它只证明“这个地址的控制者此刻同意登录这个域名”。', '合约钱包要用 ERC-1271 验签，未部署的智能账户用 ERC-6492；viem 的 <code>verifySiweMessage</code> 三种都支持。'],
       fu: ['钓鱼站把你的 SIWE 消息原样搬过去让用户签，能登录你的站吗？（domain 不符，钱包会警告，后端也会拒绝。）', '会话多久过期？用户在钱包里切了账户怎么办？'],
       trap: '前端自己生成 nonce，或者后端不删用过的 nonce。同一条签名就能被重放登录。', ref: 'm03-6' },
-    { sub: '签名与交易状态', q: '线上出现：EOA 用户登录正常，用 Safe 等合约钱包的用户签名总是验证失败。你怎么查、怎么修？', lv: '高', type: '场景排障',
-      pts: ['先看后端验签方式：如果用 <code>ecrecover</code> 或只恢复地址比对，合约钱包没有私钥，恢复出来的地址永远对不上。', '修法：用 ERC-1271，调合约钱包的 <code>isValidSignature</code>；viem 的 <code>publicClient.verifyMessage</code> / <code>verifySiweMessage</code> 已封装好，同时支持 EOA 和合约钱包。', '还没部署的智能账户（反事实地址）用 ERC-6492 包装签名，验签库要支持。', 'ERC-1271 验签要读链：后端的 publicClient 要连到 SIWE 消息里 Chain ID 对应的那条链，链不对就查不到合约。', '补测试：EOA、已部署合约钱包、未部署智能账户三类签名都要有用例。'],
-      fu: ['EIP-7702 让 EOA 也能带代码，验签逻辑要不要变？', '合约钱包的签名为什么比 EOA 签名更“贵”？（验签要发 eth_call 读链。）'],
-      trap: '认为“ecrecover 能覆盖所有用户”。合约钱包要用 ERC-1271。', ref: ['m03-6', 'm08-8'] },
+    { sub: '签名与交易状态', q: '用户点了“兑换”，钱包弹窗一直没回应（可能被挡在别的窗口后面，或者手机上的 WalletConnect 请求没送达），用户又点了一次。你的界面和状态机怎么防止发出两笔交易？', lv: '中', type: '场景排障',
+      pts: ['根因：按钮只看“有没有在加载”，而 <code>writeContract</code> 的 Promise 在用户处理钱包弹窗前一直不返回。如果界面在超时后把状态重置为 idle，第二次点击会在钱包里再排一个确认请求，用户两个都点了就是两笔交易（nonce 不同，链上都会成功）。', '状态机：进入“待签名”后按钮禁用，文案改成“请在钱包中确认”，并提供“打开钱包”的入口（WalletConnect 场景是跳转深链）。这个状态只有三种出口：用户拒绝（4001）、拿到 hash、明确的错误。', '超时只改提示，不改状态：例如 60 秒后显示“钱包没有响应？你可以在钱包里拒绝这笔请求后重试”，不能自动回到 idle。', '防重入再加一道：用 ref 或 <code>useWriteContract</code> 的 <code>isPending</code> 拦住同一动作的第二次调用；已发出但未确认的交易按（chainId，账户）持久化，用户发起同类操作时先提示“你有一笔兑换还在处理中”。', '验证：E2E 里用 mock 连接器让签名一直不返回，连续点击两次，断言连接器只收到一次请求。'],
+      fu: ['用户最后两笔都签了，界面上要怎么显示？（两条独立记录，各自追踪回执；不要把第二条当成“替换”。）', '同一个账户在两个标签页里同时点兑换，怎么办？'],
+      trap: '给钱包请求加一个 10 秒的 <code>setTimeout</code>，超时就把按钮恢复成可点击。钱包里那个请求并没有消失。', ref: ['m03-5', 'm03-7'] },
     { sub: '签名与交易状态', q: '线上出现：用户在钱包里点了“加速”或“取消”后，DApp 一直显示“处理中”，有的还提示“交易失败”。你怎么查、怎么修？', lv: '中', type: '场景排障',
       pts: ['根因：前端只盯着原 hash。加速是同 nonce、更高费用的新交易；取消是同 nonce、给自己转 0 的交易。新交易打包后，原 hash 永远不会有回执。', '修法：用 viem 的 <code>waitForTransactionReceipt</code> 并处理 <code>onReplaced</code>，它会按发送者和 nonce 找到替换交易。', '按 reason 分别处理：repriced 当作成功继续追踪新 hash；cancelled 显示“操作已取消”，恢复按钮，不用失败样式；replaced 提示“已被另一笔交易替换，请核对结果”。', 'Toast 和区块浏览器链接更新为新 hash；待处理交易持久化到 localStorage，重开页面后恢复追踪。', '验证：在测试网把小费设很低，故意卡住后点加速和取消，三种 reason 都走一遍。'],
       fu: ['替换交易的费用至少要比原交易高多少？（约 10%，以节点客户端配置为准。）', '页面关闭后用户才加速，重开页面时怎么恢复？'],
@@ -125,16 +99,11 @@ roleGuide({ id: 'm20-1', role: 'Web3 前端开发工程师', nav: 'Web3 前端�
       pts: ['先讲真实事件：2025 年 2 月 Bybit 约 15 亿美元被盗，攻击者改了 Safe{Wallet} 前端的 JS，只对 Bybit 的冷钱包替换交易内容；2023 年 12 月 Ledger Connect Kit 的 npm 包被投毒，数小时内多个 DApp 用户被盗约 60 万美元；2024 年 7 月多家 DeFi 前端经 Squarespace 域名被劫持。', '依赖：锁定版本和 lockfile，CI 用 <code>npm ci</code>，新版本延迟采用并人工审 diff；关键依赖固定哈希；第三方脚本用 SRI。', '运行时：严格 CSP（禁止内联脚本、限制 <code>connect-src</code> 到自己的 RPC 和 API）；合约地址白名单只在一处硬编码，签名前校验 <code>to</code> 和解码后的 calldata 是否在白名单内。', '发布：构建可复现，产物哈希公开，可选 IPFS 部署并公布 CID；DNS 和注册商开账户锁和 2FA，CI 和 CDN 凭证最小权限。', '发现：线上定时抓取生产页面，比对脚本哈希和白名单；监控“签名请求里的目标地址不在白名单”的上报；预案里写好下线前端、发公告、联系钱包和安全团队的步骤。'],
       fu: ['用户怎么自己确认他打开的是没被篡改的前端？', '为什么说“签名前在钱包里核对交易”比前端防护更关键？'],
       trap: '只说“我们用 HTTPS”或“合约审计过了”。前端被篡改时，合约本身没有任何问题，钱照样会被转走。', ref: ['m03-8', 'm03-9'] },
-    /* ---------- 性能与工程化 ---------- */
-    { sub: '性能与工程化', q: '上线一周后，RPC 服务商账单涨了 8 倍，高峰时开始返回 429，页面上余额时有时无。你怎么查、怎么修？', lv: '中', type: '场景排障',
-      pts: ['先量：按方法统计请求量（<code>eth_call</code>、<code>eth_getLogs</code>、<code>eth_blockNumber</code>），按页面和组件归因。常见元凶是每个列表项单独读余额、每个区块全量刷新、窗口聚焦就重拉。', '合并请求：同一区块的多个读用 multicall（wagmi 的 <code>useReadContracts</code>、viem transport 的 <code>batch</code>）；不变的数据（decimals、symbol）设很长的 <code>staleTime</code>。', '控制刷新：只对需要实时的数据按区块刷新；关掉不必要的 <code>refetchOnWindowFocus</code>；不可见的标签页暂停轮询；历史记录和事件改由索引服务（The Graph 或自建索引）提供，不在前端扫 <code>eth_getLogs</code>。', '容错：transport 用 <code>fallback</code> 配多个 RPC，429 时退避重试；RPC 全挂时明确显示“网络异常”，而不是显示 0 余额。', '验收：上线前后对比每个活跃用户每分钟的请求数和 P95 加载时间。'],
-      fu: ['RPC Key 写在前端会被人拿去用，怎么限制？（按域名和方法白名单限制，或经自己的代理转发并限流。）', '显示“余额 0”和“读不到余额”，对用户分别意味着什么？'],
-      trap: '只想着“换个更贵的 RPC 套餐”，或把 RPC 失败显示成余额为 0，用户会以为资产丢了。', ref: ['m03-9', 'm03-3', 'm04-10'] },
-    /* ---------- 系统设计 ---------- */
-    { sub: '系统设计', q: '设计一个支持以太坊和 Base 的 DEX 兑换前端（Next.js + wagmi + viem）。', lv: '高', type: '系统设计',
-      pts: ['架构：前端直连 RPC 完成报价（并行模拟 Quoter 的多个费率档）、余额、授权和兑换；后端只做代币列表、聚合器代理（隐藏 API Key）和历史记录，后端宕机时兑换主流程仍可用。', '状态：兑换卡片的按钮由报价、余额、授权三份数据实时派生；输入防抖约 300 ms 后报价；提交前重新报价并模拟，minOut 用基点算并写进交易，带 deadline。', '一致性：实际收到数量从回执的 Transfer 日志解析，不用报价数；历史列表合并本地待确认交易；queryKey 带 chainId 和地址。', '安全：地址和聚合器白名单只硬编码一次；默认精确授权；聚合器返回的交易校验 to、解码 calldata；未验证代币警告；严格 CSP、产物哈希公开和监控。', '监控与验收：报价 P95 延迟、首屏体积、模拟失败率、revert 率、实际滑点；RPC 全部不可用时显示“网络异常”并禁止提交。'],
-      fu: ['什么时候走 Uniswap 直连，什么时候走聚合器？两条路径的授权方式有什么不同？', '要支持第三条链，哪些地方要改？'],
-      trap: '把聚合器返回的 to 和 data 直接交给钱包发送，不做白名单校验和解码。', ref: ['m03-10', 'm03-11', 'm10-2'] },
+    /* ---------- 工程化 ---------- */
+    { sub: '工程化', q: '你要把 wagmi 升一个大版本（例如 v1 升 v2）。你怎么评估影响、怎么灰度，出了问题怎么回滚？', lv: '高', type: '场景排障',
+      pts: ['先读官方迁移指南和变更记录，列出破坏性改动。以 v1 升 v2 为例：TanStack Query 变成必须自己安装的同级依赖；<code>usePrepareContractWrite</code> 被 <code>useSimulateContract</code> 取代，<code>useContractRead</code> / <code>useContractWrite</code> 改名为 <code>useReadContract</code> / <code>useWriteContract</code>；<code>useNetwork</code> 去掉，链信息从 <code>useAccount</code> 和 <code>useChainId</code> 取；<code>configureChains</code> 去掉，改为在 <code>createConfig</code> 里按链配置 transports；viem 也要同步升到 2.x。', '评估影响面：全仓搜索用到的 hook 和类型，按页面列清单；如果平时把 wagmi 包在自己的 hook 里（如 <code>useVaultState</code>），改动集中在少数文件。钱包连接器（WalletConnect、Coinbase SDK）和 UI 库（RainbowKit / AppKit）也要一起看兼容版本。', '验证：单元测试覆盖金额和状态机；组件测试用 mock 连接器跑“未连接、拒签、切链”；在 anvil fork 上跑授权、兑换、取消的 E2E；对比构建体积。', '灰度：构建产物不可变，先发预览环境内部用，再用 CDN 或边缘路由按比例放量（例如 5% → 25% → 100%），看连接成功率、签名拒绝率、交易 revert 率和 Sentry 新错误。', '回滚：重新发布上一版构建产物即可，不需要重新构建；lockfile 一起回退。升级 PR 只做升级，不夹带功能改动，回滚时不误伤。'],
+      fu: ['升级后线上出现“部分用户连接后立刻断开”，只在某个钱包上。你怎么定位是 wagmi、连接器还是钱包的问题？', '为什么依赖升级 PR 里不要顺手改功能？'],
+      trap: '直接改 package.json 版本号，修完类型报错就上线。类型通过不代表行为没变，钱包交互的边界情况只有 E2E 和灰度能发现。', ref: ['m03-9', 'm03-1'] },
   ],
   hands: [
     { t: '手写：金额工具 + 交易状态机（TypeScript，不依赖库）', time: '40 分钟',
@@ -240,61 +209,15 @@ assert.deepEqual(run([{ t: 'SUBMIT' }, { t: 'SIM_OK' }, { t: 'USER_REJECTED' }])
 console.log('all passed');
 `)}<p>接到 wagmi 上：<code>useSimulateContract</code> 的结果派发 SIM_OK / SIM_FAIL；<code>writeContract</code> 的 onSuccess 派发 BROADCAST，错误里 walk 到 <code>UserRejectedRequestError</code> 派发 USER_REJECTED；<code>waitForTransactionReceipt</code> 的 <code>onReplaced</code> 派发 REPLACED，返回的回执派发 RECEIPT。按钮文案和禁用状态全部从 state 派生，不另设布尔变量。</p><p>还缺什么（面试时主动说出来加分）：pending 状态要持久化到 localStorage（以 chainId + 账户为键），刷新页面后恢复追踪；“回执成功”之后还要考虑重组，金额大的操作可以等若干确认再显示“已完成”；reverted 要配上解码后的错误原因。</p>`,
       rubric: ['精度：全程 bigint，没有一处经过 number；截断方向正确，非法输入会被拒绝。', '状态完整：拒签、模拟失败、RPC 出错、回滚、加速、取消、替换都有对应状态，且拒签不按“失败”处理。', '健壮：迟到的旧 hash 回执和重复提交不会把状态改错；pending 时 RPC 抖动不判失败。', '可测：给出覆盖关键路径的测试用例，能说清怎么接到 wagmi 和怎么持久化。'] },
-    { t: '手写：SIWE 登录的后端验签（同时支持 EOA 和合约钱包）', time: '30 分钟',
-      prompt: '<p>前端岗常被要求补上登录的后端部分，或者在二面讲清楚它。用 viem 写两个函数：</p><ul><li><code>issueNonce()</code>：生成一次性 nonce，5 分钟过期。</li><li><code>login(message, signature)</code>：校验 nonce（一次性）、域名、链、过期时间，然后验签，返回登录的地址和链。</li><li>必须同时支持 EOA、已部署的合约钱包（ERC-1271）。验收：同一签名第二次登录失败；钓鱼域名、过期消息失败；合约钱包的主人签名成功，别人签名失败。</li></ul>',
-      ans: () => `<p>思路：先把 nonce 删掉再验证，保证同一签名不能用两次；字段校验用 <code>validateSiweMessage</code>；验签交给 <code>publicClient.verifySiweMessage</code>，它对 EOA 走签名恢复，对合约钱包调 <code>isValidSignature</code>（ERC-1271），对未部署的智能账户支持 ERC-6492。因为要读链，每条支持的链都要有自己的 publicClient。</p>${code('ts', `
-import { createPublicClient, http, type Hex, type PublicClient } from 'viem';
-import { generateSiweNonce, parseSiweMessage, validateSiweMessage } from 'viem/siwe';
-
-const DOMAIN = process.env.SIWE_DOMAIN ?? 'app.example.com';
-// 每条支持的链一个 publicClient：ERC-1271 / 6492 验签要在消息里写的那条链上读合约
-const clients: Record<number, PublicClient> = {
-  31337: createPublicClient({ transport: http(process.env.RPC_31337 ?? 'http://127.0.0.1:8545') }),
-};
-
-// 生产用 Redis 并设 TTL；这里用 Map 演示
-const nonces = new Map<string, number>(); // nonce -> 过期时间(ms)
-const NONCE_TTL = 5 * 60_000;
-
-export function issueNonce(now = Date.now()): string {
-  const n = generateSiweNonce();
-  nonces.set(n, now + NONCE_TTL);
-  return n;
-}
-
-export async function login(message: string, signature: Hex, now = new Date()) {
-  const m = parseSiweMessage(message);
-  if (!m.nonce || !m.address || !m.chainId) throw new Error('消息字段不全');
-
-  // 1. nonce 一次性：先删再验，同一条签名重放第二次一定失败
-  const exp = nonces.get(m.nonce);
-  nonces.delete(m.nonce);
-  if (!exp || exp < now.getTime()) throw new Error('nonce 无效或已过期');
-
-  // 2. 校验消息内容：域名必须是自己，链必须支持，必须带过期时间
-  const client = clients[m.chainId];
-  if (!client) throw new Error('不支持的链');
-  if (!m.expirationTime) throw new Error('消息必须带 Expiration Time');
-  if (!validateSiweMessage({ message: m, domain: DOMAIN, nonce: m.nonce, time: now }))
-    throw new Error('域名、nonce 或时间不符');
-
-  // 3. 验签：EOA 走签名恢复；合约钱包走 ERC-1271；未部署的智能账户走 ERC-6492
-  const ok = await client.verifySiweMessage({ message, signature, domain: DOMAIN, nonce: m.nonce, time: now });
-  if (!ok) throw new Error('签名无效');
-
-  return { address: m.address, chainId: m.chainId }; // 之后签发 HttpOnly 会话 Cookie
-}
-`)}<p>怎么验证：本地起 <code>anvil</code>，用默认账户签 EOA 消息；再部署一个最小的 ERC-1271 合约钱包（<code>isValidSignature</code> 里用 <code>ecrecover</code> 比对 owner），以合约地址为 address 拼消息、由 owner 签名。四组断言：EOA 成功且重放失败；域名写成 <code>app-example.com</code> 失败；过期消息失败；合约钱包 owner 签名成功、其他账户签名失败。注意 SIWE 消息里的地址要用 EIP-55 校验和格式（viem 的 <code>getAddress</code>）。</p><p>还缺什么（面试时主动说出来加分）：nonce 存 Redis 要用原子的“取出并删除”（如 <code>GETDEL</code>），否则并发请求可能同时通过；会话 Cookie 设 HttpOnly、Secure、SameSite；钱包里切换账户后，前端要主动登出；按 IP 和地址限流，防止有人刷 nonce。</p>`,
-      rubric: ['防重放：nonce 由后端生成、一次性、先删后验，并能说出并发下的原子性问题。', '字段校验：domain、chainId、过期时间都校验，并能解释为什么要校验 domain。', '覆盖合约钱包：知道 ERC-1271 和 ERC-6492，知道验签要连到消息里那条链。', '会话安全：登录后用 HttpOnly Cookie，而不是把签名或地址存在 localStorage 当凭证。'] },
   ],
   proj: {
     best: [
       ['DEX 兑换前端：报价、授权、兑换、交易状态完整，部署到测试网并有 E2E 测试', '你能把一个真实 DeFi 交互做完整：精度、模拟、minOut、拒签、加速、回滚都处理了', ['m03-10', 'm03-11']],
-      ['SIWE 登录 + 合约钱包验签的小全栈', '你懂签名标准，知道 EOA 之外还有合约钱包和智能账户', ['m03-6', 'm08-8']],
+      ['统一的链上数据层：自定义 hook + multicall + 按区块失效，附改造前后的 RPC 请求量', '你懂缓存和数据层，这是资深和基础设施方向的主考点', ['m03-3', 'm03-9']],
       ['凭证 / 徽章领取页：链下 EIP-712 签发，用户自己上链领取', '你能把 EIP-712 从签发、展示到合约验证串起来', ['m15-7', 'm14-7']],
-      ['一页“前端安全设计说明”配合作品：CSP、依赖锁定、地址白名单、发布哈希', '你知道前端被篡改是 DApp 真实的丢钱路径，不只会写界面', ['m03-8', 'm03-9']],
+      ['一页“前端安全设计说明”配合作品：CSP、依赖锁定、地址白名单、发布哈希', '你知道前端被篡改是 DApp 真实的丢钱路径，不只会写界面', ['m03-8']],
     ],
-    resume: '<ul><li>用 Next.js + wagmi + viem 实现支持以太坊和 Base 的兑换前端：提交前模拟并按基点计算 minOut，处理拒签、模拟失败、加速、取消和回滚等交易状态；Playwright E2E 覆盖切链、拒签、授权不足 3 条关键路径（测试网地址和录屏见 README）。</li><li>把余额与授权读取改为 multicall 并按数据类型设置缓存时长，单个活跃用户每分钟 RPC 请求从约 120 次降到约 15 次（本地压测口径，数字以你自己的实测为准）。</li><li>实现 SIWE 登录后端：一次性 nonce、域名与过期校验，用 ERC-1271 支持 Safe 等合约钱包，补齐 EOA、合约钱包两类测试用例。</li></ul>',
+    resume: '<ul><li>用 Next.js + wagmi + viem 实现支持以太坊和 Base 的兑换前端：提交前模拟并按基点计算 minOut，处理拒签、模拟失败、加速、取消和回滚等交易状态；Playwright E2E 覆盖切链、拒签、授权不足 3 条关键路径（测试网地址和录屏见 README）。</li><li>把余额与授权读取收进统一的数据层（multicall + 按数据类型设置缓存时长 + 按区块精确失效），单个活跃用户每分钟 RPC 请求从约 120 次降到约 15 次（本地测试网口径，数字以你自己的实测为准）。</li><li>主导 wagmi v1 → v2 升级：封装层隔离改动，anvil fork 上跑 E2E 回归，按 5% / 25% / 100% 灰度放量，期间连接成功率无下降（以你自己的数据为准）。</li></ul>',
     avoid: [
       '只写“熟悉 Web3”“对接过钱包”，没有一个能打开的 DApp 链接或测试网合约地址。',
       '作品是照着教程搭的 Mint 页面，只有顺利路径：没有拒签、切链、回滚的处理，面试官一问就露底。',
@@ -306,24 +229,26 @@ export async function login(message: string, signature: Hex, now = new Date()) {
   mock: { scene: '技术二面 · 60 分钟 · DeFi 前端组', turns: [
     ['面', '我们从你简历上的兑换前端开始。用户点“兑换”之后，到界面显示“成功”，中间发生了什么？'],
     ['差', '调 <code>writeContract</code>，钱包弹出来用户确认，拿到 hash 就提示成功，然后刷新余额。', '跳过了模拟和等回执两步。拿到 hash 只说明已广播，交易仍可能回滚；没有模拟，用户会为必然失败的交易付 Gas。'],
-    ['好', '先用最新报价重算 minOut 并做参数校验，然后 <code>simulateContract</code>，模拟失败就不弹钱包，直接显示解码后的原因。模拟通过再 <code>writeContract</code>，拿到 hash 进入“处理中”，同时持久化。<code>waitForTransactionReceipt</code> 拿到回执，status 是 success 才显示成功，实际到手数量从回执里的 Transfer 日志解析；最后让余额、授权和历史的查询失效重拉。', '每一步都有明确的成功条件和失败出口，还提到了到手数量以日志为准。'],
+    ['好', '先用最新报价重算 minOut 并做参数校验，然后 <code>simulateContract</code>，模拟失败就不弹钱包，直接显示解码后的原因。模拟通过再 <code>writeContract</code>，拿到 hash 进入“处理中”，同时持久化。<code>waitForTransactionReceipt</code> 拿到回执，status 是 success 才显示成功，实际到手数量从回执里的 Transfer 日志解析；最后精确失效余额、授权和历史的查询。', '每一步都有明确的成功条件和失败出口，还提到了到手数量以日志为准。'],
+    ['面', '钱包弹窗一直没反应，用户又点了一次兑换，会怎样？'],
+    ['好', '我们的按钮从状态机派生，进入“待签名”就禁用，文案是“请在钱包中确认”，并给一个打开钱包的入口。超过 60 秒只换提示，不会自动恢复成可点击，因为钱包里的请求还在。真要重试，让用户先在钱包里拒绝，拿到 4001 后状态回到 idle。', '理解请求还挂在钱包里，没有用超时重置掩盖问题。'],
     ['面', '等回执的时候，用户在钱包里点了“加速”。你的界面会怎样？'],
     ['好', '加速是同 nonce、更高费用的新交易，原 hash 不会再有回执。我用 viem 的 <code>onReplaced</code>：reason 是 repriced 就换成新 hash 继续等；cancelled 显示“已取消”并恢复按钮；replaced 提示用户核对结果。旧 hash 迟到的事件在状态机里直接忽略。', '准确说出替换机制和三种 reason，并且考虑到迟到事件。'],
-    ['面', '好。登录用的是什么？有 Safe 用户反馈登录不了。'],
-    ['差', '我们用 SIWE，后端 <code>ecrecover</code> 一下比对地址就行。Safe 登录不了，可能是 Safe 的 bug。', '合约钱包没有私钥，ecrecover 永远对不上，这是验签方式的问题，不是钱包的 bug。'],
-    ['好', 'Safe 是合约钱包，要用 ERC-1271 调它的 <code>isValidSignature</code>；还没部署的智能账户要支持 ERC-6492。我会换成 viem 的 <code>verifySiweMessage</code>，后端的 publicClient 要连到消息里那条链。另外确认 nonce 是后端发的、用完即删，domain 和过期时间都校验。', '找到根因、给出修法，还顺带检查了防重放和域名，说明理解完整的登录安全。'],
-    ['面', '如果明天我们的前端被人改了，比如某个 npm 依赖被投毒，改掉了路由合约地址，你的设计里哪一层能拦住？'],
+    ['面', '你们页面上金库的总资产、份额价格、用户余额，好几个组件都在用，你怎么组织这些读请求？'],
+    ['差', '每个组件自己 <code>useEffect</code> 里读一次，再 <code>setInterval</code> 每 5 秒刷新。', '请求数随组件数线性增长，几个数字可能来自不同区块；后台标签页还在轮询，RPC 账单和 429 都会来。'],
+    ['好', '封一个 <code>useVaultState</code>，用 <code>useReadContracts</code> 一次 multicall 取完，组件用 <code>select</code> 取自己那部分。顶层订阅新区块，节流后只失效“随区块变化”的键；decimals 这类永久缓存。自己的交易回执成功后精确失效受影响的键。', '去重、同区块一致性、失效策略都讲到了。'],
+    ['面', '如果明天某个 npm 依赖被投毒，改掉了路由合约地址，你的设计里哪一层能拦住？'],
     ['差', '我们的合约审计过，而且全站 HTTPS，应该没问题。', '审计和 HTTPS 都防不住前端被篡改。2023 年 Ledger Connect Kit 和 2025 年 Bybit 事件里，合约本身都没有问题。'],
-    ['好', '分三层。构建时：锁 lockfile、CI 用 <code>npm ci</code>、依赖升级人工审 diff，这能降低被投毒的概率但挡不住全部。运行时：路由地址白名单只在一个模块里硬编码，发交易前校验 <code>to</code> 在白名单、解码 calldata 检查 recipient 是用户自己，不符就拒绝并上报；CSP 限制脚本和 <code>connect-src</code>。发现：定时抓生产页面比对脚本哈希，监控白名单拦截上报。但要承认，如果攻击者能改整份 JS，前端自检也能被改掉，所以最后一道防线是用户在钱包里看清交易，我们能做的是让签名内容尽量可读。', '分层清楚，知道每层能防什么、防不住什么，没有夸大前端自检的作用。'],
+    ['好', '分三层。构建时：锁 lockfile、CI 用 <code>npm ci</code>、依赖升级人工审 diff。运行时：路由地址白名单只在一个模块里硬编码，发交易前校验 <code>to</code> 在白名单、解码 calldata 检查 recipient 是用户自己，不符就拒绝并上报；CSP 限制脚本和 <code>connect-src</code>。发现：定时抓生产页面比对脚本哈希。但如果攻击者能改整份 JS，前端自检也能被改掉，所以最后一道防线是用户在钱包里看清交易。', '分层清楚，知道每层能防什么、防不住什么。'],
     ['面', '最后一个，你说 RPC 请求降到原来的八分之一，怎么测的？'],
-    ['好', '在 transport 外包一层计数，按方法和页面打点；用同一组脚本跑 10 分钟典型操作：打开兑换页、切两次代币、做一笔兑换、看历史。优化前约每分钟 120 次，优化后约 15 次，主要来自 multicall 合并和 decimals、symbol 的长缓存。这是本地测试网口径，线上我们看的是 RPC 服务商面板的日请求量。', '说清测量方法、场景和口径，数字可信。'],
+    ['好', '在 transport 外包一层计数，按方法和页面打点；用同一组脚本跑 10 分钟典型操作：打开兑换页、切两次代币、做一笔兑换、看历史。优化前约每分钟 120 次，优化后约 15 次。这是本地测试网口径，线上看的是 RPC 服务商面板的日请求量。', '说清测量方法、场景和口径，数字可信。'],
   ] },
   ask: [
-    '前端用的是 wagmi + viem 还是自研封装？有没有从 ethers 迁移的计划？——判断技术栈新旧和入职后的工作内容。',
+    '前端用的是 wagmi + viem 还是自研封装？近期有没有大版本升级或从 ethers 迁移的计划？——判断技术栈新旧和入职后的工作内容。',
+    '链上数据的缓存和失效规则是谁定的？有没有统一的数据层？——看前端基础设施的成熟度。',
     '前端出过安全事件或险情吗？发布流程里有哪些防篡改措施，谁有权限改生产前端？——看团队是否认真对待前端风险。',
     '交易相关的 E2E 测试怎么做？有没有在 fork 网络上跑的回归？——看工程成熟度。',
     '历史记录和统计数据从哪来，自建索引还是 The Graph？前端要不要碰后端？——了解岗位边界。',
-    '要不要支持非 EVM 链（Solana 等）或移动端？——了解未来半年的工作量。',
     '产品现在最大的体验问题是什么？——了解你入职后的第一个项目。',
   ],
   red: [
@@ -338,15 +263,14 @@ export async function login(message: string, signature: Hex, now = new Date()) {
     '能写出 minOut 的 bigint 计算，并解释为什么先乘后除。',
     '能说出一次合约写入的五步，以及每一步失败时界面显示什么。',
     '能解释 EIP-1193、EIP-6963、WalletConnect 的区别。',
-    '能讲完整的 SIWE 流程，说出后端必须校验的四项，以及合约钱包为什么要用 ERC-1271。',
+    '能说清 5 个组件读同一合约时怎么只发一次请求，以及新区块和自己的交易分别怎么失效缓存。',
+    '能说出钱包弹窗无响应时为什么不能超时重置状态。',
     '能说出交易被加速、取消、替换时前端分别怎么处理。',
     '能说出“授权 + 兑换一步完成”的三种做法和降级路径。',
     '能用 Bybit 或 Ledger Connect Kit 事件讲清前端被篡改的风险和分层防护。',
-    '能说出 3 种降低 RPC 用量的方法。',
-    '有一个能打开的作品，并能用一个带测量口径的数字介绍它。',
+    '能讲一次依赖大版本升级的评估、灰度和回滚步骤。',
   ],
   sources: [
-    ['ether.fi：Senior Frontend Engineer', 'https://jobs.ashbyhq.com/ether.fi/655bb667-020e-49ae-bc37-427dcf2b9916'],
     ['Uniswap Labs：Senior Frontend Infrastructure Engineer', 'https://jobs.ashbyhq.com/uniswap/c9fe612e-7c29-47a4-b2a3-2a9d1185f5ef'],
     ['Xsolla：Senior Frontend Engineer（列出 EIP-1193、EIP-6963、EIP-712、viem、wagmi）', 'https://himalayas.app/companies/xsolla/jobs/senior-frontend-engineer'],
     ['V2EX：交易所招聘 Web3 前端工程师（2025 年 8 月）', 'https://v2ex.com/t/1155249'],

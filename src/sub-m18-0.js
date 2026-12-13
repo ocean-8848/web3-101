@@ -3,7 +3,7 @@
 CUR = 'm18';
 domainPage({ dom: 'backend',
   intro: `${one('后端面试的底色：链上数据会变，钱不能错。不管面哪个后端岗位，面试官都会确认你懂重组、幂等和对账在自己系统里意味着什么。')}`,
-  pick: `${call('info', `<p><strong>怎么选岗位</strong>：</p><ul><li>Java 或 Go 后端、做过支付、清结算或账务：看 ${chLink('m18-1')}，招聘量最大，交易所和钱包公司都在招。</li><li>Node.js / TypeScript 或 Go 后端、做过数据 API 或行情服务，想去 DeFi 协议或聚合器：看 ${chLink('m18-2')}。</li><li>SRE、DevOps 背景：看 ${chLink('m22')}。做撮合、交易柜台或量化系统：看 ${chLink('m24')}。</li></ul>`)}`,
+  pick: `${call('info', `<p><strong>按你的背景选岗位</strong>：</p><ul><li>Java 或 Go 后端，做过支付、出入金或资金系统：看 ${chLink('m18-1')}，交易所钱包组招得最多。</li><li>做过高并发读服务、数据 API 或 App 后端，想去钱包公司：看 ${chLink('m18-2')}。</li><li>做过支付通道接入、多数据源集成，喜欢逐条链抠细节：看 ${chLink('m18-3')}。</li><li>做过清结算、账务或对账，SQL 熟：看 ${chLink('m18-4')}。</li><li>做过身份认证、开发者平台或基础设施 API，英文好：看 ${chLink('m18-5')}。</li><li>做过数据管道、索引或流式计算：看 ${chLink('m18-6')}。</li><li>做过报价、搜索或低延迟服务，懂 AMM：看 ${chLink('m18-7')}。</li><li>Node.js / TypeScript 或 Go 后端，想给 DeFi 协议做数据 API 和链下服务：看 ${chLink('m18-8')}。</li><li>SRE、DevOps 背景：看 ${chLink('m22')}。做撮合、交易柜台或量化系统：看 ${chLink('m24')}。</li></ul>`)}`,
   common: [
   { sub: '金额与账务', q: '后端怎么存链上金额？数据库字段、程序变量和 API 返回值分别用什么类型？同一个 USDT 在不同链上的精度一样吗？', lv: '初', type: '八股',
     pts: ['链上金额是最小单位的整数，最大可到 uint256（78 位十进制数）。PostgreSQL 里用 <code>NUMERIC(78,0)</code> 存原始整数，或按业务统一精度存定点小数，不用 FLOAT / DOUBLE。', '程序里用大整数：Go 的 <code>big.Int</code>、Java 的 <code>BigInteger</code> / <code>BigDecimal</code>、JS 的 <code>bigint</code>。int64 最大约 9.2×10<sup>18</sup>，一个 18 位小数的代币超过约 9.2 枚就溢出。', 'API 里金额用字符串传。JSON 数字到了 JavaScript 里是双精度浮点，超过 2<sup>53</sup> 就丢精度。', '精度（decimals）跟着具体合约走，不跟着币名走：USDT、USDC 在多数链上是 6 位，BNB Chain 上的桥接版本是 18 位。代币配置用（链 ID，合约地址）做主键，decimals 从合约读出后存下来。'],

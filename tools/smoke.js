@@ -85,6 +85,8 @@ function checkQs(L, P) {
   const qs = new Set(); for (const x of L) { if (qs.has(x.q)) P('duplicate question ' + x.q.slice(0, 20)); qs.add(x.q); }
 }
 const ROLE_QS = { '多': [18, 20], '中': [12, 15], '少': [10, 12] };
+/* one-title articles (def.duties, no def.titles) */
+const TITLE_QS = { '多': [12, 15], '中': [10, 12], '少': [8, 10] };
 function checkInterview(c, problems) {
   const L = c.iq || [], P = m => problems.push(c.id + ': interview ' + m), general = c.track === 'all';
   if (!c.track || !(general || [].concat(c.track).every(id => TRACKS.some(t => t.id === id)))) P('unknown track ' + c.track);
@@ -105,11 +107,24 @@ function checkInterview(c, problems) {
     const r = roleOf(c.role), g = c.rg;
     if (!r) return P('unknown role ' + c.role);
     if (r.id !== c.id || r.dom.mod !== c.mod) P('role ' + r.n + ' should have id ' + c.id + ' in domain ' + c.mod);
-    const [lo, hi] = ROLE_QS[r.freq]; if (!range(L.length, lo, hi)) P(L.length + ' questions (' + lo + '-' + hi + ' for freq ' + r.freq + ')');
+    const one = !g.titles && !!g.duties;
+    const [lo, hi] = (one ? TITLE_QS : ROLE_QS)[r.freq]; if (!range(L.length, lo, hi)) P(L.length + ' questions (' + lo + '-' + hi + ' for freq ' + r.freq + ')');
     if (share('初') < 0.15 || share('中') < 0.25 || share('高') < 0.15) P('level mix: need some of each level');
     if (L.filter(x => x.type === '系统设计' || x.type === '场景排障').length < 3) P('needs at least 3 system-design or troubleshooting questions');
     const rows = (k, v, lo, hi, w) => { if (!Array.isArray(v) || !range(v.length, lo, hi)) P(k + ' needs ' + lo + '-' + hi + ' items'); else if (w) v.forEach((x, i) => { if (!Array.isArray(x) || x.length !== w || x.some(y => y === '' || y == null)) P(k + ' row ' + (i + 1) + ' needs ' + w + ' cells'); }); };
-    rows('jd', g.jd, 5, 8, 3); rows('rounds', g.rounds, 4, 6, 4);
+    if (one) {
+      const Q = m => P('title ' + r.n + ': ' + m);
+      if (!r.grp) Q('role entry needs grp (nav group)');
+      if (!r.en || !r.what || !g.not) Q('needs en, what, not');
+      if (!Array.isArray(g.alias) || !g.alias.length) Q('needs alias');
+      if (g.thin !== undefined && (typeof g.thin !== 'string' || !g.thin)) Q('thin must be a non-empty string');
+      if (!Array.isArray(g.week) || !range(g.week.length, 3, 5)) Q('week needs 3-5 items');
+      rows('duties', g.duties, 3, 5, 4);
+      if (!Array.isArray(g.lv) || g.lv.length !== 2 || g.lv.some(x => !x)) Q('lv needs 2 items');
+      if (g.jd || g.must || g.study) Q('one-title articles drop jd, must and study');
+      if (!Array.isArray(r.src) || r.src.length < 3 || r.src.some(x => x.length !== 3 || !/^https?:/.test(x[1]) || !/^20[0-9][0-9]-[01][0-9]$/.test(x[2]) || x[2] < '2025-12')) Q('role src needs 3+ JDs [label, url, YYYY-MM] from 2025-12 on');
+    } else rows('jd', g.jd, 5, 8, 3);
+    rows('rounds', g.rounds, 4, 6, 4);
     rows('plan.w2', g.plan && g.plan.w2, 4, 6, 3); rows('plan.w4', g.plan && g.plan.w4, 4, 6, 3);
     for (const w of ['w2', 'w4']) for (const x of (g.plan && g.plan[w]) || []) if (!okRef(x[2])) P('plan.' + w + ' bad ids ' + x[2]);
     rows('hands', g.hands, 1, 2); for (const h of g.hands || []) if (!h.t || !h.time || !h.prompt || !h.ans || !(h.rubric || []).length) P('hands needs t, time, prompt, ans, rubric');

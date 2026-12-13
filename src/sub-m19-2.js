@@ -1,395 +1,372 @@
-/* ---------- M19 智能合约开发（2/2）：M19.2 Solana / Move 开发工程师 ---------- */
+/* ---------- M19 智能合约开发 · EVM 合约：M19.2 稳定币与 RWA 合约工程师 ---------- */
 (() => {
 CUR = 'm19-2';
-roleGuide({ id: 'm19-2', role: 'Solana / Move 开发工程师', nav: 'Solana / Move 开发工程师', title: 'M19.2 Solana / Move 开发工程师：面试指导', desc: '讲清账户模型与对象模型、手写带 PDA 金库的 Anchor 程序、排查 CU 超限与账户替换攻击、设计可升级的程序与 Move 包；14 道高频题',
-  jd: [
-    ['用 Rust 写过并上线 Solana 程序（Anchor 或原生），熟悉 SVM 运行时', '先问账户模型和 EVM 的差别，再让你现场写一条指令的账户约束，或看一段程序找出缺失的校验', '一个部署在 devnet 的 Anchor 程序，带测试，README 写清每个账户的种子和约束'],
-    ['熟悉 PDA、CPI、SPL Token 与 Token-2022、ATA', '追问 PDA 代签、CPI 深度、CPI 后账户数据要不要重新加载，以及转账费代币为什么会让金库记错账', '金库同时支持 SPL Token 和 Token-2022，测试里覆盖一个带转账费的代币'],
-    ['理解计算单元（CU）、账户大小、交易大小限制，能做程序优化', '给一个“主网偶发 CU 超限”或“交易超过 1,232 字节”的现场，问你怎么定位和改', '一份优化记录：同一条指令优化前后的 CU 数，说清省在哪里（反序列化、日志、零拷贝）'],
-    ['重视安全：写测试、不变量、模糊测试，配合审计', '问 Solana 特有的漏洞类别（缺签名、缺 owner、类型伪装、任意 CPI、重复可变账户），要你举真实事件', '一组“攻击测试”：每类漏洞写一个应当失败的用例，证明约束生效'],
-    ['Move（Sui / Aptos）：资源与对象模型、能力系统', '问四种能力、热土豆、共享对象和独占对象的区别、AdminCap 权限模式、包升级规则', '一个 Sui Move 包：共享池 + 热土豆闪电贷 + 版本号迁移，带 <code>sui move test</code> 用例'],
-    ['有 DeFi 协议经验，熟悉 Jupiter、Kamino、Orca、Meteora 等生态协议', '问你读过哪个协议的源码、它的账户布局和预言机怎么校验', '选一个开源协议，写一页“账户布局 + 权限 + 预言机”的读码笔记'],
-    ['加分：Pinocchio 等底层框架、跨链消息（Wormhole、LayerZero）、Solidity 基础', '问 Anchor 和原生 / Pinocchio 的取舍，或让你对比同一个逻辑在 EVM 和 Solana 上的写法', '能说出零拷贝省 CU 的原理，以及去掉 Anchor 后要自己补哪些校验'],
+roleGuide({ id: 'm19-2', role: '稳定币与 RWA 合约工程师', nav: '稳定币与 RWA 合约工程师', title: 'M19.2 稳定币与 RWA 合约工程师：面试指导', desc: '角色与额度、暂停和黑名单、铸造赎回设计、冻结与强制转移、ERC-3643、登记日分红、代理选型与升级、多链部署与供应量对账；11 道高频题',
+  alias: ['Smart Contract Engineer (RWA / Tokenization)', 'Blockchain Engineer', 'Senior Software Engineer, Stablecoins', 'Senior Smart Contract Engineer', 'RWA Principal Protocol Engineer', '资深智能合约工程师（RWA/Tokenization）', '代币化合约工程师'],
+  week: ['和合规、法务过一条新规则：谁能持有、谁能转，冻结和强制转移由谁触发。', '写或改铸造、销毁、赎回合约，给每个角色的权限写失败用例。', '做一次新链部署：部署脚本、权限移交多签、部署后检查。', '给运营做管理工具：查看白名单、暂停、调额度，不用他们自己写脚本。', '核对各链供应量和储备账本，追查对不上的差额。'],
+  not: '不做开放式 DeFi 机制，收益、清算逻辑一般交给 <a href="#m19-1">M19.1 DeFi 协议合约工程师</a>；不做 KYC 和制裁筛查系统，那是 <a href="#m25-7">M25.7 合规研发工程师</a>；不管储备资金和托管，那是运营和托管团队。最容易混的是“Blockchain Platform Engineer”：Paxos、Coinbase 的区块链平台岗写 Go 服务对接节点，几乎不写 Solidity，属于 <a href="#m18-3">M18.3 区块链开发工程师（公链接入）</a>。只写资金对账服务、不碰合约的岗位见 <a href="#m18-4">M18.4 资金对账 / 账务开发工程师</a>。',
+  duties: [
+    ['Ihsan：设计铸造流程，对应的黄金分配确认前不得铸币；做销毁赎回、白名单转账、角色权限、紧急暂停和多签审批', '把“储备确认 → 铸造”拆成两步：后台确认储备后签发铸造请求，合约校验额度；每个角色只能做一件事', '设计一个法币稳定币的铸造和赎回合约：谁能铸、额度怎么控、铸币私钥丢了怎么办', '一套带角色、额度、暂停和黑名单的稳定币合约，每个权限都有失败用例（本篇实操题，<a href="#m05-1">M05.1</a>、<a href="#m02-5">M02.5</a>）'],
+    ['Nasdaq、Anchored Finance：设计代币标准，覆盖发行、转让限制、合规控制、公司行动和登记日；熟悉 ERC-3643、ERC-1400', '把“只有通过 KYC 的地址能持有”“锁定期内不能转”写成转账前检查；分红按登记日的持仓发放', '问 ERC-3643 和“ERC-20 加白名单”有什么区别；问拆股、分红在链上怎么做', '一个带身份注册表和转账规则的证券型代币原型（<a href="#m14-4">M14.4</a>、<a href="#m12-2">M12.2</a>）'],
+    ['Ondo：负责合约整个生命周期的安全，包括升级安全、管理权限和运营护栏；做工具让非技术同事安全地查看和管理链上状态', '把管理操作从脚本改成带审批的工具；升级前跑存储布局检查；定期复核各链的管理员地址', '问“运营每天要调额度，怎么设计才不用把私钥交给他”；问一次升级从提案到执行的完整流程', '一套多签 + 时间锁的管理流程和部署后检查脚本（<a href="#m02-11">M02.11</a>、<a href="#m08-4">M08.4</a>）'],
+    ['Coinbase：负责铸造、销毁和保护自定义稳定币供应的合约，同时做发行、储备记账、奖励分发的后端服务；要求 Go', '合约改动走审计后上线；后端按链上 Transfer 事件对账供应量和储备；按周期给持有人发奖励', '问链上供应量和储备差了 1 美元，你怎么查；问按余额快照发奖励怎么防刷', '一个按事件对账的小服务，能报出供应量与账本的差额（<a href="#m01-8">M01.8</a>）'],
   ],
-  titles: [
-    { id: 'solana-program', n: 'Solana 程序工程师（Rust / Anchor）', en: 'Solana Program Engineer', alias: ['Solana Smart Contract Engineer', 'Smart Contract Engineer (Rust, Solana)', 'Senior Rust Solana Developer', 'Solana 链上程序开发'],
-      who: '给 DeFi、发币平台和代币化资产团队写 Solana 链上程序，产出账户布局、指令代码、攻击测试和可审计的升级方案。',
-      week: ['写或改一两条指令：先定账户和种子，再写约束和业务逻辑。', '给每条新约束补一个应当失败的测试，跑 LiteSVM 或 bankrun 单测和 devnet 集成测试。', '看主网失败交易和 CU 数据，找出超限或抢写锁的指令并优化。', '和后端、前端对齐 IDL 和客户端，确认链下拼交易时的账户顺序。', '回复审计问题，或准备下一次升级：写迁移方案，排多签签名。'],
-      not: '不写 Solidity，那是 <a href="#m19-1">M19.1</a>。不改验证者客户端的共识、网络和存储，那是 Anza、Firedancer、Syndica 招的客户端工程师（<a href="#m23-1">M23.1</a>）。不跑验证者和 RPC 节点（<a href="#m22-2">M22.2</a>），不写 Jito 捆绑和套利机器人（<a href="#m24-3">M24.3</a>）。最容易和下面的“Solana 全栈”混：本岗的主要产出是程序本身，链下代码只写到能测试、能演示为止。',
-      duties: [
-        ['Solana Foundation：用 Rust（Anchor 或原生）写高性能的生产级程序；熟悉 SVM、SPL Token、PDA，懂账户计量和程序优化', '设计账户和 PDA 种子，写指令和 Anchor 约束；把一条业务规则拆成“谁签名、改哪些账户、查哪些字段”', '现场写一条取款指令的账户约束；给一段缺 owner 检查的代码找漏洞', 'devnet 上带测试的 Anchor 金库，README 列出每个账户的种子和约束（<a href="#m06-7">M06.7</a>）'],
-        ['pump.fun（Baton）：为高交易量设计程序；优化 CU、账户布局和交易流程；从设计到部署、监控、迭代全程负责', '逐条测 CU，减少反序列化和日志；拆开热点账户，不让所有用户抢同一个写锁', '给“主网高峰期大量交易失败”的现场，问你先看哪几个指标、怎么改', '一份同一指令优化前后的 CU 记录，说清省在哪里（<a href="#m06-8">M06.8</a>）'],
-        ['Dinari：用 Token-2022 扩展（transfer hook、permanent delegate、default account state）做许可代币，支持拆股、分红、赎回', '按合规需求选扩展，写 transfer hook 程序；把公司行为做成带权限的指令', '问 transfer hook 能拦住什么、拦不住什么；问带转账费的代币怎样让金库记错账', '一个用 Token-2022 发行的受限转让代币，带白名单和冻结测试'],
-        ['Saifuro：USDC 托管程序只凭签名裁决放款；每次主网升级前做外部审计，设一个审计方认可的升级权限', '写托管和验签逻辑；把升级权限交给多签加时间锁；逐条回复审计问题', '问升级权限放在哪、为什么；让你说出缺 signer 或缺 owner 检查会怎样被掏空', '一份升级权限方案和一份审计问题回复记录（<a href="#m02-10">M02.10</a>）'],
-      ],
-      lv: ['初级 / 中级：账户模型、PDA、CPI、Anchor 约束必须熟练，能独立写完一个带测试的程序。Solana Foundation 要 2 年以上 Solana 程序经验；Tervanio 要 4 年 Rust，其中 2 年 Solana。', '资深 / Staff：多考真实流量下的问题：热点账户、CU 和交易大小、升级与迁移、事故处理。pump.fun 的 Staff 岗明确要“在有真实用户和持续交易量的系统上部署过程序”。'],
-      must: ['一条指令要让 10 万用户同时下单，你怎么设计账户，避免所有交易抢同一个写锁？', 'Token-2022 的 transfer hook 是怎么被调用的？你的金库接这种代币时，要多传哪些账户、多做哪些检查？', '程序的升级权限你会放在哪里？什么时候应该把程序设为不可升级？'],
-      study: ['m06-6', 'm06-7', 'm06-8', 'm02-10'],
-      src: [['Solana Foundation · Solana Program Engineer（2025-11 发布，仍在招）', 'https://jobs.ashbyhq.com/Solana%20Foundation/6be29283-a2e0-48f4-b388-d06f48e240b3', '2026-12'], ['Baton（pump.fun）· Staff Solana Program Engineer', 'https://jobs.ashbyhq.com/batoncorporation/1b2ef7c1-b5a4-40e0-8bad-40f3ca790ed6', '2026-01'], ['Dinari · Solana Smart Contract Engineer', 'https://jobs.theblockchainassociation.org/companies/dinari-2/jobs/89025804-solana-smart-contract-engineer', '2026-08'], ['Saifuro · Web3 Smart Contract Engineer (Rust, Solana)', 'https://web3.career/smart-contract-engineer-rust-solana-saifuro/155567', '2026-10'], ['Tervanio · Senior Rust Solana Developer（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1354', '2026-11']] },
-    { id: 'move', thin: 'Move（Sui / Aptos）岗位远少于 Solana，公开 JD 少，多集中在生态基金和少数协议团队；2024 年以来没有找到以“Move 开发工程师”为名的中文招聘。', n: 'Move 合约工程师（Sui / Aptos）', en: 'Move Smart Contract Engineer', alias: ['Move (Sui) Engineer', 'Senior Protocol Engineer (Move VM)', 'DeFi Engineer (Sui)', '智能合约工程师（SUI 链）'],
-      who: '在 Sui、Aptos 或 Move 系新链上写 DeFi 和资产模块，产出 Move 包、测试、形式化规格和升级方案。',
-      week: ['写或改一个 Move 模块：定对象或资源结构、能力和入口函数。', '跑 <code>sui move test</code> 或 <code>aptos move test</code>，给关键不变量写 Move Prover 规格。', '和前端对接口：用 TypeScript SDK 拼可编程交易块（PTB），确认对象参数和版本。', '准备包升级：加版本号字段，写迁移入口，排多签。', '读同类协议（DeepBook、Cetus）的源码和事故复盘。'],
-      not: '不改 Move VM、共识和存储，那是 Mysten、Aptos 核心团队的客户端岗（<a href="#m23-1">M23.1</a>）。只审 Move 代码的岗位（例如 Movement 的安全工程师）属于 <a href="#m21-1">M21.1</a>。岗位数量少，常和 Solidity 混招：Momentum 要求懂 Solidity，GSN 写明“只会 Solidity 的不要”。投递前看 JD 偏哪一边。',
-      duties: [
-        ['Momentum：用 Move 在 Sui 上开发 CLMM、ve(3,3) 锁仓投票、流动性激励；理解 Sui 对象模型', '池子做成共享对象，仓位做成独占对象；写投票权重、奖励分配和时间衰减', '问共享对象和独占对象怎么选；让你设计 ve 锁仓的数据结构', '一个 Sui 包：共享池加仓位对象加奖励分配，带单元测试（<a href="#m06-9">M06.9</a>）'],
-        ['GSN：设计受监管资产的 Move 模块（发行人控制、转让规则、登记表）；用 Move Prover、测试和外部审计守住资产安全', '为资产类型定能力和权限；给“总量守恒”“只有发行人能铸造”写 Prover 规格', '问四种能力各防什么；给一段 Move 代码找权限漏洞', '一个带 Prover 规格的代币模块；GSN 要求投递时附主网模块地址或审计报告'],
-        ['Mysten Labs：定义、设计并实现 Sui 原生协议（例如 DeepBook）；部署合约，搭链下数据收集和监控', '写订单簿和做市用的模块；做事件索引和看板，监控协议状态', '问共享对象上的订单簿怎么处理并发和排序；问做市和订单流', '一份 DeepBook 读码笔记：对象布局、撮合流程、手续费'],
-        ['Momentum、GSN：负责合约部署、升级和迁移，处理生产问题', '升级包时加版本号，让旧包入口失效；写迁移函数；上线时值守', '问 Sui 包升级后旧代码为什么还能调用，怎么挡住', '一次带版本号迁移的升级演练记录（<a href="#m02-11">M02.11</a> 对照 EVM 代理）'],
-        ['Mysten Labs（解决方案工程）：帮合作方把产品移植到 Sui，快速做概念验证；入职后培训 Move', '把合作方需求写成技术要求，做一个能跑的 Move 合约加前端演示，写集成文档', '问你怎么把一个 EVM 合约改写成 Sui 对象模型', '一个从 Solidity 移植到 Sui Move 的小项目，对比两边的状态放在哪里'],
-      ],
-      lv: ['初级 / 中级：能力系统、对象所有权、热土豆必须熟，能写带测试的 Move 包。Mysten 解决方案岗只要 2 年工程经验，会 TypeScript 即可，Move 入职后学。', '资深 / 负责人：多考形式化验证、包升级与迁移、资产安全事故复盘。Momentum 要 3 年以上合约经验和一次从 0 到 1 上线；GSN 要 5 年工程经验和生产级 Move。'],
-      must: ['同一个 ve(3,3) 锁仓，在 Sui 上你把锁仓记录做成共享对象还是独占对象？对并发和手续费有什么影响？', '你会给代币模块写哪两条 Move Prover 规格？它能证明什么，证明不了什么？', '把一个 Solidity 金库移植到 Sui：状态放在哪里？哪些 Solidity 里的检查在 Move 里可以删，哪些不能删？'],
-      study: ['m06-9', 'm05-2', 'm02-11', 'm02-10'],
-      src: [['Momentum · 智能合约工程师（SUI 链 DEX · ve3,3）（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1207', '2026-06'], ['Global Settlement Network · Web3 Senior Protocol Engineer (Move VM)', 'https://web3.career/senior-protocol-engineer-move-vm-globalsettlementnetwork/155675', '2026-10'], ['Mysten Labs · DeFi Engineer（已关闭）', 'https://jobs.electriccapital.com/companies/mysten-labs/jobs/65607090-defi-engineer', '2026-01'], ['Mysten Labs · Software Engineer, Partner Solutions (Greece)', 'https://jobs.ashbyhq.com/mystenlabs/7a9c9bef-677d-4209-b305-276f31bba4d7', '2026-09']] },
-    { id: 'fullstack', n: 'Solana 全栈工程师（链上程序 + 链下服务）', en: 'Full-Stack Solana Engineer', alias: ['Full Stack / Protocol Engineer (Rust & Solana)', 'Senior Engineer, Solana', 'Software Engineer - Solana', 'Full-Stack Solana Developer'],
-      who: '在小团队里一人打通程序、索引、keeper 和前端，产出一个能上线的完整产品。',
-      week: ['写一条新指令，同时改 TypeScript 客户端和前端调用。', '维护索引器和 WebSocket 订阅：账户变化、程序日志进库，供前端和风控使用。', '调交易落地：CU 上限、优先费、预取账户、重发策略。', '写 keeper 或 cranker：定时结算、清算、再平衡。', '接 Jupiter、Drift、Meteora 这类协议的 CPI 或 SDK。'],
-      not: '不是纯程序岗：程序只写业务需要的几条指令，一半以上时间在链下。和 <a href="#m18-2">M18.2</a> DeFi 后端的区别是要自己写和改程序；和 <a href="#m20-1">M20.1</a> 前端的区别是要写 Rust。不写高频套利机器人（<a href="#m24-3">M24.3</a>），不运维 RPC 节点（<a href="#m22-2">M22.2</a>）。',
-      duties: [
-        ['R3：用 Rust（Anchor）写金库和借贷程序，并建索引器、keeper / cranker、API 和 TypeScript / React 前端', '一个功能从程序改到前端；keeper 每隔几秒扫描仓位，触发结算或清算', '让你设计借贷协议的清算 keeper：怎么发现仓位、怎么防重复、失败了怎么办', '一个带 keeper 的 devnet 借贷演示（<a href="#m05-3">M05.3</a>）'],
-        ['Impossible Finance：用 @solana/web3.js 和 Anchor TS 客户端把程序接到前端；设计低延迟交易路径，减少失败', '用 IDL 生成客户端，处理签名、模拟、重发；统计交易失败原因', '问交易“发出去了但没上链”有哪些原因，怎么区分、怎么重试', '一张交易失败原因分布表和对应修法（<a href="#m06-8">M06.8</a>）'],
-        ['Propr：给账户、交易、程序日志做实时 WebSocket 订阅；集成 Jupiter、Drift、Meteora、Raydium', '订阅账户和日志，解析成事件入库；断线后补数据；封装协议 SDK', '问断线时怎么不丢事件；问账户订阅和日志订阅各适合什么', '一个能从断点重放的 Solana 事件索引器（<a href="#m01-8">M01.8</a>）'],
-        ['FBYT：负责 UI、后端和 Solana 合约全栈；接钱包、安全签名；用 Jupiter 路由交易，做带权限的金库', '接钱包适配器，签名前在页面上展示交易效果；金库程序通过 CPI 调 Jupiter 换币', '问 CPI 调 Jupiter 时路由账户从哪来，怎么防止被换成恶意路由', '一个前端加程序加后端的完整金库演示'],
-      ],
-      lv: ['初级 / 中级：程序基本功加 TypeScript，能把一条指令从链上做到页面。Impossible Finance 要 2–3 年生产级 Rust 经验。', '资深：多考整体架构、交易落地率、keeper 可靠性和多协议集成。R3 要 6 年开发经验，其中 2 年生产级 Solana Rust。'],
-      must: ['程序账户加了一个字段，索引器、TS 客户端、前端各要改什么？怎么让新旧版本同时可用？', '清算 keeper 发出的交易有 30% 没上链，你从哪几处查？', '用户签名前，前端怎么把这笔 Solana 交易的实际效果讲清楚？'],
-      study: ['m06-7', 'm06-8', 'm01-8', 'm05-3'],
-      src: [['R3 · Senior Engineer, Solana', 'https://careers.r3.com/jobs/8433229-senior-engineer-solana', '2026-09'], ['Impossible Finance · Full Stack / Protocol Engineer (Rust &amp; Solana)', 'https://freehire.me/jobs/full-stack-protocol-engineer-rust-solana-impossible-finance-vit4k4td', '2026-01'], ['Propr · Software Engineer - Solana', 'https://freehire.me/jobs/software-engineer-solana-propr-limited-qbqy3kgs', '2026-05'], ['FBYT · Full-Stack Solana Developer', 'https://fbyt.io/careers#full-stack-solana-developer-d5203449', '2026-11']] },
-  ],
+  lv: ['ERC-20 细节、AccessControl、Pausable、可升级代理、白名单转账，能写出铸造和赎回的完整测试；国内 RWA 团队（Anchored Finance）要 3 年以上生产级 Solidity。', '多考把监管规则写成合约、多链发行和供应量控制、权限与密钥治理、和合规法务沟通。Nasdaq 要 8 年以上并懂市场结构；Ondo 要能当区块链项目的技术负责人。'],
   rounds: [
-    ['HR / 创始人初筛', '视频 20–30 分钟', '做过的链上项目、主网经验、Rust 水平、能否远程协作和时区', '只做过 EVM，说不出 Solana 或 Move 的任何具体差别；简历上的程序地址查不到'],
-    ['技术一面：基础与读码', '60 分钟', '账户模型、PDA、CPI、Move 能力；给一段 Anchor 或 Move 代码找漏洞', '默认“传进来的账户是真的”；把 Move 的资源安全说成“不会被黑”'],
-    ['Take-home 或现场编码', '常见 4–8 小时的作业，给 2–5 天；或 90 分钟现场写一条指令加测试', '用 Anchor 写一个金库、托管（escrow）或质押程序，附测试；部分团队要求 Move 版本', '没有测试，或只测正常路径；金额用 <code>as</code> 强转、不处理溢出；种子和客户端不一致'],
-    ['技术二面：设计与深挖', '60–90 分钟', '账户布局、热点账户、预言机校验、升级与迁移、作业里的取舍', '所有用户写同一个全局账户；升级权限放在个人钱包；没有考虑账户扩容和版本字段'],
-    ['团队 / 文化面', '30–45 分钟', '审计配合、事故处理、开源习惯、代币或期权薪酬', '对“上线后发现漏洞怎么办”没有任何流程概念'],
+    ['招聘方 / 猎头初筛', '电话或视频 20–30 分钟', '做过哪些代币或发行合约、是否接触过合规需求、工作地和工作许可（不少发行方是持牌机构，有背景调查）', '只做过 DeFi 机制，对权限、冻结、审计流程完全没概念'],
+    ['技术面：Solidity 编码', '共享编辑器或 Foundry 60 分钟', '手写一个带角色、额度、暂停、黑名单的代币，或给现有代币加一条转账限制；要写失败用例', '权限检查漏一个入口（例如 transferFrom 没查黑名单）；只测正常路径'],
+    ['系统设计：发行与合规', '60–90 分钟', '铸造赎回流程、冻结与强制转移、多链发行的供应量控制、登记日分红', '设计里管理员是一个 EOA；说不出权限被滥用或私钥泄露时损失上限'],
+    ['升级与运维深挖', '45–60 分钟', '代理选型、存储布局、一次升级从提案到执行的流程、部署后检查、供应量对账', '升级流程里没有时间锁、没有布局校验；对账只比总数不追到单笔'],
+    ['合规 / 法务或业务方面谈', '30–45 分钟', '你怎么把一条监管要求翻译成合约规则，遇到“合规要的”和“技术上安全的”冲突怎么沟通', '把合规当成别人的事；答应做技术上做不到的承诺'],
   ],
-  roundsNote: '<p>这类岗位多在协议初创团队和生态基金会，流程短、轮次少，常见 3–5 轮、1–3 周走完。Solana Foundation 有一个长期开放的“Solana Program Engineer”申请入口，按技能把人推荐给生态团队，岗位可能是全职也可能是 grant。不少团队用 take-home 作业或短期付费试用代替算法题。纯 Move 方向的工程岗明显比 Solana 少，Mysten Labs、Aptos Labs 公开职位里 Move 常写作加分项，“Solidity 或 Rust 合约经验可迁移”。各公司具体题目没有可靠公开来源，下面写的是招聘要求和公开资料里反复出现的方向。</p>',
+  roundsNote: '<p>发行方多是持牌机构或大公司的业务线（如 Paxos、Coinbase、Nasdaq），流程比 DeFi 团队正式，常有背景调查，部分岗位会让合规或业务负责人参加一轮。各公司的具体题目没有可靠公开来源，下面写的是职位要求和公开面经里反复出现的方向。</p>',
   plan: {
     w2: [
-      ['第 1–2 天', 'Rust 所有权、借用、溢出安全计算；Borsh 与账户空间计算', ['m06-5']],
-      ['第 3–4 天', '账户模型、交易结构、PDA、租金押金；手算 3 个账户的押金，画出一笔交易的账户列表', ['m06-6']],
-      ['第 5–7 天', '用 Anchor 写 PDA 计数器，再扩展成本页的 SOL 金库；为每条约束写一个应当失败的测试', ['m06-7', 'm06-6']],
-      ['第 8–9 天', 'CU 与优先费、ALT、Token-2022 扩展；给金库加 SPL / Token-2022 代币支持', ['m06-8', 'm06-7']],
-      ['第 10–12 天', 'Move 能力系统、Sui 对象模型、PTB、Aptos 资源模型；在 Sui 本地网络发布共享计数器，再写热土豆闪电贷', ['m06-9']],
-      ['第 13–14 天', '复习合约安全的通用思路和真实事件；按本页 14 题和模拟面试自问自答', ['m02-8', 'm02-9']],
+      ['第 1–2 天', 'ERC-20 与授权、稳定币类型和发行流程；读一遍 USDC 的 FiatToken 合约，画出角色关系', ['m02-5', 'm05-1']],
+      ['第 3–5 天', '写本页实操题的稳定币合约：额度、暂停、黑名单，给每个入口写失败用例', ['m02-3', 'm02-4']],
+      ['第 6–7 天', '许可型代币：ERC-3643 的身份注册表、合规模块、冻结与强制转移；登记日分红的两种做法', ['m14-4', 'm12-2']],
+      ['第 8–10 天', '代理与升级：UUPS、Beacon 选型；V1 → V2 存储布局校验和 fork 升级演练；多签 + 时间锁', ['m02-11', 'm08-4', 'm05-7']],
+      ['第 11–12 天', '多链：部署脚本、CREATE2 同址、跨链 burn-and-mint；按事件做一次供应量对账', ['m16-4', 'm06-13', 'm01-8']],
+      ['第 13–14 天', '按本页 11 题和模拟面试自问自答，准备一个“把监管要求写进合约”的例子', ['m12-1']],
     ],
     w4: [
-      ['第 1 周', 'Rust 基础与 Solana 概念：所有权、账户模型、PDA、交易结构', ['m06-5', 'm06-6']],
-      ['第 2 周', 'Anchor 实战：计数器 → SOL 金库 → SPL 代币金库，测试覆盖攻击路径；部署到 devnet', ['m06-7', 'm05-9']],
-      ['第 3 周', '生产级工程与 DeFi：CU 优化、Token-2022、借贷和 AMM 机制、预言机', ['m06-8', 'm05-2', 'm05-3', 'm04-11']],
-      ['第 4 周（前半）', 'Move：Sui 对象与共享对象、AdminCap、包升级与版本迁移；Aptos 资源与 Block-STM', ['m06-9']],
-      ['第 4 周（后半）', '安全与审计视角：复盘 Wormhole、Cashio、Cetus；整理作品 README，按模拟面试过两遍', ['m02-8', 'm02-10', 'm06-12']],
+      ['第 1 周', 'Solidity 基础与安全：权限、错误处理、ERC-20 细节、常见漏洞', ['m02-2', 'm02-3', 'm02-5', 'm02-8']],
+      ['第 2 周', '稳定币与 RWA 业务：发行、赎回、储备、许可型代币；合规基本概念', ['m05-1', 'm14-4', 'm12-1', 'm12-2']],
+      ['第 3 周', '工程：Foundry 测试、代理升级、多签与时间锁、部署脚本与部署后检查', ['m02-4', 'm02-11', 'm08-4', 'm16-4']],
+      ['第 4 周（前半）', '多链与对账：跨链发行模型、按事件对账、重组处理', ['m06-12', 'm06-13', 'm01-8']],
+      ['第 4 周（后半）', '整理作品：稳定币合约 + 升级演练 + 对账脚本，按本页 11 题和模拟面试各过两遍', ['m16-5']],
     ]
   },
   list: [
-    /* ---------- Solana 账户模型与运行时 ---------- */
-    { sub: 'Solana 账户模型与运行时', q: 'Solana 的账户模型和 EVM 有什么不同？为什么 Solana 交易要提前声明读写哪些账户？', lv: '初', type: '八股',
-      pts: ['代码和数据分开：程序无状态，数据存在独立账户里，账户的 owner 字段决定哪个程序能改它的 data 和扣减 lamports。', '交易要列出用到的全部账户并标注读写，运行时据此并行执行不冲突的交易；所有交易都写同一个热点账户就会串行。', '账户要存租金豁免押金：(128 + 数据字节数) × 6,960 lamports，关闭账户时退还。算一算（示例）：48 字节的计数器账户，押金 = 176 × 6,960 = 1,224,960 lamports ≈ 0.00122 SOL。', 'PDA 由程序 ID 和种子派生，不在曲线上、没有私钥，由程序通过 <code>invoke_signed</code> 代签，常用来托管资产。', '账户都由调用方传入，程序必须自己校验签名、owner、类型、种子和字段关系。'],
-      fu: ['一笔交易约 1,232 字节的上限装不下更多账户，怎么办？（v0 交易 + 地址查找表 ALT；每笔仍最多锁 64 个账户。）', 'Aptos 的 Block-STM 为什么不需要提前声明读写集？'],
-      trap: '以为 Solana 程序像以太坊合约一样自己保存状态，或者默认传进来的账户就是真的。', ref: ['m06-6', 'm06-8', 'm06-9'] },
-    { sub: 'Solana 账户模型与运行时', q: '跨程序调用（CPI）是怎么工作的？PDA 代签、调用深度、重入和 CPI 之后的账户数据，各有什么要注意的？', lv: '中', type: '八股',
-      pts: ['CPI：程序 A 在指令里调用程序 B，必须把 B 要用的账户一起传下去；签名权限会向下传递，A 收到的签名者在 B 里仍是签名者。', 'PDA 代签：A 用 <code>invoke_signed</code>（Anchor 里是 <code>CpiContext::new_with_signer</code>）附上种子和 bump，运行时验证“这组种子加 A 的程序 ID 确实派生出该地址”，就把它当作签名者。', '深度：主网目前最多嵌套 4 层 CPI。SIMD-0268 计划提到 8 层，本地 <code>solana-test-validator</code> 默认开启全部新特性，所以会出现“本地能过、主网失败”，以官方升级页的激活状态为准。', '重入：Solana 只允许程序直接递归调用自己，A → B → A 这种间接重入会被运行时拒绝；但共享状态仍可能在一笔交易的多条指令之间被改。', 'CPI 返回后，被 B 修改过的账户在 Anchor 里是旧的反序列化副本，要调用 <code>reload()</code> 再读；不 reload 就会按旧余额继续计算。'],
-      fu: ['A 调用 B 时，把一个签名者账户传给了不可信的程序 B，会有什么风险？', '为什么调用前要校验目标程序 ID？（不校验就是“任意 CPI”：攻击者传入自己的假代币程序。）'],
-      trap: '以为“Solana 没有重入问题，所以状态顺序无所谓”，或者 CPI 之后直接读 Anchor 账户字段。间接重入被禁止，但 CPI 后不 reload 一样会算错账。', ref: ['m06-6', 'm06-7'] },
-    { sub: 'Solana 账户模型与运行时', q: '程序上线后，用户反馈一条“批量结算”指令在主网偶发失败：日志里有 <code>exceeded CUs meter</code>，另一部分请求在客户端就报 <code>Transaction too large</code>。你怎么查、怎么改？', lv: '中', type: '场景排障',
-      pts: ['先分开两种错误：CU 超限是执行时算力不够；交易过大是序列化后超过约 1,232 字节，根本没发出去。', 'CU：用模拟（<code>simulateTransaction</code>）拿到实际消耗，看失败是否和输入规模相关（批量条数、账户数据大小）；逐段打 <code>sol_log_compute_units</code> 找热点。常见热点：大账户的 Borsh 反序列化、循环里的 <code>msg!</code> 日志、字符串格式化、重复派生 PDA（<code>find_program_address</code> 每次最多试 255 次）。', 'CU 修法：把 bump 存进账户，用 <code>create_program_address</code> 或 Anchor 的 <code>bump = x.bump</code> 校验；大账户改用零拷贝（<code>zero_copy</code> / <code>AccountLoader</code>）；去掉热路径日志；限制单笔批量条数；客户端按模拟结果加约 10–15% 余量设置 CU 上限。', '交易过大：改用 v0 交易 + ALT，把池子、mint、程序这些非签名账户放进查找表；仍然超限就把批量拆成多笔交易，程序侧设计成可分批、可重入的游标式结算。', '加回归：在测试里用最大批量跑一次，记录 CU 数，超过预算就让 CI 失败。'],
-      fu: ['单笔交易的 CU 上限是多少？默认每条指令分配多少？（约 1,400,000；默认每条指令 200,000。）', '为什么 CU 上限设得过高也有坏处？（优先费按上限计，还会降低打包优先级。）'],
-      trap: '只把 CU 上限调到 1,400,000 了事。规模再涨一点又会失败，而且每笔都多付优先费；根因在程序里的反序列化和日志。', ref: ['m06-8', 'm06-5'] },
-    /* ---------- Solana 程序安全 ---------- */
-    { sub: 'Solana 程序安全', q: '用 Anchor 写出“用户从自己的金库 PDA 取款”这条指令的账户约束，并说明每条约束防的是什么攻击。', lv: '中', type: '手写代码',
-      pts: ['调用者用 <code>Signer</code> 类型声明：必须签名，防止别人替你发起取款。', '状态账户：<code>#[account(mut, seeds = [b"state", owner.key().as_ref()], bump = state.state_bump, has_one = owner)]</code>。seeds + bump 保证它就是由“固定前缀 + 该用户公钥”派生的 PDA，不能换成别人的同类型账户；<code>has_one = owner</code> 要求账户里记录的 owner 等于传入的签名者。', '<code>Account&lt;T&gt;</code> 类型会检查 owner 是本程序、8 字节鉴别码匹配，防止传入伪造的同布局账户（类型伪装，type cosplay）。', '函数体里检查业务规则：余额足够；金额用 <code>checked_sub</code>，转回 u64 用 <code>try_from</code>，不用 <code>as</code>。', '从 PDA 转出资产时，用 <code>CpiContext::new_with_signer</code> 带上种子和 bump，由程序代签；目标程序用 <code>Program&lt;System&gt;</code> 或 <code>Program&lt;Token&gt;</code> 类型固定，防止任意 CPI。'],
-      fu: ['少写 has_one 或 seeds，分别会出什么事？', '客户端派生 PDA 时种子编码差一个字节，会怎样？（地址不同，报 ConstraintSeeds。）'],
-      trap: '以为“用了 Anchor 就安全”。Anchor 只执行你声明的约束，少写一条就少一道防线。2022 年 2 月 Wormhole 的 Solana 合约就是没有校验传入的系统指令账户，被铸出约 12 万枚 wETH。', ref: ['m06-7', 'm06-6', 'm06-5'] },
-    { sub: 'Solana 程序安全', q: '列出 Solana 程序特有的常见漏洞类别，各举一个后果，并说明 Anchor 里怎么防。', lv: '中', type: '八股',
-      pts: ['缺签名检查：管理员函数不要求签名，任何人都能调用。防：<code>Signer</code>、<code>has_one = admin</code>。', '缺 owner / 类型检查（类型伪装）：攻击者传入自己程序创建的、字节布局相同的假账户。防：<code>Account&lt;T&gt;</code> 自动检查 owner 和鉴别码；原生程序要手写这两项。2022 年 3 月 Cashio 没把抵押品账户一路校验到可信的 mint，攻击者用假抵押品铸出大量 CASH，损失约 4,800 万–5,280 万美元（各家统计口径不同）。', '任意 CPI：调用前不校验目标程序 ID，攻击者传入假的代币程序。防：<code>Program&lt;T&gt;</code> 类型或显式比对程序 ID。', '重复可变账户：同一个账户被当成 from 和 to 两次传入，先加后减导致凭空记账。防：<code>constraint = a.key() != b.key()</code>。', 'PDA 与账户生命周期：接受非规范 bump、种子不唯一（如漏了用户公钥）、关闭账户后被同一笔交易“复活”、重复初始化。防：存规范 bump、种子带上区分主体、用 <code>close = x</code> 约束、谨慎用 <code>init_if_needed</code>。'],
-      fu: ['原生程序（不用 Anchor）关闭账户要做哪三件事？（转走 lamports、清零数据、把 owner 交回系统程序，Anchor 的 close 约束代你做了。）', 'u64 转 u32 用 <code>as</code> 会怎样？'],
-      trap: '只背 EVM 的重入、授权漏洞。Solana 最大的一类漏洞是“账户校验缺失”，面试官要听到你按账户逐个说清检查项。', ref: ['m06-6', 'm06-7', 'm02-8'] },
-    { sub: 'Solana 程序安全', q: '你负责的借贷程序在主网被攻击：攻击者用一种“包装抵押品”借走了大量 USDC，链上看抵押品价值被高估了几百倍。你作为程序工程师怎么应急、怎么定位、怎么修？', lv: '高', type: '场景排障',
-      pts: ['先止血：按预案用多签调用暂停指令（只停借款和取款，不停还款和补仓），通知安全伙伴和交易所监控攻击者地址；没有暂停开关就只能紧急升级程序，这正说明升级权限和暂停要提前设计。', '定位：拿攻击交易逐条看指令和账户列表，对照程序的账户约束，找“哪个账户本应校验却没校验”。重点查抵押品账户的 owner、mint、预言机账户是不是协议白名单里的那一个，以及估值函数的输入。', '常见根因：预言机账户由调用方传入却没比对配置里的地址；包装资产的定价函数直接读了可被操纵的池子价格或汇率；没检查报价的时效和置信区间。2025 年 4 月 Loopscale 就是 RateX PT 抵押品的定价被利用，损失约 580 万美元。', '修复：在配置账户里固定预言机地址并用约束比对；加报价时效、置信区间、单资产借款上限；修复版先在本地用攻击交易重放复现，再给审计方复核，经多签升级。', '复盘：补一条“攻击交易重放必须失败”的回归测试；梳理所有由调用方传入的账户，逐个列出检查项。'],
-      fu: ['程序升级权限在一个 Squads 多签里，签名人分散在三个时区，怎样保证 30 分钟内能升级？', '能不能直接关掉升级权限让程序“不可变”来证明安全？代价是什么？'],
-      trap: '一上来就改代码重新部署。先暂停止损，再用攻击交易复现，否则可能修错地方，或者在修复过程中继续被盗。', ref: ['m06-6', 'm04-11', 'm02-12'] },
-    /* ---------- 代币与协议设计 ---------- */
-    { sub: '代币与协议设计', q: 'SPL Token 和 Token-2022 有什么区别？你的程序要同时支持两者，要改哪些地方？带转账费的代币会怎样影响记账？', lv: '中', type: '八股',
-      pts: ['三类账户：mint（总量、小数位、铸币权限）、代币账户（某人持有某币的余额）、ATA（由钱包 + 代币程序 + mint 派生的固定地址代币账户）。', 'Token-2022 是另一个程序 ID，提供扩展：转账费、转账钩子、永久委托、保密转账、可暂停等。程序里要用 <code>token_interface</code> 的 <code>InterfaceAccount</code> 和 <code>Interface&lt;TokenInterface&gt;</code>，同时接受两个程序 ID。', '转账用 <code>transfer_checked</code>：要传 mint 和小数位，Token-2022 的部分扩展只支持它。', '转账费：用户转入 100，金库只收到 99。程序必须按“转账后金库余额 − 转账前余额”记账，或读出费率算净额，不能按参数里的金额记。', '转账钩子要求额外账户，CPI 时要一起传；永久委托意味着发行方能直接划走金库里的币，上架前要检查这些扩展并决定是否拒绝。'],
-      fu: ['ATA 地址为什么和代币程序 ID 有关？同一个钱包对同一个 mint 在两个程序下会有几个 ATA？', '金库的代币账户 authority 应该设成谁？'],
-      trap: '只写 <code>Program&lt;Token&gt;</code>，或者按入参金额给用户记份额。前者接不了 Token-2022，后者遇到转账费代币会让金库长期少钱。', ref: ['m06-7', 'm06-8'] },
-    { sub: '代币与协议设计', q: '在 Solana 上设计一个单资产借贷（或质押）程序：说清账户布局、权限、预言机、热点账户和测试方案。', lv: '高', type: '系统设计',
-      pts: ['账户布局：全局配置 PDA（管理员、暂停位、预言机地址、利率参数、版本号）；每个市场一个 Reserve PDA（总存款、总借款、累计利率指数）；每个用户每个市场一个 Obligation PDA，种子带用户公钥；金库代币账户的 authority 是一个 PDA。', '利息：用全局累计指数，用户只存“本金 / 指数快照”，每次交互先刷新指数再结算，避免遍历用户。定点数（如 1e18 精度的 u128），取整方向对协议有利。', '预言机：配置里固定地址并用约束比对；检查发布时间和置信区间，超时拒绝借款和清算；清算价和借款价可以用不同的保守方向。', '热点账户：每笔交易都写 Reserve，同一市场的交易会串行；这是可接受的，但不要再加一个“全局统计账户”让所有市场互相排队，统计交给链下索引。', '测试：LiteSVM / Mollusk 做单元和集成测试，每条约束写一个应当失败的用例；Trident 一类工具做模糊测试；不变量“总借款 ≤ 总存款”“用户份额之和 = 总份额”。'],
-      fu: ['Obligation 账户以后要加字段，现在怎么设计才能少迁移？', '清算人需要传入哪些账户？怎么防止清算人传入别人的 Obligation 去清算一个健康仓位？'],
-      trap: '照搬 EVM 的思路设计一个“所有用户余额都在一个大 map 里”的全局账户。账户大小受限、所有交易串行，而且押金和扩容都成问题。', ref: ['m06-6', 'm05-3', 'm04-11'] },
-    /* ---------- 升级、测试与上线 ---------- */
-    { sub: '升级、测试与上线', q: '程序要发布新版本：<code>Position</code> 账户需要新增两个字段，已有 3 万个账户在主网上。你怎么设计升级和数据迁移？升级权限怎么管？', lv: '高', type: '系统设计',
-      pts: ['先看布局：新增字段放在末尾；如果当初预留了 padding 或有版本字段，就能读旧账户时按版本解析。Anchor 的反序列化要求长度够，旧账户直接用新结构读会失败。', '迁移方式：懒迁移（用户下次交互时 <code>realloc</code> 扩容并补押金、写默认值、升版本号）或批量迁移指令（运营方按批次调用）。单次 <code>realloc</code> 最多增加 10 KiB；押金差额由谁付要提前定。', '兼容期：程序同时能读新旧两种版本，所有读写入口先检查版本；迁移完成前不要删旧逻辑。', '升级权限：放进 Squads 一类多签，必要时加时间锁；发布用可验证构建（如 <code>solana-verify</code>），让任何人能核对链上字节码和源码一致；协议成熟后考虑放弃升级权限。', '流程：devnet 演练 → 审计复核差异 → 多签提案 → 升级 → 监控迁移进度和错误率，准备回滚版本。'],
-      fu: ['懒迁移期间，有人清算一个还没迁移的旧账户，程序怎么处理？', '为什么 Anchor 账户前 8 字节的鉴别码在改名时也要小心？'],
-      trap: '直接改结构体重新部署。旧账户全部反序列化失败，所有用户被锁死；或者把升级权限留在部署者的热钱包。', ref: ['m06-7', 'm06-6', 'm02-11'] },
-    { sub: '升级、测试与上线', q: 'Solana 程序一般怎么测？单元测试、集成测试、模糊测试分别用什么工具？测什么？', lv: '初', type: '八股',
-      pts: ['Anchor 项目可以用 <code>anchor test</code> 起本地节点跑 TypeScript 测试；Anchor 1.0 起默认生成 LiteSVM 的 Rust 测试，速度快得多。', 'LiteSVM、Mollusk：在进程内模拟运行时，可以直接设置账户状态、时间和 slot，适合单元测试和攻击用例；不需要起验证节点。', '模糊测试：Trident 等工具随机生成指令序列和参数，配合不变量检查（如“金库余额 ≥ 用户存款之和”）。', '测什么：正常路径之外，每条账户约束写一个应当失败的用例（换签名者、换 PDA、传假账户、传重复账户）；边界金额 0、最大值、溢出；CU 消耗上限。', '上线前：devnet 部署走完整流程；主网用可验证构建；监控指令失败率和异常大额。'],
-      fu: ['本地测试用的特性开关和主网不一致，会带来什么问题？（如 CPI 深度：本地 8 层，主网目前 4 层。）', '怎么在测试里模拟预言机报价过期？'],
-      trap: '只跑“初始化 → 存款 → 取款”的正常路径就说测完了。Solana 程序的漏洞几乎都在“传错账户”的路径上。', ref: ['m06-7', 'm02-4'] },
-    /* ---------- Move：Sui 与 Aptos ---------- */
-    { sub: 'Move：Sui 与 Aptos', q: 'Move 是怎么防止资产被复制或丢失的？什么是“热土豆”模式？', lv: '初', type: '八股',
-      pts: ['四种能力：copy、drop、key、store。资产类型不给 copy 和 drop，所以不能被复制，也不能在函数结束时悄悄丢掉，必须转移或显式销毁。', '检查发生在两层：编译器检查源码，链上字节码校验器在发布模块时再查一遍，手写字节码也绕不过。', '热土豆：没有任何能力的结构体，不能存储也不能丢弃，只能交给指定函数消费。闪电贷用它强制在同一笔交易里还款。', '语言安全不等于协议安全：2025 年 5 月 Sui 上的 Cetus 因为数学库的溢出检查写错，被盗约 2.23 亿美元。'],
-      fu: ['发布 Sui 包后拿到的 UpgradeCap 应该怎么处理？', '热土豆里为什么要记住池子的 ID？'],
-      trap: '说“Move 写的合约不会被黑”。Move 只防复制、丢弃和伪造资源，算术、权限和业务逻辑错误照样丢钱。', ref: 'm06-9' },
-    { sub: 'Move：Sui 与 Aptos', q: 'Sui Move 和 Aptos Move 有什么不同？同一个计数器，两边的状态分别放在哪里？', lv: '初', type: '八股',
-      pts: ['Sui：一切状态是对象，带 <code>key</code> 的结构体第一个字段必须是 <code>id: UID</code>；没有全局存储操作，用 <code>transfer::transfer</code>、<code>share_object</code>、<code>freeze_object</code> 改所有权。', 'Aptos：资源存在地址下，用 <code>move_to</code>、<code>borrow_global_mut</code> 等操作，函数要写 <code>acquires</code>；新资产多用 Fungible Asset 与 Object 标准。', '执行：Sui 交易声明要用的对象，只碰独占对象的交易走快速路径，碰共享对象的要经共识排序；Aptos 用 Block-STM 乐观并行，冲突再重算，开发者不声明读写集。', '交易入口：Sui 用可编程交易块（PTB）把多次调用串成一笔原子交易；Aptos 交易调用 <code>entry</code> 函数或脚本。', '结论：语言核心相同，代码不能直接互相搬。'],
-      fu: ['Sui 上计数器做成共享对象和独占对象，各适合什么场景？', 'Aptos 上“所有人都写同一个全局资源”会怎样？'],
-      trap: '把 Sui 的对象当成 Aptos 的资源来写，或者说“Sui 所有交易都走快速路径，所以 DEX 也一样快”。池子是共享对象，要排序。', ref: 'm06-9' },
-    { sub: 'Move：Sui 与 Aptos', q: '在 Sui 上，管理员权限、代币发行和包升级通常怎么做？共享对象升级后怎么防止旧版本代码继续操作它？', lv: '中', type: '八股',
-      pts: ['权限用能力对象：发布时在 <code>init</code> 里创建 <code>AdminCap</code> 转给部署者，管理函数要求传入 <code>&amp;AdminCap</code>。忘了要求传入，等于把管理员函数公开。', '代币发行用一次性见证（one-time witness，OTW）：模块同名、全大写、只有 drop 的结构体，<code>init</code> 里只能拿到一次，保证一种代币只被创建一次；铸币权在 <code>TreasuryCap</code> 手里。', '包升级：持有 <code>UpgradeCap</code> 的人能升级。兼容规则是已有 public 函数签名和结构体布局（含能力）不能变，可以新增函数和结构体。升级策略只能收紧不能放宽，<code>make_immutable</code> 后永远不能升级。', '版本防护：共享对象里放 <code>version</code> 字段，每个入口 <code>assert!(obj.version == VERSION)</code>；升级后用持有 AdminCap 的 <code>migrate</code> 函数把版本号改到新值，旧包的调用就会失败。', 'UpgradeCap 和 AdminCap 应交给多签，不留在单个热钱包。'],
-      fu: ['旧包的 public 函数删不掉，怎么让它失效？', 'AdminCap 设计成带 store 能力有什么风险？'],
-      trap: '以为升级后旧代码自动停用。Sui 上旧包永远在链上，任何人都能继续调用它的 public 函数，只能靠版本号检查挡住。', ref: 'm06-9' },
-    { sub: 'Move：Sui 与 Aptos', q: '你在 Sui 上维护一个集中流动性 DEX。监控发现有人用极少量代币加了一笔巨额流动性，随后把池子抽走。代码里没有任何复制资产的路径，问题可能出在哪？你怎么查？', lv: '高', type: '场景排障',
-      pts: ['先暂停：用 AdminCap 调用暂停开关（共享池里的暂停位），通知生态和验证者社区；同时保存攻击交易。', 'Move 不会让资产被复制，所以先查数学：“少量代币换巨额份额”通常是流动性和代币数量的换算算错了。重点看移位、乘除、定点数和溢出检查。', '这正是 2025 年 5 月 Cetus 的根因：开源数学库里 <code>checked_shlw</code> 的溢出检查按 256 位上限判断，本该按 192 位，左移后的高位被截断，算出的所需代币极小，约 2.23 亿美元被盗。', '定位方法：用攻击交易的参数在 <code>sui move test</code> 里重放计算函数，对比用 u256 或大数库算出的“真值”；再给数学库补边界测试和性质测试（加流动性再移除，不能多拿）。', '修复与复盘：修正检查、升级包并用版本号挡住旧逻辑；依赖的第三方数学库同样要审计；事后 Sui 验证者冻结资金是一次性的社会共识行为，不是协议保证。'],
-      fu: ['为什么说 Move 的类型安全对这类漏洞无能为力？', '数学库是从别的项目复制来的，你的审计范围要怎么定？'],
-      trap: '说“Move 是安全语言，问题一定在链或验证者”。资源安全只管类型，算术和业务逻辑仍是开发者的责任。', ref: ['m06-9', 'm02-8'] },
+    { sub: '代币与权限', q: '稳定币合约要有哪些角色？为什么不能一个 owner 管所有事？用 OpenZeppelin AccessControl 时要注意什么？', lv: '初', type: '八股',
+      pts: ['按职责拆角色：铸造（minter）、给 minter 配额度（如 USDC 的 masterMinter）、暂停（pauser）、黑名单（blacklister）、升级和任命角色（owner / admin）。一个私钥被盗，损失只限于它那一项权限。', '不同角色的操作频率和安全要求不同：铸造每天发生，用受控的热钥匙加额度上限；任命角色和升级很少发生，用多签加时间锁；暂停要快，交给值班的守护者多签。', 'AccessControl 里每个角色有自己的管理角色，默认都是 <code>DEFAULT_ADMIN_ROLE</code>，它能给任何人授予任何角色，等于超级管理员，要交给多签；OpenZeppelin 提供 AccessControlDefaultAdminRules，给这个角色的转移加两步确认和延迟。', '撤销要及时：员工离职、钥匙轮换后检查链上的角色成员是否真的被撤掉（AccessControlEnumerable 或按事件统计）。', '每次授予、撤销角色都发事件，接监控。'],
+      fu: ['minter 的私钥被盗，攻击者最多能铸多少？你怎么让这个数字尽量小？'],
+      trap: '所有管理函数都用一个 <code>onlyOwner</code>，owner 还是部署者的个人地址。', ref: ['m02-3', 'm05-1'] },
+    { sub: '代币与权限', q: '稳定币的暂停和黑名单分别该挡住哪些入口？transfer、transferFrom、approve、mint、burn 各要不要检查？', lv: '初', type: '八股',
+      pts: ['暂停是全局开关：转账、授权、铸造、销毁一般都停，用于合约出漏洞或密钥事件时止损。', '黑名单是针对地址：被列入的地址既不能发出也不能收到代币。transfer 查发送方和接收方；transferFrom 还要查调用者（被授权的 spender），否则黑名单地址可以通过别人的授权把钱转走。', 'approve 也要查双方，避免黑名单地址先拿到授权、解禁瞬间转走；mint 查 minter 和接收方；burn 查调用者。', '最容易漏的是“新加的入口”：permit、批量转账、跨链 burn/mint 函数。每加一个会改余额的函数，都要对照这张表补检查和测试。', '被冻结的余额仍计入 totalSupply，对账时要单独列出。'],
+      fu: ['USDT 有一个销毁黑名单地址余额的函数（destroyBlackFunds），这样做对供应量和对账有什么影响？'],
+      trap: 'transferFrom 只检查 from 和 to，漏了 msg.sender。', ref: ['m05-1', 'm02-5'] },
+    { sub: '代币与权限', q: '设计一个法币稳定币的铸造和赎回流程：谁能铸、额度怎么控、铸币私钥丢了怎么办？', lv: '高', type: '系统设计',
+      pts: ['铸造两步走：链下先确认法币到账、完成 KYC 和制裁筛查，生成一张带唯一编号的铸造单；签名服务再用 minter 钥匙在链上铸给客户地址，事件里能对应到这张单。', '合约层的额度：masterMinter 给每个 minter 配一个剩余额度，铸一笔扣一笔，用完要重新配置。额度就是 minter 钥匙被盗时的损失上限，所以按日常需求配，不要配成无限。', '分级：大额铸造需要多签审批或拆给专门的 minter；单笔和每日上限在签名服务里再控一层。', '赎回：客户把代币转到发行方的赎回地址，后台确认到账后付法币，再由 minter 销毁；或者合约提供赎回函数直接销毁并发事件，后台按事件付款。两种都要让“销毁”和“付款”一一对应、可对账。', '钥匙丢失或被盗：masterMinter 立刻移除该 minter（额度清零），必要时暂停；按事件找出被盗后铸出的代币，评估是否冻结相关地址；新钥匙重新配额度。全程有演练过的预案和负责人。'],
+      fu: ['后台铸造单已经标记“完成”，链上交易却一直没确认，怎么办？', '客户转错了链，把代币转到了发行方在另一条链上的赎回地址，怎么处理？'],
+      trap: '让 owner 直接调用 mint，没有额度；或者把“储备确认”写在合约里靠一个链下预言机推数，出了错没人能拦。', ref: ['m05-1', 'm08-9'] },
+    { sub: '代币与权限', q: '监管要求能冻结某个地址，并把资产强制转回。你在合约里怎么实现？怎么防止这项权限被滥用？', lv: '高', type: '系统设计',
+      pts: ['冻结：地址级冻结（不能收也不能发），以及部分冻结（只冻结某个数量，其余可用）。ERC-3643 分别提供 <code>setAddressFrozen</code> 和 <code>freezePartialTokens</code>。', '强制转移：由专门角色调用（ERC-3643 叫 <code>forcedTransfer</code>），绕过发送方的签名，但接收方仍要通过身份校验；用户丢失钱包时还有 <code>recoveryAddress</code> 把余额迁到新地址。', '防滥用一：权限拆开，冻结可以快（守护者多签），强制转移要慢且严格（更高门槛的多签，必要时加时间锁）；目标地址限定为已验证地址或发行方控制的托管地址。', '防滥用二：每次操作发事件，事件里带链下工单或法律文书编号的哈希，审计时能从链上一笔对到一份文件；链下保留审批记录。', '对用户透明：在发行文件和合约文档里写清哪些情况下会冻结和强制转移。这类权限在公链上任何人都能看到，信任来自“规则清楚、有记录”，而不是“没有这项权限”。'],
+      fu: ['强制转移要不要加时间锁？法院命令要求当天执行怎么办？', '无许可的 DeFi 池子里持有你的代币，你冻结了这个池子地址，会发生什么？'],
+      trap: '只写一个 owner 能调的 <code>forceTransfer(from, to, amount)</code>，没有角色拆分、没有事件、目标地址不受限。', ref: ['m14-4', 'm12-2'] },
+    { sub: '合规代币标准', q: 'ERC-3643 和“ERC-20 加一个白名单 mapping”有什么区别？', lv: '中', type: '八股',
+      pts: ['ERC-20 加白名单：资格写死在代币里，一个 mapping 只能表达“能不能持有”，换规则要升级代币；每个代币各管一份名单。', 'ERC-3643（T-REX）把资格和规则拆成独立合约：身份注册表（Identity Registry）回答“这个地址对应的投资者是否已验证”（<code>isVerified</code>），合规合约回答“这笔转账是否符合全局规则”（<code>canTransfer</code>，如持有人数量上限、地区限制）。', '身份用链上身份合约和可信签发方的声明（claim）表示，同一个投资者的身份可以被多个代币复用；KYC 过期或被撤销时，所有代币一起生效。', '标准里还规定了冻结、部分冻结、强制转移、钱包恢复和暂停这些发行方操作。', '代价：合约多、每次转账多几次外部调用，Gas 更高；规则合约写错会锁死所有转账，所以合规模块也要测试和审计。ERC-1400 是另一套证券型代币标准族（分区、文档、控制者操作），了解即可。'],
+      fu: ['一个投资者有 3 个钱包地址，持有人数量上限按地址算还是按身份算？'],
+      trap: '说“3643 就是带白名单的 ERC-20”，说不出身份注册表和合规合约的分工。', ref: ['m14-4', 'm12-2'] },
+    { sub: '合规代币标准', q: '代币化基金要按登记日给持有人分红。持有人在登记日之后转走了代币，合约怎么处理？', lv: '中', type: '八股',
+      pts: ['规则：分红归登记日当时的持有人，之后转让不影响这一期分红；之后才买入的人这一期没有。', '做法一，链上检查点：每次余额变化时记录（区块号或时间戳，余额）检查点，分红合约按登记日查历史余额 <code>balanceAt(recordDate)</code>。OpenZeppelin v5 已移除 ERC20Snapshot，可以用它的 Checkpoints 库自己实现；代价是每次转账多写存储。', '做法二，链下快照 + Merkle：登记日后按事件算出每个地址的余额和应得分红，发布 Merkle 根，持有人自己领取；转账便宜，但要公开计算方法让人核对。', '边界：代币放在 DeFi 池子或托管地址里时，分红会记在合约地址上，需要和对方约定怎么转给最终持有人；被冻结的地址是否有分红按发行文件；过期未领的分红怎么回收要写清。', '分红资产本身（稳定币）也要对账：发出总额 = 每份分红 × 登记日总份额（减去排除地址）。'],
+      fu: ['拆股（1 拆 2）在链上怎么做：重新铸造，还是改一个乘数？各有什么坑？'],
+      trap: '分红时按“当前余额”发，登记日后买入的人也能领，卖出的人反而领不到。', ref: ['m14-4', 'm05-6'] },
+    { sub: '升级与部署', q: '发行方要给 50 只代币化基金各部署一个代币合约，以后要能统一修漏洞，也可能给某一只单独加功能。代理模式怎么选？', lv: '中', type: '八股',
+      pts: ['Beacon：50 个代理共用一个信标，升级信标一次，所有基金代币同时换实现，适合“统一修漏洞”。', '要给某一只单独加功能：把它指向另一个信标，或者一开始就让每只基金用独立的 UUPS 代理（逐个升级，操作多但互不影响）。可以按产品线分几个信标折中。', 'UUPS：升级函数写在实现合约里，代理更省 Gas；新版本忘了继承 UUPSUpgradeable 或去掉了 <code>_authorizeUpgrade</code> 的权限检查，就再也升级不了或谁都能升级。Transparent 的管理员不能调用业务函数，每次调用多一次判断。', 'EIP-1167 最小代理便宜但不可升级，不适合需要修漏洞的发行合约；Diamond 审计难度高，发行合约很少需要。', '存储：EIP-1967 规定实现地址、管理员、信标地址的固定槽；ERC-7201 命名空间存储让升级时更不容易撞槽。'],
+      fu: ['信标的升级权限被盗，影响面有多大？怎么限制？'],
+      trap: '为了省部署费用全部用 EIP-1167，等发现漏洞时只能重新发币、让所有持有人迁移。', ref: ['m02-11'] },
+    { sub: '升级与部署', q: '给已上线的 UUPS 代币化基金合约写 V2：新增一个“赎回锁定期”字段和对应初始化。写出关键代码，并说清怎么验证升级是安全的。', lv: '中', type: '手写代码',
+      pts: ['存储布局只能追加：不删、不改类型、不调整已有变量的顺序；继承顺序也不能变。OpenZeppelin v5 用 ERC-7201 命名空间存储，新字段加在命名空间结构体末尾；老式写法要从 <code>__gap</code> 里扣掉对应槽数。', '初始化用 <code>function initializeV2(uint64 lockup) external reinitializer(2)</code>，通过 <code>upgradeToAndCall(newImpl, abi.encodeCall(FundTokenV2.initializeV2, (lockup)))</code> 在同一笔交易里完成，避免中间状态被抢先调用。', '实现合约的构造函数里调用 <code>_disableInitializers()</code>；V2 仍要继承 UUPSUpgradeable 并保留 <code>_authorizeUpgrade</code> 的权限检查。', '验证：用升级校验工具（如 openzeppelin-foundry-upgrades 的 <code>validateUpgrade</code>）或 <code>forge inspect</code> 对比两版布局；在主网 fork 上执行真实升级交易，检查持有人余额、totalSupply、白名单、角色、暂停状态都不变。', '流程：新实现部署并验证源码 → 多签提交到时间锁 → 等待期内公开并请审计方复核 → 执行后跑部署后检查。锁定期这类影响赎回权利的改动，还要先过合规和法务。'],
+      fu: ['升级后发现问题，能“回滚到 V1”吗？（可以把实现指回 V1，但 V2 期间写入的数据不会自动撤销。）', 'immutable 变量放在实现合约里，升级后会怎样？'],
+      trap: '把新变量插在已有变量中间，或者在 V2 里用构造函数初始化状态。构造函数写的是实现合约自己的存储，代理看不到。', ref: ['m02-11', 'm16-4'] },
+    { sub: '升级与部署', q: '设计这个代币在 5 条 EVM 链上的发布流程：地址最好一致，上线后权限归多签和时间锁。', lv: '高', type: '系统设计',
+      pts: ['部署脚本化：用 <code>forge script</code> 写完整部署（构造参数、初始化、角色授予），先在 anvil 和主网 fork 上跑通，再测试网，最后主网 <code>--broadcast --verify</code>；地址、交易哈希、编译参数提交进仓库。', '多链同址：通过同一个 CREATE2 工厂部署，salt 和 initcode 完全一致。initcode 包含构造参数和编译设置（版本、optimizer、EVM 版本），任一不同地址就不同；链相关参数改用初始化函数传入。较老的链不支持新操作码时只能单独编译，地址也会不同。', '防抢跑：代理创建时就带上初始化 calldata，一笔交易完成部署 + 初始化；部署者 EOA 只在部署期间持有权限，脚本最后一步把各角色转给对应的多签，再由多签通过时间锁管理。', '部署后检查：独立脚本从各链读出 owner、各角色成员、minter 额度、暂停状态、实现地址，与配置文件逐项比对；部署者 EOA 不再持有任何角色。', '上线：新链初期 minter 额度设小，监控各链供应量、角色变更、大额铸造事件。'],
+      fu: ['5 条链的多签签名人是同一批人吗？某条链上的多签合约版本不一样怎么办？'],
+      trap: '在每条链上手工部署、手动调用初始化，部署完 owner 还是个人 EOA。', ref: ['m16-4', 'm02-11', 'm08-4'] },
+    { sub: '多链与对账', q: '同一个稳定币要发到 5 条链上，怎么保证总供应量不超发？用跨链桥还是各链独立铸造，取舍是什么？', lv: '高', type: '系统设计',
+      pts: ['目标是一个不变量：各链 totalSupply 之和（加上跨链途中的金额）≤ 储备。', '方案一，单链发行 + 锁定铸造桥：其他链上是桥铸的包装代币。发行方不控制包装代币，桥被攻破时包装代币可能变成无储备支撑，历史上多次出事。', '方案二，各链原生发行：发行方在每条链上都有 minter，按储备给每条链分配额度，额度之和 ≤ 储备。用户跨链时先在 A 链销毁、后台确认后在 B 链铸造。', '方案三，burn-and-mint 跨链协议：如 Circle 的 CCTP，在源链销毁，拿到证明后在目标链铸造。安全依赖证明方，但不产生包装代币。', '对账：按同一时刻（各链取各自的区块高度）汇总供应量，跨链在途单独列一项（已销毁、未铸造）；每条链的铸造额度、销毁事件都要能对到后台单据。'],
+      fu: ['A 链已销毁，B 链铸造的交易一直失败，用户的钱在哪？怎么让它不丢？'],
+      trap: '只说“用某某跨链桥”，不说清总供应量的不变量、谁能在每条链上铸造，以及在途金额怎么记。', ref: ['m06-12', 'm06-13', 'm05-1'] },
+    { sub: '多链与对账', q: '每日对账报警：链上供应量合计比储备账本多 1,000 美元。你怎么查？', lv: '中', type: '场景排障',
+      pts: ['先确认口径：各链取的是不是同一截止时刻；账本是否包含在途的跨链和待处理的赎回；有没有漏一条链或多算了测试网。', '再按单据对：把截止时刻前所有 Mint 和 Burn 事件按铸造单号、赎回单号和账本逐笔匹配，找出链上有、账本没有的那几笔（或反过来）。', '常见原因：铸造交易上链了但后台以为失败又补铸了一笔；赎回已付法币但销毁交易卡住；跨链销毁后目标链铸造完成，但源链的销毁记在了第二天；重组让某笔事件被重复记录或遗漏；精度换算错误（6 位和 18 位小数）。', '多出来的如果是真的超发：先暂停相关 minter，查清是哪把钥匙、哪个流程，再决定销毁多出的部分或补储备；这是要上报的事件。', '防复发：铸造前查单号是否已上链（合约里记录已用单号，或后台按事件幂等），对账按事件逐笔而不是只比总数，差额阈值告警。'],
+      fu: ['如果差额是 −1,000（链上比账本少），可能是什么原因？'],
+      trap: '只比总数、看不出是哪一笔；或者把差额记成“精度误差”不追。1,000 美元已经不可能是取整误差。', ref: ['m01-8', 'm05-1'] },
   ],
   hands: [
-    { t: '手写：Anchor SOL 金库（PDA 托管、存款、取款）', time: '45 分钟',
-      prompt: '<p>用 Anchor 写一个程序，每个用户有自己的金库：</p><ul><li><code>initialize</code>：为签名者创建状态账户（PDA，种子 <code>["state", owner]</code>），记录 owner、存款额和两个 bump。</li><li><code>deposit(amount)</code>：用户把 SOL 转进自己的金库 PDA（种子 <code>["vault", owner]</code>，不存数据，只存 lamports）。</li><li><code>withdraw(amount)</code>：只有 owner 能取，不能取超过存款额，金额计算不能溢出。</li><li>写完说明：每条约束防什么攻击？金库 PDA 的 owner 是谁，为什么取款要带种子代签？</li></ul><p>示例基于 Anchor 0.30–0.32 的写法，和 <a href="#m06-7">M06.7</a> 的计数器保持一致。</p>',
-      ans: () => `<p>思路：状态账户和金库分开。状态账户由本程序拥有，存账本；金库 PDA 没有数据，owner 是系统程序，只装 SOL。存款由用户签名、调用系统程序转账；取款时金库是付款方，它没有私钥，由本程序用种子和 bump 代签。所有入口都用 seeds + bump + has_one 把“这个用户”和“这个金库”绑死。</p>${code('rust', `
-use anchor_lang::prelude::*;
-use anchor_lang::system_program::{transfer, Transfer};
+    { t: '手写：带额度、暂停和黑名单的稳定币合约 + 单元测试', time: '45 分钟',
+      prompt: '<p>实现一个 6 位小数的法币稳定币（不依赖外部库）。要求：</p><ul><li>角色分开：owner 只能任命 masterMinter、pauser、blacklister；masterMinter 给 minter 配额度，自己不能铸。</li><li>每个 minter 有剩余可铸额度，铸一笔扣一笔，超额 revert。</li><li>赎回：minter 只能销毁自己地址上的代币。</li><li>暂停时转账、授权、铸造、销毁都停；黑名单地址不能发出、不能收到，也不能作为 spender 调用 transferFrom。</li><li>写 3 个 Foundry 测试：额度限制、黑名单双向生效、暂停与恢复。</li></ul><p>下面的参考解已在 Foundry 1.5（solc 0.8.33）下编译并通过测试。</p>',
+      ans: () => `<p>思路：先列出所有会改余额或授权的入口（transfer、transferFrom、approve、mint、burn），对每个入口决定要查哪些地址，再写代码。角色检查都用自定义错误，测试里可以精确断言是哪种失败。</p>${code('solidity', `
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
 
-declare_id!("11111111111111111111111111111111"); // 占位，anchor keys sync 后替换
+contract Stablecoin {
+    string public constant name = "Example USD";
+    string public constant symbol = "EUSD";
+    uint8 public constant decimals = 6;
 
-#[program]
-pub mod vault {
-    use super::*;
+    uint256 public totalSupply;
+    mapping(address => uint256) public balanceOf;
+    mapping(address => mapping(address => uint256)) public allowance;
 
-    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
-        let s = &mut ctx.accounts.state;
-        s.owner = ctx.accounts.owner.key();
-        s.deposited = 0;
-        s.state_bump = ctx.bumps.state; // 存规范 bump，之后不用再搜索
-        s.vault_bump = ctx.bumps.vault;
-        Ok(())
+    address public owner;        // 只负责任命下面三个角色，生产上是多签 + 时间锁
+    address public masterMinter; // 只负责给 minter 配额度，自己不能铸
+    address public pauser;
+    address public blacklister;
+    bool public paused;
+
+    mapping(address => bool) public isMinter;
+    mapping(address => uint256) public minterAllowance; // 剩余可铸额度
+    mapping(address => bool) public blacklisted;
+
+    error NotOwner();
+    error NotMasterMinter();
+    error NotMinter();
+    error NotPauser();
+    error NotBlacklister();
+    error IsPaused();
+    error Blacklisted(address account);
+    error ZeroInput();
+    error MintAllowanceExceeded();
+    error InsufficientAllowance();
+
+    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event MinterConfigured(address indexed minter, uint256 allowance);
+    event MinterRemoved(address indexed minter);
+    event Mint(address indexed minter, address indexed to, uint256 amount);
+    event Burn(address indexed minter, uint256 amount);
+    event PausedSet(bool paused);
+    event BlacklistSet(address indexed account, bool blacklisted);
+    event RolesUpdated(address masterMinter, address pauser, address blacklister);
+
+    constructor(address _owner, address _masterMinter, address _pauser, address _blacklister) {
+        owner = _owner;
+        _setRoles(_masterMinter, _pauser, _blacklister);
     }
 
-    pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
-        require!(amount > 0, VaultError::ZeroAmount);
-        // 用户签名，系统程序转账：用户钱包 -> 金库 PDA
-        transfer(
-            CpiContext::new(
-                ctx.accounts.system_program.to_account_info(),
-                Transfer {
-                    from: ctx.accounts.owner.to_account_info(),
-                    to: ctx.accounts.vault.to_account_info(),
-                },
-            ),
-            amount,
-        )?;
-        let s = &mut ctx.accounts.state;
-        s.deposited = s.deposited.checked_add(amount).ok_or(VaultError::Overflow)?;
-        Ok(())
+    modifier whenNotPaused() {
+        if (paused) revert IsPaused();
+        _;
     }
 
-    pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
-        require!(amount > 0, VaultError::ZeroAmount);
-        let s = &mut ctx.accounts.state;
-        s.deposited = s.deposited.checked_sub(amount).ok_or(VaultError::Insufficient)?;
-
-        let owner_key = ctx.accounts.owner.key();
-        let seeds: &[&[u8]] = &[b"vault", owner_key.as_ref(), &[s.vault_bump]];
-        // 金库 PDA 的 owner 是系统程序，只能经系统程序转出，所以要带种子代签
-        transfer(
-            CpiContext::new_with_signer(
-                ctx.accounts.system_program.to_account_info(),
-                Transfer {
-                    from: ctx.accounts.vault.to_account_info(),
-                    to: ctx.accounts.owner.to_account_info(),
-                },
-                &[seeds],
-            ),
-            amount,
-        )?;
-        Ok(())
-    }
-}
-
-#[derive(Accounts)]
-pub struct Initialize<'info> {
-    #[account(
-        init,
-        payer = owner,
-        space = 8 + VaultState::INIT_SPACE,
-        seeds = [b"state", owner.key().as_ref()],
-        bump
-    )]
-    pub state: Account<'info, VaultState>,
-    #[account(seeds = [b"vault", owner.key().as_ref()], bump)]
-    pub vault: SystemAccount<'info>,
-    #[account(mut)]
-    pub owner: Signer<'info>,
-    pub system_program: Program<'info, System>,
-}
-
-#[derive(Accounts)]
-pub struct Deposit<'info> {
-    #[account(
-        mut,
-        seeds = [b"state", owner.key().as_ref()],
-        bump = state.state_bump,
-        has_one = owner
-    )]
-    pub state: Account<'info, VaultState>,
-    #[account(mut, seeds = [b"vault", owner.key().as_ref()], bump = state.vault_bump)]
-    pub vault: SystemAccount<'info>,
-    #[account(mut)]
-    pub owner: Signer<'info>,
-    pub system_program: Program<'info, System>,
-}
-
-#[derive(Accounts)]
-pub struct Withdraw<'info> {
-    #[account(
-        mut,
-        seeds = [b"state", owner.key().as_ref()],
-        bump = state.state_bump,
-        has_one = owner
-    )]
-    pub state: Account<'info, VaultState>,
-    #[account(mut, seeds = [b"vault", owner.key().as_ref()], bump = state.vault_bump)]
-    pub vault: SystemAccount<'info>,
-    #[account(mut)]
-    pub owner: Signer<'info>,
-    pub system_program: Program<'info, System>,
-}
-
-#[account]
-#[derive(InitSpace)]
-pub struct VaultState {
-    pub owner: Pubkey,  // 32
-    pub deposited: u64, // 8
-    pub state_bump: u8, // 1
-    pub vault_bump: u8, // 1
-}
-
-#[error_code]
-pub enum VaultError {
-    #[msg("金额必须大于 0")]
-    ZeroAmount,
-    #[msg("余额不足")]
-    Insufficient,
-    #[msg("溢出")]
-    Overflow,
-}
-`)}<p>每条约束防什么：</p><ul><li><code>Signer</code>：取款人必须签名，别人不能替你发起。</li><li>状态账户的 <code>seeds + bump</code>：它只能是“state + 这个签名者”派生出的地址，攻击者不能把自己的状态账户配上你的金库。</li><li><code>has_one = owner</code>：账户里记的 owner 必须等于签名者，双保险。</li><li>金库的 <code>seeds + bump</code>：转出的金库只能是这个签名者自己的，不能换成别人的金库。</li><li><code>Account&lt;VaultState&gt;</code>：检查 owner 是本程序、鉴别码匹配，防类型伪装。</li><li><code>Program&lt;System&gt;</code>：固定 CPI 目标，防任意 CPI。</li></ul><p>算一算（示例）：状态账户数据 = 8（鉴别码）+ 32 + 8 + 1 + 1 = 50 字节，押金 = (128 + 50) × 6,960 = 1,238,880 lamports ≈ 0.00124 SOL。金库 PDA 第一次收款要至少达到空账户的租金豁免线 890,880 lamports，否则系统程序会拒绝这笔转账；取款也不能把它取到 0 和豁免线之间。</p><p>已知简化：没有关闭账户退押金的指令（生产上加 <code>close = owner</code>）；取款不检查“金库剩余不低于豁免线”，严格实现要么全部取出，要么保留豁免线。</p>`,
-      rubric: ['正确性：存取款金额用 checked 运算；取款先扣账再转账，失败整笔回滚。', '约束完整：Signer、seeds + bump、has_one、Account 类型、Program 类型，每一条都能说出防的攻击。', 'PDA：知道金库 owner 是系统程序，所以取款要经系统程序转账并用 new_with_signer 代签；bump 存进账户而不是每次搜索。', '押金意识：能算出状态账户押金，知道金库首笔存款要达到租金豁免线。', '工程意识：主动提到关闭账户退押金、客户端派生 PDA 的种子必须逐字节一致、为每条约束写失败用例。'] },
-    { t: '手写：Sui Move 热土豆闪电贷', time: '30 分钟',
-      prompt: '<p>在 Sui Move（2024 版）里实现一个共享的资金池 <code>Pool&lt;T&gt;</code>，提供 <code>borrow</code> 和 <code>repay</code>：</p><ul><li>借出的币必须在同一笔交易（PTB）里连本带费还回<strong>同一个池子</strong>，否则交易失败。</li><li>手续费按基点计算，向上取整。</li><li>不准用“交易结束时检查余额”的方式，用 Move 的类型系统保证。</li></ul><p>写完回答：热土豆为什么能强制还款？如果收据里不记池子 ID，会出什么问题？</p>',
-      ans: () => `<p>思路：<code>borrow</code> 返回借出的币和一张没有任何能力的收据。收据不能存、不能丢，交易结束前必须被某个函数“吃掉”，而唯一能拆开它的函数是 <code>repay</code>。<code>repay</code> 检查收据属于这个池子、还款金额正确，再把币放回池子。</p>${code('move', `
-module lend::flash {
-    use sui::balance::Balance;
-    use sui::coin::{Self, Coin};
-
-    const EWrongPool: u64 = 0;
-    const EInsufficient: u64 = 1;
-    const EWrongAmount: u64 = 2;
-
-    public struct Pool<phantom T> has key {
-        id: UID,
-        reserve: Balance<T>,
-        fee_bps: u64,
+    modifier notBlacklisted(address a) {
+        if (blacklisted[a]) revert Blacklisted(a);
+        _;
     }
 
-    // 热土豆：没有任何能力，不能存、不能丢、不能复制
-    public struct Receipt<phantom T> {
-        pool_id: ID,
-        repay: u64,
+    // ---------- ERC-20 ----------
+    function transfer(address to, uint256 amount)
+        external whenNotPaused notBlacklisted(msg.sender) notBlacklisted(to) returns (bool)
+    {
+        _transfer(msg.sender, to, amount);
+        return true;
     }
 
-    public fun create<T>(seed: Coin<T>, fee_bps: u64, ctx: &mut TxContext) {
-        assert!(fee_bps <= 10_000, EWrongAmount);
-        let pool = Pool<T> { id: object::new(ctx), reserve: coin::into_balance(seed), fee_bps };
-        transfer::share_object(pool);
+    function approve(address spender, uint256 amount)
+        external whenNotPaused notBlacklisted(msg.sender) notBlacklisted(spender) returns (bool)
+    {
+        allowance[msg.sender][spender] = amount;
+        emit Approval(msg.sender, spender, amount);
+        return true;
     }
 
-    public fun borrow<T>(pool: &mut Pool<T>, amount: u64, ctx: &mut TxContext): (Coin<T>, Receipt<T>) {
-        assert!(pool.reserve.value() >= amount, EInsufficient);
-        // 向上取整，用 u128 防止中间结果溢出
-        let fee = (((amount as u128) * (pool.fee_bps as u128) + 9_999) / 10_000) as u64;
-        let loan = coin::take(&mut pool.reserve, amount, ctx);
-        (loan, Receipt { pool_id: object::id(pool), repay: amount + fee })
+    function transferFrom(address from, address to, uint256 amount)
+        external whenNotPaused notBlacklisted(msg.sender) notBlacklisted(from) notBlacklisted(to) returns (bool)
+    {
+        uint256 a = allowance[from][msg.sender];
+        if (a != type(uint256).max) {
+            if (a < amount) revert InsufficientAllowance();
+            allowance[from][msg.sender] = a - amount;
+        }
+        _transfer(from, to, amount);
+        return true;
     }
 
-    public fun repay<T>(pool: &mut Pool<T>, payment: Coin<T>, receipt: Receipt<T>) {
-        let Receipt { pool_id, repay } = receipt; // 唯一能拆开收据的地方
-        assert!(object::id(pool) == pool_id, EWrongPool);
-        assert!(payment.value() == repay, EWrongAmount);
-        coin::put(&mut pool.reserve, payment);
+    function _transfer(address from, address to, uint256 amount) private {
+        if (to == address(0)) revert ZeroInput();
+        balanceOf[from] -= amount; // 余额不足时下溢 revert
+        balanceOf[to] += amount;
+        emit Transfer(from, to, amount);
+    }
+
+    // ---------- 铸造与赎回 ----------
+    function configureMinter(address minter, uint256 amount) external {
+        if (msg.sender != masterMinter) revert NotMasterMinter();
+        isMinter[minter] = true;
+        minterAllowance[minter] = amount; // 覆盖而不是累加，额度一目了然
+        emit MinterConfigured(minter, amount);
+    }
+
+    function removeMinter(address minter) external {
+        if (msg.sender != masterMinter) revert NotMasterMinter();
+        isMinter[minter] = false;
+        minterAllowance[minter] = 0;
+        emit MinterRemoved(minter);
+    }
+
+    function mint(address to, uint256 amount)
+        external whenNotPaused notBlacklisted(msg.sender) notBlacklisted(to)
+    {
+        if (!isMinter[msg.sender]) revert NotMinter();
+        if (to == address(0) || amount == 0) revert ZeroInput();
+        uint256 left = minterAllowance[msg.sender];
+        if (amount > left) revert MintAllowanceExceeded();
+        minterAllowance[msg.sender] = left - amount; // 额度用掉就没了，要 masterMinter 重新配
+        totalSupply += amount;
+        balanceOf[to] += amount;
+        emit Mint(msg.sender, to, amount);
+        emit Transfer(address(0), to, amount);
+    }
+
+    // 赎回：用户先把币转到发行方的赎回地址（一个 minter），后台付完法币后由它销毁
+    function burn(uint256 amount) external whenNotPaused notBlacklisted(msg.sender) {
+        if (!isMinter[msg.sender]) revert NotMinter();
+        if (amount == 0) revert ZeroInput();
+        balanceOf[msg.sender] -= amount;
+        totalSupply -= amount;
+        emit Burn(msg.sender, amount);
+        emit Transfer(msg.sender, address(0), amount);
+    }
+
+    // ---------- 管理 ----------
+    function setPaused(bool p) external {
+        if (msg.sender != pauser) revert NotPauser();
+        paused = p;
+        emit PausedSet(p);
+    }
+
+    function setBlacklisted(address a, bool b) external {
+        if (msg.sender != blacklister) revert NotBlacklister();
+        blacklisted[a] = b;
+        emit BlacklistSet(a, b);
+    }
+
+    function setRoles(address mm, address p, address bl) external {
+        if (msg.sender != owner) revert NotOwner();
+        _setRoles(mm, p, bl);
+    }
+
+    function _setRoles(address mm, address p, address bl) private {
+        if (mm == address(0) || p == address(0) || bl == address(0)) revert ZeroInput();
+        masterMinter = mm;
+        pauser = p;
+        blacklister = bl;
+        emit RolesUpdated(mm, p, bl);
     }
 }
-`)}<p>为什么能强制还款：<code>Receipt</code> 没有 drop，交易结束时它还“活着”，字节码校验器不允许；它也没有 store 和 key，不能存进对象或转走。所以借款人必须在同一个 PTB 里调用 <code>repay</code>。</p><p>为什么要记池子 ID：攻击者可以从池子 A 借 100 万，再用一个自己建的、空的池子 B 去“还”。不校验 ID，收据被消费了，A 的钱却没回来。这是热土豆实现里最常见的错误。</p><p>还缺什么（主动说出来加分）：费率修改应由 <code>AdminCap</code> 控制；加 <code>version</code> 字段为升级做准备；<code>amount + fee</code> 溢出时 Move 会直接中止交易，但最好在借款上限里提前拦住；可以允许多还（<code>&gt;=</code>），多出部分进池子。本段代码按 Sui Move 2024 语法写成，没有在本机用 sui CLI 编译，练习时用 <code>sui move build</code> 和 <code>sui move test</code> 验证。</p>`,
-      rubric: ['类型设计：Receipt 没有任何能力，Pool 只有 key 并作为共享对象。', '安全：repay 校验池子 ID 和金额；手续费向上取整、用 u128 计算中间值。', '能解释热土豆为什么能强制同一笔交易内还款，以及和 EVM“回调后检查余额”的区别。', '工程意识：提到 AdminCap、版本号、借款上限，以及用 sui move test 写“不还款应失败”“还错池子应失败”的用例。'] },
+`)}<p>测试：</p>${code('solidity', `
+contract StablecoinTest is Test {
+    Stablecoin usd;
+    address owner = makeAddr("owner");
+    address mm = makeAddr("masterMinter");
+    address pauser = makeAddr("pauser");
+    address bl = makeAddr("blacklister");
+    address minter = makeAddr("minter");
+    address alice = makeAddr("alice");
+    address bob = makeAddr("bob");
+
+    function setUp() public {
+        usd = new Stablecoin(owner, mm, pauser, bl);
+        vm.prank(mm);
+        usd.configureMinter(minter, 1_000e6);
+    }
+
+    function test_MintIsCappedByAllowance() public {
+        vm.prank(minter);
+        usd.mint(alice, 600e6);
+        assertEq(usd.minterAllowance(minter), 400e6);
+        vm.prank(minter);
+        vm.expectRevert(Stablecoin.MintAllowanceExceeded.selector);
+        usd.mint(alice, 400e6 + 1);
+        vm.prank(mm); // masterMinter 自己不能铸
+        vm.expectRevert(Stablecoin.NotMinter.selector);
+        usd.mint(mm, 1);
+    }
+
+    function test_BlacklistBlocksSendAndReceive() public {
+        vm.prank(minter);
+        usd.mint(alice, 100e6);
+        vm.prank(bl);
+        usd.setBlacklisted(bob, true);
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(Stablecoin.Blacklisted.selector, bob));
+        usd.transfer(bob, 1e6);
+        vm.prank(bl);
+        usd.setBlacklisted(alice, true);
+        vm.prank(minter);
+        vm.expectRevert(abi.encodeWithSelector(Stablecoin.Blacklisted.selector, alice));
+        usd.mint(alice, 1e6);
+    }
+
+    function test_PauseStopsTransfersAndMint() public {
+        vm.prank(minter);
+        usd.mint(alice, 100e6);
+        vm.prank(pauser);
+        usd.setPaused(true);
+        vm.prank(alice);
+        vm.expectRevert(Stablecoin.IsPaused.selector);
+        usd.transfer(bob, 1e6);
+        vm.prank(pauser);
+        usd.setPaused(false);
+        vm.prank(alice);
+        usd.transfer(bob, 1e6);
+        assertEq(usd.balanceOf(bob), 1e6);
+    }
+}
+`)}<p>能继续讲的点（面试时主动说出来加分）：</p><ul><li>这是不可升级的简化版。生产上会放在代理后面，owner 是多签加时间锁，pauser 是值班守护者多签。</li><li>没有 permit、强制转移、救援函数；每加一个改余额的入口，都要对照黑名单和暂停的检查表补测试。</li><li><code>configureMinter</code> 是覆盖额度而不是累加，避免重复调用时额度翻倍。</li><li>还应补一条不变量测试：totalSupply 等于所有地址余额之和，且累计铸造 − 累计销毁 = totalSupply。</li></ul>`,
+      rubric: ['角色分离正确：owner、masterMinter、minter、pauser、blacklister 各管一件事，masterMinter 不能自己铸。', '额度逐笔扣减，超额 revert；额度就是 minter 钥匙被盗时的损失上限，能说出这一点。', '黑名单检查覆盖 transfer、transferFrom（含 msg.sender）、approve、mint、burn。', '暂停覆盖所有改余额的入口；有事件。', '测试覆盖失败路径并精确断言错误类型；能说出生产版还缺什么。'] },
   ],
   proj: {
     best: [
-      ['Anchor 金库或托管（escrow）程序 + 攻击测试集', '你会写账户约束，并能证明每条约束都生效', ['m06-7', 'm06-6']],
-      ['兼容 SPL Token 和 Token-2022 的质押程序，附 CU 优化记录', '你懂生产级细节：代币扩展、CU 预算、ALT', ['m06-8', 'm05-9']],
-      ['Sui Move 共享池 + 热土豆闪电贷 + 版本迁移', '你能写 Move，懂对象模型、权限和升级', ['m06-9']],
-      ['一份 Solana 或 Sui 安全事件复盘：Wormhole、Cashio 或 Cetus，附复现用例', '你能从攻击交易反推漏洞，有安全意识', ['m06-12', 'm02-8']],
+      ['稳定币合约：角色、额度、暂停、黑名单 + 失败用例 + 不变量测试（本篇实操题）', '你能把发行方的权限模型写对，每个入口都测过', ['m05-1', 'm02-4']],
+      ['许可型代币原型：身份注册表 + 转账规则 + 冻结与强制转移 + 登记日分红', '你懂 RWA 的合规需求，能把规则写进合约', ['m14-4', 'm12-2']],
+      ['多链发行演练：两条测试网同址部署、权限移交多签、部署后检查脚本、跨链在途的供应量对账脚本', '你能安全地把一个代币发到多条链，并对得上账', ['m16-4', 'm01-8', 'm08-4']],
     ],
-    resume: '<ul><li>用 Anchor 实现单资产质押程序（SPL Token 与 Token-2022 兼容，按转账前后余额差记账），部署到 devnet；为 12 条账户约束各写一个应当失败的 LiteSVM 用例；把结算指令从 186k CU 优化到 64k CU（存 bump、零拷贝、去掉热路径日志，数字以你自己的实测为准）。</li><li>用 Sui Move 实现共享资金池与热土豆闪电贷，收据校验池子 ID；用 AdminCap 管理费率、共享对象带版本号，演练一次包升级与 migrate；<code>sui move test</code> 覆盖“不还款”“还错池子”“少还”三类失败路径。</li></ul>',
+    resume: '<ul><li>用 Solidity + Foundry 实现带角色分离、minter 额度、暂停和黑名单的稳定币合约；27 个单元测试覆盖每个入口的失败路径，2 条不变量（供应量等于余额之和、累计铸造 − 销毁 = 供应量）在 256 轮 × 500 次调用下通过（数字以你自己的项目为准）。</li><li>编写多链部署脚本与部署后检查：在 Sepolia 和 Base Sepolia 同址部署，自动比对各角色成员和额度；写对账脚本按 Mint / Burn 事件逐笔匹配铸造单，能报出跨链在途金额。</li></ul>',
     avoid: [
-      '只放 Anchor 官方示例或教程代码，没有自己的扩展和测试，面试一问约束细节答不上来。',
-      '写“精通 Solana 与 Move”，但简历里没有一个可以打开的程序地址或代码仓库。',
-      '程序地址部署在主网却保留个人钱包为升级权限，面试官会直接问你怎么管控。',
-      '只写正常路径测试，或者 CU、押金这些数字说不出测量方法。',
-      '把 EVM 项目经历硬套成“多链经验”，说不出账户模型或对象模型的具体差别。',
+      '作品里管理员是一个 EOA、所有函数都是 onlyOwner，说明没有发行方的权限思维。',
+      '写“熟悉 ERC-3643”却说不出身份注册表和合规合约的分工。',
+      '只写合约，不提对账；发行方最在意的是链上供应量和储备对得上。',
+      '把公司内部的发行流程、合作银行或客户名写进简历和公开仓库。',
     ]
   },
-  mock: { scene: '技术一面 · 60 分钟 · Solana 借贷协议团队', turns: [
-    ['面', '先简单说说，Solana 程序和以太坊合约最大的区别是什么？'],
-    ['差', 'Solana 更快、手续费更便宜，用 Rust 写。', '说的是链的特点，不是编程模型。面试官想听的是“程序无状态、账户由调用方传入、交易先声明账户”。'],
-    ['好', '最大的区别是状态放在哪。以太坊合约自己存状态；Solana 程序只有代码，状态在独立账户里，账户由调用方在交易里传进来，并且要提前声明读写。所以写程序的第一件事是校验每个传入的账户：签名、owner、类型、PDA 种子、字段关系。', '一句话点出模型差异，并直接落到安全后果上，这是面试官最想听的。'],
-    ['面', '好。假设有一条 withdraw 指令，你只写了 has_one = owner，没写 seeds，会怎样？'],
-    ['好', '要看状态账户是怎么区分用户的。has_one 保证状态账户里记的 owner 是签名者，但如果金库账户也没有用种子绑定到这个用户，攻击者可以传自己的状态账户加别人的金库，从别人的金库里取钱。所以金库必须用 seeds 绑定到 owner，状态账户最好也用 seeds，这样每个用户只有唯一一个。', '没有停在“会不安全”，而是说出具体的攻击组合，并给出修法。'],
-    ['面', '你取款时金库是个 PDA，程序怎么让它付款？'],
-    ['差', '程序保存了 PDA 的私钥，用私钥签名。', 'PDA 刻意落在曲线外，没有私钥。这个回答说明没有真正写过 PDA 托管。'],
-    ['好', 'PDA 没有私钥。金库如果是系统程序拥有的空账户，就调用系统程序的 transfer，用 new_with_signer 带上种子和 bump，运行时验证这组种子加本程序 ID 确实派生出这个地址，就把它当成签名者。如果金库账户是本程序拥有的，也可以直接改 lamports，不需要 CPI。', '区分了两种 owner 情况，说明真正理解运行时的权限规则。'],
-    ['面', '你在作业里用 Program&lt;Token&gt;，如果我们要支持 Token-2022 的稳定币呢？'],
-    ['好', '改成 token_interface，用 InterfaceAccount 接代币账户和 mint，用 transfer_checked。还要看这个币开了哪些扩展：有转账费的话，按转账前后金库余额差记账；有永久委托的话要评估发行方能划走金库的风险；有转账钩子要传额外账户。', '不只改类型，还主动说出扩展带来的记账和风险问题。'],
-    ['面', '最后一个问题，你的程序在本地测试一切正常，主网上一个嵌套调用总是失败，可能是什么？'],
-    ['差', '主网 RPC 不稳定，多重试几次。', '没有分析错误信息，把确定性的失败当成网络抖动。'],
-    ['好', '先看日志里的错误。如果是调用深度超限，可能是本地验证节点默认开启了所有新特性，比如 CPI 嵌套提到 8 层，但主网还是 4 层。也可能是 CU 超限：本地我没设 CU 上限，主网客户端设紧了。我会用主网的特性集重新跑测试，再用模拟拿实际 CU。', '能想到“本地和主网特性开关不同”这个真实坑，并给出验证方法。'],
+  mock: { scene: '系统设计面 · 60 分钟 · 稳定币发行方（合约组）', turns: [
+    ['面', '我们要发一个美元稳定币。你先说说合约里有哪些角色。'],
+    ['差', '一个 owner 就够了，铸造、暂停、黑名单都由 owner 来做，owner 用多签。', '多签解决了单钥匙问题，但所有权限捆在一起：日常铸造要走升级级别的多签，太慢；而且任何一次多签被攻破，全部权限都丢。'],
+    ['好', '按职责拆：minter 日常铸造，每个 minter 有额度；masterMinter 只负责配额度；pauser 由值班守护者多签持有，要快；blacklister 按合规工单操作；owner 只负责任命这些角色和升级，用高门槛多签加时间锁。这样任何一把钥匙出事，损失都有上限。', '按操作频率和风险拆角色，并说出了损失上限的思路。'],
+    ['面', '假设一个 minter 的私钥被盗了，会怎样？'],
+    ['好', '攻击者最多铸出它的剩余额度。我们按日常需求配额度，所以这个数字是可控的。发现后 masterMinter 立刻移除这个 minter；按事件找出被盗后铸出的代币，如果还在攻击者控制的地址上，由 blacklister 冻结；必要时全局暂停。然后复盘钥匙是怎么泄露的。', '先说损失上限，再按顺序处置，答得具体。'],
+    ['面', '合规要求能把被盗资金从攻击者地址强制转回受害人，你同意吗？'],
+    ['差', '可以，加一个 owner 能调用的 forceTransfer 就行。', '没有考虑这项权限本身的风险：谁能调、转到哪、有没有记录。'],
+    ['好', '技术上可以做，但我会把它当最高风险的权限处理：单独的角色、高门槛多签，目标地址只能是已验证地址或发行方托管地址，每次调用的事件里带工单或法律文书编号的哈希。同时要在发行文件里写清楚什么情况下会用。是否加时间锁要和法务商量，法院命令可能要求很快执行。', '同意需求但设好护栏，还知道哪些点要和法务一起定。'],
+    ['面', '我们打算上 5 条链。怎么保证总量不超发？'],
+    ['好', '我会定一个不变量：各链供应量加上跨链在途，不超过储备。每条链有自己的 minter 和额度，额度之和不超过储备；跨链用先销毁再铸造，在途金额单独记账。每天按同一截止时刻汇总各链供应量，按 Mint 和 Burn 事件逐笔对到后台单据，差额超过阈值就告警。', '把超发问题落到了一个可监控的不变量和对账流程上。'],
+    ['面', '对账发现链上比账本多了 1,000 美元，你第一步做什么？'],
+    ['差', '可能是精度误差，先记下来，下个月一起看。', '1,000 美元不可能是取整误差；超发要马上查。'],
+    ['好', '先确认口径：截止时刻是否一致、有没有漏算在途和待赎回。口径没问题就按单号逐笔匹配 Mint 事件和铸造单，找出链上有、账本没有的那笔。最常见的是铸造交易其实成功了，后台以为失败又补了一笔。查清后决定销毁多出部分，并把铸造改成按单号幂等。', '先排除口径问题再逐笔追，最后从流程上修。'],
   ] },
   ask: [
-    '程序的升级权限现在在哪里？多签几个签名人、有没有时间锁？——看团队对风险的态度。',
-    '用 Anchor、原生还是 Pinocchio？有没有计划迁移？——判断你入职后写什么样的代码。',
-    '审计是谁做的、多久一次？新功能上线前有没有内部互审和模糊测试？——看工程成熟度。',
-    '团队遇到过的最严重的线上问题是什么？当时怎么处理？——看应急流程是否真实存在。',
-    '这个岗位要同时写 Move 或 EVM 吗？多链版本由谁维护？——了解职责边界。',
-    '薪酬里代币占多少，锁仓和归属怎么安排？——提前算清楚实际收入。',
+    '铸造和赎回的签名服务由谁负责？合约组要不要维护它？——判断岗位范围。',
+    '各个管理角色现在由谁持有？多签门槛和时间锁是多少？——看权限治理是否成熟。',
+    '冻结和强制转移每年大概用几次？审批流程是什么？——了解合规操作的真实频率。',
+    '现在发在几条链上？跨链用的是哪种模型？——看多链工作的比重。',
+    '合约改动的审计和合规评审要多久？——看上线节奏。',
   ],
   red: [
-    '面试要你下载并运行对方给的项目、脚本或“测试钱包”，或者用自己的主网钱包签名：典型求职诈骗，用于植入木马或盗币。',
-    '说不清公司主体和发薪方式，只承诺代币、不给合同，或者要求用个人钱包收工资。',
-    '“作业”要求实现完整协议、几周工作量且不付费：可能在白嫖开发。',
-    '项目的程序升级权限在创始人个人钱包里，且没有改变计划：一旦出事，你写的代码会被直接改掉或被盗。',
-    '只谈发币和上所，答不出协议的账户设计、审计情况和用户资金规模：技术岗位很可能只是陪衬。',
+    '项目说自己是稳定币或 RWA，却说不清储备在哪、谁做审计或鉴证报告、发行主体在哪个法域：业务本身可能不合规。',
+    '要求你把管理员设成创始人个人地址，或者“先上线、权限以后再改”。',
+    '面试中让你克隆仓库在本机运行脚本，或连接钱包签名“验证身份”：常见诈骗手法。',
+    '只用加密货币发薪、无法签合同，同时又自称持牌机构。',
   ],
   check: [
-    '能在 5 分钟内说清 Solana 账户模型和 EVM 的 5 条差异。',
-    '能不看资料写出带 PDA 金库的 Anchor 存取款指令，并说出每条约束防的攻击。',
-    '能手算任意大小账户的租金押金，知道 bump 为什么要存进账户。',
-    '能列出至少 5 类 Solana 特有漏洞，并各举一个修法；能讲清 Wormhole 或 Cashio 的根因。',
-    '能说清 CPI 代签、主网 CPI 深度限制和 CPI 后要 reload 的原因。',
-    '能说出 Token-2022 的 3 个扩展对金库记账和风险的影响。',
-    '能设计一个借贷程序的账户布局，并说明升级时账户怎么迁移。',
-    '能解释 Move 四种能力和热土豆，写出校验池子 ID 的闪电贷。',
-    '能说出 Sui 和 Aptos 的状态模型差异，以及 Sui 包升级后怎么用版本号挡住旧代码。',
-    '能用一个带测量方法的 CU 数字介绍自己的作品。',
+    '能在 45 分钟内写出本页实操题的稳定币合约，并通过 3 个测试。',
+    '能画出稳定币的角色关系图，说出每个角色的钥匙被盗时的损失上限。',
+    '能列出暂停和黑名单该覆盖的所有入口，包括 transferFrom 的调用者。',
+    '能讲完铸造两步走和赎回流程，说清铸造单和链上事件怎么对应。',
+    '能说出 ERC-3643 里身份注册表和合规合约的分工，以及冻结、强制转移的防滥用设计。',
+    '能讲清登记日分红的两种做法和边界情况。',
+    '能写出 UUPS V2 的升级代码，说出存储布局规则和 reinitializer 的作用。',
+    '能说出多链发行的总供应量不变量，以及跨链在途怎么记账。',
+    '对账出现差额时，能说出从口径到逐笔匹配的排查顺序。',
   ],
   sources: [
-    ['Solana Foundation：Solana Program Engineer（长期开放申请）', 'https://jobs.ashbyhq.com/Solana%20Foundation/6be29283-a2e0-48f4-b388-d06f48e240b3'],
-    ['M0：Senior Solana Engineer（已关闭）', 'https://jobs.earlybird.com/companies/m0/jobs/80052100-senior-solana-engineer'],
-    ['Ondo Finance：Solana Smart Contract Engineer（已关闭）', 'https://jobs.solana.com/companies/ondo-finance/jobs/51510824-solana-smart-contract-engineer'],
-    ['Mysten Labs：Senior Security Engineer, DeFi（Move 为加分项）', 'https://jobs.a16z.com/jobs/mysten-labs/cd2d17ec-46a7-4f25-a5fe-aa9c51ff11b1--senior-security-engineer-defi'],
-    ['Helius：A Hitchhiker’s Guide to Solana Program Security', 'https://www.helius.dev/blog/a-hitchhikers-guide-to-solana-program-security'],
-    ['coral-xyz：sealevel-attacks（Solana 常见漏洞示例与 Anchor 修法）', 'https://github.com/coral-xyz/sealevel-attacks'],
-    ['Solana：CPI nesting depth 升级状态（SIMD-0268）', 'https://solana.com/upgrades/cpi-nesting-depth'],
-    ['Sui 文档：Upgrading Packages（兼容规则与版本迁移）', 'https://docs.sui.io/guides/developer/packages/upgrade'],
+    ['Ondo Finance：Blockchain Engineer', 'https://job-boards.greenhouse.io/ondofinance/jobs/4521614009'],
+    ['Nasdaq：RWA Principal Protocol Engineer', 'https://web3.career/rwa-principal-protocol-engineer-nasdaq/153080'],
+    ['ERC-3643：T-REX 许可型代币标准', 'https://eips.ethereum.org/EIPS/eip-3643'],
+    ['Circle：stablecoin-evm（USDC 的 FiatToken 合约与角色说明）', 'https://github.com/circlefin/stablecoin-evm'],
+    ['Circle：CCTP 文档（burn-and-mint 跨链）', 'https://developers.circle.com/cctp'],
+    ['OpenZeppelin：Access Control 文档', 'https://docs.openzeppelin.com/contracts/5.x/access-control'],
   ]
 });
 })();

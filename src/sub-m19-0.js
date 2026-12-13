@@ -3,7 +3,7 @@
 CUR = 'm19';
 domainPage({ dom: 'contract',
   intro: `${one('合约面试的底色：代码就是金库。不管面哪条链的合约岗，面试官都会确认你写每个函数时先想“谁能调用、钱会去哪、出错能不能停”。')}`,
-  pick: `${call('info', `<p><strong>怎么选岗位</strong>：</p><ul><li>Solidity 或有后端基础想转合约：看 ${chLink('m19-1')}，招聘量最大。</li><li>Rust 背景、或目标是 Solana、Sui、Aptos 生态：看 ${chLink('m19-2')}。</li><li>更想找漏洞而不是写协议：看 ${chLink('m21-1')}。</li></ul>`)}`,
+  pick: `${call('info', `<p><strong>怎么选岗位</strong>：</p><ul><li>写 Solidity、想做 DEX、借贷、金库这类协议：看 ${chLink('m19-1')}，EVM 合约里招聘量最大。</li><li>对发行、权限和合规规则更感兴趣，或有支付、证券背景：看 ${chLink('m19-2')}。</li><li>做钱包和账户（ERC-4337、EIP-7702、模块化账户）：看 ${chLink('m19-3')}。</li><li>后端出身、想在小团队里合约和链下服务一起做：看 ${chLink('m19-4')}。</li><li>Rust 背景、目标是 Solana：只写链上程序看 ${chLink('m19-5')}，程序加索引、Keeper 一起做看 ${chLink('m19-6')}。</li><li>目标是 Sui 或 Aptos：看 ${chLink('m19-7')}，这个方向招聘量小。</li><li>更想找漏洞而不是写协议：看 ${chLink('m21-1')}。</li></ul>`)}`,
   common: [
   { sub: '安全基本功', q: '合约要给一个列表里的所有用户退款，写成 for 循环逐个 <code>transfer</code> 有什么问题？写出你的改法。', lv: '初', type: '手写代码',
     pts: ['无界循环：用户越多 Gas 越高，总有一天超过区块 Gas 上限，函数再也调不成功，钱被锁住。', '一个收款方 revert，整笔交易就失败：攻击者用一个 receive 里总是 revert 的合约参与，所有人都退不了款。', '<code>transfer</code> 只转发 2300 Gas，收款方是合约钱包时可能不够用；现在一般用 <code>call</code> 并检查返回值，同时做好重入防护。', '改成拉取模式（pull）：只记账 <code>owed[user] += amount</code>，每个用户自己调用 <code>claim()</code>，按 CEI 先把 <code>owed[msg.sender]</code> 清零再转账。', '一定要批量推送时，做分页（每次处理固定数量、记下进度），单个失败记录下来跳过，不让整批回滚。'],

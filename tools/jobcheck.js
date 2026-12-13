@@ -27,7 +27,11 @@ for (const g of guides) for (const t of g.rg.titles || []) {
   const newest = t.src.map(x => x[2]).sort().pop();
   if (age(newest) > MONTHS) old.push(`${g.id} ${t.id}: newest JD ${newest} (${age(newest)} months)`);
 }
-console.log(old.length ? `Title cards with no JD newer than ${MONTHS} months:\n` + old.join('\n') : `All title cards have a JD from the last ${MONTHS} months.`);
+for (const d of domains) for (const r of d.roles) if (r.grp) {
+  const newest = r.src.map(x => x[2]).sort().pop();
+  if (!newest || age(newest) > MONTHS) old.push(`${r.id} ${r.n}: newest JD ${newest} (${newest ? age(newest) : '?'} months)`);
+}
+console.log(old.length ? `Title cards with no JD newer than ${MONTHS} months:\n` + old.join('\n') : `All title cards and title articles have a JD from the last ${MONTHS} months.`);
 if (!LINKS) { console.log('Add --links to check every source URL.'); return; }
 
 const urls = new Map();
