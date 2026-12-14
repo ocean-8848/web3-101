@@ -1,7 +1,7 @@
 /* ---------- M18 后端开发 · 钱包与资金后端：M18.3 资金对账 / 账务开发工程师 ---------- */
 (() => {
 CUR = 'm18-3';
-roleGuide({ id: 'm18-3', role: '资金对账 / 账务开发工程师', nav: '资金对账 / 账务开发工程师', title: 'M18.3 资金对账 / 账务开发工程师：面试指导', desc: '复式记账与冲正分录、资产与负债口径、差额定位与分类、准实时对账防误报、出金控制点、储备金证明；9 道高频题',
+roleGuide({ id: 'm18-3', uid: 'job-ledger', role: '资金对账 / 账务开发工程师', nav: '资金对账 / 账务开发工程师', title: 'M18.3 资金对账 / 账务开发工程师：面试指导', desc: '复式记账与冲正分录、资产与负债口径、差额定位与分类、准实时对账防误报、出金控制点、储备金证明；9 道高频题',
   alias: ['Software Engineer, Financial Integrity', 'Staff Software Engineer, Backend - FinHub (Transfers)', 'Senior Software Engineer, Web3 Backend', '资深 Java 工程师（资金安全与对账方向）'],
   week: [
     '看昨天的日终对账，逐条认领差额单：是时间差、手续费没记账，还是真少了钱。',

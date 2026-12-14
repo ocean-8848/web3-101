@@ -1,7 +1,7 @@
 /* ---------- M24 交易系统与量化 · MEV 与意图交易：M24.8 区块构建与 MEV 基础设施工程师 ---------- */
 (() => {
 CUR = 'm24-8';
-roleGuide({ id: 'm24-8', role: '区块构建与 MEV 基础设施工程师', nav: '区块构建与 MEV 基础设施工程师', title: 'M24.8 区块构建与 MEV 基础设施工程师：面试指导', desc: 'MEV-Boost 与 slot 时序、构建者竞价与出价策略、bundle 冲突与合并、赢块率排障、订单流与私有通道、Rust 热路径；10 道高频题',
+roleGuide({ id: 'm24-8', uid: 'job-mev', role: '区块构建与 MEV 基础设施工程师', nav: '区块构建与 MEV 基础设施工程师', title: 'M24.8 区块构建与 MEV 基础设施工程师：面试指导', desc: 'MEV-Boost 与 slot 时序、构建者竞价与出价策略、bundle 冲突与合并、赢块率排障、订单流与私有通道、Rust 热路径；10 道高频题',
   alias: ['Block Builder Engineer', 'MEV Infrastructure Engineer', 'Senior/Staff Backend Engineer – MEV Infra', 'Rust Engineer (MEV / Block Building)', '区块构建工程师', 'MEV 基础设施工程师'],
   week: ['看上周赢块率、出价占区块价值的比例和各中继的提交延迟，找出掉点的 slot。', '改一处热路径：bundle 合并、状态模拟或区块提交，改前改后各测一次 P99。', '修一个线上问题：panic、丢消息或节点落后，补上能复现它的测试。', '设计或分析一组线上 A/B 实验，例如新的排序算法或出价策略。', '跟进 reth / revm 升级和硬分叉，确认构建者在新规则下照常出块。'],
   not: '不靠自己的策略赚钱，那是搜索者（searcher）；这里收别人的 bundle 和订单流，拼成价值最高的区块。不维护公链客户端本身，那是 <a href="#m23-2">M23.2 执行层 / EVM 客户端工程师</a>和 <a href="#m23-1">M23.1 区块链底层开发工程师（共识与网络）</a>，但常要读改 reth、geth 代码。不管普通 RPC 节点集群，那是 <a href="#m22-5">M22.5 RPC 平台后端 / 节点 SRE 工程师</a>。拿用户订单逐单竞价、承担成交风险的是 <a href="#m24-9">M24.9 Solver 工程师（意图与跨链结算）</a>。招聘标题常写成泛泛的 “Rust Engineer” 或 “Backend Engineer”，要看职责里有没有 block building、relay、orderflow；只写低延迟、不提区块构建的，更接近 <a href="#m24-5">M24.5 低延迟交易系统工程师</a>。',

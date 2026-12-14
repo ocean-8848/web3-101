@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 安全运营与响应：M21.13 Web3 安全运营专员（链上欺诈与钓鱼） ---------- */
 (() => {
 CUR = 'm21-13';
-roleGuide({ id: 'm21-13', role: 'Web3 安全运营专员（链上欺诈与钓鱼）', nav: 'Web3 安全运营专员（链上欺诈与钓鱼）', title: 'M21.13 Web3 安全运营专员（链上欺诈与钓鱼）：面试指导', desc: '钓鱼手法与链上痕迹、被盗案件的取证顺序、地址投毒、黑名单入库与误报申诉、提前拦截团伙、案件 SOP 与规则需求、团伙关联的置信度；9 道高频题',
+roleGuide({ id: 'm21-13', uid: 'job-fraud-ops', role: 'Web3 安全运营专员（链上欺诈与钓鱼）', nav: 'Web3 安全运营专员（链上欺诈与钓鱼）', title: 'M21.13 Web3 安全运营专员（链上欺诈与钓鱼）：面试指导', desc: '钓鱼手法与链上痕迹、被盗案件的取证顺序、地址投毒、黑名单入库与误报申诉、提前拦截团伙、案件 SOP 与规则需求、团伙关联的置信度；9 道高频题',
   alias: ['Web3 Security Operation Specialist', 'Web3 Security Senior Operations Specialist', 'Binance Accelerator Program - Web3 Security Operation', 'Threat Intelligence Analyst（Web3）', 'Crypto Fraud Analyst', 'Web3 安全运营'],
   thin: '这个标题目前主要见于币安（含校招版“Binance Accelerator Program - Web3 Security Operation”）；其他钱包和安全公司的同类工作多叫“Threat Intelligence Analyst”或“Fraud Analyst”，投递前看职责。',
   week: ['处理案件队列：用户报被盗，先判断是哪一类（签了恶意授权、签了离线签名、泄露助记词、地址投毒、装了假钱包），再决定能不能拦、要不要拉黑。', '维护黑名单：新的钓鱼域名、drainer 合约和收款地址入库；处理项目方和用户的误报申诉。', '盯数据源：内部看板、链上告警、社区和安全公司的情报，找新出现的钓鱼手法。', '和工程、策略团队一起把人工判断改成自动规则，例如“签名请求里出现无限额授权给新部署的合约就提示风险”。', '每周运营复盘：案件量、误报数、用户损失金额的变化，以及哪条规则该改。'],

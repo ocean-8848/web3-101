@@ -1,7 +1,7 @@
 /* ---------- M23 协议与密码学 · ZK 与密码学：M23.6 密码学研究员 ---------- */
 (() => {
 CUR = 'm23-6';
-roleGuide({ id: 'm23-6', role: '密码学研究员', nav: '密码学研究员', title: 'M23.6 密码学研究员：面试指导', desc: '安全归约与随机预言机、可靠性误差的估算、KZG 的推导与假设、Fiat–Shamir 的坑、证明聚合选型、签名聚合的 rogue-key 攻击、后量子签名上链；10 道高频题',
+roleGuide({ id: 'm23-6', uid: 'job-crypto', role: '密码学研究员', nav: '密码学研究员', title: 'M23.6 密码学研究员：面试指导', desc: '安全归约与随机预言机、可靠性误差的估算、KZG 的推导与假设、Fiat–Shamir 的坑、证明聚合选型、签名聚合的 rogue-key 攻击、后量子签名上链；10 道高频题',
   alias: ['Cryptographer', 'Cryptography Researcher', 'Post-Quantum Cryptography Researcher', 'Cryptography and Systems Researcher', 'Software Engineer (Cryptography)', 'ZK Research Engineer'],
   week: ['读 2–3 篇 ePrint 新论文，挑出能用在自家协议上的构造，写一页评估。', '推进一个方案的安全证明或攻击分析，写进设计文档。', '用 Rust 或 C++ 写原型并做基准，和工程师商量要不要进生产。', '评审工程实现：参数、随机数、Fiat–Shamir transcript 是否和规范一致。', '准备论文、博客或标准讨论（例如 NIST 后量子签名和门限方案）的材料。'],
   not: '不长期维护生产代码，原型交给工程师落地：证明系统和电路的工程实现是 <a href="#m23-4">M23.4 ZK 工程师（电路与证明系统）</a>，钱包门限签名的工程实现是 <a href="#m23-7">M23.7 MPC / 密钥管理与签名平台工程师</a>。不做外部审计，找 ZK 和密码学实现漏洞是 <a href="#m21-3">M21.3 ZK 与密码学审计师</a>。常和“密码学工程师”混用：看 JD 是否要求写安全证明、发表论文，要求的就是研究岗。',

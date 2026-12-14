@@ -1,7 +1,7 @@
 /* ---------- M19 智能合约开发 · EVM 合约：M19.1 DeFi 协议合约工程师 ---------- */
 (() => {
 CUR = 'm19-1';
-roleGuide({ id: 'm19-1', role: 'DeFi 协议合约工程师', nav: 'DeFi 协议合约工程师', title: 'M19.1 DeFi 协议合约工程师：面试指导', desc: 'Solidity 与 EVM 细节、非标准代币、Foundry 不变量测试与 Gas 退化排查、金库舍入、预言机与清算参数、ERC-4626 和质押奖励设计；14 道高频题',
+roleGuide({ id: 'm19-1', uid: 'job-defi-contract', role: 'DeFi 协议合约工程师', nav: 'DeFi 协议合约工程师', title: 'M19.1 DeFi 协议合约工程师：面试指导', desc: 'Solidity 与 EVM 细节、非标准代币、Foundry 不变量测试与 Gas 退化排查、金库舍入、预言机与清算参数、ERC-4626 和质押奖励设计；14 道高频题',
   alias: ['Smart Contract Engineer', 'Senior Smart Contract Engineer', 'Protocol Engineer', 'Solidity Engineer', 'Smart Contract Lead', '智能合约开发工程师', 'Solidity 工程师'],
   week: ['写一个新功能的合约和测试：一条新清算路径、一个新金库策略或一个新交易场所接入。', '跑 fork 测试和不变量测试，对比 Gas 快照有没有退化。', '审同事的合并请求，重点看舍入方向、权限检查和外部调用顺序。', '和审计方开会，逐条回复审计发现；修完补回归测试。', '参加协议设计会，讨论新机制的攻击面、参数和失败模式。'],
   not: '不做独立审计和漏洞赏金，那是 <a href="#m21-1">M21.1 智能合约审计师（安全研究员）</a>；不写前端和数据接口，那是 <a href="#m20-1">M20.1 Web3 前端开发工程师（DApp 方向）</a> 和 <a href="#m18-6">M18.6 DeFi 协议后端工程师（数据 API）</a>；稳定币和代币化资产的发行合约见 <a href="#m19-2">M19.2 稳定币与 RWA 合约工程师</a>；小团队里合约和链下服务一起管的见 <a href="#m19-4">M19.4 区块链开发工程师（合约 + 链下服务）</a>；Solana 程序见 <a href="#m19-5">M19.5</a>。“Protocol Engineer”这个标题要看公司：Morpho 的协议工程师从研究和机制设计做起，仍写 Solidity，属于本篇；OP Labs、Offchain Labs 的协议工程师写 Go 和 Rust 节点，属于 <a href="#m23-2">M23.2 执行层 / EVM 客户端工程师</a>。',

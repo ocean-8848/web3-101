@@ -1,7 +1,7 @@
 /* ---------- M19 智能合约开发 · EVM 合约：M19.2 稳定币与 RWA 合约工程师 ---------- */
 (() => {
 CUR = 'm19-2';
-roleGuide({ id: 'm19-2', role: '稳定币与 RWA 合约工程师', nav: '稳定币与 RWA 合约工程师', title: 'M19.2 稳定币与 RWA 合约工程师：面试指导', desc: '角色与额度、暂停和黑名单、铸造赎回设计、冻结与强制转移、ERC-3643、登记日分红、代理选型与升级、多链部署与供应量对账；11 道高频题',
+roleGuide({ id: 'm19-2', uid: 'job-rwa-contract', role: '稳定币与 RWA 合约工程师', nav: '稳定币与 RWA 合约工程师', title: 'M19.2 稳定币与 RWA 合约工程师：面试指导', desc: '角色与额度、暂停和黑名单、铸造赎回设计、冻结与强制转移、ERC-3643、登记日分红、代理选型与升级、多链部署与供应量对账；11 道高频题',
   alias: ['Smart Contract Engineer (RWA / Tokenization)', 'Blockchain Engineer', 'Senior Software Engineer, Stablecoins', 'Senior Smart Contract Engineer', 'RWA Principal Protocol Engineer', '资深智能合约工程师（RWA/Tokenization）', '代币化合约工程师'],
   week: ['和合规、法务过一条新规则：谁能持有、谁能转，冻结和强制转移由谁触发。', '写或改铸造、销毁、赎回合约，给每个角色的权限写失败用例。', '做一次新链部署：部署脚本、权限移交多签、部署后检查。', '给运营做管理工具：查看白名单、暂停、调额度，不用他们自己写脚本。', '核对各链供应量和储备账本，追查对不上的差额。'],
   not: '不做开放式 DeFi 机制，收益、清算逻辑一般交给 <a href="#m19-1">M19.1 DeFi 协议合约工程师</a>；不做 KYC 和制裁筛查系统，那是 <a href="#m25-4">M25.4 风控 / 合规研发工程师</a>；不管储备资金和托管，那是运营和托管团队。最容易混的是“Blockchain Platform Engineer”：Paxos、Coinbase 的区块链平台岗写 Go 服务对接节点，几乎不写 Solidity，属于 <a href="#m18-1">M18.1 交易所钱包后端 / 公链接入开发工程师</a>。只写资金对账服务、不碰合约的岗位见 <a href="#m18-3">M18.3 资金对账 / 账务开发工程师</a>。',

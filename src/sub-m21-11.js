@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 攻防：M21.11 渗透测试 / 红队工程师 ---------- */
 (() => {
 CUR = 'm21-11';
-roleGuide({ id: 'm21-11', role: '渗透测试 / 红队工程师', nav: '渗透测试 / 红队工程师', title: 'M21.11 渗透测试 / 红队工程师：面试指导', desc: '渗透、红队与紫队的区别和授权规则、漏洞定级、交易所 API 越权、提币与账户接管、API Key 签名、竞态脚本、KYC、App 与插件钱包、演练设计与度量、外部攻击面、从钓鱼到签名链路的攻击路径、假招聘模拟、SaaS 环境的横向移动、发现真实入侵时怎么办；17 道高频题',
+roleGuide({ id: 'm21-11', uid: 'job-red-team', role: '渗透测试 / 红队工程师', nav: '渗透测试 / 红队工程师', title: 'M21.11 渗透测试 / 红队工程师：面试指导', desc: '渗透、红队与紫队的区别和授权规则、漏洞定级、交易所 API 越权、提币与账户接管、API Key 签名、竞态脚本、KYC、App 与插件钱包、演练设计与度量、外部攻击面、从钓鱼到签名链路的攻击路径、假招聘模拟、SaaS 环境的横向移动、发现真实入侵时怎么办；17 道高频题',
   alias: ['Penetration Tester', 'Penetration Testing Engineer', '渗透测试', '渗透测试工程师', '高级渗透工程师', 'Sr. Security Engineer (Penetration Testing)', 'Offensive Security Penetration Tester', 'Offensive Security Engineer, Assessments (Web3)', 'Red Team Engineer', 'Offensive Security Engineer', '红队工程师（攻防演练）', '红队工程师 / 攻防演练专家', 'Principal Security Operation Engineer (Red Team)', 'Senior Offensive Security Engineer', 'Product Security Engineer, Offensive Security'],
   thin: '以“渗透测试”或“红队”为名单独招的 Web3 岗位都不多：交易所常把渗透写进应用安全、移动端安全或红队岗的职责里；单独招渗透的多是安全公司和金融机构的数字资产测试团队（CertiK、Citi 一类）；红队岗集中在 Bybit、Coinbase 这类大交易所，以及 DRW、Robinhood 这类兼做加密资产的金融公司。',
   week: [

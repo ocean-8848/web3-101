@@ -1,7 +1,7 @@
 /* ---------- M22 基础设施与运维 · 基础设施与 SRE：M22.2 数据库运维工程师（DBA） ---------- */
 (() => {
 CUR = 'm22-2';
-roleGuide({ id: 'm22-2', role: '数据库运维工程师（DBA）', nav: '数据库运维工程师（DBA）', title: 'M22.2 数据库运维工程师（DBA）：面试指导', desc: 'RPO = 0 的复制与切换、防脑裂、时间点恢复、大表在线变更、热点账户与慢 SQL、连接打满、权限审计；10 道高频题',
+roleGuide({ id: 'm22-2', uid: 'job-dba', role: '数据库运维工程师（DBA）', nav: '数据库运维工程师（DBA）', title: 'M22.2 数据库运维工程师（DBA）：面试指导', desc: 'RPO = 0 的复制与切换、防脑裂、时间点恢复、大表在线变更、热点账户与慢 SQL、连接打满、权限审计；10 道高频题',
   alias: ['Database Administrator', 'DBA', 'DBRE（Database Reliability Engineer）', 'Database Development Engineer', 'Senior DBA', 'Datastores Infrastructure Engineer', 'DBA 平台开发工程师'],
   week: ['每天看慢查询榜和复制延迟，挑出前三条慢 SQL，和开发一起改索引或改写法。', '审核本周的表结构变更：大表加字段走在线方案，安排在低峰并准备回退。', '做一次备份恢复演练，记录实际恢复时间，和 RTO 目标对比。', '大行情或上新币前做容量检查：连接数、IOPS、磁盘、热点行。', '值班时处理主从延迟、锁等待、连接打满这类告警。'],
   not: '不写业务代码，但要读懂业务 SQL；不管 Kubernetes 和发布流水线，也不定全站 SLO，那是 <a href="#m22-1">M22.1 SRE / DevOps 工程师</a>。和数据开发、数仓工程师容易混：DBA 管在线库的稳定，不做报表和离线 ETL，那类岗位见 <a href="#m25-2">M25.2 链上数据工程师 / 链上数据开发工程师</a>。Bybit 的 Database Development Engineer 和 Bitget 的 DBA 平台开发更偏架构和工具开发，不是只做日常运维。',

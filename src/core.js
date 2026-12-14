@@ -65,7 +65,7 @@ function sortCh() {
 
 /* per-viewer progress (convenience only; page works without storage) */
 const DONE = (() => { try { return new Set(JSON.parse(localStorage.getItem('w3hb-done') || '[]')); } catch (e) { return new Set(); } })();
-function setDone(id, v) { v ? DONE.add(id) : DONE.delete(id); try { localStorage.setItem('w3hb-done', JSON.stringify([...DONE])); } catch (e) {} updateProgress(); }
+function setDone(id, v) { v ? DONE.add(id) : DONE.delete(id); try { saveDone(); } catch (e) {} updateProgress(); }
 function updateProgress() {
   $$('.navlink').forEach(a => a.classList.toggle('done', DONE.has(a.dataset.id)));
   $$('[data-prog]').forEach(s => { const list = H.ch.filter(c => c.mod === s.dataset.prog && c.kind !== 'summary'); const n = list.filter(c => DONE.has(c.id)).length; s.textContent = n ? `${n}/${list.length}` : list.length + ' 篇'; s.classList.toggle('full', n === list.length); });
@@ -76,7 +76,7 @@ function updateProgress() {
 
 /* 学习站：最近打开的文章与阶段测验成绩（只存在本机浏览器，不上传） */
 let LAST = (() => { try { return localStorage.getItem('w3hb-last') || ''; } catch (e) { return ''; } })();
-function setLast(id) { LAST = id; try { localStorage.setItem('w3hb-last', id); } catch (e) {} }
+function setLast(id) { LAST = id; try { lastChoices = null; localStorage.setItem('w3hb-last', jobKey(id)); } catch (e) {} }
 const QUIZ = (() => { try { return JSON.parse(localStorage.getItem('w3hb-quiz') || '{}'); } catch (e) { return {}; } })();
 function setQuiz(mod, r, n) {
   const prev = QUIZ[mod];
@@ -336,7 +336,7 @@ function iqCards(list, o = { n: 0 }) {
   let sub = '';
   return list.map(x => {
     const h = x.sub && x.sub !== sub ? `<${o.h || 'h3'}>${x.sub}</${o.h || 'h3'}>` : ''; sub = x.sub || sub;
-    return h + `<details class="ex iq"><summary><span class="mono">Q${++o.n}</span> ${x.q}<span class="iqt"><span class="iqlv iqlv-${IQ_LV.indexOf(x.lv)}">${x.lv}</span><span>${x.type}</span></span></summary><div class="ex-a"><div class="iqk">答题要点</div><ol>${x.pts.map(p => `<li>${p}</li>`).join('')}</ol><div class="iqk">常见追问</div><ul>${x.fu.map(p => `<li>${p}</li>`).join('')}</ul><div class="iqk">最容易答错</div><p>${x.trap}</p>${refLinks(x.ref) ? `<div class="pit-src">复习：${refLinks(x.ref)}</div>` : ''}</div></details>`;
+    return h + `<details class="ex iq"${o.uid ? ' data-qkey="' + itemKey(o.uid,x.q) + '"' : ''}><summary><span class="mono">Q${++o.n}</span> ${x.q}<span class="iqt"><span class="iqlv iqlv-${IQ_LV.indexOf(x.lv)}">${x.lv}</span><span>${x.type}</span></span></summary><div class="ex-a"><div class="iqk">答题要点</div><ol>${x.pts.map(p => `<li>${p}</li>`).join('')}</ol><div class="iqk">常见追问</div><ul>${x.fu.map(p => `<li>${p}</li>`).join('')}</ul><div class="iqk">最容易答错</div><p>${x.trap}</p>${refLinks(x.ref) ? `<div class="pit-src">复习：${refLinks(x.ref)}</div>` : ''}</div></details>`;
   }).join('');
 }
 const IQ_NOTE = '<p class="muted small">题目按公开招聘要求、面经和本手册内容整理，是高频题型，不是任何公司的真实原题。</p>';
@@ -435,7 +435,7 @@ function titleGuide(def) {
     const ans = h => typeof h.ans === 'function' ? h.ans() : h.ans;
     let hn = 0; const H2 = t => `<h2>${++hn}. ${t}</h2>`;
     return `<h1>${def.title}</h1>
-<div class="meta"><div class="k">这一篇帮你</div><ol><li>看懂这个岗位每天做什么、和相近岗位的边界，以及真实 JD 里每条职责面试时怎么考。</li><li>知道面试有几轮、每轮在哪里刷人，按两周或四周路线备考。</li><li>刷 ${list.length} 道高频题，练一道完整的实操题和一轮模拟面试，面试前逐项自检。</li></ol>
+${jobIntro(def,r)}<div class="meta">
 <div>方向：<a href="#${d.mod}">${d.mod.toUpperCase()} ${d.name}</a> · 所在行业：${indNames(r)} · 招聘量：${r.freq} · 学习路线：${trName} · 本篇 ${iqStats(list)}</div>${sib.length ? `<div>同组岗位（${r.grp}）：${sib.map(roleLink).join('、')}</div>` : ''}</div>
 ${H2('岗位画像')}
 <p><strong>${r.n}</strong>（${r.en}）：${r.what}</p>
@@ -452,40 +452,44 @@ ${stackTbl(['JD 原文（摘要）', '实际在做什么', '面试怎么考', '�
 <h3>不同职级考什么</h3>
 ${tbl(['职级', '面试侧重'], [['初级 / 中级', def.lv[0]], ['资深 / 负责人', def.lv[1]]])}
 ${H2('面试流程')}
+${sourceNote(def)}
 ${tbl(['轮次', '形式与时长', '考什么', '常见刷人点'], def.rounds)}
 ${def.roundsNote || ''}
 ${H2('备考路线')}
+${sprint(def)}
 <p>两条路线二选一：已经有相关工作经验、只差补齐 Web3 部分的，用两周版；转行或基础薄弱的，用四周版。每一步都对应本手册的文章。</p>
 <h3>两周冲刺版</h3>
 ${tbl(['时间', '做什么', '读哪几篇'], def.plan.w2.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
 <h3>四周扎实版</h3>
 ${tbl(['时间', '做什么', '读哪几篇'], def.plan.w4.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
-${H2('高频题')}
+${H2('岗位练习题')}
 <div class="meta"><div class="k">怎么用</div><ol>${IQ_HOW}<li>本篇之外，还要刷 ${chLink('m17-1')}、<a href="#${d.mod}">${d.mod.toUpperCase()} 总览</a>里这个方向的通用题，以及 ${chLink('m17-3')} 里目标行业的通用题。</li></ol><div>本篇 ${iqStats(list)}</div></div>
-${iqCards(list)}
+${practiceBank(def)}
 ${H2('实操题示范')}
 <p>笔试、在线编程或现场白板最常考的形式。先按建议用时自己做一遍，再看参考解，最后按评分点给自己打分。</p>
 ${def.hands.map((h, i) => `<h3>${i + 1}. ${h.t}</h3><p class="small muted">建议用时：${h.time}</p>${h.prompt}<details class="ex"><summary>参考解与讲解</summary><div class="ex-a">${ans(h)}</div></details><div class="iqk">评分点</div><ul>${h.rubric.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}
 ${H2('作品与简历')}
+${careerExample(def)}
 ${tbl(['作品', '向面试官证明什么', '在本手册哪里做'], def.proj.best.map(([a, b, ids]) => [a, b, chLinks(ids) || '—']))}
 <h3>简历怎么写</h3>
 ${def.proj.resume}
 <h3>简历常见雷</h3>
 <ul>${def.proj.avoid.map(x => `<li>${x}</li>`).join('')}</ul>
 ${H2('模拟面试')}
-<p class="small muted">${def.mock.scene}。先遮住回答，自己接每一句，再对照好回答和差回答的点评。</p>
+<p class="small muted">${def.mock.scene}。教学模拟。先口述，再展开点评；可逐轮计时。</p>
 <div class="mock">${def.mock.turns.map(([w, s, c]) => { const [cls, lb] = MOCK_WHO[w]; return `<div class="mock-t ${cls}"><div class="mock-w">${lb}</div><div class="mock-s">${s}${c ? `<div class="mock-c">点评：${c}</div>` : ''}</div></div>`; }).join('')}</div>
 ${H2('反问、危险信号与面试前自检')}
+${jobPitfalls(def)}
 <h3>反问面试官</h3>
 <ul>${def.ask.map(x => `<li>${x}</li>`).join('')}</ul>
 <h3>危险信号</h3>
 <ul>${def.red.map(x => `<li>${x}</li>`).join('')}</ul>
 ${call('warn', '<p><strong>求职防骗</strong>：收到要求克隆、运行代码的笔试，先通过公司官网或官方账号核实岗位；在一次性的虚拟机或容器里运行，不要在装有钱包、私钥或公司凭证的电脑上运行。</p>')}
 <h3>面试前自检</h3>
-<p class="muted small">每一项都能做到再去面。勾选状态只保存在你的浏览器里。</p>
-<ul class="ck">${def.check.map((t, i) => { const k = def.id + ':' + i; return `<li><label><input type="checkbox" data-ck="${k}"${CK.has(k) ? ' checked' : ''}> <span>${t}</span></label></li>`; }).join('')}</ul>
+<p class="muted small">先核对目标 JD 的硬性要求，不必全部勾完才投递。勾选状态只保存在你的浏览器里。</p>
+<ul class="ck">${def.check.map((t, i) => { const k = itemKey(def.uid,t); return `<li><label><input type="checkbox" data-ck="${k}"${CK.has(k) ? ' checked' : ''}> <span>${t}</span></label></li>`; }).join('')}</ul>
 <h2>来源</h2>
-<p class="small muted">招聘 JD：${r.src.map(([t, u, dt]) => extA(t + (dt ? '（' + dt + '）' : ''), u)).join('、')}。面经与流程：${def.sources.map(([t, u]) => extA(t, u)).join('、')}。招聘页随时会下线，流程因公司和职级而异。</p>
+<p class="small muted">招聘 JD：${r.src.map(([t, u, dt]) => extA(t + (dt ? '（' + dt + '）' : ''), u)).join('、')}。流程参考与延伸阅读（不等同于同岗面经）：${def.sources.map(([t, u]) => extA(t, u)).join('、')}。招聘页随时会下线，流程因公司和职级而异。</p>
 ${IQ_NOTE}`;
   } });
 }
@@ -1505,6 +1509,7 @@ function slidesCta(c) {
   return s ? `<a class="slides-cta" href="slides.html#${c.id}"><b>▶ 看 Slides</b><span>${s.pages} 页动画，几分钟过完本章要点</span></a>` : '';
 }
 function render(id) {
+  id = jobsByKey.get(id)?.id || id;
   if (ALIAS[id]) { id = ALIAS[id]; history.replaceState(null, '', '#' + id); }
   const view = $('#view');
   let c = H.byId[id];
@@ -1521,6 +1526,10 @@ function render(id) {
   }
   $$('.lab-slot', view).forEach(s => mountLab(s, s.dataset.lab));
   if (c.mod && !String(id).startsWith('lab-')) setLast(c.id);
+  if (c.rg?.uid) {
+    if (location.hash === '#' + id) history.replaceState(null, '', '#' + c.rg.uid);
+    initPractice(view);
+  }
   const navId = id.startsWith('lab-') ? 'labs' : id;
   $$('.navlink').forEach(a => a.dataset.id === navId ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $$('details.mod').forEach(d => { if (d.dataset.mod === c.mod) d.open = true; });

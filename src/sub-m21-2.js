@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 智能合约审计：M21.2 形式化验证工程师 ---------- */
 (() => {
 CUR = 'm21-2';
-roleGuide({ id: 'm21-2', role: '形式化验证工程师', nav: '形式化验证工程师', title: 'M21.2 形式化验证工程师：面试指导', desc: '把协议的正确性写成规则、读懂反例、处理超时和空真、讲清证明的边界，以及 SMT 和模型检查的基本原理；10 道高频题',
+roleGuide({ id: 'm21-2', uid: 'job-formal', role: '形式化验证工程师', nav: '形式化验证工程师', title: 'M21.2 形式化验证工程师：面试指导', desc: '把协议的正确性写成规则、读懂反例、处理超时和空真、讲清证明的边界，以及 SMT 和模型检查的基本原理；10 道高频题',
   alias: ['Formal Verification Researcher', 'Formal Verification Engineer', 'Software Engineer - Formal Methods', 'Formal Methods Researcher', 'Formal Methods Researcher for ZK', '区块链形式化验证工程师'],
   week: ['和客户确认这一轮要证哪些性质，例如“总份额等于各用户份额之和”“清算后坏账不增加”。', '把性质写成 Certora CVL 规则或 Halmos 符号测试，跑证明器。', '分析反例：是真漏洞、规格写错，还是建模太粗（循环、外部调用、哈希）。', '调证明器超时：拆规则、给外部调用加摘要（summary）、限制循环展开次数，并记下每个假设。', '写报告：证了什么、在什么假设下成立、哪些没覆盖。'],
   not: '不是逐行人工审计的替代品，客户买的是“哪些性质被证明了”；逐行找漏洞、写报告是 <a href="#m21-1">M21.1 智能合约审计师（安全研究员）</a>的主业。不审电路里的具体漏洞，那是 <a href="#m21-3">M21.3 ZK 与密码学审计师</a>，但 Veridise 这类“ZK 方向的形式化岗”两边都沾。不造静态分析规则和 AI 审计器，那是 <a href="#m21-4">M21.4 安全工具与 AI 审计工程师</a>，CertiK 的形式化工具岗和它最接近。也不做芯片验证：招聘网站上很多 Formal Verification Engineer 是硬件岗，投递前看清有没有 EVM、Solidity 字样。',

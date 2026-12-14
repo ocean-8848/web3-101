@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 链上威胁研究：M21.17 协议安全研究员 ---------- */
 (() => {
 CUR = 'm21-17';
-roleGuide({ id: 'm21-17', role: '协议安全研究员', nav: '协议安全研究员', title: 'M21.17 协议安全研究员：面试指导', desc: 'PoS 最终性与客户端多样性、模糊测试与差分 fuzzer、P2P 漏洞的影响评估与披露、硬分叉审查、Cosmos 链的不确定性、跨链桥与 BLS 实现漏洞；10 道高频题',
+roleGuide({ id: 'm21-17', uid: 'job-protocol-research', role: '协议安全研究员', nav: '协议安全研究员', title: 'M21.17 协议安全研究员：面试指导', desc: 'PoS 最终性与客户端多样性、模糊测试与差分 fuzzer、P2P 漏洞的影响评估与披露、硬分叉审查、Cosmos 链的不确定性、跨链桥与 BLS 实现漏洞；10 道高频题',
   alias: ['Protocol Security Researcher', 'Blockchain Security Expert - Chain Security Evaluation Track', 'Blockchain Vulnerability Researcher', '区块链漏洞利用研究员', 'Web3 安全研究员', 'Product Security Engineer'],
   thin: '岗位很少：以太坊基金会、CertiK 和少数中文安全公司在招，2026 年看到的几条已有关闭的；各家岗位名不同（同一个“Security Researcher”在审计公司、监控公司和基金会指的是三种工作），投递前看职责，不看名字。',
   week: ['审下一个硬分叉的规格和各客户端的实现差异，列出需要重点测的改动。', '跑和改 fuzzer：差分对比多个客户端，看崩溃和分歧日志。', '人工审一段客户端代码，重点看 P2P 消息处理、区块验证、内存池。', '用 AI 工具批量扫代码，再人工复核，去掉误报。', '跟进已报漏洞：和客户端团队对修法，协调披露时间。'],

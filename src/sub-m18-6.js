@@ -1,7 +1,7 @@
 /* ---------- M18 后端开发 · DeFi 与链上数据后端：M18.6 DeFi 协议后端工程师（数据 API） ---------- */
 (() => {
 CUR = 'm18-6';
-roleGuide({ id: 'm18-6', role: 'DeFi 协议后端工程师（数据 API）', nav: 'DeFi 协议后端工程师（数据 API）', title: 'M18.6 DeFi 协议后端工程师（数据 API）：面试指导', desc: '借贷与金库的数学和口径、生息余额对账、协议索引器与数据 API、预言机读价、清算服务、慢接口排查和金库再平衡防错；10 道高频题',
+roleGuide({ id: 'm18-6', uid: 'job-defi-api', role: 'DeFi 协议后端工程师（数据 API）', nav: 'DeFi 协议后端工程师（数据 API）', title: 'M18.6 DeFi 协议后端工程师（数据 API）：面试指导', desc: '借贷与金库的数学和口径、生息余额对账、协议索引器与数据 API、预言机读价、清算服务、慢接口排查和金库再平衡防错；10 道高频题',
   alias: ['Backend Engineer (DeFi Protocol)', 'Staff Backend Engineer', 'Staff Backend Engineer, Vaults', 'DeFi Backend Engineer', 'Senior Backend Engineer', '协议后端开发'],
   week: ['和前端、产品一起拆一个新功能（新金库、新市场、新奖励），定接口和数据模型。', '查一张“页面上的 APY 和链上对不上”的工单，比对口径、缓存和数据所在区块。', '优化一个慢查询或一条数据管道，把接口拉回亚秒级。', '和合约工程师对新合约的事件和状态，改索引和接口；新市场上线前做一次回填和对账。', '写异步周报，轮值处理线上告警。'],
   not: '不写合约，那是 <a href="#m19-1">M19.1 DeFi 协议合约工程师</a>，但要读懂合约事件和状态；不做报价路由，那是 <a href="#m18-5">M18.5 DEX 聚合交易与路由后端工程师</a>；不做风险参数研究和量化建模，那是策展和量化岗（Aave 单独招 Quant Strategist Engineer，背景见 <a href="#m05-11">M05.11</a>）。多链通用的解析、价格和标签服务归 <a href="#m25-2">M25.2 链上数据工程师 / 链上数据开发工程师</a>，本岗只服务自家协议的数据。也常和全栈岗混：Morpho 同时招 Staff Fullstack 和 Staff Backend，后端岗只管 API 和数据管道，全栈见 <a href="#m20-2">M20.2 Web3 全栈工程师</a>。',

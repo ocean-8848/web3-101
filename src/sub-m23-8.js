@@ -1,7 +1,7 @@
 /* ---------- M23 协议与密码学 · 跨链：M23.8 跨链协议工程师 ---------- */
 (() => {
 CUR = 'm23-8';
-roleGuide({ id: 'm23-8', role: '跨链协议工程师', nav: '跨链协议工程师', title: 'M23.8 跨链协议工程师：面试指导', desc: '验证模型与信任假设、IBC 轻客户端、各链最终性与接入新链、EVM 与 Solana 的消息一致性、重复入账排障、中继服务设计、桥的不变量、漏洞代码审阅与供应量事故；10 道高频题',
+roleGuide({ id: 'm23-8', uid: 'job-bridges', role: '跨链协议工程师', nav: '跨链协议工程师', title: 'M23.8 跨链协议工程师：面试指导', desc: '验证模型与信任假设、IBC 轻客户端、各链最终性与接入新链、EVM 与 Solana 的消息一致性、重复入账排障、中继服务设计、桥的不变量、漏洞代码审阅与供应量事故；10 道高频题',
   alias: ['Protocol Engineer (Interoperability)', 'Interoperability Engineer', 'Protocol Engineer', 'Senior Rust Engineer (Agglayer)', 'Full-Stack Blockchain Engineer', 'Solana Protocol Engineer', '桥协议工程师', '区块链开发工程师（跨链方向）'],
   thin: '中文招聘里很少直接叫“跨链协议工程师”，常见写法是“区块链开发工程师（跨链方向）”；海外岗位多叫 Interoperability Engineer 或 Protocol Engineer (Interoperability)。公开 JD 来自约 4 家招聘方，多数标资深，投递前以对方 JD 为准。',
   week: ['写或改一个核心组件：消息验证合约、证明验证模块，或验证节点（如 Wormhole Guardian）里的一段逻辑。', '给本周改动补不变量测试和模糊测试，整理给外部审计的范围说明。', '跟进已支持链的升级：硬分叉、最终性规则、Gas 模型变化，评估要不要改验证或中继参数。', '看桥的健康看板：消息延迟、积压、两边供应量差额，处理告警。', '和安全研究员过一次设计评审，把信任假设和失败处理写进文档。'],

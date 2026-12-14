@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 应用安全：M21.9 安全开发工程师（安全平台） ---------- */
 (() => {
 CUR = 'm21-9';
-roleGuide({ id: 'm21-9', role: '安全开发工程师（安全平台）', nav: '安全开发工程师（安全平台）', title: 'M21.9 安全开发工程师（安全平台）：面试指导', desc: '扫描门禁与误报治理、软件供应链（依赖投毒、被投毒的 Action、SBOM 与签名）、CI 凭证、RASP 探针、证书与密钥服务；11 道高频题',
+roleGuide({ id: 'm21-9', uid: 'job-sec-platform', role: '安全开发工程师（安全平台）', nav: '安全开发工程师（安全平台）', title: 'M21.9 安全开发工程师（安全平台）：面试指导', desc: '扫描门禁与误报治理、软件供应链（依赖投毒、被投毒的 Action、SBOM 与签名）、CI 凭证、RASP 探针、证书与密钥服务；11 道高频题',
   alias: ['Security Software Engineer', 'Software Engineer, Security Platform', 'Security Platform Development Engineer', 'Security Software Engineer (DevSecOps)', 'Senior Software Engineer (Security)', 'DevSecOps 平台开发工程师'],
   week: [
     '写代码：扫描平台的新规则引擎、流水线插件或 RASP 探针，照常提 PR、写测试、上线。',

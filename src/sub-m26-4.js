@@ -1,7 +1,7 @@
 /* ---------- M26 AI Agent · AI Agent：M26.4 AI × Crypto 协议工程师（去中心化训练与推理） ---------- */
 (() => {
 CUR = 'm26-4';
-roleGuide({ id: 'm26-4', role: 'AI × Crypto 协议工程师（去中心化训练与推理）', nav: 'AI × Crypto 协议工程师（去中心化训练与推理）', title: 'M26.4 AI × Crypto 协议工程师（去中心化训练与推理）：面试指导', desc: '三种并行与公网通信瓶颈、慢节点排查、恶意节点威胁模型、四种推理验证方法、抽查与惩罚的账、跨硬件不确定性、子网激励与上链取舍；9 道高频题',
+roleGuide({ id: 'm26-4', uid: 'job-ai-chain', role: 'AI × Crypto 协议工程师（去中心化训练与推理）', nav: 'AI × Crypto 协议工程师（去中心化训练与推理）', title: 'M26.4 AI × Crypto 协议工程师（去中心化训练与推理）：面试指导', desc: '三种并行与公网通信瓶颈、慢节点排查、恶意节点威胁模型、四种推理验证方法、抽查与惩罚的账、跨硬件不确定性、子网激励与上链取舍；9 道高频题',
   alias: ['Research Engineer (Decentralized AI)', 'Research Engineer - Decentralized Training and Inference Verification', 'Research Engineer - Geo-Distributed Inference', 'Research Engineer - Distributed Training', 'AI Platform Engineer（AI 公链）', '去中心化 AI 工程师'],
   thin: '去中心化训练与推理岗位少，多为研究型团队，JD 写法差异大。本篇只有 4 份近期 JD 支撑，面试方式以面经和 JD 要求推断为主。',
   week: ['跑一次小规模分布式训练或推理实验，量吞吐和节点掉线后的恢复时间。', '更新威胁模型：换便宜模型、少算、投毒梯度这些作弊方式，现有检测能不能抓到。', '调验证算法的阈值，在不同 GPU 和 Mac 上看误报率和漏报率。', '处理节点进出：重新分配流水线阶段，查一个慢节点拖垮整批的问题。', '写技术报告或博客，公开实验结果。'],

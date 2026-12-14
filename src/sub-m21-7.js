@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 区块链安全：M21.7 Web3 安全工程师（交易所） ---------- */
 (() => {
 CUR = 'm21-7';
-roleGuide({ id: 'm21-7', role: 'Web3 安全工程师（交易所）', nav: 'Web3 安全工程师（交易所）', title: 'M21.7 Web3 安全工程师（交易所）：面试指导', desc: '上币与新链安全审查、钓鱼签名与地址投毒、貔貅盘与代币风险标签、drainer 拆解、恶意授权扫描服务；9 道高频题',
+roleGuide({ id: 'm21-7', uid: 'job-exchange-security', role: 'Web3 安全工程师（交易所）', nav: 'Web3 安全工程师（交易所）', title: 'M21.7 Web3 安全工程师（交易所）：面试指导', desc: '上币与新链安全审查、钓鱼签名与地址投毒、貔貅盘与代币风险标签、drainer 拆解、恶意授权扫描服务；9 道高频题',
   alias: ['Web3 Security Engineer', 'Web3 Security Specialist', 'Software Engineer - Blockchain Security', 'Web3 Security Senior Software Engineer'],
   thin: '公开 JD 少：交易所的 Web3 安全组常常只招一两个人。OKX 2025 年招过同名的 Web3 Security Engineer（钱包安全、合约审计方向），现已关闭，不计入来源；下面 4 份来源里有 3 份来自币安，本篇的题目也因此偏币安 JD 的写法。',
   week: ['审一两个待上线代币或新链：合约权限、增发和黑名单、代理升级、充值识别会不会出错，写上币安全结论。', '分析本周新出现的链上欺诈：钓鱼签名、恶意代币、地址投毒、drainer 合约，拆出攻击逻辑。', '把新手法写成 Web3 钱包的检测规则或风险标签，和钱包团队一起定“拦截、警告还是提示”。', '维护安全工具和数据：风险地址库、代币风险扫描、授权扫描服务；看规则的误报和漏报。', '参与交易所自研合约和 Web3 产品的安全评审，出事时配合应急分析。'],

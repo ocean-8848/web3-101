@@ -1,7 +1,7 @@
 /* ---------- M24 交易系统与量化 · MEV 与意图交易：M24.9 Solver 工程师（意图与跨链结算） ---------- */
 (() => {
 CUR = 'm24-9';
-roleGuide({ id: 'm24-9', role: 'Solver 工程师（意图与跨链结算）', nav: 'Solver 工程师（意图与跨链结算）', title: 'M24.9 Solver 工程师（意图与跨链结算）：面试指导', desc: '意图订单与拍卖规则、荷兰拍卖出手时机、带 Gas 的拆单、逆向选择、EIP-712 订单校验、跨链垫资与退款、库存再平衡、Solver 系统设计；9 道高频题',
+roleGuide({ id: 'm24-9', uid: 'job-solver', role: 'Solver 工程师（意图与跨链结算）', nav: 'Solver 工程师（意图与跨链结算）', title: 'M24.9 Solver 工程师（意图与跨链结算）：面试指导', desc: '意图订单与拍卖规则、荷兰拍卖出手时机、带 Gas 的拆单、逆向选择、EIP-712 订单校验、跨链垫资与退款、库存再平衡、Solver 系统设计；9 道高频题',
   alias: ['Software Engineer, Solvers', 'Solver Engineer', 'Senior Software Engineer (Solvers)', 'Senior Software Engineer – Trading Solver', 'Backend Engineer, Solvers & Intents', 'Web3 Senior Backend Engineer - Cross-Chain Solver', 'Cross-chain Solver Engineer', 'Senior Backend Engineer - Intents API', 'Senior Backend Engineer (Intents & Order Infrastructure)'],
   thin: '公开 JD 只有几份，其中多份来自代招或未具名客户（Space Executive、deCircle 为 Dewiz 招、mLabs）；1inch 那份是路由岗、Rebase 那份是泛跨链岗，只能作旁证。这里只能看出岗位轮廓，具体要求以你投递的那份 JD 为准。',
   week: ['看填单数据：各协议的报价胜率、亏损单、填单延迟和失败原因，挑报价偏高或成交失败的订单逐笔复盘。', '接一个新流动性来源或新链：DEX 池、RFQ 做市商、新桥；RPC 适配、事件解析、Gas 估算，补测试。', '管库存：某条链上 USDC 快用完了，按规则跨链再平衡；核对垫资后的回款有没有按时到账。', '排查卡单：订单在源链已锁定，目标链没人填，追到是 RPC、nonce 还是报价过期。', '改报价或出价算法，先回放历史订单再上线；跟进各协议竞赛规则和激励的变化。'],

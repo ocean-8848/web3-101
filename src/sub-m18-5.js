@@ -1,7 +1,7 @@
 /* ---------- M18 后端开发 · DeFi 与链上数据后端：M18.5 DEX 聚合交易与路由后端工程师 ---------- */
 (() => {
 CUR = 'm18-5';
-roleGuide({ id: 'm18-5', role: 'DEX 聚合交易与路由后端工程师', nav: 'DEX 聚合交易与路由后端工程师', title: 'M18.5 DEX 聚合交易与路由后端工程师：面试指导', desc: 'AMM 报价与拆单、链下报价和链上逐位对拍、返回前模拟与 revert 解码、尾延迟排查、成交偏差归因、兑换状态机；10 道高频题',
+roleGuide({ id: 'm18-5', uid: 'job-dex-routing', role: 'DEX 聚合交易与路由后端工程师', nav: 'DEX 聚合交易与路由后端工程师', title: 'M18.5 DEX 聚合交易与路由后端工程师：面试指导', desc: 'AMM 报价与拆单、链下报价和链上逐位对拍、返回前模拟与 revert 解码、尾延迟排查、成交偏差归因、兑换状态机；10 道高频题',
   alias: ['DEX Routing / Aggregator Backend Engineer', 'Smart Order Router Engineer', 'EVM Routing Engineer', 'Senior Software Engineer, API Products', 'Senior / Staff Engineer, DEX Trading System', 'Web3 研发工程师（交易询价方向）'],
   week: ['接一个新 DEX 或新链：写池子适配器和链下报价函数，在 fork 上和链上输出对拍。', '看路由质量看板：报价和实际成交的偏差、回滚率、p99 延迟，挑最差的几条路线做归因。', '查客户工单里的失败兑换，用日志、trace 和链上数据找根因，写复盘并补监控。', '轮值 on-call：处理 RPC 降级、流量突增、某个流动性源报价异常。', '写或评审设计文档：新的 API（免 Gas、跨链）、新的拆单算法。'],
   not: '不写主体合约：聚合路由合约归 <a href="#m19-1">M19.1 DeFi 协议合约工程师</a>，本岗只做适配和调试。不做自营套利和区块构建，那是 <a href="#m24-8">M24.8 区块构建与 MEV 基础设施工程师</a>一类的 MEV 岗；不做交易所撮合，那是 <a href="#m24-1">M24.1 撮合引擎开发工程师</a>。和 <a href="#m24-9">M24.9 Solver 工程师（意图与跨链结算）</a>最近：都要报价和路由，但 solver 还要拿自有资金竞价、管各链库存，面试多问竞价策略和垫资风险。池子事件的通用解析、K 线和价格服务归 <a href="#m25-2">M25.2 链上数据工程师 / 链上数据开发工程师</a>。',

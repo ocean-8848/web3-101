@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 智能合约审计：M21.3 ZK 与密码学审计师 ---------- */
 (() => {
 CUR = 'm21-3';
-roleGuide({ id: 'm21-3', role: 'ZK 与密码学审计师', nav: 'ZK 与密码学审计师', title: 'M21.3 ZK 与密码学审计师：面试指导', desc: '找电路欠约束并写篡改见证的 PoC、域溢出与比特别名、Fiat–Shamir、曲线点校验、zkVM 的信任边界和定级；10 道高频题',
+roleGuide({ id: 'm21-3', uid: 'job-zk-audit', role: 'ZK 与密码学审计师', nav: 'ZK 与密码学审计师', title: 'M21.3 ZK 与密码学审计师：面试指导', desc: '找电路欠约束并写篡改见证的 PoC、域溢出与比特别名、Fiat–Shamir、曲线点校验、zkVM 的信任边界和定级；10 道高频题',
   alias: ['Zero Knowledge / Cryptography Auditor', 'Security / Cryptography Researcher &amp; Engineer', 'Senior Software Security Analyst &amp; Engineer', 'ZK Circuit Security Researcher', 'ZK 电路审计师'],
   thin: 'ZK 审计岗总量少，近 12 个月的公开 JD 只有几份，其中两份已关闭；面试细节主要来自招聘要求和公开的漏洞资料。',
   week: ['读客户的规格和电路代码，先列出这条证明到底要保证哪几件事。', '逐条比对约束和规格：找欠约束、域溢出、比特别名、漏掉的范围检查。', '给可疑点写 PoC：改见证、伪造证明，或构造让验证者接受的假输入。', '和客户开会讲发现，讨论修法；修完后复审补丁。', '维护内部审计工具，读新论文和新漏洞披露，写研究笔记。'],

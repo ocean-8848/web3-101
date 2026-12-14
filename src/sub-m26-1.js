@@ -1,7 +1,7 @@
 /* ---------- M26 AI Agent · AI Agent：M26.1 AI Agent 应用工程师（交易与客服 Agent） ---------- */
 (() => {
 CUR = 'm26-1';
-roleGuide({ id: 'm26-1', role: 'AI Agent 应用工程师（交易与客服 Agent）', nav: 'AI Agent 应用工程师（交易与客服 Agent）', title: 'M26.1 AI Agent 应用工程师（交易与客服 Agent）：面试指导', desc: '工具调用与写工具设计、投资建议的合规边界、读链数字准确性、写链流水线与会话密钥、重复下单排查、交易 Agent 与 x402 付费的系统设计；15 道高频题',
+roleGuide({ id: 'm26-1', uid: 'job-agent', role: 'AI Agent 应用工程师（交易与客服 Agent）', nav: 'AI Agent 应用工程师（交易与客服 Agent）', title: 'M26.1 AI Agent 应用工程师（交易与客服 Agent）：面试指导', desc: '工具调用与写工具设计、投资建议的合规边界、读链数字准确性、写链流水线与会话密钥、重复下单排查、交易 Agent 与 x402 付费的系统设计；15 道高频题',
   alias: ['AI Agent Engineer', 'Agent Engineer', 'Software Engineer, Agents', 'Staff Software Engineer, Agentic Trading', 'Product AI Application Backend Engineer', 'AI 应用后端工程师', 'Chatbot 工程师'],
   week: ['看上周的坏案例：解决率、追问率、转人工率掉在哪类问题上，挑 3 类排进本周。', '给交易助手加或改一个工具：查持仓、下条件单、查资金费。写参数校验和失败回传。', '改提示词或意图路由前，先跑回归评测集，把结果贴进合并请求。', '和产品、合规过一次新功能：哪些回答算投资建议，哪些操作要用户二次确认。', '值班看延迟和成本面板，处理一次工具超时或重复执行告警。'],
   not: '不搭公司级 Agent 运行时、工具注册中心和模型网关，也不给公司员工做编码 Agent 和内部问答，这两类都看 <a href="#m26-2">M26.2 Agent 平台 / AI 提效工程师</a>；不训练、不微调模型，那是 <a href="#m26-3">M26.3 LLM 算法工程师（机器学习工程师）</a>；不做风控模型，那是 <a href="#m25-6">M25.6 风控算法工程师</a>；不做 AI 系统的渗透和红队，那是 <a href="#m21-10">M21.10 AI 安全工程师</a>。最常和 LLM 算法工程师混：Coinbase 的客服 Agent 岗挂 Machine Learning Engineer 头衔，日常却是写编排和评测。投递前看职责，别只看标题。',

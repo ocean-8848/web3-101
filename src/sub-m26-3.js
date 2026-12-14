@@ -1,7 +1,7 @@
 /* ---------- M26 AI Agent · AI Agent：M26.3 LLM 算法工程师（机器学习工程师） ---------- */
 (() => {
 CUR = 'm26-3';
-roleGuide({ id: 'm26-3', role: 'LLM 算法工程师（机器学习工程师）', nav: 'LLM 算法工程师（机器学习工程师）', title: 'M26.3 LLM 算法工程师（机器学习工程师）：面试指导', desc: '嵌入、混合检索与重排、切块与索引新鲜度、RAG 错误归因、微调与 DPO、KV Cache 与量化、LLM 评审校准、受监管场景的幻觉评测；11 道高频题',
+roleGuide({ id: 'm26-3', uid: 'job-llm', role: 'LLM 算法工程师（机器学习工程师）', nav: 'LLM 算法工程师（机器学习工程师）', title: 'M26.3 LLM 算法工程师（机器学习工程师）：面试指导', desc: '嵌入、混合检索与重排、切块与索引新鲜度、RAG 错误归因、微调与 DPO、KV Cache 与量化、LLM 评审校准、受监管场景的幻觉评测；11 道高频题',
   alias: ['Machine Learning Engineer (LLM)', 'LLM Applied Data Scientist', 'LLM Algorithm Engineer', '大模型算法工程师', 'NLP 算法工程师', 'Staff Machine Learning Engineer, Compliance Automation'],
   week: ['跑一组实验：换嵌入模型或加重排，在标注集上比召回率和最终答案准确率。', '从客服日志里抽样，定标注规范，和运营一起标 200 条。', '做一次微调或偏好优化（SFT、DPO）实验，或调 vLLM 部署参数压延迟。', '更新评测看板：幻觉率、拒答率、LLM 评审和人工评审的一致率。', '写实验记录：哪些改动上线，哪些放弃，为什么。'],
   not: '不搭对话链路和下单流程，那是 <a href="#m26-1">M26.1 AI Agent 应用工程师（交易与客服 Agent）</a>；不搭公司级 Agent 运行时和评测平台，那是 <a href="#m26-2">M26.2 Agent 平台 / AI 提效工程师</a>；不做反欺诈、反洗钱和交易风控模型，那是 <a href="#m25-6">M25.6 风控算法工程师</a>；不做推荐排序和行情预测，那是推荐或量化团队。Coinbase 的客服 Agent 岗也挂 Machine Learning Engineer 头衔：职责写“训练、检索、评测”的属于本篇，写“编排、服务”的属于 M26.1。',

@@ -1,7 +1,7 @@
 /* ---------- M18 后端开发 · 钱包与资金后端：M18.2 钱包后端开发工程师（Web3 钱包） ---------- */
 (() => {
 CUR = 'm18-2';
-roleGuide({ id: 'm18-2', role: '钱包后端开发工程师（Web3 钱包）', nav: '钱包后端开发工程师（Web3 钱包）', title: 'M18.2 钱包后端开发工程师（Web3 钱包）：面试指导', desc: '多供应商 RPC 网关、多链资产与交易历史、交易状态跟踪与 nonce 冲突、交易模拟与签名风险提示、账户抽象；12 道高频题',
+roleGuide({ id: 'm18-2', uid: 'job-web-wallet', role: '钱包后端开发工程师（Web3 钱包）', nav: '钱包后端开发工程师（Web3 钱包）', title: 'M18.2 钱包后端开发工程师（Web3 钱包）：面试指导', desc: '多供应商 RPC 网关、多链资产与交易历史、交易状态跟踪与 nonce 冲突、交易模拟与签名风险提示、账户抽象；12 道高频题',
   alias: ['Wallet Backend Engineer (Self-custody Wallet)', 'Staff/Senior Java Engineer, OKX Web3 Wallet', 'Backend Engineer, Java - Web3 Wallet', 'Senior Backend Engineer (Go)', 'Senior Backend Engineer, Cloud Wallet', 'Web3 研发工程师（钱包方向）', 'Web3 后端开发工程师（钱包方向）', '资深钱包后端开发工程师', 'Web3 钱包开发工程师'],
   week: [
     '接一个产品需求：新链开 Swap 入口、给某类 DApp 签名请求补解析、交易历史加一种类型。拆成接口和表结构，写设计说明。',

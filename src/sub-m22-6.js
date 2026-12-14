@@ -1,7 +1,7 @@
 /* ---------- M22 基础设施与运维 · 区块链节点与数据平台：M22.6 验证者与质押基础设施工程师 ---------- */
 (() => {
 CUR = 'm22-6';
-roleGuide({ id: 'm22-6', role: '验证者与质押基础设施工程师', nav: '验证者与质押基础设施工程师', title: 'M22.6 验证者与质押基础设施工程师：面试指导', desc: '验证者组件与收益、罚没的构成、新 PoS 链上线、Cosmos 哨兵与门限签名、MEV-Boost、证明率下降排障、安全迁移、高可用方案、罚没事故；9 道高频题',
+roleGuide({ id: 'm22-6', uid: 'job-staking', role: '验证者与质押基础设施工程师', nav: '验证者与质押基础设施工程师', title: 'M22.6 验证者与质押基础设施工程师：面试指导', desc: '验证者组件与收益、罚没的构成、新 PoS 链上线、Cosmos 哨兵与门限签名、MEV-Boost、证明率下降排障、安全迁移、高可用方案、罚没事故；9 道高频题',
   alias: ['Validator Engineer', 'Staking Infrastructure Engineer', 'Infrastructure Engineer (Staking)', 'Technical Operations Engineer, Validators & Rollups', 'Senior SRE (blockchain networks)', 'Software Engineer, Blockchain Platform (Staking Validators)', '质押运维工程师'],
   week: ['看验证者面板：证明（attestation）成功率、漏块、同步委员会参与、MEV-Boost 收益；跌了就查是客户端、网络还是中继的问题。', '处理一次升级或新网络上线：先测试网，再主网；写好停旧、等待、启新的步骤。', '检查签名链路：远程签名器（Web3Signer、TMKMS / Horcrux）的防罚没数据库、密钥备份和轮换演练。', '跟协议团队和社区对接：读升级提案、在 Discord 回答运营方问题、给客户端提 issue。', '轮值 on-call，复盘漏块和接近罚没的事件。'],
   not: '不卖 RPC，不写网关和计费，也不负责大规模 RPC 节点池，这些都看 <a href="#m22-5">M22.5 RPC 平台后端 / 节点 SRE 工程师</a>，小公司常由同一人兼。不设计质押合约和流动性质押代币，那是合约工程师（<a href="#m19-1">M19.1 DeFi 协议合约工程师</a>）。和 MPC 钱包签名也不同（<a href="#m23-7">M23.7 MPC / 密钥管理与签名平台工程师</a>）：验证者签名要防的是双签，不是盗币。这里验证者就是产品，出块率和罚没直接写进客户合同。',

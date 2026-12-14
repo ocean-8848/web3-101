@@ -1,7 +1,7 @@
 /* ---------- M18 后端开发 · 钱包与资金后端：M18.1 交易所钱包后端 / 公链接入开发工程师 ---------- */
 (() => {
 CUR = 'm18-1';
-roleGuide({ id: 'm18-1', role: '交易所钱包后端 / 公链接入开发工程师', nav: '交易所钱包后端 / 公链接入开发工程师', title: 'M18.1 交易所钱包后端 / 公链接入开发工程师：面试指导', desc: '账户模型与 UTXO、扫块与充值识别、恰好一次入账、重组与逐链交易终态、提币状态机与签名服务、多实例 nonce 与卡单、热钱包水位与归集、Tron / Solana / BTC 的差异、上新评估与统一链适配层、节点供应商与硬分叉；18 道高频题',
+roleGuide({ id: 'm18-1', uid: 'job-exchange-wallet', role: '交易所钱包后端 / 公链接入开发工程师', nav: '交易所钱包后端 / 公链接入开发工程师', title: 'M18.1 交易所钱包后端 / 公链接入开发工程师：面试指导', desc: '账户模型与 UTXO、扫块与充值识别、恰好一次入账、重组与逐链交易终态、提币状态机与签名服务、多实例 nonce 与卡单、热钱包水位与归集、Tron / Solana / BTC 的差异、上新评估与统一链适配层、节点供应商与硬分叉；18 道高频题',
   alias: ['Wallet Backend Engineer (Exchange)', '资深钱包后端开发工程师（交易所）', 'Blockchain Development Engineer (Java)', 'Backend Crypto Engineer', 'Software Engineer, Wallets', 'Software Engineer, Blockchain Platform', 'Software Engineer - Blockchain Network', 'Staff Software Engineer, Blockchain', '区块链开发工程师（公链接入）', '区块链工程师（资产托管方向）', '交易所钱包后端 / 充提开发工程师', '公链接入工程师', '钱包底层开发', '钱包架构师'],
   week: [
     '处理一两单充值未到账或提币卡单：查链上交易、查扫块游标、查提币单状态，给客服一个结论。',

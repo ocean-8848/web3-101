@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 安全运营与响应：M21.12 安全运营 / 安全事件响应工程师 ---------- */
 (() => {
 CUR = 'm21-12';
-roleGuide({ id: 'm21-12', role: '安全运营 / 安全事件响应工程师', nav: '安全运营 / 安全事件响应工程师', title: 'M21.12 安全运营 / 安全事件响应工程师：面试指导', desc: '事件响应阶段与角色、交易所 SIEM 的日志源、可维护的检测规则、签名请求对不上提币单、降噪与证明没漏、告警分诊与取证、跳板机异常与暂停提币的拍板、开发机和 K8s 告警、内部人员监控、SOAR 与 AI 分诊、威胁狩猎、分级预授权与演练耗时、有提币单的异常出金、对外协作与公告、前端被篡改、签名者终端中招的复盘；18 道高频题',
+roleGuide({ id: 'm21-12', uid: 'job-soc', role: '安全运营 / 安全事件响应工程师', nav: '安全运营 / 安全事件响应工程师', title: 'M21.12 安全运营 / 安全事件响应工程师：面试指导', desc: '事件响应阶段与角色、交易所 SIEM 的日志源、可维护的检测规则、签名请求对不上提币单、降噪与证明没漏、告警分诊与取证、跳板机异常与暂停提币的拍板、开发机和 K8s 告警、内部人员监控、SOAR 与 AI 分诊、威胁狩猎、分级预授权与演练耗时、有提币单的异常出金、对外协作与公告、前端被篡改、签名者终端中招的复盘；18 道高频题',
   alias: ['Security Operations Engineer', 'SOC Engineer', 'Detection &amp; Response Engineer', 'SOC Security Engineer', 'SOC Engineer (Incident Response &amp; Python Automation)', 'Senior SOC Analyst', 'Senior Security Engineer, Detection &amp; Response', 'SecOps Expert', 'Security Operations Team Lead', 'Security Engineer, Incident Response', 'Security Response Engineer', 'Senior Security Engineer, Incident Response', 'Enterprise Security Engineer - Incident Response', 'Blockchain Security Engineer (Threat Detection, Security Monitoring, Incident Response)', 'Incident Commander', 'SOC 工程师', '安全事件响应工程师', '应急响应工程师'],
   week: [
     '轮值处理告警：判断真假，补上下文（谁、哪台机器、做了什么），决定关闭、升级还是拉起战时室。',

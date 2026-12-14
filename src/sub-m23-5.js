@@ -1,7 +1,7 @@
 /* ---------- M23 协议与密码学 · ZK 与密码学：M23.5 GPU 证明加速工程师 ---------- */
 (() => {
 CUR = 'm23-5';
-roleGuide({ id: 'm23-5', role: 'GPU 证明加速工程师', nav: 'GPU 证明加速工程师', title: 'M23.5 GPU 证明加速工程师：面试指导', desc: 'CUDA 访存与线程模型、MSM 与 NTT 的 GPU 并行、大整数与小域乘法、证明流水线剖析与显存规划、加速库接入生产；9 道高频题',
+roleGuide({ id: 'm23-5', uid: 'job-gpu', role: 'GPU 证明加速工程师', nav: 'GPU 证明加速工程师', title: 'M23.5 GPU 证明加速工程师：面试指导', desc: 'CUDA 访存与线程模型、MSM 与 NTT 的 GPU 并行、大整数与小域乘法、证明流水线剖析与显存规划、加速库接入生产；9 道高频题',
   alias: ['Senior Software Engineer, CUDA', 'Senior Software Engineer - CUDA', 'Senior GPU Performance Engineer', 'GPU Engineer', 'Cryptographic Engineer（GPU / FHE 加速）'],
   week: ['用 Nsight Systems 跑一遍完整证明，列出耗时最长的 5 个内核，以及主机和显存之间的拷贝时间。', '改 1–2 个内核：调线程块大小、合并访存、用共享内存，或重写 256 位大数乘法。', '每次改动都跑对拍测试（GPU 结果和 CPU 参考实现逐项比对）和基准，数字和测量口径贴进 PR。', '和证明器、基础设施同事对接口：数据怎么从内存拷到显存，多卡怎么分任务，GPU 出错怎么退回 CPU。', '跟进新显卡和新证明系统（小域 STARK、sumcheck 类协议），评估哪些内核要重写。'],
   not: '不设计证明系统，也不写电路：证明系统和电路是 <a href="#m23-4">M23.4 ZK 工程师（电路与证明系统）</a>，新构造和安全证明是 <a href="#m23-6">M23.6 密码学研究员</a>。不管 GPU 集群的采购和运维，一些公司招的 GPU Infrastructure 岗属于基础设施。最容易和 AI 方向的 CUDA 工程师混：技能重合最多，区别是这里要懂有限域和大整数运算，结果必须逐位正确，不能接受浮点误差。证明器的安全问题（约束不足、Fiat–Shamir 漏洞）看 <a href="#m21-3">M21.3 ZK 与密码学审计师</a>。',

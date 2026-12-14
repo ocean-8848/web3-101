@@ -1,7 +1,7 @@
 /* ---------- M24 交易系统与量化 · 交易所核心系统：M24.3 行情系统开发工程师 ---------- */
 (() => {
 CUR = 'm24-3';
-roleGuide({ id: 'm24-3', role: '行情系统开发工程师', nav: '行情系统开发工程师', title: 'M24.3 行情系统开发工程师：面试指导', desc: '快照 + 增量同步与缺口处理、百万连接推送、K 线与迟到数据、外部行情接入与归一化；9 道高频题',
+roleGuide({ id: 'm24-3', uid: 'job-market-data', role: '行情系统开发工程师', nav: '行情系统开发工程师', title: 'M24.3 行情系统开发工程师：面试指导', desc: '快照 + 增量同步与缺口处理、百万连接推送、K 线与迟到数据、外部行情接入与归一化；9 道高频题',
   alias: ['Market Data Engineer', '行情开发工程师', 'Staff Data Engineer, Market Data', 'Senior/Staff Engineer - Market Analysis（OKX 实时行情网关）', '区块链行情开发工程师'],
   week: ['接入或维护行情源：撮合输出的事件，或外部交易所的 REST、WebSocket、FIX、组播 feed。', '查一条客户工单：本地订单簿和交易所对不上，按 seq 和校验和找原因。', '看推送延迟和慢连接指标，调整每个连接的缓冲上限和合并推送间隔。', '断线或链重组后回补 K 线和成交，保证历史数据和实时数据一致。'],
   not: '不维护订单簿的权威状态，行情从撮合事件派生，只读不写，撮合见 <a href="#m24-1">M24.1</a>；不做研究用的数据集和报表，那是交易数据工程岗（如 OKX Market & Trading Data Engineer，偏 Python、SQL、ClickHouse 管道），见 <a href="#m25-1">M25.1</a>；不做 App 上的 K 线图前端。',

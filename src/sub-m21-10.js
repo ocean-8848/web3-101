@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 应用安全：M21.10 AI 安全工程师 ---------- */
 (() => {
 CUR = 'm21-10';
-roleGuide({ id: 'm21-10', role: 'AI 安全工程师', nav: 'AI 安全工程师', title: 'M21.10 AI 安全工程师：面试指导', desc: '提示注入与 OWASP LLM Top 10、Agent 的身份权限和人工审批、MCP 集成评审与工具投毒、影子 AI、AI 安全自动化的评估与被诱导风险；10 道高频题',
+roleGuide({ id: 'm21-10', uid: 'job-ai-security', role: 'AI 安全工程师', nav: 'AI 安全工程师', title: 'M21.10 AI 安全工程师：面试指导', desc: '提示注入与 OWASP LLM Top 10、Agent 的身份权限和人工审批、MCP 集成评审与工具投毒、影子 AI、AI 安全自动化的评估与被诱导风险；10 道高频题',
   alias: ['AI Security Engineer', 'Staff Software Engineer, AI Security', 'AI Security Engineer (Offensive &amp; Defensive)', 'LLM Security Engineer', 'AI Security Architect', 'Agentic AI Security Lead'],
   week: [
     '评审一两个新接入的 AI 集成：第三方 MCP 服务器、AI 编码助手、客服 Agent，看它能调哪些工具、拿哪些凭证。',

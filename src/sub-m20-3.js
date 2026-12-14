@@ -1,7 +1,7 @@
 /* ---------- M20 前端与客户端 · 交易前端：M20.3 交易前端工程师 ---------- */
 (() => {
 CUR = 'm20-3';
-roleGuide({ id: 'm20-3', role: '交易前端工程师', nav: '交易前端工程师', title: 'M20.3 交易前端工程师：面试指导', desc: '订单簿快照加增量、每秒几百条行情不卡、TradingView 图表、永续和预测市场的数字算对、签名下单和成交对账；12 道高频题',
+roleGuide({ id: 'm20-3', uid: 'job-trading-ui', role: '交易前端工程师', nav: '交易前端工程师', title: 'M20.3 交易前端工程师：面试指导', desc: '订单簿快照加增量、每秒几百条行情不卡、TradingView 图表、永续和预测市场的数字算对、签名下单和成交对账；12 道高频题',
   alias: ['Frontend Engineer, Trading', 'Senior Web Engineer, Perpetuals', 'Staff Software Engineer, Frontend (Trading)', 'Senior Frontend Engineer - JTX（交易 App）', 'Principal Frontend Engineer, Real-Time Trading', 'Staff Frontend Engineer（永续交易界面）', '交易前端', '合约交易前端'],
   week: ['和设计、后端对一个新交易功能，例如新的订单类型、止盈止损或持仓面板的新字段，先定数据从哪个频道来。', '看行情高峰时段的性能数据：帧率、长任务、WebSocket 断线和重同步次数，挑最差的一项压下去。', '维护图表：datafeed 适配、在 K 线上画委托线和强平线、新品种的价格精度。', '处理用户反馈：盘口和成交对不上、强平价和交易所不一致、下单后挂单显示两遍。', '轮值看前端监控和告警，行情剧烈时随时准备降级开关。'],
   not: '不写撮合、行情推送和清算，那是 <a href="#m24-1">M24.1 撮合引擎开发工程师</a> 和 <a href="#m24-3">M24.3 行情系统开发工程师</a>；不做以连钱包、读写合约为主的 DApp 页面，那是 <a href="#m20-1">M20.1 Web3 前端开发工程师（DApp 方向）</a>；钱包产品里的交易入口（如 MetaMask Perpetuals）偏钱包工程，见 <a href="#m20-4">M20.4 钱包前端 / 移动端工程师</a>。招聘标题常常只写 “Frontend Engineer” 或 “Web Engineer”，要看 JD 里有没有订单簿、持仓、实时行情这些词。',

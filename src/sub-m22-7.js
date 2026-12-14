@@ -1,7 +1,7 @@
 /* ---------- M22 基础设施与运维 · 区块链节点与数据平台：M22.7 链上数据平台后端工程师（索引与流式 API） ---------- */
 (() => {
 CUR = 'm22-7';
-roleGuide({ id: 'm22-7', role: '链上数据平台后端工程师（索引与流式 API）', nav: '链上数据平台后端工程师（索引与流式 API）', title: 'M22.7 链上数据平台后端工程师（索引与流式 API）：面试指导', desc: '投递语义与幂等键、Solana 确认级别、重组撤回协议、地址历史 API、漏块回填、数据正确性校验、PB 级存储、流水线性能、Geyser 数据流与背压、Webhook 投递；10 道高频题',
+roleGuide({ id: 'm22-7', uid: 'job-index-api', role: '链上数据平台后端工程师（索引与流式 API）', nav: '链上数据平台后端工程师（索引与流式 API）', title: 'M22.7 链上数据平台后端工程师（索引与流式 API）：面试指导', desc: '投递语义与幂等键、Solana 确认级别、重组撤回协议、地址历史 API、漏块回填、数据正确性校验、PB 级存储、流水线性能、Geyser 数据流与背压、Webhook 投递；10 道高频题',
   alias: ['Backend Engineer, Data Platform', 'Senior Backend Engineer, Data Platform', 'Staff Backend Engineer, Data Platform', 'Senior Software Engineer - Go & Rust, Blockchain Infrastructure', 'Product Engineer (Data Indexing)', '链上索引工程师'],
   week: ['盯数据流水线：从节点或 Geyser 插件取块、解析、写库，看积压、延迟和重组回滚次数。', '做一项性能改进：用火焰图找热点，改存储布局或批量写入，前后对比 P99 和吞吐。', '处理一次数据不一致：客户说某笔交易查不到，追到是漏块、重组没回滚，还是解析 bug；修完补数据。', '和产品一起定新 API 的数据模型和分页、过滤规则。', '参与 on-call，复盘流处理事故。'],
   not: '不做 Dune / SQL 看板和业务分析，那是 <a href="#m25-1">M25.1 链上数据分析师（分析工程师）</a>；不做公司内部数仓和数据管道，也不针对某个 DeFi 协议解析成交和仓位，这两类都看 <a href="#m25-2">M25.2 链上数据工程师 / 链上数据开发工程师</a>（Alchemy 的“Senior Data Engineer”是内部数仓岗，Snowflake、dbt，属于那一类）。这里做的是 RPC 服务商对外卖的通用数据产品。不管节点机器，也不写 RPC 网关，那是 <a href="#m22-5">M22.5 RPC 平台后端 / 节点 SRE 工程师</a>。',

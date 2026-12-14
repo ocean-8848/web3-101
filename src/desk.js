@@ -19,7 +19,7 @@ addCh({ id: 'desk', code: 'DESK', group: 'start', nav: '学习台 · 进度总�
   const partOf = n => (BOOK_PARTS.find(p => n >= p.from && n <= p.to) || {}).name || '';
   const card = (c, from, label) => `<a class="card" href="#${c.id}"><span class="from">${from}</span><span class="t">${label || c.nav || c.title}</span><span class="d">${c.code} · 约 ${minutesOf(c)} 分钟</span></a>`;
 
-  return `<h1>学习台</h1>
+  return `<h1>学习台</h1>${jobRecovery()}${careerDesk()}
 <p>进度、测验成绩和清单勾选只保存在这台设备的浏览器里（localStorage）。换设备或清空浏览器数据会归零；学习记录不上传，也不需要登录。</p>
 
 <div class="kpis">
@@ -63,8 +63,8 @@ ${tbl(['模块', '学习进度', '阶段测验'], mods.map(m => {
 }, after(view) {
   const b = $('[data-desk-reset]', view);
   if (b) b.addEventListener('click', () => {
-    if (!confirm('清除这台浏览器里的学习进度、测验成绩、清单勾选和“继续上次”？此操作不能撤销。')) return;
-    ['w3hb-done', 'w3hb-quiz', 'w3hb-ck', 'w3hb-last'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    if (!confirm('清除这台浏览器里的学习进度、测验成绩、清单勾选、面试笔记和练习记录、“继续上次”？此操作不能撤销。')) return;
+    ['w3hb-done', 'w3hb-quiz', 'w3hb-ck', 'w3hb-last', 'w3hb-practice'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
 } });

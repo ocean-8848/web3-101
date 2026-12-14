@@ -1,7 +1,7 @@
 /* ---------- M18 后端开发 · 钱包与资金后端：M18.4 嵌入式钱包 / 钱包基础设施后端工程师 ---------- */
 (() => {
 CUR = 'm18-4';
-roleGuide({ id: 'm18-4', role: '嵌入式钱包 / 钱包基础设施后端工程师', nav: '嵌入式钱包 / 钱包基础设施后端工程师', title: 'M18.4 嵌入式钱包 / 钱包基础设施后端工程师：面试指导', desc: '嵌入式钱包与托管的边界、多租户 API 与幂等、登录与恢复、Passkey、TEE 与远程证明、签名策略引擎、服务端钱包的发送扩展；9 道高频题',
+roleGuide({ id: 'm18-4', uid: 'job-embedded-wallet', role: '嵌入式钱包 / 钱包基础设施后端工程师', nav: '嵌入式钱包 / 钱包基础设施后端工程师', title: 'M18.4 嵌入式钱包 / 钱包基础设施后端工程师：面试指导', desc: '嵌入式钱包与托管的边界、多租户 API 与幂等、登录与恢复、Passkey、TEE 与远程证明、签名策略引擎、服务端钱包的发送扩展；9 道高频题',
   alias: ['Backend Engineer, Wallet Infrastructure', 'Software Engineer, Privy', 'Backend Engineer, Privy', 'Infrastructure Engineer, Privy', 'Engineering - Backend（Turnkey）', 'Software Engineer, Developer (Wallets and Onchain Tools)'],
   week: [
     '和一个客户（交易 App、支付公司）对需求：服务端钱包、批量建地址、一条新链的签名。写规格，很多时候你就是产品经理。',

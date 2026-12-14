@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 智能合约审计：M21.4 安全工具与 AI 审计工程师 ---------- */
 (() => {
 CUR = 'm21-4';
-roleGuide({ id: 'm21-4', role: '安全工具与 AI 审计工程师', nav: '安全工具与 AI 审计工程师', title: 'M21.4 安全工具与 AI 审计工程师：面试指导', desc: '把攻击写成检测规则并量化误报、建 AI 审计器的评测集、设计多 Agent 审计流水线、编译器前端与内联汇编、AI 审计器自身的安全；9 道高频题',
+roleGuide({ id: 'm21-4', uid: 'job-audit-tools', role: '安全工具与 AI 审计工程师', nav: '安全工具与 AI 审计工程师', title: 'M21.4 安全工具与 AI 审计工程师：面试指导', desc: '把攻击写成检测规则并量化误报、建 AI 审计器的评测集、设计多 Agent 审计流水线、编译器前端与内联汇编、AI 审计器自身的安全；9 道高频题',
   alias: ['Security Tooling Engineer', 'AI Blockchain Security Engineer', 'Blockchain Security Expert (Anti Defect Track)', 'AI/ML Engineer, LLM Security Applications', 'Solidity Compiler Frontend Engineer', 'Smart Contract Security Audit Intern (AI Audit)', '智能合约安全审计实习生（AI 审计）'],
   thin: '安全工具与 AI 审计岗位刚出现，公开 JD 少，职责还在变化；不同公司的同名岗可能偏编译器、偏静态分析或偏大模型应用。',
   week: ['从本周的攻击事件和审计发现里挑一类漏洞，抽出代码特征，写成检测规则。', '改 AI 审计 Agent 的提示词、工具调用和检索，跑评测集看检出率和误报率。', '处理审计员的反馈：哪条规则误报太多，哪类漏洞没抓到。', '维护分析流水线：解析新版本 Solidity，修 AST 或中间表示的兼容问题。', '和审计员一起复盘一次漏报，把它补进评测集。'],

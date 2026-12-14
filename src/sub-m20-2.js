@@ -1,7 +1,7 @@
 /* ---------- M20 前端与客户端 · DApp 前端：M20.2 Web3 全栈工程师 ---------- */
 (() => {
 CUR = 'm20-2';
-roleGuide({ id: 'm20-2', role: 'Web3 全栈工程师', nav: 'Web3 全栈工程师', title: 'M20.2 Web3 全栈工程师：面试指导', desc: '从合约事件做到页面：选索引方案、处理重组和索引延迟、划分“读链”和“读 API”、uint256 跨层存储、合约钱包验签；11 道高频题',
+roleGuide({ id: 'm20-2', uid: 'job-web-full', role: 'Web3 全栈工程师', nav: 'Web3 全栈工程师', title: 'M20.2 Web3 全栈工程师：面试指导', desc: '从合约事件做到页面：选索引方案、处理重组和索引延迟、划分“读链”和“读 API”、uint256 跨层存储、合约钱包验签；11 道高频题',
   alias: ['Full Stack Engineer (Web3)', 'Staff Fullstack Engineer', 'Senior Full Stack Software Engineer', '全栈工程师（偏前端）', 'Web3 Full Stack Developer'],
   week: ['拿一个产品需求，自己拆成合约读写、索引表、API 和页面四块。', '给索引服务加一个新事件，补数据库表和回填脚本。', '写 GraphQL 或 REST 接口，让前端用它替换直接打 RPC 的历史和统计类读请求。', '查一次“页面数字和链上对不上”：比对索引延迟、重组和缓存。', '轮值看 Sentry 和 Grafana，修前后端报错。'],
   not: '不以合约为主，只读懂并调用，写和审合约是 <a href="#m19-1">M19.1 DeFi 协议合约工程师</a>；不做清算机器人和报价路由，那是 <a href="#m18-5">M18.5 DEX 聚合交易与路由后端工程师</a>；比 <a href="#m20-1">M20.1 Web3 前端开发工程师（DApp 方向）</a> 多管后端和数据，比 <a href="#m25-2">M25.2 链上数据工程师 / 链上数据开发工程师</a> 多管页面。交易所里叫“Node.js 全栈”的岗位多数做运营活动和后台，不碰链。',

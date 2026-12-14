@@ -1,7 +1,7 @@
 /* ---------- M19 智能合约开发 · Solana 与 Move：M19.6 Move 合约工程师（Sui / Aptos） ---------- */
 (() => {
 CUR = 'm19-6';
-roleGuide({ id: 'm19-6', role: 'Move 合约工程师（Sui / Aptos）', nav: 'Move 合约工程师（Sui / Aptos）', title: 'M19.6 Move 合约工程师（Sui / Aptos）：面试指导', desc: '能力系统与热土豆、Sui 对象与 Aptos 资源、AdminCap 与包升级、PTB 组合风险、Move Prover、共享对象设计、从 Solidity 移植、Cetus 事件复盘；9 道高频题',
+roleGuide({ id: 'm19-6', uid: 'job-move', role: 'Move 合约工程师（Sui / Aptos）', nav: 'Move 合约工程师（Sui / Aptos）', title: 'M19.6 Move 合约工程师（Sui / Aptos）：面试指导', desc: '能力系统与热土豆、Sui 对象与 Aptos 资源、AdminCap 与包升级、PTB 组合风险、Move Prover、共享对象设计、从 Solidity 移植、Cetus 事件复盘；9 道高频题',
   alias: ['Move Smart Contract Engineer', 'Move (Sui) Engineer', 'Senior Protocol Engineer (Move VM)', 'DeFi Engineer (Sui)', '智能合约工程师（SUI 链）'],
   thin: 'Move（Sui / Aptos）岗位远少于 Solana，公开 JD 少，多集中在生态基金、公链团队和少数协议团队；中文招聘多写成“智能合约工程师（SUI 链）”，没有找到以“Move 开发工程师”为名的中文岗位。常和 Solidity 混招，投递前看 JD 偏哪一边。',
   week: ['写或改一个 Move 模块：定对象或资源结构、能力和入口函数。', '跑 <code>sui move test</code> 或 <code>aptos move test</code>，给关键不变量写 Move Prover 规格。', '和前端对接口：用 TypeScript SDK 拼可编程交易块（PTB），确认对象参数和版本。', '准备包升级：加版本号字段，写迁移入口，排多签。', '读同类协议（DeepBook、Cetus）的源码和事故复盘。'],

@@ -1,7 +1,7 @@
 /* ---------- M22 基础设施与运维 · 基础设施与 SRE：M22.4 事件经理（应急响应协调） ---------- */
 (() => {
 CUR = 'm22-4';
-roleGuide({ id: 'm22-4', role: '事件经理（应急响应协调）', nav: '事件经理（应急响应协调）', title: 'M22.4 事件经理（应急响应协调）：面试指导', desc: '事故定级与指挥分工、前 30 分钟的协调、对内对外通报、无责复盘与改进项追踪、DORA 监管通报、从零建立事故管理制度；8 道高频题',
+roleGuide({ id: 'm22-4', uid: 'job-incident-manager', role: '事件经理（应急响应协调）', nav: '事件经理（应急响应协调）', title: 'M22.4 事件经理（应急响应协调）：面试指导', desc: '事故定级与指挥分工、前 30 分钟的协调、对内对外通报、无责复盘与改进项追踪、DORA 监管通报、从零建立事故管理制度；8 道高频题',
   alias: ['Incident Manager', 'Incident Management Specialist', 'TechOps 事件管理', 'ICT Incident Manager', 'Incident Response Manager', 'Operational Excellence &amp; Incident Response Manager', '运维工程师（故障与事件管理方向）'],
   thin: '公开 JD 主要来自 Bybit（TechOps 与欧盟 ICT 两个岗位）和 Crypto.com，国内交易所多把这部分职责放在“运维工程师（故障与事件管理）”里。样本不多，下面的职责以这几份 JD 为主。',
   week: ['值班时接重大告警，判断级别，开应急会议，把研发、SRE、安全、风控、客服拉进同一条时间线。', '按固定节奏向管理层和公关、客服同步：已确认什么、还不知道什么、下次更新时间。', '主持上周事故的复盘会，还原时间线，确认根因和改进项负责人。', '每周跟进改进项进度，逾期的升级到负责人上级。', '整理事故分级标准和通报模板；欧盟等受监管实体还要按 DORA 准备监管报告。'],

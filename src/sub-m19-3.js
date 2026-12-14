@@ -1,7 +1,7 @@
 /* ---------- M19 智能合约开发 · EVM 合约：M19.3 钱包与账户抽象合约工程师 ---------- */
 (() => {
 CUR = 'm19-3';
-roleGuide({ id: 'm19-3', role: '钱包与账户抽象合约工程师', nav: '钱包与账户抽象合约工程师', title: 'M19.3 钱包与账户抽象合约工程师：面试指导', desc: 'UserOperation 全流程、ERC-1271 与 ERC-7562 验证规则、反事实地址、EIP-7702 委托与初始化抢跑、Paymaster 防白嫖、会话密钥越权、失败 UserOperation 排查；9 道高频题',
+roleGuide({ id: 'm19-3', uid: 'job-aa-contract', role: '钱包与账户抽象合约工程师', nav: '钱包与账户抽象合约工程师', title: 'M19.3 钱包与账户抽象合约工程师：面试指导', desc: 'UserOperation 全流程、ERC-1271 与 ERC-7562 验证规则、反事实地址、EIP-7702 委托与初始化抢跑、Paymaster 防白嫖、会话密钥越权、失败 UserOperation 排查；9 道高频题',
   alias: ['Smart Contract Engineer (Account Abstraction)', 'Senior Blockchain Engineer (Smart Accounts)', 'Smart Contract Engineer, Wallet', 'Developer Experience (Account Abstraction)', '智能合约开发工程师（钱包 / AA 方向）'],
   week: ['写或改一个账户模块：会话密钥、消费额度或社交恢复。', '在本地部署 EntryPoint，测 UserOperation 的验证和执行，盯验证阶段的 Gas。', '和 Rust 或 Go 同事对齐 Bundler、Paymaster 签名服务的接口。', '跟进 EIP-7702、ERC-7579 和 EntryPoint 新版本的变化，评估对自家账户的影响。', '准备审计或形式化验证材料。'],
   not: '不做钱包 App 界面，那是 <a href="#m20-4">M20.4 钱包前端 / 移动端工程师</a>；不写 Bundler、Paymaster 签名服务和交易广播后端，那是 <a href="#m18-4">M18.4 嵌入式钱包 / 钱包基础设施后端工程师</a>；不做 MPC 签名算法，那是 <a href="#m23-7">M23.7 MPC / 密钥管理与签名平台工程师</a>。DeFi 协议合约见 <a href="#m19-1">M19.1</a>。标题多数只写“Smart Contract Engineer”或“Blockchain Engineer”，要看 JD 里有没有 ERC-4337、ERC-7579、EIP-7702 才能认出来。',

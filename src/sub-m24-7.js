@@ -1,7 +1,7 @@
 /* ---------- M24 交易系统与量化 · 量化与做市：M24.7 量化交易员 ---------- */
 (() => {
 CUR = 'm24-7';
-roleGuide({ id: 'm24-7', role: '量化交易员', nav: '量化交易员', title: 'M24.7 量化交易员：面试指导', desc: '做市游戏与 Kelly、返佣与 markout、急涨中的库存处置、期权空 Gamma、资金费与期现套利、跨所资金与对手方风险、链上场所与协议被攻击；10 道高频题',
+roleGuide({ id: 'm24-7', uid: 'job-trader', role: '量化交易员', nav: '量化交易员', title: 'M24.7 量化交易员：面试指导', desc: '做市游戏与 Kelly、返佣与 markout、急涨中的库存处置、期权空 Gamma、资金费与期现套利、跨所资金与对手方风险、链上场所与协议被攻击；10 道高频题',
   alias: ['Quantitative Trader', 'Quant Trader', '做市交易员', 'Trader (Market Making)', 'Market Making Trader', 'Algorithmic Trader', 'Digital Assets Trader', 'DeFi Quant Trader', '算法交易员'],
   week: ['开盘前看隔夜 PnL 拆解：价差收益、库存损益、手续费和返佣。', '按波动和流动性调价差、挂单量、库存上限和偏斜。', '看 markout 和成交质量：哪个交易所的成交被知情交易者吃掉了。', '评估新机会：新上币、新交易所、手续费档位和做市商返佣计划。', '给量化开发提需求：加一条对冲腿，加一条风控规则。'],
   not: '不写底层交易系统，那是 <a href="#m24-4">M24.4 量化开发 / 算法交易执行工程师</a>和 <a href="#m24-5">M24.5 低延迟交易系统工程师</a>；不给机构客户报大宗场外价，那是 OTC 交易员和 Sales Trader。和 <a href="#m24-6">M24.6 量化研究员</a>的界线各家不同：GSR、Wincent 的 Quant Trader 也做研究，B2C2 的做市交易员重盘中管理。在做市公司里，这个岗位常直接叫“做市交易员”（Market Making Trader），本篇来源中 B2C2 的 Trader (Market Making) 就是这种写法。项目方的“做市”实为拉盘控盘的，属于本篇红旗。',

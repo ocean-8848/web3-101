@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const MONTHS = +arg('--months', 12), LINKS = process.argv.includes('--links');
 const ls = pre => fs.readdirSync(path.join(root, 'src')).filter(f => f.startsWith(pre) && f.endsWith('.js')).sort().map(f => 'src/' + f);
-const files = ['src/core.js', 'src/labs-a.js', 'src/labs-b.js', 'src/labs-c.js', ...ls('labs-m'), 'src/ch-intro.js', ...ls('sub-m'), ...ls('stage-'), 'src/desk.js'];
+const files = ['src/core.js', 'src/labs-a.js', 'src/labs-b.js', 'src/labs-c.js', ...ls('labs-m'), 'src/ch-intro.js', ...ls('sub-m'), ...ls('stage-'),'src/job-history.js','src/practice.js', 'src/desk.js'];
 const stub = { addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; } };
 const ctx = { console, document: stub, window: {}, location: { hash: '' }, localStorage: { getItem: () => null, setItem() {} }, getComputedStyle: () => ({ getPropertyValue: () => '' }), unescape, encodeURIComponent, decodeURIComponent, setTimeout, clearTimeout, history: { replaceState() {} } };
 vm.createContext(ctx);

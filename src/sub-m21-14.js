@@ -1,7 +1,7 @@
 /* ---------- M21 安全 · 安全运营与响应：M21.14 云安全工程师 ---------- */
 (() => {
 CUR = 'm21-14';
-roleGuide({ id: 'm21-14', role: '云安全工程师', nav: '云安全工程师', title: 'M21.14 云安全工程师：面试指导', desc: 'AWS 与 K8s 配置风险、IAM 过宽权限与提权路径、SSRF 打元数据、AK 泄露处置、长期凭证收口、Pod 横向隔离、零常驻权限与 JIT、CI/CD 发布护栏、CSPM 排优先级；10 道高频题',
+roleGuide({ id: 'm21-14', uid: 'job-cloud-security', role: '云安全工程师', nav: '云安全工程师', title: 'M21.14 云安全工程师：面试指导', desc: 'AWS 与 K8s 配置风险、IAM 过宽权限与提权路径、SSRF 打元数据、AK 泄露处置、长期凭证收口、Pod 横向隔离、零常驻权限与 JIT、CI/CD 发布护栏、CSPM 排优先级；10 道高频题',
   alias: ['Cloud Security Engineer', 'Infrastructure Security Engineer', 'Senior Infrastructure Security Engineer (DevSecOps)', 'Senior Security Engineer, Infrastructure &amp; Reliability', '基础设施安全工程师', 'DevSecOps 工程师'],
   week: ['看 CSPM（云安全态势管理）和配置扫描结果，把新冒出的公开存储桶、过宽 IAM 策略派给负责团队并跟到关闭。', '评审一两个架构变更：新 VPC、新 K8s 集群、新的第三方接入。', '写或改 Terraform 模块和策略即代码规则，让错误配置在合并前就被拦下。', '做一轮 AK/SK、API Key 的权限复核和轮换；跟进新内核或容器漏洞的修补顺序。', '轮值处理云上安全告警。'],
   not: '不审业务代码，那是 <a href="#m21-8">M21.8 应用安全 / 产品安全工程师</a>；不管员工电脑和办公 SaaS，那是 <a href="#m21-15">M21.15 终端安全工程师（办公网与零信任）</a>；不负责全公司的检测规则体系和告警分诊，那是 <a href="#m21-12">M21.12 安全运营 / 安全事件响应工程师</a>。和 SRE、DevOps 的边界最模糊：云安全定规则和护栏，SRE 管可用性和发布（<a href="#m22-1">M22.1 SRE / DevOps 工程师</a>）。小团队里云安全和 SOC 常由同一组人兼任，Bybit 云安全 JD 就同时要求做云上检测和事件响应。',
