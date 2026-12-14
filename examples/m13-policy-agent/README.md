@@ -1,5 +1,7 @@
 # m13-policy-agent：带策略引擎的链上交易 Agent（教学 Demo）
 
+[工程目录、测试入口和验收边界](docs/acceptance.md)
+
 配套《Web3 101》M13 Agent & Web3：
 
 - 设计篇：M13.9 实战·设计（站内 `#m06-9`）

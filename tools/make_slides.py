@@ -28,7 +28,7 @@ def chapters():
     ch = json.load(open(tmp, encoding="utf-8"))
     os.remove(tmp)
     mods = {c["mod"]: c["title"] for c in ch if c["sub"] == 0}
-    return [{"id": c["id"], "code": c["code"], "title": c.get("nav") or c["title"], "group": mods.get(c["mod"], c["mod"])}
+    return [{"id": c["id"], "code": c["code"], "title": c.get("nav") or c["title"], "workshop":c.get("workshop"), "group": mods.get(c["mod"], c["mod"])}
             for c in ch]
 
 
@@ -68,10 +68,27 @@ def main():
     idx, pages, secs = {}, 0, 0.0
     for c in chs:
         n = os.path.join(SLIDES, c["id"], "narration.json")
-        if not os.path.exists(n):
+        workshop = c.pop('workshop', None)
+        if workshop:
+            from html import escape
+            title, *lines = workshop
+            nar = {'title': title}
+            scenes = []
+            for i, text in enumerate(lines):
+                duration = read_time(text) + LEAD + TAIL
+                key = 'step' + str(i)
+                label = ['场景', '推演', '验收'][i]
+                body = f'''<div id="{key}" style="height:100%;box-sizing:border-box;background:#102620;color:#fcf8ed;padding:120px 150px;font:46px system-ui">
+                <div style="color:#85dac0">{c['code']}　 /　{escape(title)}</div>
+                <div style="display:flex;gap:22px;margin:70px 0 115px">{''.join('<div style="height:10px;flex:1;background:'+('#85dac0' if j<=i else '#34524a')+'"></div>' for j in range(3))}</div>
+                <div style="color:#efbf77;font-size:54px">0{i+1}　{label}</div><div class="case" style="font-size:86px;line-height:1.55;margin-top:36px">{escape(text)}</div></div>'''
+                js = f'window.__timelines["{key}"]=gsap.timeline({{paused:true}}).from("#{key} .case",{{y:28,duration:0.4}});'
+                scenes.append(dict(id=key,title=label,d=duration,lines=[[LEAD, duration-TAIL,text]],html=body,js=js))
+        elif os.path.exists(n):
+            nar = json.load(open(n, encoding="utf-8"))
+            scenes = [scene(c["id"], s) for s in nar["scenes"]]
+        else:
             continue
-        nar = json.load(open(n, encoding="utf-8"))
-        scenes = [scene(c["id"], s) for s in nar["scenes"]]
         c["deck"] = nar.get("title", c["title"])
         c["pages"] = sum(len(s["lines"]) for s in scenes)
         open(os.path.join(ROOT, "slides", c["id"] + ".js"), "w", encoding="utf-8").write(

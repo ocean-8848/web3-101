@@ -1,5 +1,7 @@
 # m14-credential-badge：链上凭证 + 灵魂绑定徽章 + 声誉分（Solidity + Foundry）
 
+[工程目录、测试入口和验收边界](docs/acceptance.md)
+
 配套手册文章：
 
 - 项目设计：**M14.7 ★ 实战：链上凭证与声誉 DApp（EAS + ENS + 灵魂绑定徽章）**（站内 id `m09-6`）

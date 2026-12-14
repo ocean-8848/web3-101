@@ -11,13 +11,16 @@ let CUR = null; // chapter id while chapter files load (for terms)
 const ALIAS = {'m18-7': 'm18-5', 'm18-8': 'm18-6', 'm19-7': 'm19-6', 'm20-5': 'm20-4', 'm21-19': 'm21-16', 'm21-20': 'm21-16', 'm21-21': 'm21-17', 'm21-22': 'm21-18', 'm21-23': 'm21-18', 'm22-8': 'm22-6', 'm22-9': 'm22-7', 'm23-9': 'm23-8', 'm24-10': 'm24-9', 'm25-14': 'm25-11', 'm25-15': 'm25-12', 'm25-16': 'm25-13', 'm26-5': 'm26-4', 'm17-5': 'm17-3', 'm17-6': 'm17-3', 'm17-7': 'm17-3', 'm17-8': 'm17-3', 'm17-9': 'm17-3', 'm01-50': 'm01-10', 'm02-50': 'm02-6', 'm02-62': 'm02-10', 'm02-66': 'm02-11', 'm02-67': 'm02-12', 'm02-69': 'm02-13', 'm07-8': 'm03-8', 'm07-9': 'm03-9', 'm07-10': 'm03-10', 'm07-50': 'm03-11', 'm07-60': 'm03-12', 'm05-50': 'm04-9', 'm05-69': 'm04-11', 'm05-72': 'm04-12', 'm05-73': 'm04-13', 'm05-74': 'm04-14', 'm02-63': 'm05-4', 'm02-64': 'm05-5', 'm02-60': 'm05-6', 'm02-61': 'm05-7', 'm02-65': 'm05-8', 'm02-68': 'm05-10', 'm02-70': 'm05-11', 'm05-60': 'm06-1', 'm05-61': 'm06-2', 'm05-62': 'm06-3', 'm05-63': 'm06-4', 'm05-75': 'm06-5', 'm05-12': 'm06-7', 'm05-70': 'm06-8', 'm05-64': 'm06-9', 'm05-65': 'm06-10', 'm05-68': 'm06-11', 'm05-71': 'm06-13', 'm03-50': 'm08-11', 'm03-60': 'm08-12', 'm03-70': 'm15-1', 'm04-70': 'm09-1', 'm04-50': 'm09-12', 'm04-80': 'm15-2', 'm04-71': 'm10-1', 'm04-72': 'm10-2', 'm04-73': 'm10-3', 'm04-74': 'm10-4', 'm04-75': 'm10-5', 'm04-76': 'm10-6', 'm04-77': 'm10-7', 'm04-78': 'm10-8', 'm04-79': 'm15-3', 'm08-50': 'm11-12', 'm08-60': 'm11-13', 'm08-61': 'm11-14', 'm08-70': 'm15-4', 'm05-66': 'm12-4', 'm05-67': 'm12-5', 'm11-70': 'm15-5', 'm06-60': 'm13-8', 'm06-50': 'm13-10', 'm06-70': 'm15-6', 'm09-70': 'm15-7'};
 /* parts of the book, by displayed module number */
 const BOOK_PARTS = [{ name: '第一部分 · 公共基础', from: 0, to: 7 }, { name: '第二部分 · 应用领域', from: 8, to: 14 }, { name: '第三部分 · 工程实践', from: 15, to: 16 }, { name: '第四部分 · 求职面试', from: 17, to: 26 }];
+// Chapter ids are permanent citations. Course order is independent of these numbers.
+const coursePosition = n => ({27:11.5,28:12.5,29:13.5,30:15.5})[n] ?? n;
+const isCareerModule = n => n >= 17 && n <= 26;
 const isFoundation = c => c.modNo <= 7;
 /* pages that close a module (summary, stage quiz) are not articles; interview pages (M17–M25) are question banks and role guides */
 const isAux = c => c.kind === 'stage' || c.kind === 'summary';
 /* pages that count as reading: articles and stage quizzes, not summaries or interview banks */
-const isReading = c => !!(c.mod && c.sub > 0 && c.kind !== 'summary' && c.kind !== 'interview' && c.modNo < 17);
+const isReading = c => !!(c.mod && c.sub > 0 && c.kind !== 'summary' && c.kind !== 'interview' && !isCareerModule(c.modNo));
 /* pages that count toward progress: everything in a module except summaries, and nothing from part 4 (M17–M25) */
-const isCounted = c => !!(c.mod && c.kind !== 'summary' && c.modNo < 17);
+const isCounted = c => !!(c.mod && c.kind !== 'summary' && !isCareerModule(c.modNo));
 /* section headings inside a module: shown before the given article in the nav and in the overview cards */
 const PART = { 'm09-1': '开篇：CEX 与 DEX 总对照', 'm09-2': '中心化交易所',
   'm04-1': '以太坊与扩容', 'm04-10': '链上数据与自动化', 'm04-12': '深入基础设施',
@@ -59,7 +62,7 @@ function addCh(c) {
   H.ch.push(c); H.byId[c.id] = c;
 }
 function sortCh() {
-  const rank = c => c.id === 'home' ? [0, 0, 0] : c.mod ? [1, c.modNo, studyOrder[c.mod]?.includes(c.sub) ? studyOrder[c.mod].indexOf(c.sub)+1 : c.sub] : [2, c.id === 'labs' ? 0 : 1, 0];
+  const rank = c => c.id === 'home' ? [0, 0, 0] : c.mod ? [1, coursePosition(c.modNo), studyOrder[c.mod]?.includes(c.sub) ? studyOrder[c.mod].indexOf(c.sub)+1 : c.sub] : [2, c.id === 'labs' ? 0 : 1, 0];
   H.ch.sort((a, b) => { const x = rank(a), y = rank(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
 }
 
@@ -78,14 +81,16 @@ function updateProgress() {
 let LAST = (() => { try { return localStorage.getItem('w3hb-last') || ''; } catch (e) { return ''; } })();
 function setLast(id) { LAST = id; try { lastChoices = null; localStorage.setItem('w3hb-last', jobKey(id)); } catch (e) {} }
 const QUIZ = (() => { try { return JSON.parse(localStorage.getItem('w3hb-quiz') || '{}'); } catch (e) { return {}; } })();
+function stageKey(mod) {return ['m11','m12','m14'].includes(mod)?mod+'-split':mod;}
 function setQuiz(mod, r, n) {
+  mod=stageKey(mod);
   const prev = QUIZ[mod];
   if (prev && prev.n === n && prev.r >= r) return; // keep the best attempt
   QUIZ[mod] = { r, n, t: Date.now() };
   try { localStorage.setItem('w3hb-quiz', JSON.stringify(QUIZ)); } catch (e) {}
 }
 function quizInfo(mod) {
-  const q = QUIZ[mod];
+  const q = QUIZ[stageKey(mod)];
   if (!q || !q.n) return null;
   return { r: q.r, n: q.n, pct: Math.round(q.r / q.n * 100), pass: q.r / q.n >= 0.8 };
 }
@@ -284,6 +289,7 @@ document.addEventListener('click', e => {
 });
 /* stage quiz: one page per module, listed last in the module. list items: { q, o, a, why, ref: 'article id' } */
 function stageQuiz(mod, list) {
+  if (splitStages[mod]) return collectStage(mod, list);
   const no = +mod.slice(1), code = 'M' + String(no).padStart(2, '0');
   addCh({ id: mod + '-quiz', kind: 'stage', mod, modNo: no, sub: 999, group: 'core', code: code + ' 测验', nav: '阶段测验', title: code + ' 阶段测验', desc: `${list.length} 道综合题，覆盖本模块各篇；首答正确率 80% 过关`, html: () => {
     const m = H.byId[mod], refs = [...new Set(list.map(x => x.ref).filter(r => H.byId[r]))];
@@ -301,6 +307,7 @@ const refLinks = ref => refIds(ref).filter(r => H.byId[r]).map(r => `<a href="#$
 /* chapter summary: one page per module, just before the stage quiz.
    d = { core: [[group, [[text, ref], ...]], ...], mistakes: [[wrong, right, ref], ...], pitfalls: [{ t, sym, cause, fix, ref }, ...], cando: [text, ...] } */
 function chapterSummary(mod, d) {
+  if (splitStages[mod]) return collectStage(mod, d);
   const no = +mod.slice(1), code = 'M' + String(no).padStart(2, '0');
   addCh({ id: mod + '-sum', kind: 'summary', mod, modNo: no, sub: 998, group: 'core', code: code + ' 总结', nav: '本章总结', title: code + ' 本章总结', sum: d,
     desc: `核心内容、${d.mistakes.length} 条常见误区、${d.pitfalls.length} 个易踩坑点和学完自检`, html: () => {
@@ -1414,7 +1421,7 @@ function tagsHtml(c) {
   return `<div class="tags">${reqHtml(c)}<span class="lvl lvl-${lv}">${lv}</span>${musts.length ? `<span>方向路线必读：${musts.join(' · ')}</span>` : ''}</div>`;
 }
 /* required / optional badge: only the foundation part has optional articles; domain modules are picked by interest */
-function reqOf(c) { if (!c.mod || !c.sub || isAux(c)) return ''; if (c.kind === 'interview' || c.modNo >= 17) return 'job'; if (c.modNo >= 15) return 'practice'; return !isFoundation(c) ? 'domain' : OPTIONAL[c.id] ? 'opt' : 'req'; }
+function reqOf(c) { if (!c.mod || !c.sub || isAux(c)) return ''; if (c.kind === 'interview' || isCareerModule(c.modNo)) return 'job'; if (coursePosition(c.modNo) >= 15) return 'practice'; return !isFoundation(c) ? 'domain' : OPTIONAL[c.id] ? 'opt' : 'req'; }
 function reqHtml(c) {
   const r = reqOf(c);
   if (r === 'req') return '<span class="req req-must" title="公共基础：所有方向都要学">必修</span>';
@@ -1456,7 +1463,7 @@ function buildNav() {
   $('#navGroups').innerHTML =
     `<div class="group trackbox"><h4>我的方向</h4><select id="trackSel" class="search" aria-label="选择学习方向"><option value="">全部内容</option>${TRACKS.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}</select><div class="small muted" id="trackNote" style="padding:2px 8px"></div></div>` +
     `<div class="group"><h4>起步</h4>${H.ch.filter(c => c.group === 'start').map(c => link(c)).join('')}<div class="small muted" id="progAll" style="padding:2px 8px"></div></div>` +
-    BOOK_PARTS.map(bp => `<div class="group"><h4>${bp.name}</h4>${mods.filter(m => m.modNo >= bp.from && m.modNo <= bp.to).map(m => `<details class="mod" data-mod="${m.mod}"><summary><span class="code">${m.code}</span><span class="mt">${m.nav || m.title}</span><span class="prog" data-prog="${m.mod}"></span></summary>${H.ch.filter(c => c.mod === m.mod).map(c => c.sub === 0 ? link(c, '模块总览', '总览') : (PART[c.id] ? `<div class="navpart">${PART[c.id]}</div>` : '') + link(c) + projectPaths.filter(p=>p.design===c.id).map(p=>`<a class="navlink" href="#${p.demo}"><span class="code">↳</span><span>运行 Demo · ${p.name}</span></a>`).join('')).join('')}</details>`).join('')}</div>`).join('') +
+    BOOK_PARTS.map(bp => `<div class="group"><h4>${bp.name}</h4>${mods.filter(m => coursePosition(m.modNo) >= bp.from && coursePosition(m.modNo) <= bp.to).map(m => `<details class="mod" data-mod="${m.mod}"><summary><span class="code">${m.code}</span><span class="mt">${m.nav || m.title}</span><span class="prog" data-prog="${m.mod}"></span></summary>${H.ch.filter(c => c.mod === m.mod).map(c => c.sub === 0 ? link(c, '模块总览', '总览') : (PART[c.id] ? `<div class="navpart">${PART[c.id]}</div>` : '') + link(c) + projectPaths.filter(p=>p.design===c.id).map(p=>`<a class="navlink" href="#${p.demo}"><span class="code">↳</span><span>运行 Demo · ${p.name}</span></a>`).join('')).join('')}</details>`).join('')}</div>`).join('') +
     `<div class="group"><h4>工具</h4>${H.ch.filter(c => c.group === 'tools').map(c => link(c)).join('')}</div>`;
   updateProgress();
   $('#trackSel').addEventListener('change', e => setTrack(e.target.value));
@@ -1467,7 +1474,7 @@ function blockHead(c) {
   const order = H.ch.filter(x => x.group !== 'tools');
   const i = order.indexOf(c);
   const prev = i > 0 ? blockHash(order[i - 1]) : '0x' + '0'.repeat(16);
-  const where = c.mod ? (isAux(c) ? `模块 ${c.code}` : c.sub ? `模块 ${c.code.split('.')[0]} · 第 ${c.sub} 篇` : `模块 ${c.code} · 总览`) : c.code;
+  const where = c.mod ? (isAux(c) ? `模块 ${c.code}` : c.sub ? `模块 ${c.mod.toUpperCase()} · ${c.code}` : `模块 ${c.code} · 总览`) : c.code;
   return `<div class="blockhead" aria-label="章节区块信息"><div class="h">#${String(i).padStart(2, '0')}</div><div class="row">hash <b>${blockHash(c)}</b></div><div class="row">prev ${prev} · ${where}</div></div>`;
 }
 function pager(c) {
@@ -1513,6 +1520,11 @@ function render(id) {
   }
   const intro = $('#view .meta') || $('#view h1');
   if (intro && !id.startsWith('lab-')) intro.insertAdjacentHTML('afterend',projectStrip(c)+(['home','m15','m16'].includes(id)?flowMap():''));
+  for (const a of $$('a[href^="#m"]',view)) {
+    const dest=H.byId[a.getAttribute('href').slice(1)];
+    if(dest?.citation && a.firstChild?.nodeType===3 && a.firstChild.data.startsWith(dest.citation))
+      a.firstChild.data=dest.code+a.firstChild.data.slice(dest.citation.length);
+  }
   $$('.lab-slot', view).forEach(s => mountLab(s, s.dataset.lab));
   if (c.mod && !String(id).startsWith('lab-')) setLast(c.id);
   if (c.rg?.uid) {

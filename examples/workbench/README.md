@@ -1,6 +1,6 @@
-# 离线业务实验 · M11.15 / M12.9 / M14.9
+# 离线业务实验 · M27.8 / M28.1 / M29.2
 
-Node.js 20+，无依赖。仓库根目录运行 ：
+Node.js 20+，无依赖。仓库根目录运行：
     node examples/workbench/demo.mjs
     node --test examples/workbench/test.mjs
 

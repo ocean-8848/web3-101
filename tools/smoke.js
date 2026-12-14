@@ -159,6 +159,16 @@ function checkInterview(c, problems) {
 }
 const problems = [];
 const ids = new Set(H.ch.map(c => c.id));
+if(ids.size!==H.ch.length) problems.push('duplicate chapter id');
+for(const [mod,,,seq] of independentCourses){
+  for(const [i,id] of seq.split(' ').entries()){
+    const c=H.byId[id];
+    if(c.mod!==mod || c.sub!==i+1 || c.code!==mod.toUpperCase()+'.'+(i+1)) problems.push('course order '+id);
+  }
+}
+for(const c of H.ch.filter(c=>c.workshop)){
+  if(!H.labs['work-'+c.id] || !c.html.includes('data-lab="work-'+c.id+'"')) problems.push('workshop missing lab '+c.id);
+}
 for (const c of H.ch) {
   const html = typeof c.html === 'function' ? c.html() : c.html;
   if (!c.title) problems.push(c.id + ': missing title');
@@ -169,14 +179,14 @@ for (const c of H.ch) {
   else if (c.kind === 'summary') { c._kb = (html.length / 1024).toFixed(1); checkSummary(c, problems); }
   else if (c.kind === 'interview') { c._kb = (html.length / 1024).toFixed(1); checkInterview(c, problems); }
   else if (c.sub > 0) {
-    if (c.modNo < 17 && !/class="quiz"/.test(html)) problems.push(c.id + ': no quiz');
-    if (c.modNo >= 17 && !/class="ex"/.test(html)) problems.push(c.id + ': job article needs exercises');
+    if (!isCareerModule(c.modNo) && !/class="quiz"/.test(html)) problems.push(c.id + ': no quiz');
+    if (isCareerModule(c.modNo) && !/class="ex"/.test(html)) problems.push(c.id + ': job article needs exercises');
     if (!/class="mmd"/.test(html)) problems.push(c.id + ': no diagram');
     if (!c.desc) problems.push(c.id + ': no desc');
     c._kb = (html.length / 1024).toFixed(1);
   }
 }
-for (const m of H.ch.filter(c => c.mod && c.sub === 0 && c.modNo < 17)) if (!H.byId[m.mod + '-sum']) problems.push(m.mod + ': module has no chapter summary');
+for (const m of H.ch.filter(c => c.mod && c.sub === 0 && !isCareerModule(c.modNo))) if (!H.byId[m.mod + '-sum']) problems.push(m.mod + ': module has no chapter summary');
 for (const t of TRACKS) if (!H.ch.some(c => c.kind === 'interview' && [].concat(c.track).includes(t.id))) problems.push('track ' + t.id + ': no interview bank');
 for (const t of TRACKS) {
   const ws = t.works || [];

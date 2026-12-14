@@ -8,7 +8,7 @@ const ctx={console,document:stubEl,window:{},location:{hash:''},localStorage:{ge
 vm.createContext(ctx);
 let src='';const fileOf={};
 for(const f of files){const t=fs.readFileSync(path.join(root,f),'utf8');for(const m of t.matchAll(/id:\s*'([^']+)'/g)) fileOf[m[1]]=fileOf[m[1]]||f; src+=t+'\n;\n';}
-src+=';sortCh();globalThis.__out=H.ch.map(c=>({opt:OPTIONAL[c.id]||"",id:c.id,code:c.code,mod:c.mod,modNo:c.modNo,sub:c.sub,title:c.title,nav:c.nav,level:c.level,lab:c.labs}));';
+src+=';sortCh();globalThis.__out=H.ch.map(c=>({opt:OPTIONAL[c.id]||"",id:c.id,code:c.code,mod:c.mod,modNo:c.modNo,sub:c.sub,title:c.title,nav:c.nav,level:c.level,lab:c.labs,workshop:c.workshop}));';
 vm.runInContext(src,ctx);
 const out=ctx.__out.filter(c=>c.mod);out.forEach(c=>c.file=fileOf[c.id]);
 fs.writeFileSync(process.argv[3],JSON.stringify(out,null,1));

@@ -42,7 +42,7 @@ ${tbl(['模块', '学习进度', '阶段测验'], mods.map(m => {
   const p = Math.round(d / list.length * 100);
   const q = quizInfo(m.mod);
   return [
-    `<a href="#${m.id}"><strong>${m.code}</strong> ${m.nav || m.title}</a><div class="small muted">${partOf(m.modNo)}</div>`,
+    `<a href="#${m.id}"><strong>${m.code}</strong> ${m.nav || m.title}</a><div class="small muted">${partOf(coursePosition(m.modNo))}</div>`,
     `<div class="small">${d} / ${list.length} 篇 · ${p}%</div><div class="pb"><i style="width:${p}%"></i></div>`,
     q ? `${q.pass ? '<span class="good">✓ 通过</span>' : '<span class="bad">未过关</span>'} <span class="small muted">${q.r}/${q.n} · ${q.pct}%</span>`
       : H.byId[m.id + '-quiz'] ? `<a class="small" href="#${m.id}-quiz">去测验</a>` : '—'
