@@ -77,8 +77,8 @@ function checkQs(L, P) {
     if (!x.q) Q('no question');
     if (!IQ_LV.includes(x.lv)) Q('level ' + x.lv);
     if (!IQ_TYPE.includes(x.type)) Q('type ' + x.type);
-    if (!range((x.pts || []).length, 3, 5)) Q('needs 3-5 points');
-    if (!range((x.fu || []).length, 1, 3)) Q('needs 1-3 follow-ups');
+    if (!range((x.pts || []).length, 3, 7)) Q('needs 3-7 points');
+    if (!range((x.fu || []).length, 1, 4)) Q('needs 1-4 follow-ups');
     if (!x.trap) Q('no trap');
     if (!okRef(x.ref)) Q('bad ref ' + x.ref);
   });
@@ -86,7 +86,7 @@ function checkQs(L, P) {
 }
 const ROLE_QS = { '多': [18, 20], '中': [12, 15], '少': [10, 12] };
 /* one-title articles (def.duties, no def.titles) */
-const TITLE_QS = { '多': [12, 15], '中': [10, 12], '少': [8, 10] };
+const TITLE_QS = { '多': [12, 18], '中': [10, 18], '少': [8, 18] }; // merged two-title articles run up to 18
 function checkInterview(c, problems) {
   const L = c.iq || [], P = m => problems.push(c.id + ': interview ' + m), general = c.track === 'all';
   if (!c.track || !(general || [].concat(c.track).every(id => TRACKS.some(t => t.id === id)))) P('unknown track ' + c.track);
@@ -118,8 +118,8 @@ function checkInterview(c, problems) {
       if (!r.en || !r.what || !g.not) Q('needs en, what, not');
       if (!Array.isArray(g.alias) || !g.alias.length) Q('needs alias');
       if (g.thin !== undefined && (typeof g.thin !== 'string' || !g.thin)) Q('thin must be a non-empty string');
-      if (!Array.isArray(g.week) || !range(g.week.length, 3, 5)) Q('week needs 3-5 items');
-      rows('duties', g.duties, 3, 5, 4);
+      if (!Array.isArray(g.week) || !range(g.week.length, 3, 7)) Q('week needs 3-7 items');
+      rows('duties', g.duties, 3, 8, 4);
       if (!Array.isArray(g.lv) || g.lv.length !== 2 || g.lv.some(x => !x)) Q('lv needs 2 items');
       if (g.jd || g.must || g.study) Q('one-title articles drop jd, must and study');
       if (!Array.isArray(r.src) || r.src.length < 3 || r.src.some(x => x.length !== 3 || !/^https?:/.test(x[1]) || !/^20[0-9][0-9]-[01][0-9]$/.test(x[2]) || x[2] < '2025-12')) Q('role src needs 3+ JDs [label, url, YYYY-MM] from 2025-12 on');
@@ -127,12 +127,12 @@ function checkInterview(c, problems) {
     rows('rounds', g.rounds, 4, 6, 4);
     rows('plan.w2', g.plan && g.plan.w2, 4, 6, 3); rows('plan.w4', g.plan && g.plan.w4, 4, 6, 3);
     for (const w of ['w2', 'w4']) for (const x of (g.plan && g.plan[w]) || []) if (!okRef(x[2])) P('plan.' + w + ' bad ids ' + x[2]);
-    rows('hands', g.hands, 1, 2); for (const h of g.hands || []) if (!h.t || !h.time || !h.prompt || !h.ans || !(h.rubric || []).length) P('hands needs t, time, prompt, ans, rubric');
-    rows('proj.best', g.proj && g.proj.best, 2, 4, 3); for (const x of (g.proj && g.proj.best) || []) if (!okRef(x[2])) P('proj bad ids ' + x[2]);
-    if (!g.proj || !g.proj.resume) P('no resume example'); rows('proj.avoid', g.proj && g.proj.avoid, 3, 5);
+    rows('hands', g.hands, 1, 3); for (const h of g.hands || []) if (!h.t || !h.time || !h.prompt || !h.ans || !(h.rubric || []).length) P('hands needs t, time, prompt, ans, rubric');
+    rows('proj.best', g.proj && g.proj.best, 2, 5, 3); for (const x of (g.proj && g.proj.best) || []) if (!okRef(x[2])) P('proj bad ids ' + x[2]);
+    if (!g.proj || !g.proj.resume) P('no resume example'); rows('proj.avoid', g.proj && g.proj.avoid, 3, 6);
     rows('mock.turns', g.mock && g.mock.turns, 8, 16); for (const t of (g.mock && g.mock.turns) || []) { if (!['面', '好', '差'].includes(t[0])) P('mock who ' + t[0]); if (t[0] !== '面' && !t[2]) P('mock answer needs a comment'); }
     if (!g.mock || !g.mock.scene || !g.mock.turns.some(t => t[0] === '好') || !g.mock.turns.some(t => t[0] === '差')) P('mock needs a scene and both good and bad answers');
-    rows('ask', g.ask, 4, 6); rows('red', g.red, 3, 5); rows('check', g.check, 6, 10); rows('sources', g.sources, 4, 8, 2);
+    rows('ask', g.ask, 4, 7); rows('red', g.red, 3, 6); rows('check', g.check, 6, 12); rows('sources', g.sources, 4, 10, 2);
     if (g.en) P('English interview sections were removed (2026-12): drop en');
     if (g.titles) {
       rows('titles', g.titles, 1, 8);

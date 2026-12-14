@@ -4,7 +4,7 @@ CUR = 'm19-4';
 roleGuide({ id: 'm19-4', role: '区块链开发工程师（合约 + 链下服务）', nav: '区块链开发工程师（合约 + 链下服务）', title: 'M19.4 区块链开发工程师（合约 + 链下服务）：面试指导', desc: '合约调用与签名、确认数与事件同步、Relayer 防重放防篡改、Keeper 交易发送器、链上链下边界、链下撮合链上结算、revert 与多链部署排障；11 道高频题',
   alias: ['Full-Stack Blockchain Engineer', 'Protocol Engineer', 'Staff Protocol Engineer, Smart Contracts', 'Blockchain Developer', '区块链开发工程师', '合约后端工程师'],
   week: ['改合约并补测试，同时改调用它的后端接口。', '看 Relayer 和 Keeper：失败交易、Gas 钱包余额、重试队列。', '查一次链上和数据库状态不一致：是事件漏了，还是链重组回滚了。', '给前端出 ABI、类型和接口文档，配合联调。', '处理 RPC 服务商故障或切换。'],
-  not: '不是纯后端：<a href="#m18-8">M18.8 DeFi 协议后端工程师（数据 API）</a>和 <a href="#m18-6">M18.6 链上数据开发工程师</a>一般不改合约，这个岗要对合约本身负责。也不是专职机制设计：复杂的 DeFi 机制交给 <a href="#m19-1">M19.1 DeFi 协议合约工程师</a>。GRVT 把 Smart Contract Engineer 和 Protocol Engineer 分成两个岗，后者管链上链下的整体设计，就属于这一类。Solana 上的同类岗位见 <a href="#m19-6">M19.6 Solana 全栈工程师（链上程序 + 链下服务）</a>。',
+  not: '不是纯后端：<a href="#m18-6">M18.6 DeFi 协议后端工程师（数据 API）</a>和 <a href="#m25-2">M25.2 链上数据工程师 / 链上数据开发工程师</a>一般不改合约，这个岗要对合约本身负责。也不是专职机制设计：复杂的 DeFi 机制交给 <a href="#m19-1">M19.1 DeFi 协议合约工程师</a>。GRVT 把 Smart Contract Engineer 和 Protocol Engineer 分成两个岗，后者管链上链下的整体设计，就属于这一类。Solana 上的同类岗位见 <a href="#m19-5">M19.5 Solana 程序 / 全栈工程师</a>。',
   duties: [
     ['PriorMarket：负责托管合约的设计、Solidity、测试、部署和版本迁移，同时负责链下的 Relayer、Keeper、Gas 钱包和把事件同步进 Postgres', '用户签 EIP-3009 授权，Relayer 代付 Gas 提交；Keeper 定时结算和退款；同步任务把每个事件写进数据库', '问 Relayer 提交的交易卡住了怎么办；问签名怎么绑定用户当时看到的条款', '一个“合约 + Relayer + 事件同步”的小项目（<a href="#m16-3">M16.3</a>、<a href="#m08-6">M08.6</a>）'],
     ['GRVT：Protocol Engineer 负责协议链上链下的整体设计，开发后端服务，设计数据和交易流程', '划链上链下边界：哪些状态必须上链，哪些放后端；写服务把链下撮合结果提交上链结算', '系统设计：链下撮合、链上结算的衍生品协议，数据怎么走，失败怎么恢复', '一张链上链下数据流图和失败恢复说明（<a href="#m11-10">M11.10</a>）'],

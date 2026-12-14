@@ -4,7 +4,7 @@ CUR = 'm20-1';
 roleGuide({ id: 'm20-1', role: 'Web3 前端开发工程师（DApp 方向）', nav: 'Web3 前端开发工程师（DApp 方向）', title: 'M20.1 Web3 前端开发工程师（DApp 方向）：面试指导', desc: '用 wagmi + viem 读写合约、算对精度、把交易状态和签名做完整，管好链上数据缓存和依赖升级，守住前端被篡改这条防线；15 道高频题',
   alias: ['Senior Frontend Engineer (Web3 / DeFi)', 'Web3 Frontend Engineer', 'DApp 前端工程师', '区块链前端工程师', 'web 前端开发专家（web3 方向）', 'Front-End Engineer (React)', 'Frontend Infrastructure Engineer'],
   week: ['从 Figma 接一个新页面，例如新的质押池或金库存取页，先列出要读的合约函数和要监听的事件。', '写合约交互层：模拟、发送、等回执、让缓存失效，每个失败分支都有界面。', '处理用户反馈：某个钱包连不上、切链后余额不对、合约报错看不懂。', '升级依赖（wagmi、viem、钱包 SDK），读变更记录，跑一遍回归和 E2E。', '评审一次前端安全改动：依赖锁定、CSP、合约地址白名单。'],
-  not: '不写合约，那是 <a href="#m19-1">M19.1 DeFi 协议合约工程师</a>；不做钱包 App 或插件本身，那是 <a href="#m20-4">M20.4 钱包前端工程师（插件 / React Native）</a>（Phantom 的“Frontend”岗其实是做插件）；不做订单簿、K 线这类高频行情界面，那是 <a href="#m20-3">M20.3 交易前端工程师</a>；不建索引服务和 API，那是 <a href="#m20-2">M20.2 Web3 全栈工程师</a> 或 <a href="#m18-6">M18.6 链上数据开发工程师</a>。OK 和 Blockchain.com 的这类岗位只把 Web3 经验当加分，主要考 React 基本功。',
+  not: '不写合约，那是 <a href="#m19-1">M19.1 DeFi 协议合约工程师</a>；不做钱包 App 或插件本身，那是 <a href="#m20-4">M20.4 钱包前端 / 移动端工程师</a>（Phantom 的“Frontend”岗其实是做插件）；不做订单簿、K 线这类高频行情界面，那是 <a href="#m20-3">M20.3 交易前端工程师</a>；不建索引服务和 API，那是 <a href="#m20-2">M20.2 Web3 全栈工程师</a> 或 <a href="#m25-2">M25.2 链上数据工程师 / 链上数据开发工程师</a>。OK 和 Blockchain.com 的这类岗位只把 Web3 经验当加分，主要考 React 基本功。',
   duties: [
     ['ether.fi：做 DeFi 集成，让用户在客户端签名交易、管理资金', '给质押、金库、卡充值页面写读写合约的 hook；金额全程用 bigint；交易状态分成待签名、已广播、已确认、失败', '手写金额换算和 minOut；讲一次完整写入每一步失败时的界面', '本篇实操题；<a href="#m03-11">M03.11</a> 兑换前端的线上链接'],
     ['SynFutures：实现钱包连接、链上数据读取、交易签名，和合约工程师对齐功能', '接 RainbowKit 或 Reown AppKit；从 ABI 生成类型；和合约同学对一遍事件和自定义错误', '现场排障“切链后余额不对”“刷新后连接丢失”“合约报错只有一串 0x”', '一个能演示连接、切链、断线重连的组件（<a href="#m03-2">M03.2</a>）'],
