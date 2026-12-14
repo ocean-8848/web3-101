@@ -19,22 +19,22 @@ roleGuide({ id: 'm21-14', uid: 'job-cloud-security', role: '云安全工程师',
     ['场景 / 架构面', '45–60 分钟', 'AK 泄露、Pod 被拿下、CI/CD 被投毒、签名服务网段隔离；结合 2025 年 Bybit 事件追问', '先查根因不先止血；设计里人能长期直接访问生产'],
     ['HR 面与背调', '30 分钟 + 背调', '动机、稳定性；安全岗背调通常更严', '对轮值和保密要求表现出抵触'],
   ],
-  roundsNote: '<p>云安全岗位在交易所和托管机构里招聘量中等，标题也常写成 Infrastructure Security 或 DevSecOps。各公司的具体题目没有可靠公开来源，下面写的是面经和招聘要求里反复出现的方向：IAM 与凭证、元数据和 SSRF、K8s 隔离、策略即代码、CI/CD 护栏。交易所的云安全面试几乎都会把话题引到“能不能碰到钱”：签名服务、热钱包和生产数据库所在的网段和身份是怎么隔开的。</p>',
+  roundsNote: '<p>云安全岗位在交易所和托管机构里招聘量中等，标题也常写成 Infrastructure Security 或 DevSecOps。各公司的具体题目没有可靠公开来源，下文按岗位职责整理练习方向：IAM 与凭证、元数据和 SSRF、K8s 隔离、策略即代码、CI/CD 护栏。交易所的云安全面试几乎都会把话题引到“能不能碰到钱”：签名服务、热钱包和生产数据库所在的网段和身份是怎么隔开的。</p>',
   plan: {
-    w2: [
-      ['第 1–2 天', '交易所的资金和权限链路：充值、提币、签名服务分别跑在哪、靠什么身份访问', ['m09-7', 'm08-9']],
-      ['第 3–4 天', 'IAM：策略评估顺序、角色与短期凭证、常见提权组合；把一个测试账号的长期 Key 全换成角色', ['m04-15']],
-      ['第 5–6 天', '元数据服务与 SSRF、VPC 与安全组、日志（CloudTrail 全区域）；做本页实操题', ['m04-15', 'm09-10']],
-      ['第 7–9 天', 'K8s：RBAC、ServiceAccount、Pod Security Standards、NetworkPolicy；给一个小集群加上“只有签名客户端能访问签名服务”的网络策略', ['m04-15', 'm08-10']],
-      ['第 10–11 天', 'CI/CD 与供应链：OIDC 联合身份、制品签名、发布审批；复盘 2025 年 Bybit 事件里前端被篡改这一段', ['m02-12', 'm03-8']],
-      ['第 12–14 天', '应急：AK 泄露处置手册；按本页 10 题和模拟面试自问自答', ['m16-4', 'm16-5']],
+    focused: [
+      ['1', '交易所的资金和权限链路：充值、提币、签名服务分别跑在哪、靠什么身份访问', ['m09-7', 'm08-9']],
+      ['2', 'IAM：策略评估顺序、角色与短期凭证、常见提权组合；把一个测试账号的长期 Key 全换成角色', ['m04-15']],
+      ['3', '元数据服务与 SSRF、VPC 与安全组、日志（CloudTrail 全区域）；做本页实操题', ['m04-15', 'm09-10']],
+      ['4', 'K8s：RBAC、ServiceAccount、Pod Security Standards、NetworkPolicy；给一个小集群加上“只有签名客户端能访问签名服务”的网络策略', ['m04-15', 'm08-10']],
+      ['5', 'CI/CD 与供应链：OIDC 联合身份、制品签名、发布审批；复盘 2025 年 Bybit 事件里前端被篡改这一段', ['m02-12', 'm03-8']],
+      ['6', '应急：AK 泄露处置手册；按本页 10 题和模拟面试自问自答', ['m16-4', 'm16-5']],
     ],
-    w4: [
-      ['第 1 周', '基础：交易所资金流与权限、企业钱包架构；画出一张“谁能碰到钱”的身份与网络图', ['m09-3', 'm09-7', 'm08-9', 'm08-10']],
-      ['第 2 周', 'IAM 与云日志：角色、短期凭证、权限边界；接 CloudTrail 并写 3 条云上检测', ['m04-15', 'm09-10']],
-      ['第 3 周', 'K8s 与网络隔离：RBAC、Pod 安全、网络策略；JIT 访问和堡垒机方案', ['m04-15', 'm08-9']],
-      ['第 4 周（前半）', '策略即代码与 CI/CD 护栏：完成本页实操题并补测试；设计发布审批和制品校验', ['m02-12', 'm03-8']],
-      ['第 4 周（后半）', '写两份处置手册（AK 泄露、Pod 被拿下），整理作品 README，按本页题目和模拟面试各过两遍', ['m16-4', 'm16-5']],
+    project: [
+      ['1', '基础：交易所资金流与权限、企业钱包架构；画出一张“谁能碰到钱”的身份与网络图', ['m09-3', 'm09-7', 'm08-9', 'm08-10']],
+      ['2', 'IAM 与云日志：角色、短期凭证、权限边界；接 CloudTrail 并写 3 条云上检测', ['m04-15', 'm09-10']],
+      ['3', 'K8s 与网络隔离：RBAC、Pod 安全、网络策略；JIT 访问和堡垒机方案', ['m04-15', 'm08-9']],
+      ['4', '策略即代码与 CI/CD 护栏：完成本页实操题并补测试；设计发布审批和制品校验', ['m02-12', 'm03-8']],
+      ['5', '写两份处置手册（AK 泄露、Pod 被拿下），整理作品 README，按本页题目和模拟面试各过两遍', ['m16-4', 'm16-5']],
     ]
   },
   list: [
@@ -80,7 +80,7 @@ roleGuide({ id: 'm21-14', uid: 'job-cloud-security', role: '云安全工程师',
       trap: '按扫描器给的严重级别从上往下修。扫描器不知道哪个账号里放着签名服务，单看级别会把时间花在不重要的地方。', ref: ['m04-15', 'm09-10'] },
   ],
   hands: [
-    { t: '手写：用 Python 检查 Terraform plan，拦下公网端口、过宽 IAM、未强制 IMDSv2 和公开存储桶', time: '45 分钟',
+    { t: '手写：用 Python 检查 Terraform plan，拦下公网端口、过宽 IAM、未强制 IMDSv2 和公开存储桶',
       prompt: '<p>CI 里会运行 <code>terraform show -json plan.out</code>，得到 plan 的 JSON。其中 <code>resource_changes</code> 是数组，每项有 <code>address</code>、<code>type</code>、<code>change.actions</code>（如 <code>["create"]</code>）和 <code>change.after</code>（变更后的属性）。用 Python 写 <code>check(plan)</code>，返回 <code>(address, 级别, 说明)</code> 列表：</p><ul><li>安全组（<code>aws_security_group</code> 的 <code>ingress</code> 列表，或 <code>type</code> 为 <code>ingress</code> 的 <code>aws_security_group_rule</code>）对 <code>0.0.0.0/0</code> 或 <code>::/0</code> 开放了 80、443 以外的端口；协议 <code>-1</code> 表示全部端口。</li><li>IAM 策略（<code>aws_iam_policy</code> 等，<code>policy</code> 是 JSON 字符串）里 <code>Allow</code> 搭配 <code>NotAction</code> 或 <code>NotResource</code>；或者对 <code>Resource: "*"</code> 授予了 <code>iam:PassRole</code> 这类高危动作或某个服务的 <code>*</code>。</li><li><code>aws_instance</code> 的 <code>metadata_options.http_tokens</code> 不是 <code>required</code>。</li><li><code>aws_s3_bucket_public_access_block</code> 的四个开关没有全开。</li><li>只删除或无变化的资源不检查。</li><li>验收：只开 443 给公网不报；开 22 给公网报；IPv6 全端口报；内网 5432 不报；<code>iam:PassRole</code> + <code>ec2:RunInstances</code> 对 <code>*</code> 报；只读某个桶不报；IMDSv1 实例报；删除的资源不报。</li></ul>',
       ans: () => `<p>思路：按资源类型分发到几个小函数，每个函数只回答“这一项违规吗”。规则写成数据（端口白名单、高危动作集合），方便以后加。下面的代码和验收用例已在本机用 Python 3 跑通。</p>${code('python', `
 import json
@@ -165,7 +165,7 @@ def check(plan):
       '泄露前雇主的账号结构、内部系统名或真实配置；要写就充分脱敏。',
     ]
   },
-  mock: { scene: '技术二面 · 60 分钟 · 交易所云安全', turns: [
+  mock: { scene: '技术二面 · 交易所云安全', turns: [
     ['面', '我们的签名服务跑在 EKS 上，和一部分业务共用一个集群。你第一周会看什么？'],
     ['差', '先装一个 CSPM 扫一下，看报了什么问题。', '扫描器不知道哪个工作负载最重要，第一周应该先弄清“谁能碰到签名服务”。'],
     ['好', '先画访问路径：哪些 Pod、哪些人、哪些 CI 角色能连到签名服务或改它的部署；再看网络策略是不是默认拒绝，签名服务的 Pod 是否在专用节点上，它的云身份是谁、能读哪些 Secret 和 KMS 密钥。', '从资金路径出发，问题问得准。'],
@@ -201,7 +201,7 @@ def check(plan):
     '能设计让业务 Pod 失守也碰不到签名服务的隔离方案。',
     '能讲清零常驻权限、JIT 和应急通道的设计。',
     '能设计 CI/CD 护栏，并联系 2025 年 Bybit 事件说明前端文件为什么要防篡改。',
-    '能在 45 分钟内写完本页实操题并通过验收用例。',
+    '能写完本页实操题并通过验收用例。',
   ],
   sources: [
     ['Bybit：Cloud Security Engineer', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5019139101'],

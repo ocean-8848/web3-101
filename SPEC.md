@@ -139,7 +139,7 @@ flowchart LR
 - 正文里引用别的文章时，链接写 id（`href="#m03-3"`），文字写显示编号（`M03.3`）。
 - **阶段测验**：`src/stage-mNN.js` 调用 `stageQuiz('mNN', [{ q, o, a, why, ref }, …])`，生成 `mNN-quiz` 页面。每套 8–16 题，首答正确率 80% 过关。文章换模块时，把 ref 指向它的题目一起移到新模块的测验文件。smoke 检查题数 ≥ 6 和答案下标。
 - **岗位能力地图**：工具页 `#roles`（`src/tail.js`），数据在 `core.js` 的 `JOB_DOMAINS`。
-- 每篇的难度、阅读时长由 `levelOf` / `minutesOf` 自动计算（入门上限 `ENTRY_UPTO` 按模块）。模块总览的“本模块阅读顺序”图由各篇 `meta()` 的前置链接自动生成。
+- 内容层级由 `levelOf` 标注；遵守 `MEMORY.md`，不推算个人学习、阅读、练习或备考时间，不按背景预测适配度和结果（入门上限 `ENTRY_UPTO` 按模块）。模块总览的“本模块阅读顺序”图由各篇 `meta()` 的前置链接自动生成。
 - 图：`flowchart` 节点可加 `:::key / :::risk / :::ok / :::warn` 强调；简单链式流程图和 ≤ 6 个参与者的时序图自动转成 HTML 卡片和泳道。
 - 内容助手：`exercises()` `checklist()` `cases()`（必须带来源）`recall()` `exq()` `cite()` `tag()` `layers()` `compare()` `steps2()`。
 - **图**（详见 `FIGURES.md`）：
@@ -175,7 +175,7 @@ chapterSummary('m02', {
 - 方向和岗位定义在 `src/core.js` 的 `JOB_DOMAINS`：方向有 `id, name, mod, learn（对应课程模块）, tracks, who, what, roles`；岗位有 `id（岗位篇 id）, n（真实岗位名）, grp（模块内的导航分组，同组岗位连续排列，组名显示在左侧栏和总览卡片里）, ind（所在行业，取自 JOB_INDUSTRIES）, en（一个英文原名）, tr, freq（多/中/少）, what, req, plus, test, can, entry, mods, proj, src`。`src` 是至少 3 份 `[公司 · 岗位名, url, 'YYYY-MM']`，日期不早于 12 个月。行业定义在 `JOB_INDUSTRIES`：`id, name, learn, who, what`。M17 总览、方向总览、行业地图、岗位篇和“岗位能力地图”（`#roles`）都从这两份渲染。
 - 方向总览：`src/sub-mNN-0.js`，用 `domainPage({ dom, intro, what, pick, common })` 注册。`common` 是 5–8 道这个方向所有岗位都会问的题（不分行业）。
 - 行业地图：`src/sub-m17-3.js` 注册页面；每个行业一个文件 `src/sub-m17-3-<行业 id>.js`，用 `industry({ ind, intro, what, pick, common })` 注册。`common` 是 5–8 道这个行业所有岗位都会问的业务题。
-- 岗位篇：`src/sub-mNN-K.js`，用 `roleGuide({ id, role, nav, title, desc, alias, week, not, thin?, duties, lv, rounds, roundsNote, plan: { w2, w4 }, list, hands, proj: { best, resume, avoid }, mock: { scene, turns }, ask, red, check, sources })` 注册。`alias` 是招聘时的其他叫法（英文原名在前）；`week` 3–5 条“一周实际在做什么”；`not` 写不做什么、容易和哪篇混（链接到相邻岗位篇）；`duties` 3–5 行 `[JD 原文（摘要）, 实际在做什么, 面试怎么考, 你拿什么证明]`，每行对应一份真实 JD；`lv` 是 `[初中级侧重, 资深侧重]`；`thin` 可选，样本少时说明原因。页面固定 9 节：岗位画像、真实 JD 拆解（含职级）、面试流程、两周 / 四周备考路线、高频题、实操题示范、作品与简历、模拟面试（好 / 差回答带点评）、反问与危险信号与面试前自检，最后是来源（招聘 JD + 面经）。写法范例：`src/sub-m24-1.js`。
+- 岗位篇：`src/sub-mNN-K.js`，用 `roleGuide({ id, role, nav, title, desc, alias, week, not, thin?, duties, lv, rounds, roundsNote, plan: { focused, project }, list, hands, proj: { best, resume, avoid }, mock: { scene, turns }, ask, red, check, sources })` 注册。`alias` 是招聘时的其他叫法（英文原名在前）；`week` 3–5 条“一周实际在做什么”；`not` 写不做什么、容易和哪篇混（链接到相邻岗位篇）；`duties` 3–5 行 `[JD 原文（摘要）, 实际在做什么, 面试怎么考, 你拿什么证明]`，每行对应一份真实 JD；`lv` 是 `[初中级侧重, 资深侧重]`；`thin` 可选，样本少时说明原因。页面固定 9 节：岗位画像、真实 JD 拆解（含职级）、面试流程、两周 / 四周备考路线、高频题、实操题示范、作品与简历、模拟面试（好 / 差回答带点评）、反问与危险信号与面试前自检，最后是来源（招聘 JD + 面经）。写法范例：`src/sub-m24-1.js`。
 - 通用题：`interviewPage({ id: 'm17-1', track: 'all', ... })`，题目的 `g` 是分组标题。
 - 每道题（通用题、方向通用题、行业通用题、岗位题字段相同；只有 M17.1 用 `g`）：
 

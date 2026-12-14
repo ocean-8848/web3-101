@@ -421,7 +421,7 @@ ${tbl(['方面', 'Demo', '生产系统（见 M09.11 / M09.12）'], [
   ['监控与对账', '手动调用 <code>/reconcile</code>', '定时对账，差额非 0 立即告警并自动暂停提币'],
   ['溢出保护', '只限制了 price 和 qty 的上限', 'NUMERIC 或大整数，所有累加都做溢出检查']
 ])}
-<p>想把 Demo 推进成作品集项目，按 <a href="#m09-12">M09.12</a> 第 12 节的 6 周里程碑走：先把这里的 ledger 换成 PostgreSQL，再把 matching 拆成读 Kafka 的独立服务。交互实验 <a href="#lab-orderbook">撮合实验</a> 和 <a href="#lab-ledger">账本实验</a> 可以帮你在浏览器里先看清规则。</p>
+<p>想把 Demo 推进成作品集项目，按 <a href="#m09-12">M09.12</a> 第 12 节的 里程碑走：先把这里的 ledger 换成 PostgreSQL，再把 matching 拆成读 Kafka 的独立服务。交互实验 <a href="#lab-orderbook">撮合实验</a> 和 <a href="#lab-ledger">账本实验</a> 可以帮你在浏览器里先看清规则。</p>
 
 ${mistakes([
   ['Demo 的测试都通过了，就可以上生产。', '测试证明的是规则正确。生产还需要持久化、鉴权、并发、监控和故障恢复，这些 Demo 都没有，见第 9 节。'],

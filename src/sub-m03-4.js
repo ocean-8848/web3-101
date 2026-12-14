@@ -622,28 +622,28 @@ ${call('warn', `<p>永远不要从 URL 参数、接口返回或 localStorage 读
 
 ${mm('DEX 前端的交付顺序：先连上链，再做交易', `
 flowchart LR
-  W1["第 1 周<br/>脚手架、连接钱包与 CI"]
-  W2["第 2 周<br/>代币列表与报价"]
-  W3["第 3 周<br/>授权与兑换，分叉 E2E"]
-  W4["第 4 周<br/>交易状态与历史记录"]
-  W5["第 5 周<br/>Permit2、性能与安全"]
-  W6["第 6 周<br/>上线、监控与故障演练"]
+  W1["阶段 1<br/>脚手架、连接钱包与 CI"]
+  W2["阶段 2<br/>代币列表与报价"]
+  W3["阶段 3<br/>授权与兑换，分叉 E2E"]
+  W4["阶段 4<br/>交易状态与历史记录"]
+  W5["阶段 5<br/>Permit2、性能与安全"]
+  W6["阶段 6<br/>上线、监控与故障演练"]
   W1 --> W2 --> W3 --> W4 --> W5 --> W6
   class W1 key
   class W6 ok
 `, [
-  ['flow', '授权与兑换（第 3 周）依赖前两周的连接和报价；E2E 测试从第 3 周开始，在 anvil 分叉上跑。'],
+  ['flow', '授权与兑换（阶段 3）依赖前置的连接和报价；E2E 测试从阶段 3开始，在 anvil 分叉上跑。'],
   ['key', '每周结束都要有可演示的交付物，而不是“写了一部分代码”。'],
   ['limit', '6 周是单人或小团队的示例节奏，实际以团队规模和验收标准调整。']
 ])}
-<h2>11. 里程碑计划（6 周）</h2>
-${tbl(['周', '目标', '交付物'], [
-  ['第 1 周', '脚手架与连接', 'Next.js + wagmi 项目；连接/切链/SSR 无闪烁；CI（lint、typecheck、vitest）；代币列表 API'],
-  ['第 2 周', '代币与报价', 'TokenSelectModal、余额 multicall、useQuote（4 费率档、防抖、按区块刷新）、价格影响与滑点设置；单元测试'],
-  ['第 3 周', '授权与兑换', 'approve 精确授权、useSwap（重新报价、multicall deadline、模拟、发送）、错误解析；anvil 分叉 E2E-1 至 E2E-3'],
-  ['第 4 周', '状态与历史', 'TxToaster + 待处理交易持久化 + 替换处理；/api/swaps 与轻量索引器；HistoryPanel；E2E-4 至 E2E-6'],
-  ['第 5 周', 'Permit2、性能与安全', '聚合器代理与 Permit2 路径；钱包库动态加载；CSP/安全头；Lighthouse 预算；安全清单自查'],
-  ['第 6 周', '上线与监控', 'staging 验收、监控大盘与告警、IPFS/ENS 镜像、发布流程文档、故障演练（RPC 故障、回滚）']
+<h2>11. 里程碑计划</h2>
+${tbl(['阶段', '目标', '交付物'], [
+  ['阶段 1', '脚手架与连接', 'Next.js + wagmi 项目；连接/切链/SSR 无闪烁；CI（lint、typecheck、vitest）；代币列表 API'],
+  ['阶段 2', '代币与报价', 'TokenSelectModal、余额 multicall、useQuote（4 费率档、防抖、按区块刷新）、价格影响与滑点设置；单元测试'],
+  ['阶段 3', '授权与兑换', 'approve 精确授权、useSwap（重新报价、multicall deadline、模拟、发送）、错误解析；anvil 分叉 E2E-1 至 E2E-3'],
+  ['阶段 4', '状态与历史', 'TxToaster + 待处理交易持久化 + 替换处理；/api/swaps 与轻量索引器；HistoryPanel；E2E-4 至 E2E-6'],
+  ['阶段 5', 'Permit2、性能与安全', '聚合器代理与 Permit2 路径；钱包库动态加载；CSP/安全头；Lighthouse 预算；安全清单自查'],
+  ['阶段 6', '上线与监控', 'staging 验收、监控大盘与告警、IPFS/ENS 镜像、发布流程文档、故障演练（RPC 故障、回滚）']
 ])}
 
 <h2>12. 扩展方向与面试/作品集要点</h2>

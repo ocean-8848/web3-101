@@ -52,9 +52,9 @@ H.byId.home.after = view => {
     const draw = () => {
       tb.innerHTML = `<div class="tracks">${TRACKS.map(tr => {
         const list = H.ch.filter(c => isReading(c) && trackHas(tr, c));
-        const mins = list.reduce((s, c) => s + minutesOf(c), 0);
+
         const proj = list.filter(c => levelOf(c) === '实战').map(c => `<a href="#${c.id}">${c.code}</a>`).join(' ');
-        return `<div class="track${curTrack && curTrack.id === tr.id ? ' on' : ''}"><span class="t">${tr.name}</span><span class="d">${tr.who}</span><span class="d">必修 ${list.length} 篇 · 阅读约 ${Math.round(mins / 60)} 小时</span><span class="d">要交的作品：${(tr.works || []).map(w => `<a href="#${w.final}">${w.n}</a>`).join('、') || '—'}</span><button type="button" class="btn ${curTrack && curTrack.id === tr.id ? '' : 'primary'}" data-track="${tr.id}">${curTrack && curTrack.id === tr.id ? '✓ 当前方向（点击取消）' : '设为我的方向'}</button></div>`;
+        return `<div class="track${curTrack && curTrack.id === tr.id ? ' on' : ''}"><span class="t">${tr.name}</span><span class="d">${tr.who}</span><span class="d">必修 ${list.length} 篇</span><span class="d">要交的作品：${(tr.works || []).map(w => `<a href="#${w.final}">${w.n}</a>`).join('、') || '—'}</span><button type="button" class="btn ${curTrack && curTrack.id === tr.id ? '' : 'primary'}" data-track="${tr.id}">${curTrack && curTrack.id === tr.id ? '✓ 当前方向（点击取消）' : '设为我的方向'}</button></div>`;
       }).join('')}</div>`;
       $$('[data-track]', tb).forEach(b => b.addEventListener('click', () => { setTrack(curTrack && curTrack.id === b.dataset.track ? '' : b.dataset.track); draw(); }));
     };

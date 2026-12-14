@@ -125,9 +125,9 @@ function checkInterview(c, problems) {
       if (!Array.isArray(r.src) || r.src.length < 3 || r.src.some(x => x.length !== 3 || !/^https?:/.test(x[1]) || !/^20[0-9][0-9]-[01][0-9]$/.test(x[2]) || x[2] < '2025-12')) Q('role src needs 3+ JDs [label, url, YYYY-MM] from 2025-12 on');
     } else rows('jd', g.jd, 5, 8, 3);
     rows('rounds', g.rounds, 4, 6, 4);
-    rows('plan.w2', g.plan && g.plan.w2, 4, 6, 3); rows('plan.w4', g.plan && g.plan.w4, 4, 6, 3);
-    for (const w of ['w2', 'w4']) for (const x of (g.plan && g.plan[w]) || []) if (!okRef(x[2])) P('plan.' + w + ' bad ids ' + x[2]);
-    rows('hands', g.hands, 1, 3); for (const h of g.hands || []) if (!h.t || !h.time || !h.prompt || !h.ans || !(h.rubric || []).length) P('hands needs t, time, prompt, ans, rubric');
+    rows('plan.focused', g.plan && g.plan.focused, 4, 6, 3); rows('plan.project', g.plan && g.plan.project, 4, 6, 3);
+    for (const w of ['focused', 'project']) for (const x of (g.plan && g.plan[w]) || []) if (!okRef(x[2])) P('plan.' + w + ' bad ids ' + x[2]);
+    rows('hands', g.hands, 1, 3); for (const h of g.hands || []) if (!h.t || !h.prompt || !h.ans || !(h.rubric || []).length) P('hands needs t, prompt, ans, rubric');
     rows('proj.best', g.proj && g.proj.best, 2, 5, 3); for (const x of (g.proj && g.proj.best) || []) if (!okRef(x[2])) P('proj bad ids ' + x[2]);
     if (!g.proj || !g.proj.resume) P('no resume example'); rows('proj.avoid', g.proj && g.proj.avoid, 3, 6);
     rows('mock.turns', g.mock && g.mock.turns, 8, 16); for (const t of (g.mock && g.mock.turns) || []) { if (!['面', '好', '差'].includes(t[0])) P('mock who ' + t[0]); if (t[0] !== '面' && !t[2]) P('mock answer needs a comment'); }
@@ -201,8 +201,8 @@ for (const d of JOB_DOMAINS) {
     for (const x of r.proj) if (!H.byId[x]) P('unknown article ' + x);
     if (!['多', '中', '少'].includes(r.freq)) P('freq ' + r.freq);
     if (!r.req.length || !r.can.length || !r.src.length || !r.test) P('missing req/can/src/test');
-    if (!r.entry || !r.entry.from || !r.entry.proof || !r.entry.first) P('needs entry { from, proof, first }');
-    for (const m of [].concat(r.entry ? [r.entry.from, r.entry.proof, r.entry.first] : []).join(' ').match(/href="#[a-z0-9-]+"/g) || []) { const x = m.slice(7, -1); if (!H.byId[x]) P('entry links unknown article ' + x); }
+    if (!r.entry || !r.entry.proof || !r.entry.first) P('needs entry { proof, first }');
+    for (const m of [].concat(r.entry ? [r.entry.proof, r.entry.first] : []).join(' ').match(/href="#[a-z0-9-]+"/g) || []) { const x = m.slice(7, -1); if (!H.byId[x]) P('entry links unknown article ' + x); }
   }
 }
 for (const [id, L] of Object.entries(H.labs)) { if (!H.byId[L.ch]) problems.push('lab ' + id + ': unknown chapter ' + L.ch); if (typeof L.mount !== 'function') problems.push('lab ' + id + ': no mount'); }

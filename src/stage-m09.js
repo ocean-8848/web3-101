@@ -21,7 +21,7 @@ chapterSummary('m09', {
       ['撮合和账本单主写，靠日志复制和租约安全切换。Mt.Gox、币安 2019、FTX 三次事故的教训：对账、提币风控与冷热分层、治理。资金事故先止损，再定位。', 'm09-10']
     ]],
     ['实战项目与 Demo', [
-      ['迷你 CEX = gateway + order + matching + ledger + settlement + wallet + market-data，Kafka 串起异步链路。同步路径只到“冻结 + 投递”，只有 ledger 写余额；6 周按“账本 → 撮合 → 订单结算 → 网关行情 → 充提 → 压测演练”交付。', ['m09-11', 'm09-12']],
+      ['迷你 CEX = gateway + order + matching + ledger + settlement + wallet + market-data，Kafka 串起异步链路。同步路径只到“冻结 + 投递”，只有 ledger 写余额；按“账本 → 撮合 → 订单结算 → 网关行情 → 充提 → 压测演练”交付。', ['m09-11', 'm09-12']],
       ['Demo 用整数最小单位记账（1 tick × 1 lot = 1 个 USDT 最小单位），只有 <code>ledger.Post</code> 能改余额；一笔成交是 7 条分录，包含双方手续费和价格改善退回。', 'm09-12']
     ]]
   ],

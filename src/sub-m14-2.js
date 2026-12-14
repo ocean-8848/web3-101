@@ -532,7 +532,7 @@ ${terms([
 CUR = 'm14-7';
 addCh({ id: 'm14-7', nav: '★ 实战：凭证与声誉', title: 'M14.7 ★ 实战：链上凭证与声誉 DApp（EAS + ENS + 灵魂绑定徽章）', desc: '机构签发 EAS 凭证，用户用 ENS 展示声誉档案，凭证决定访问权限', html: `
 <h1>M14.7 ★ 实战：链上凭证与声誉 DApp（EAS + ENS + 灵魂绑定徽章）</h1>
-${meta(['设计一套 EAS 凭证 schema、一个校验签发方并自动发放灵魂绑定徽章的 Resolver 合约，以及一个幂等的签发服务。', '用 viem 解析 ENS 档案、用 EAS GraphQL 读取凭证，组合成声誉主页，并按凭证控制页面和合约的访问。', '为项目写出测试清单、部署与监控方案、威胁模型（含隐私与撤销），并按 5 周里程碑交付。'], '前置：<a href="#m14-1">M14.1 链上身份：ENS、DID、可验证凭证与 EAS</a>、<a href="#m02-6">M02.6 NFT 与代币发行</a>、<a href="#m03-6">M03.6 签名与登录</a>')}
+${meta(['设计一套 EAS 凭证 schema、一个校验签发方并自动发放灵魂绑定徽章的 Resolver 合约，以及一个幂等的签发服务。', '用 viem 解析 ENS 档案、用 EAS GraphQL 读取凭证，组合成声誉主页，并按凭证控制页面和合约的访问。', '为项目写出测试清单、部署与监控方案、威胁模型（含隐私与撤销），并按 里程碑交付。'], '前置：<a href="#m14-1">M14.1 链上身份：ENS、DID、可验证凭证与 EAS</a>、<a href="#m02-6">M02.6 NFT 与代币发行</a>、<a href="#m03-6">M03.6 签名与登录</a>')}
 ${beginner(`<p><strong>凭证 / 证明（Attestation）</strong>：某个签发方（attester）对某个对象（recipient）做出的一条带签名的声明，例如“地址 0xA 完成了 Solidity 入门课，成绩 92”。</p>
 <p><strong>EAS（以太坊证明服务，Ethereum Attestation Service）</strong>：一套开源合约，提供两件事：登记凭证格式的 SchemaRegistry，和签发、撤销凭证的 EAS 合约。</p>
 <p><strong>Schema</strong>：凭证的数据格式，例如 <code>string courseId, uint8 score</code>。每个 schema 注册后得到一个唯一的 UID。</p>
@@ -972,13 +972,13 @@ ${tbl(['威胁', '攻击路径', '影响', '缓解'], [
 ])}
 ${call('warn', '<p>链上数据永久公开，撤销只是“标记无效”，原始数据仍可从历史区块读出。在 GDPR 等隐私法规下，个人数据上链可能带来合规问题（见 <a href="#m12-6">M12.6 主要法域</a>）。默认把个人信息留在链下，只把哈希或承诺上链。本篇不构成法律意见。</p>')}
 
-<h2>11. 里程碑计划（5 周）</h2>
-${tbl(['周', '交付物', '完成标准'], [
-  ['第 1 周', 'schema 设计文档、CredBadge 与 CredResolver 合约、Foundry 单测', '单测覆盖第 8 节合约单元用例；本地 anvil 上能完成签发与撤销'],
-  ['第 2 周', 'CredGate、部署脚本、Base Sepolia 部署与源码验证、Safe 管理', 'easscan 上能看到两条 schema 和测试凭证；setIssuer 通过 Safe 执行'],
-  ['第 3 周', '签发 API、Worker、PostgreSQL、KMS 签名、批量签发与撤销', '幂等与崩溃恢复测试通过；1,000 条批量签发失败率 < 1%（示例）'],
-  ['第 4 周', 'Next.js 前端：档案页（ENS + 凭证 + 徽章）、SIWE 登录、/members 访问控制', 'Playwright 用例通过；移动端 375px 可用'],
-  ['第 5 周', '链下凭证与隐私模式、监控告警、威胁模型复核、演示视频与 README', '第 9 节指标上线并能触发；第 10 节每条威胁有对应测试或运维动作']
+<h2>11. 里程碑计划</h2>
+${tbl(['阶段', '交付物', '完成标准'], [
+  ['阶段 1', 'schema 设计文档、CredBadge 与 CredResolver 合约、Foundry 单测', '单测覆盖第 8 节合约单元用例；本地 anvil 上能完成签发与撤销'],
+  ['阶段 2', 'CredGate、部署脚本、Base Sepolia 部署与源码验证、Safe 管理', 'easscan 上能看到两条 schema 和测试凭证；setIssuer 通过 Safe 执行'],
+  ['阶段 3', '签发 API、Worker、PostgreSQL、KMS 签名、批量签发与撤销', '幂等与崩溃恢复测试通过；1,000 条批量签发失败率 < 1%（示例）'],
+  ['阶段 4', 'Next.js 前端：档案页（ENS + 凭证 + 徽章）、SIWE 登录、/members 访问控制', 'Playwright 用例通过；移动端 375px 可用'],
+  ['阶段 5', '链下凭证与隐私模式、监控告警、威胁模型复核、演示视频与 README', '第 9 节指标上线并能触发；第 10 节每条威胁有对应测试或运维动作']
 ])}
 
 <h2>12. 扩展方向与面试 / 作品集要点</h2>
@@ -1023,7 +1023,7 @@ ${recap([
   '验证凭证要查五项：schema、接收人、签发方、撤销、过期。',
   '签发服务用唯一键、发送前记录和按 txHash 查链实现幂等；私钥在 KMS，管理员在 Safe。',
   '隐私默认链下：最少字段、加盐哈希、链下凭证、PrivateData；撤销不等于删除。',
-  '5 周交付：合约 → 部署 → 服务 → 前端 → 隐私与运维。'
+  '交付：合约 → 部署 → 服务 → 前端 → 隐私与运维。'
 ])}
 ${quiz([
   { q: 'CredGate 只调用 <code>isAttestationValid(uid)</code> 判断是否放行，会有什么问题？', o: ['没有问题', 'Gas 太高', '它只说明 UID 存在，攻击者可以用自建 schema 或别人的 UID 通过', '它会修改凭证状态'], a: 2, why: 'isAttestationValid 只检查 UID 是否存在。还必须检查 schema、接收人、签发方、撤销和过期。' },

@@ -24,23 +24,23 @@ roleGuide({ id: 'm20-4', uid: 'job-wallet-ui', role: '钱包前端 / 移动端�
     ['作业或系统设计', '带回家作业 2–4 天，或现场 60 分钟设计', '做一个小钱包功能（如签名确认页、多链资产页），或设计交易风险预检、插件和手机共用的状态层、MPC 分片存储与恢复、手机 + 硬件 + 服务端的 2-of-3', '作业只做界面不处理错误和边界；设计题不谈失败时“放行还是拦截”，不讲丢手机、换手机、服务端不可用时怎么办'],
     ['负责人 / 文化面', '45 分钟', '项目深挖、一次线上事故或崩溃、和产品与安全团队怎么协作、跨时区远程沟通；部分公司会问你怎么用 AI 编码工具交付需求', '事故复盘只讲“修好了”，讲不出影响面、止损和预防'],
   ],
-  roundsNote: '<p>Glassdoor 上 MetaMask 候选人的自述是“初面 → 带回家的应用开发作业 → 终面”，全程约两周。国内与新加坡团队（OKX Wallet、Bitget Wallet、OneKey 等）多为 2–3 轮技术面加 HR 面，二面专问钱包。原生方向一面和普通移动端岗位一样考平台基本功，二面专问密钥存储和设备安全，资深岗加一轮签名流程的系统设计：币安的 MPC 钱包 Android 岗把逆向、Hook、Root 检测、反调试写进了要求；BitGo 把安全存储、证书固定、越狱和 Root 检测、生物识别、App 证明列为加分项；OKX 的移动端岗写明原生或 React Native / Flutter 都可以，并要求把 AI 编码工具用进日常工作流。各公司的具体题目没有可靠公开来源，下面写的是面经和招聘要求里反复出现的方向。</p>',
+  roundsNote: '<p>Glassdoor 上 MetaMask 候选人的自述是“初面 → 带回家的应用开发作业 → 终面”，全程约两周。国内与新加坡团队（OKX Wallet、Bitget Wallet、OneKey 等）多为 2–3 轮技术面加 HR 面，二面专问钱包。原生方向一面和普通移动端岗位一样考平台基本功，二面专问密钥存储和设备安全，资深岗加一轮签名流程的系统设计：币安的 MPC 钱包 Android 岗把逆向、Hook、Root 检测、反调试写进了要求；BitGo 把安全存储、证书固定、越狱和 Root 检测、生物识别、App 证明列为加分项；OKX 的移动端岗写明原生或 React Native / Flutter 都可以，并要求把 AI 编码工具用进日常工作流。各公司的具体题目没有可靠公开来源，下文按岗位职责整理练习方向。</p>',
   plan: {
-    w2: [
-      ['第 1–2 天', '连接协议与派生：EIP-1193 方法、事件和错误码，EIP-6963，WalletConnect v2；用测试助记词派生 ETH、BTC、SOL 地址并和主流钱包对照', ['m03-2', 'm08-2', 'm03-12']],
-      ['第 3–4 天', '写最小插件钱包：注入 provider → 内容脚本 → 后台；vault 用 PBKDF2 + AES-GCM 加密；待确认请求持久化，停掉 service worker 后仍能完成签名', ['m08-1', 'm03-8']],
-      ['第 5–6 天', '签名请求的解析与风险提示：personal_sign、EIP-712、Permit、Permit2、无限授权；做第一道实操题', ['m03-6', 'm02-5', 'm00-6']],
-      ['第 7–8 天', '资产层与交易状态：代币发现与垃圾币过滤、bigint 精度、平台无关的资产控制器；按 nonce 归组、加速和取消', ['m03-4', 'm03-7', 'm08-6']],
-      ['第 9–11 天', '手机端安全：iOS Keychain 与 Secure Enclave、Android Keystore 与 StrongBox；截屏、Root 与 Hook、证书固定、App 证明；做第二道实操题', ['m03-12', 'm08-12', 'm00-6']],
-      ['第 12–14 天', 'MPC、2-of-3 恢复与发版安全：分片存哪、丢手机怎么恢复、供应链事件复盘；按本页 18 题和模拟面试各过一遍', ['m08-5', 'm08-4', 'm16-5']],
+    focused: [
+      ['1', '连接协议与派生：EIP-1193 方法、事件和错误码，EIP-6963，WalletConnect v2；用测试助记词派生 ETH、BTC、SOL 地址并和主流钱包对照', ['m03-2', 'm08-2', 'm03-12']],
+      ['2', '写最小插件钱包：注入 provider → 内容脚本 → 后台；vault 用 PBKDF2 + AES-GCM 加密；待确认请求持久化，停掉 service worker 后仍能完成签名', ['m08-1', 'm03-8']],
+      ['3', '签名请求的解析与风险提示：personal_sign、EIP-712、Permit、Permit2、无限授权；做第一道实操题', ['m03-6', 'm02-5', 'm00-6']],
+      ['4', '资产层与交易状态：代币发现与垃圾币过滤、bigint 精度、平台无关的资产控制器；按 nonce 归组、加速和取消', ['m03-4', 'm03-7', 'm08-6']],
+      ['5', '手机端安全：iOS Keychain 与 Secure Enclave、Android Keystore 与 StrongBox；截屏、Root 与 Hook、证书固定、App 证明；做第二道实操题', ['m03-12', 'm08-12', 'm00-6']],
+      ['6', 'MPC、2-of-3 恢复与发版安全：分片存哪、丢手机怎么恢复、供应链事件复盘；按本页 18 题和模拟面试各过一遍', ['m08-5', 'm08-4', 'm16-5']],
     ],
-    w4: [
-      ['第 1 周', '钱包与密码学基础：钱包分类、助记词与 HD、签名与广播、Nonce 与 Gas', ['m00-3', 'm08-1', 'm08-2', 'm08-3', 'm08-6', 'm08-7']],
-      ['第 2 周', 'DApp 一侧：连接钱包、读写合约、单位精度、签名、交易状态；站在 DApp 的角度理解钱包要提供什么', ['m03-1', 'm03-2', 'm03-4', 'm03-5', 'm03-6', 'm03-7']],
-      ['第 3 周（前半）', '钱包本身：写最小插件钱包和签名确认页；资产控制器和代币发现；补 React Native 与 WalletConnect', ['m03-12', 'm03-8', 'm15-1', 'm02-5']],
-      ['第 3 周（后半）', '手机端：安全存储、生物识别、Root 与 Hook、证书固定与 App 证明；MPC、多签和恢复流程', ['m03-12', 'm08-4', 'm08-5', 'm08-9']],
-      ['第 4 周（前半）', '新账户形态：ERC-4337、EIP-7702、Passkey、嵌入式钱包；硬件签名与所见即所签', ['m08-8', 'm08-12', 'm03-8']],
-      ['第 4 周（后半）', '安全与面试：前端与供应链事件复盘、钓鱼签名样本；整理作品 README 和威胁清单，按本页题目和模拟面试过两遍', ['m00-6', 'm03-8', 'm16-5']],
+    project: [
+      ['1', '钱包与密码学基础：钱包分类、助记词与 HD、签名与广播、Nonce 与 Gas', ['m00-3', 'm08-1', 'm08-2', 'm08-3', 'm08-6', 'm08-7']],
+      ['2', 'DApp 一侧：连接钱包、读写合约、单位精度、签名、交易状态；站在 DApp 的角度理解钱包要提供什么', ['m03-1', 'm03-2', 'm03-4', 'm03-5', 'm03-6', 'm03-7']],
+      ['3', '钱包本身：写最小插件钱包和签名确认页；资产控制器和代币发现；补 React Native 与 WalletConnect', ['m03-12', 'm03-8', 'm15-1', 'm02-5']],
+      ['4', '手机端：安全存储、生物识别、Root 与 Hook、证书固定与 App 证明；MPC、多签和恢复流程', ['m03-12', 'm08-4', 'm08-5', 'm08-9']],
+      ['5', '新账户形态：ERC-4337、EIP-7702、Passkey、嵌入式钱包；硬件签名与所见即所签', ['m08-8', 'm08-12', 'm03-8']],
+      ['6', '安全与面试：前端与供应链事件复盘、钓鱼签名样本；整理作品 README 和威胁清单，按本页题目和模拟面试过两遍', ['m00-6', 'm03-8', 'm16-5']],
     ]
   },
   list: [
@@ -126,7 +126,7 @@ roleGuide({ id: 'm20-4', uid: 'job-wallet-ui', role: '钱包前端 / 移动端�
       trap: '说“用了嵌入式钱包就是完全自托管”，或者以为所有 EVM 链都能低成本验 Passkey 签名。', ref: ['m08-12', 'm08-8', 'm03-8'] },
   ],
   hands: [
-    { t: '手写：签名确认页的风险提示模块（授权、NFT 全部授权、Permit、Permit2）', time: '45 分钟',
+    { t: '手写：签名确认页的风险提示模块（授权、NFT 全部授权、Permit、Permit2）',
       prompt: '<p>插件钱包后台收到 DApp 的请求，在弹窗打开前要生成一组“人话提示”。用 TypeScript 实现 <code>explain(req, seen)</code>，不使用任何第三方库：</p><ul><li><code>req</code> 是 <code>eth_sendTransaction</code>（参数是交易对象）或 <code>eth_signTypedData_v4</code>（参数是地址和 JSON 字符串）。</li><li>交易：识别 <code>transfer</code>、<code>approve</code>、<code>increaseAllowance</code>、<code>setApprovalForAll</code>；无限授权、NFT 全部授权标为 danger；额度为 0 识别为撤销授权；不认识的方法提示“无法解析”；参数长度不对直接拒绝。</li><li>签名：识别 EIP-2612 <code>Permit</code> 和 Permit2（地址 <code>0x000000000022D473030F116dDEE9F6B43aC78BA3</code>）的 <code>PermitSingle</code> / <code>PermitBatch</code>，都标为 danger。</li><li><code>seen</code> 是用户交互过的地址集合，第一次交互的对象要额外提示。</li></ul><p>验收：对 USDC 发起 <code>approve(spender, 2^256-1)</code> 应输出“无限授权”的 danger 和“第一次交互”的 warn。</p>',
       ans: () => `<p>思路：交易按“选择器 → 方法 → 固定位置取参数”解析，ABI 编码里每个参数占 32 字节，地址取后 20 字节；签名按 primaryType 和 verifyingContract 判断。只做确定能看懂的事，看不懂就明说，不猜。</p>${code('ts', `
 type Tx = { from: string; to?: string; value?: string; data?: string }
@@ -197,7 +197,7 @@ function explainTyped(json: string): Hint[] {
 }
 `)}<p>按验收用例走一遍：data 前 4 字节是 <code>0x095ea7b3</code>，对应 approve；第 1 个参数取后 20 字节得到 spender，第 2 个参数等于 2^256−1，输出“额度 无限”的 danger；spender 不在 <code>seen</code> 里，再输出一条 warn。</p><p>参考解已用 Node 的类型剥离直接运行，覆盖无限授权、撤销授权、NFT 全部授权、未知方法、参数过短、Permit、Permit2、非法 JSON 八个用例。</p><p>已知简化（面试时主动说出来加分）：没有检查地址参数高 12 字节是否全为 0（不规范的编码可能是攻击）；金额没有按代币 decimals 换算（要查 <code>decimals()</code> 并用 bigint 格式化）；没有展开 Multicall 和 Safe 交易里嵌套的调用；Permit2 的 <code>PermitTransferFrom</code>（一次性转账签名）、Seaport 订单、EIP-7702 授权也属于高危签名，要继续补；domain 的 chainId 应和当前链比对。</p>`,
       rubric: ['正确性：选择器和参数位置正确，地址取后 20 字节，金额全程 bigint，不用 number。', '风险分级合理：无限授权、NFT 全部授权、Permit、Permit2 是 danger；撤销授权是 info，不吓唬用户。', '看不懂就明说：未知方法、长度不对、非法 JSON 都有明确输出，不静默放过。', '能主动说出至少 3 个“还没覆盖”的高危场景（Multicall 嵌套、Safe delegatecall、PermitTransferFrom、7702 授权、chainId 不一致）。', '能说清这个模块放在后台还是弹窗里跑，以及它和服务端模拟怎么配合。'] },
-    { t: '手写：用 Android Keystore 和生物识别保护钱包种子（Kotlin）', time: '40 分钟',
+    { t: '手写：用 Android Keystore 和生物识别保护钱包种子（Kotlin）',
       prompt: '<p>实现一个 <code>SeedVault</code>：</p><ul><li><code>save(seed)</code>：在 Keystore 里生成（或复用）一把 AES-256-GCM 包装密钥，要求每次使用都经过强生物识别，优先放在 StrongBox；用它加密种子后存进应用私有存储。</li><li><code>withSeed(use)</code>：生物识别通过后解密种子，交给 <code>use</code> 做签名，用完立即清零。</li><li>新增指纹后密钥失效时，给出明确的错误，而不是崩溃。</li></ul><p>面试时常只要求写核心部分，回答“为什么不把私钥直接放进 Keystore 签名”。</p>',
       ans: () => `<p>思路：Keystore 不支持 secp256k1，所以不直接签名，而是用一把不可导出的 AES 包装密钥加密种子。密钥要求“每次使用都验证”，所以加密和解密都要先过 <code>BiometricPrompt</code>，验证通过后系统才放行绑定在 <code>CryptoObject</code> 里的 Cipher。种子全程用 <code>ByteArray</code>，用完填 0。</p>${code('kotlin', `
 import android.security.keystore.KeyGenParameterSpec
@@ -290,7 +290,7 @@ class SeedVault(private val activity: FragmentActivity, private val store: BlobS
       '只写功能不写安全设计：没有授权识别、钓鱼防护、发版流程，也没有一条关于丢手机、换手机怎么恢复的设计。',
     ]
   },
-  mock: { scene: '技术二面 · 70 分钟 · 钱包客户端组（插件 + 手机）', turns: [
+  mock: { scene: '技术二面 · 钱包客户端组（插件 + 手机）', turns: [
     ['面', '说说你们插件钱包的私钥从“用户输入助记词”到“签出一笔交易”，在哪些地方出现过、以什么形式出现。'],
     ['差', '用户导入后我们存在 localStorage 里，用的时候取出来签名。', '明文落盘，任何能读扩展存储的恶意依赖或本地恶意软件都能拿走；也没说清在哪个进程里签名。'],
     ['好', '导入页在扩展自己的弹窗里，助记词只经过弹窗和后台。后台用用户密码经 PBKDF2 派生密钥，AES-GCM 加密后存本地；明文只在解锁后的后台内存里，签名也在后台。网页和内容脚本只拿到地址和签名结果。自动锁定后清掉内存里的密钥。', '按“输入、存储、使用、销毁”讲全生命周期，并点明了进程边界。'],

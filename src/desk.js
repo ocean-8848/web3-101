@@ -6,7 +6,7 @@ addCh({ id: 'desk', code: 'DESK', group: 'start', nav: '学习台 · 进度总�
   const doneAll = all.filter(c => DONE.has(c.id));
   const doneArts = arts.filter(c => DONE.has(c.id));
   const pct = all.length ? Math.round(doneAll.length / all.length * 100) : 0;
-  const restMin = all.filter(c => !DONE.has(c.id)).reduce((s, c) => s + minutesOf(c), 0);
+
   const stages = all.filter(c => c.kind === 'stage');
   const tried = stages.filter(c => quizInfo(c.mod));
   const passed = stages.filter(c => { const q = quizInfo(c.mod); return q && q.pass; });
@@ -17,14 +17,14 @@ addCh({ id: 'desk', code: 'DESK', group: 'start', nav: '学习台 · 进度总�
   const next = pool.slice(0, 3);
   const mods = all.filter(c => c.sub === 0);
   const partOf = n => (BOOK_PARTS.find(p => n >= p.from && n <= p.to) || {}).name || '';
-  const card = (c, from, label) => `<a class="card" href="#${c.id}"><span class="from">${from}</span><span class="t">${label || c.nav || c.title}</span><span class="d">${c.code} · 约 ${minutesOf(c)} 分钟</span></a>`;
+  const card = (c, from, label) => `<a class="card" href="#${c.id}"><span class="from">${from}</span><span class="t">${label || c.nav || c.title}</span><span class="d">${c.code}</span></a>`;
 
   return `<h1>学习台</h1>${jobRecovery()}${careerDesk()}
 <p>进度、测验成绩和清单勾选只保存在这台设备的浏览器里（localStorage）。换设备或清空浏览器数据会归零；学习记录不上传，也不需要登录。</p>
 
 <div class="kpis">
   <div class="kpi"><div class="k">已学完</div><div class="v">${doneAll.length}<span class="small muted"> / ${all.length} 篇</span></div><div class="pb"><i style="width:${pct}%"></i></div><div class="s">${pct}% · 子文章 ${doneArts.length}/${arts.length}</div></div>
-  <div class="kpi"><div class="k">剩余阅读</div><div class="v">${(restMin / 60).toFixed(1)}<span class="small muted"> 小时</span></div><div class="s">按每篇的估算阅读时间累加，不含动手练习</div></div>
+  <div class="kpi"><div class="k">未标记完成</div><div class="v">${all.length - doneAll.length}<span class="small muted"> 篇</span></div><div class="s">按文章完成标记统计</div></div>
   <div class="kpi${stages.length && passed.length === stages.length ? ' ok' : ''}"><div class="k">阶段测验</div><div class="v">${passed.length}<span class="small muted"> / ${stages.length} 通过</span></div><div class="s">已作答 ${tried.length} 套 · 首答正确率 80% 过关</div></div>
   <div class="kpi"><div class="k">当前方向</div><div class="v" style="font-size:18px">${esc(trackName)}</div><div class="s">${curTrack ? `必修 ${trackCount} 篇 · ` : ''}<a href="#home">在首页切换方向</a></div></div>
 </div>
@@ -54,7 +54,7 @@ ${tbl(['模块', '学习进度', '阶段测验'], mods.map(m => {
   <a class="card" href="#labs"><span class="from">LAB · ${Object.keys(H.labs).length} 个实验</span><span class="t">交互实验室</span><span class="d">改参数、看结果，把机制亲手跑一遍</span></a>
   <a class="card" href="#glossary"><span class="from">GLO · ${H.terms.length} 条术语</span><span class="t">术语总表</span><span class="d">按关键词过滤，点击出处跳回文章</span></a>
   <a class="card" href="#roles"><span class="from">ROLE · 10 个岗位</span><span class="t">岗位能力地图</span><span class="d">每个岗位做什么、学什么、用哪个项目证明</span></a>
-  <a class="card" href="slides.html"><span class="from">SLIDES · 动画讲稿</span><span class="t">Slides 幻灯库</span><span class="d">几分钟过完一章要点，可当复习</span></a>
+  <a class="card" href="slides.html"><span class="from">SLIDES · 动画讲稿</span><span class="t">Slides 幻灯库</span><span class="d">回顾一章要点，可当复习</span></a>
 </div>
 
 <h2>学习记录</h2>

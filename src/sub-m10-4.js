@@ -424,7 +424,7 @@ ${call('info', '<p>设计到此完成。下一篇 <a href="#m10-8">M10.8 实战�
 CUR = 'm10-8';
 addCh({ id: 'm10-8', nav: '实战·实现：聚合器后端', title: 'M10.8 实战·实现：DEX 聚合器报价与路由后端（Go）', desc: '核心代码、测试策略、部署运维、安全清单、里程碑与扩展方向', html: `
 <h1>M10.8 实战·实现：DEX 聚合器报价与路由后端（Go）</h1>
-${meta(['按上篇的设计，读懂并能复现索引器、V2 数学、路径搜索、拆单、Gas 折算、calldata 构造和模拟的核心代码。', '为项目制定测试策略：精确值单元测试、anvil 主网分叉测试、性质测试和 RPC 延迟故障注入。', '完成监控、安全清单与威胁模型，并按 6 周里程碑交付。'], '前置：<a href="#m10-7">M10.7 实战·设计</a>')}
+${meta(['按上篇的设计，读懂并能复现索引器、V2 数学、路径搜索、拆单、Gas 折算、calldata 构造和模拟的核心代码。', '为项目制定测试策略：精确值单元测试、anvil 主网分叉测试、性质测试和 RPC 延迟故障注入。', '完成监控、安全清单与威胁模型，并按 里程碑交付。'], '前置：<a href="#m10-7">M10.7 实战·设计</a>')}
 ${call('info', '<p>本篇是项目的下篇。架构图、状态机、数据模型和接口定义都在<a href="#m10-7">上篇</a>，读代码时可以对照着看。</p>')}
 ${art('一图看懂：几个 Go 包各管一段，索引器写、报价读、构造器出交易', 660, 350, [
   S.box(10, 40, 190, 64, { k: 'info', mono: 1, icon: 'server', t: 'indexer', s: 'Indexer.Step\nfindAncestor' }),
@@ -1258,28 +1258,28 @@ ${call('warn', `<p>不要把“构造交易”升级成“代用户发交易”�
 
 ${mm('聚合器后端的交付顺序：先数据，后路由', `
 flowchart LR
-  W1["第 1 周<br/>骨架、DDL 与 V2 数学"]
-  W2["第 2 周<br/>索引器与重组回滚"]
-  W3["第 3 周<br/>路径搜索、V3 报价与 /quote"]
-  W4["第 4 周<br/>拆单、Gas 折算与缓存"]
-  W5["第 5 周<br/>MiniRouter、/swap-tx 与分叉测试"]
-  W6["第 6 周<br/>监控、故障演练与前端联调"]
+  W1["阶段 1<br/>骨架、DDL 与 V2 数学"]
+  W2["阶段 2<br/>索引器与重组回滚"]
+  W3["阶段 3<br/>路径搜索、V3 报价与 /quote"]
+  W4["阶段 4<br/>拆单、Gas 折算与缓存"]
+  W5["阶段 5<br/>MiniRouter、/swap-tx 与分叉测试"]
+  W6["阶段 6<br/>监控、故障演练与前端联调"]
   W1 --> W2 --> W3 --> W4 --> W5 --> W6
   class W1 key
   class W6 ok
 `, [
-  ['flow', '报价的正确性建立在快照之上，所以第 2 周先把索引器和重组做对；路由、拆单都依赖它。'],
-  ['key', '每周结束都要有可演示的交付物：第 1 周是两跳例子的精确测试通过，第 5 周是“报价 = 模拟”在分叉上成立。'],
+  ['flow', '报价的正确性建立在快照之上，所以阶段 2先把索引器和重组做对；路由、拆单都依赖它。'],
+  ['key', '每周结束都要有可演示的交付物：阶段 1是两跳例子的精确测试通过，阶段 5是“报价 = 模拟”在分叉上成立。'],
   ['limit', '6 周是单人或小团队的示例节奏，实际以团队规模和验收标准调整。']
 ])}
-<h2>12. 里程碑计划（6 周）</h2>
-${tbl(['周', '目标', '交付物'], [
-  ['第 1 周', '骨架与数学', 'Go 模块结构（cmd/、indexer/、graph/、quote/、txbuild/、httpapi/）；docker-compose；DDL 迁移；GetAmountOut 与 MinOut 精确值测试'],
-  ['第 2 周', '索引器', '池子发现（白名单工厂）；按区块哈希取日志；快照复制与发布；重组回滚与 DeleteAfter；假 RPC 的重组测试'],
-  ['第 3 周', '路径与报价', 'FindPaths（枢纽币、≤ 3 跳）；PathQuoter（V2 本地 + QuoterV2）；GET /v1/quote 与错误码；quotes 表落库'],
-  ['第 4 周', '拆单与性能', 'pickDisjoint、OutTable（V3 批量报价）、GreedySplit、Gas 折算、choose；每区块缓存 + singleflight；fuzz 性质测试；k6 基线'],
-  ['第 5 周', '交易构造', 'MiniRouter + forge 测试；BuildSwapCalldata；allowance 与余额检查；Simulate 与偏差判定；POST /v1/swap-tx；FORK-1 至 FORK-6'],
-  ['第 6 周', '上线准备', 'Prometheus 指标与 Grafana 看板、告警规则；toxiproxy 故障演练记录；限流；与 M03.10 前端联调（/api/quote 改为代理本服务）；README 与架构文档']
+<h2>12. 里程碑计划</h2>
+${tbl(['阶段', '目标', '交付物'], [
+  ['阶段 1', '骨架与数学', 'Go 模块结构（cmd/、indexer/、graph/、quote/、txbuild/、httpapi/）；docker-compose；DDL 迁移；GetAmountOut 与 MinOut 精确值测试'],
+  ['阶段 2', '索引器', '池子发现（白名单工厂）；按区块哈希取日志；快照复制与发布；重组回滚与 DeleteAfter；假 RPC 的重组测试'],
+  ['阶段 3', '路径与报价', 'FindPaths（枢纽币、≤ 3 跳）；PathQuoter（V2 本地 + QuoterV2）；GET /v1/quote 与错误码；quotes 表落库'],
+  ['阶段 4', '拆单与性能', 'pickDisjoint、OutTable（V3 批量报价）、GreedySplit、Gas 折算、choose；每区块缓存 + singleflight；fuzz 性质测试；k6 基线'],
+  ['阶段 5', '交易构造', 'MiniRouter + forge 测试；BuildSwapCalldata；allowance 与余额检查；Simulate 与偏差判定；POST /v1/swap-tx；FORK-1 至 FORK-6'],
+  ['阶段 6', '上线准备', 'Prometheus 指标与 Grafana 看板、告警规则；toxiproxy 故障演练记录；限流；与 M03.10 前端联调（/api/quote 改为代理本服务）；README 与架构文档']
 ])}
 
 <h2>13. 扩展方向与面试/作品集要点</h2>
