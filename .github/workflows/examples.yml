@@ -1,0 +1,17 @@
+name: Application examples
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.24', cache: false }
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: make -C examples setup
+      - run: make -C examples check
+      - run: node tools/smoke.js

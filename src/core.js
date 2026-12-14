@@ -59,7 +59,7 @@ function addCh(c) {
   H.ch.push(c); H.byId[c.id] = c;
 }
 function sortCh() {
-  const rank = c => c.id === 'home' ? [0, 0, 0] : c.mod ? [1, c.modNo, c.sub] : [2, c.id === 'labs' ? 0 : 1, 0];
+  const rank = c => c.id === 'home' ? [0, 0, 0] : c.mod ? [1, c.modNo, studyOrder[c.mod]?.includes(c.sub) ? studyOrder[c.mod].indexOf(c.sub)+1 : c.sub] : [2, c.id === 'labs' ? 0 : 1, 0];
   H.ch.sort((a, b) => { const x = rank(a), y = rank(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
 }
 
@@ -1456,7 +1456,7 @@ function buildNav() {
   $('#navGroups').innerHTML =
     `<div class="group trackbox"><h4>我的方向</h4><select id="trackSel" class="search" aria-label="选择学习方向"><option value="">全部内容</option>${TRACKS.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}</select><div class="small muted" id="trackNote" style="padding:2px 8px"></div></div>` +
     `<div class="group"><h4>起步</h4>${H.ch.filter(c => c.group === 'start').map(c => link(c)).join('')}<div class="small muted" id="progAll" style="padding:2px 8px"></div></div>` +
-    BOOK_PARTS.map(bp => `<div class="group"><h4>${bp.name}</h4>${mods.filter(m => m.modNo >= bp.from && m.modNo <= bp.to).map(m => `<details class="mod" data-mod="${m.mod}"><summary><span class="code">${m.code}</span><span class="mt">${m.nav || m.title}</span><span class="prog" data-prog="${m.mod}"></span></summary>${H.ch.filter(c => c.mod === m.mod).map(c => c.sub === 0 ? link(c, '模块总览', '总览') : (PART[c.id] ? `<div class="navpart">${PART[c.id]}</div>` : '') + link(c)).join('')}</details>`).join('')}</div>`).join('') +
+    BOOK_PARTS.map(bp => `<div class="group"><h4>${bp.name}</h4>${mods.filter(m => m.modNo >= bp.from && m.modNo <= bp.to).map(m => `<details class="mod" data-mod="${m.mod}"><summary><span class="code">${m.code}</span><span class="mt">${m.nav || m.title}</span><span class="prog" data-prog="${m.mod}"></span></summary>${H.ch.filter(c => c.mod === m.mod).map(c => c.sub === 0 ? link(c, '模块总览', '总览') : (PART[c.id] ? `<div class="navpart">${PART[c.id]}</div>` : '') + link(c) + projectPaths.filter(p=>p.design===c.id).map(p=>`<a class="navlink" href="#${p.demo}"><span class="code">↳</span><span>运行 Demo · ${p.name}</span></a>`).join('')).join('')}</details>`).join('')}</div>`).join('') +
     `<div class="group"><h4>工具</h4>${H.ch.filter(c => c.group === 'tools').map(c => link(c)).join('')}</div>`;
   updateProgress();
   $('#trackSel').addEventListener('change', e => setTrack(e.target.value));
@@ -1511,6 +1511,8 @@ function render(id) {
     if (c.mod && c.sub > 0) { const mt = $('.meta', view); if (mt) mt.insertAdjacentHTML('afterbegin', tagsHtml(c)); }
     if (c.mod && c.sub > 0) { const mt = $('.meta', view), wh = workHint(c); if (mt && wh) mt.insertAdjacentHTML('afterend', wh); }
   }
+  const intro = $('#view .meta') || $('#view h1');
+  if (intro && !id.startsWith('lab-')) intro.insertAdjacentHTML('afterend',projectStrip(c)+(['home','m15','m16'].includes(id)?flowMap():''));
   $$('.lab-slot', view).forEach(s => mountLab(s, s.dataset.lab));
   if (c.mod && !String(id).startsWith('lab-')) setLast(c.id);
   if (c.rg?.uid) {

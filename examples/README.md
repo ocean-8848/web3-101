@@ -2,7 +2,13 @@
 
 本目录放与《Web3 101 学习站》配套的可运行工程。每个工程都能在本机离线运行（测试不依赖网络，链上部分默认连本地 anvil），也可以通过环境变量连测试网。
 
-## 应用领域 Demo：每个应用模块一个（讲解见 M15 应用实现 Demo）
+## 离线实验与统一入口
+
+在仓库根目录运行 `make -C examples demo` 和 `make -C examples offline`，分别查看示例和断言。见 [workbench](workbench/README.md)。
+
+完整验证需要 Node.js 22、Go 1.22+、Foundry。先运行 `make -C examples setup` 下载依赖，再运行 `make -C examples check`。可用 go、ts、solidity 目标分别检查各语言项目。
+
+## 应用领域 Demo（M15 工程方法与应用 Demo）
 
 每个 Demo 都有一篇配套文章，逐个文件讲解代码，集中在第三部分 · 工程实践的 M15 应用实现 Demo（M15.1–M15.7）。
 
