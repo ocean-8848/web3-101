@@ -163,6 +163,7 @@ if(ids.size!==H.ch.length) problems.push('duplicate chapter id');
 for(const [mod,,,seq] of independentCourses){
   for(const [i,id] of seq.split(' ').entries()){
     const c=H.byId[id];
+    if(['m28','m29','m30'].includes(mod) && c.html.split('class="practicum"').length!==2) problems.push('missing or duplicate practicum '+id);
     if(c.mod!==mod || c.sub!==i+1 || c.code!==mod.toUpperCase()+'.'+(i+1)) problems.push('course order '+id);
   }
 }

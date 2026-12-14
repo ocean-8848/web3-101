@@ -9,6 +9,7 @@ demo:
 	node workbench/demo.mjs
 offline:
 	node --test workbench/test.mjs
+	python3 -B workbench/test_settlement.py
 go:
 	set -e; for d in $(GO_DIRS); do (cd $$d && go test ./...); done
 ts:
