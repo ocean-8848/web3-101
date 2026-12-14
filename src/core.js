@@ -466,9 +466,9 @@ ${H2('备考路线')}
 ${reviewTasks(def)}
 <p>按任务查阅对应文章，用作品、测试结果和实操题评分点核对完成情况。</p>
 <h3>专项练习</h3>
-${tbl(['步骤', '做什么', '读哪几篇'], def.plan.focused.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
+${stackTbl(['步骤', '做什么', '读哪几篇'], def.plan.focused.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
 <h3>综合实践</h3>
-${tbl(['步骤', '做什么', '读哪几篇'], def.plan.project.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
+${stackTbl(['步骤', '做什么', '读哪几篇'], def.plan.project.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
 ${H2('岗位练习题')}
 <div class="meta"><div class="k">怎么用</div><ol>${IQ_HOW}<li>本篇之外，还要刷 ${chLink('m17-1')}、<a href="#${d.mod}">${d.mod.toUpperCase()} 总览</a>里这个方向的通用题，以及 ${chLink('m17-3')} 里目标行业的通用题。</li></ol><div>本篇 ${iqStats(list)}</div></div>
 ${practiceBank(def)}
