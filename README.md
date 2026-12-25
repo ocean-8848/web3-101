@@ -4,6 +4,8 @@
 
 在线地址：<https://ocean-8848.github.io/web3-101/> （Slides：<https://ocean-8848.github.io/web3-101/slides.html>）
 
+视频课程：[B 站合集「Web3 101」](https://space.bilibili.com/356738950/lists/9684384?type=season)（补充系列大纲见 [VIDEO_OUTLINES.md](VIDEO_OUTLINES.md)）
+
 ## 课程模块
 
 | 部分 | 模块 | 主题 |
