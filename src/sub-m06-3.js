@@ -658,8 +658,8 @@ ${recap([
 ${quiz([
   { q: '<code>let x: u64 = u64::MAX;</code> 之后 <code>x.checked_add(1)</code> 的结果是什么？', o: ['0', '程序 panic', 'None', 'Some(u64::MAX)'], a: 2, why: 'checked 系列在溢出时返回 None，由你决定返回哪个错误。返回 0 的是 wrapping_add；停在 MAX 的是 saturating_add（而且它返回的是 u64，不是 Some）；panic 是 debug 模式下 <code>x + 1</code> 的行为。' },
   { q: '<code>let r: u128 = (u64::MAX as u128) + 6;</code> 那么 <code>r as u64</code> 等于多少？', o: ['编译错误', '5', 'u64::MAX', '程序 panic'], a: 1, why: 'r = 2^64 + 5。as 转换直接丢掉高位，得到 5，既不报错也不 panic。这就是链上程序必须用 <code>u64::try_from</code> 的原因。' },
-  { q: 'Anchor 指令里 <code>let c = &amp;mut ctx.accounts.counter;</code> 这行代码表达的是什么？', o: ['对 counter 账户做可写借用，之后可以修改它的字段；对应的约束里需要有 mut', '把 counter 账户复制一份，修改副本', '把 counter 账户的所有权转移给 c，ctx 之后不能再用', '把 counter 标记为签名者'], a: 0, why: '&amp;mut 是可写借用，不复制、不转移所有权。修改后 Anchor 在 exit 阶段把数据写回账户；约束里没写 mut 的账户，运行时不允许写入。' },
-  { q: '<code>#[account]</code> 宏为 <code>pub struct Counter</code> 生成了什么？', o: ['程序入口和指令分发', '账户签名校验', '自动扩容逻辑', 'Borsh 序列化、8 字节鉴别码和 owner 校验'], a: 3, why: '入口和分发由 #[program] 生成；签名校验来自 Signer 类型和 #[derive(Accounts)]；扩容要用 realloc 约束显式声明。#[account] 负责数据的序列化和类型识别。' },
+  { q: 'Anchor 指令里 <code>let c = &amp;mut ctx.accounts.counter;</code> 这行代码表达的是什么？', o: ['对 counter 账户做可写借用，之后可以修改它的字段', '把 counter 账户复制一份到内存，修改副本；要再手动调用保存函数才会写回链上', '把 counter 账户的所有权转移给 c，ctx 之后不能再用', '把 counter 标记为签名者，让它能授权修改自己的数据'], a: 0, why: '&amp;mut 是可写借用，不复制、不转移所有权。修改后 Anchor 在 exit 阶段把数据写回账户；约束里没写 mut，Anchor 就不会把修改写回；交易里没有标为可写的账户，运行时会拒绝写入。' },
+  { q: '<code>#[account]</code> 宏为 <code>pub struct Counter</code> 生成了什么？', o: ['程序入口，以及按指令名把调用分发到处理函数的代码', '账户签名校验，确保调用者是账户的所有者', '自动扩容逻辑，数据变长时自动补足空间和押金', 'Borsh 序列化、8 字节鉴别码和 owner 校验'], a: 3, why: '入口和分发由 #[program] 生成；签名校验来自 Signer 类型和 #[derive(Accounts)]；扩容要用 realloc 约束显式声明。#[account] 负责数据的序列化和类型识别。' },
   { q: '一个账户结构体有 Pubkey、u64、bool，以及 <code>#[max_len(20)]</code> 的 String。用 Anchor 创建它时 space 应该是多少？', o: ['65', '69', '73', '81'], a: 2, why: '8（鉴别码）+ 32 + 8 + 1 + (4 + 20) = 73。少了 8 字节鉴别码得 65；少了 String 的 4 字节长度前缀得 69。' }
 ])}
 ${exercises([

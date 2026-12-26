@@ -68,6 +68,7 @@ ${tbl(['扩展能力', '作用与业务场景', '钱包 / DEX / 交易所接入�
 <ul>
 <li><strong>SWQOS（Stake-Weighted Quality of Service）</strong>：Solana 为防垃圾交易洪泛，按节点质押权重分配发往 Leader 的带宽配额。生产环境不要把交易发给无质押的免费公共 RPC，而应使用带 SWQOS 通道的专业 RPC 或自建质押节点。</li>
 <li><strong>Jito Bundles 与 Solana MEV</strong>：Solana 绝大多数验证者运行 Jito 客户端。通过 Jito Block Engine 发送 Bundle（最多 5 笔交易 + 1 笔给 Jito Tip 账户的小费），可保证<strong>原子执行</strong>与<strong>防三明治夹击</strong>（例如把“套利 + 付小费”绑在一起，失败不扣小费）。</li>
+<li><strong>客户端多样性：Agave、Jito-Solana 与 Firedancer</strong>：Agave 由 Anza 维护，Jito-Solana 是在它之上加了 MEV 通道的分支，两者共享大部分代码。Firedancer 是 Jump Crypto 用 C 语言独立重写的验证者客户端，2025 年 12 月宣布在主网运行。${cite('The Block：Firedancer 上线 Solana 主网（2025-12-12）', 'https://www.theblock.co/post/382411/jump-cryptos-firedancer-hits-solana-mainnet-as-the-network-aims-to-unlock-1-million-tps')}独立实现的意义是：同一个 bug 不容易让全网同时停机。运维节点前，先确认所选客户端支持当前主网升级；各客户端的质押占比随时变化，以实时统计为准。</li>
 <li><strong>Yellowstone gRPC（Dragon’s Mouth）</strong>：Solana 每秒数千笔交易，传统 HTTP <code>getBlock</code> 轮询极易落后。生产索引器直接对接验证者 <strong>Geyser 插件</strong>暴露的 Yellowstone gRPC 流，按程序 ID 或账户过滤订阅毫秒级更新，并区分 <code>processed</code>（乐观预展示）、<code>confirmed</code>（约 2/3 质押投票，适合多数实时展示）与 <code>finalized</code>（不可逆，适合交易所充值入账；此前约 32 槽 / 12.8 秒，Alpenglow 于 2026-10-21 在主网上线后改为证书制最终确认，目标约 150 毫秒，以官方为准）。</li>
 </ul>
 
@@ -117,8 +118,8 @@ ${recap([
   'Web3 后端多语言选型：Go 主打交易所/钱包/微服务，Rust 主打高频 MEV/Solana/底层客户端，TS 主打 BFF/Agent/快速迭代。'
 ])}
 ${quiz([
-  { q: '为什么在 Solana 上把 ComputeUnitLimit 设得比实际消耗大很多（例如实际用 5 万却留默认 20 万）反而有害？', o: ['会导致交易必然执行失败', '不仅按上限多付优先费，还会让调度器高估你占用的区块配额从而降低打包优先级', 'Solana 不允许手动设置 CU 上限', '会触发账户租金扣除'], a: 1, why: '优先费按 CU 上限乘以单价计算，虚高的 CU 上限会多花钱且降低单位 CU 收益排序。' },
-  { q: 'Address Lookup Table（ALT）解决的核心工程问题是什么？', o: ['替代私钥进行交易签名', '突破单笔交易 1,232 字节限制，用 1 字节下标压缩 32 字节公钥以支持更多账户', '降低合约存储租金到零', '自动把 SOL 兑换为 USDC'], a: 1, why: 'ALT 将常用账户预先存储在链上表中，v0 交易通过 1 字节索引引用，大幅减少交易体积。' },
+  { q: '为什么在 Solana 上把 ComputeUnitLimit 设得比实际消耗大很多（例如实际用 5 万却留默认 20 万）反而有害？', o: ['上限超过实际消耗的两倍时，运行时会判定预算不符，交易必然执行失败', '优先费按上限计算会多付，调度器还会高估占用从而降低打包优先级', 'Solana 不允许手动设置 CU 上限，带有该指令的交易会被直接丢弃', '没用完的 CU 会从账户的租金里扣除'], a: 1, why: '优先费按 CU 上限乘以单价计算，虚高的 CU 上限会多花钱且降低单位 CU 收益排序。' },
+  { q: 'Address Lookup Table（ALT）解决的核心工程问题是什么？', o: ['把签名人的公钥存进链上表，之后用下标代替私钥完成交易签名', '用 1 字节下标代替 32 字节公钥，让一笔交易能放下更多账户', '把多个账户的数据合并到一张表里，降低合约存储租金到零', '记录代币兑换路径，自动把 SOL 兑换为 USDC'], a: 1, why: 'ALT 将常用账户预先存储在链上表中，v0 交易通过 1 字节索引引用，大幅减少交易体积。' },
   { q: '接入 Token-2022 代币时，以下哪个扩展意味着发行方可以不经用户签名直接转移或销毁热钱包中的代币？', o: ['TransferFee', 'MetadataPointer', 'PermanentDelegate', 'ImmutableOwner'], a: 2, why: 'PermanentDelegate 赋予指定地址对所有代币账户的永久转移与销毁权限，常见于合规 RWA 或受监管稳定币，DeFi/CEX 需谨慎评估。' },
   { q: '交易所监听 Solana 充值入账时，最稳妥的做法是监听哪个确认级别？', o: ['processed', 'finalized', '只看广播成功回执', '只需检查本地签名通过'], a: 1, why: 'processed 甚至 confirmed 在极端网络分叉下仍有回退可能；交易所资金入账应以 finalized（已达超级多数不可逆确认）为准。Alpenglow 2026-10-21 主网上线后，finalized 改为证书制，目标约 150 毫秒（此前约 32 槽 / 12.8 秒），但入账仍应以 finalized 为准。' }
 ])}

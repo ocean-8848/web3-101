@@ -158,7 +158,7 @@ flowchart TB
 `, [
   ['flow', '三者共同点：外部调用发生时，合约状态处于“一半新、一半旧”的中间态。'],
   ['fail', '跨函数重入：只给 withdraw 加锁、不给 transfer 加锁，锁就失效。OpenZeppelin 的锁是合约级的，所有带 nonReentrant 的函数共用一把锁。'],
-  ['risk', '只读重入：受害者是“读价格的协议 B”，而 A 本身没有损失。2022–2023 年多起事件读取 Curve 池的 get_virtual_price 被利用，损失在数十万到数百万美元量级，例如 2023 年 2 月 dForce 损失约 360 万美元。' + cite('ChainSecurity：Curve LP 预言机操纵（只读重入）复盘', 'https://chainsecurity.com/curve-lp-oracle-manipulation-post-mortem') + cite('The Block：dForce 因重入攻击损失 360 万美元', 'https://www.theblock.co/post/210518/dforce-protocol-drained-of-3-6-million-in-reentrancy-attack')],
+  ['risk', '只读重入：受害者是“读价格的协议 B”，而 A 本身没有损失。2022–2023 年多起事件读取 Curve 池的 get_virtual_price 被利用，损失在数十万到数百万美元量级，例如 2023 年 2 月 dForce 损失约 360 万美元。' + cite('ChainSecurity：Curve LP 预言机操纵（只读重入）复盘', 'https://www.chainsecurity.com/blog/curve-lp-oracle-manipulation-post-mortem') + cite('The Block：dForce 因重入攻击损失 360 万美元', 'https://www.theblock.co/post/210518/dforce-protocol-drained-of-3-6-million-in-reentrancy-attack')],
   ['key', '修复只读重入：B 在读价格前检查 A 是否处于锁定状态；或 A 让 view 函数在锁定时 revert。']
 ])}
 ${code('SOLIDITY', `
@@ -365,10 +365,10 @@ ${recap([
 ])}
 ${quiz([
   { q: '下列哪段 withdraw 逻辑能抵御单函数重入（不使用锁）？', o: ['转账 → 检查余额 → 余额清零', '检查余额 → 转账 → 余额清零', '检查余额 → 余额清零 → 转账', '余额清零 → 转账 → 检查余额'], a: 2, why: 'CEI：先检查，再改状态，最后外部交互。B 是经典漏洞写法；A 和 D 的检查位置错误，D 清零后再检查必然失败。' },
-  { q: '钱包合约用 <code>require(tx.origin == owner)</code> 判断权限。攻击者最可能怎么做？', o: ['暴力破解 owner 私钥', '诱导 owner 调用一个恶意合约，由它转调钱包', '发送一笔 Gas 很高的交易抢先执行', '修改区块时间戳'], a: 1, why: 'tx.origin 在整条调用链里都是 owner，恶意合约转调时检查依然通过。其他选项与 tx.origin 无关。' },
+  { q: '钱包合约用 <code>require(tx.origin == owner)</code> 判断权限。攻击者最可能怎么做？', o: ['暴力破解 owner 私钥，再直接调用钱包', '诱导 owner 调用一个恶意合约，由它转调钱包', '发送一笔 Gas 很高的交易抢先执行，让自己成为 tx.origin', '修改区块时间戳'], a: 1, why: 'tx.origin 在整条调用链里都是 owner，恶意合约转调时检查依然通过。其他选项与 tx.origin 无关。' },
   { q: '<code>reward = userStake / totalStake * pool</code>，userStake = 5e17，totalStake = 1e18，pool = 1000e18。结果是多少？', o: ['500e18', '0', '1000e18', '交易 revert'], a: 1, why: '5e17 / 1e18 整数除法等于 0，再乘 pool 仍是 0。应先乘后除得到 500e18。0.8 不会因为截断 revert。' },
   { q: '一个合约在 for 循环里给所有持币人转账。下面哪一项不是它的风险？', o: ['持币人增多后超过区块 Gas 上限', '某个收款合约 revert 导致全体失败', '转账被只读重入改变价格', '循环成本随人数线性增长'], a: 2, why: '只读重入指外部协议在中间态读取 view 函数，与这个循环的 DoS 问题无关。A、B、D 都是 push 支付的典型风险。' },
-  { q: '为什么推荐 SafeERC20 而不是直接调用 <code>token.transfer</code>？', o: ['SafeERC20 转账更省 Gas', 'SafeERC20 能处理不返回 bool 的代币，并在返回 false 时 revert', 'SafeERC20 能防止所有重入', 'SafeERC20 会自动做 CEI 排序'], a: 1, why: 'USDT 等代币的 transfer 没有返回值，有的代币失败时返回 false。SafeERC20 统一处理。它不省 Gas，也不负责重入防护和调用顺序。' }
+  { q: '为什么推荐 SafeERC20 而不是直接调用 <code>token.transfer</code>？', o: ['转账更省 Gas，因为它用内联汇编跳过了对代币返回值的全部检查', '能处理不返回 bool 的代币，并在返回 false 时 revert', '能防止所有重入，因为它在转账前后自动加锁', '会自动做 CEI 排序，在运行时把外部转账挪到所有状态更新之后执行'], a: 1, why: 'USDT 等代币的 transfer 没有返回值，有的代币失败时返回 false。SafeERC20 统一处理。它不省 Gas，也不负责重入防护和调用顺序。' }
 ])}
 ${exercises([["计算题：VulnerableVault 里有其他用户的 6 ETH（示例）。攻击合约存入 2 ETH，receive() 的条件改为“金库余额 ≥ 2 ETH 时再取一次”。攻击合约一共取几次？最终拿走多少？净赚多少？", "<p>存入后金库共 8 ETH。每次取 2 ETH：8 → 6 → 4 → 2 → 0。</p><p>前三次转账后余额都 ≥ 2 ETH，receive() 继续重入；第四次后余额为 0，停止。共取 4 次，拿走 8 ETH，扣除投入的 2 ETH，净赚 6 ETH。其他用户的 6 ETH 全部损失。</p>"], ["计算题：手续费写成 <code>fee = amount * 30 / 10000</code>。amount 最小为多少时，手续费才至少为 1 个最小单位？怎样改写让小额交易也付费？", "<p>需要 amount × 30 ≥ 10,000。333 × 30 = 9,990，结果为 0；334 × 30 = 10,020，结果为 1。所以 amount 至少为 334。</p><p>改写：舍入方向要对协议有利。手续费用向上取整，例如 <code>Math.mulDiv(amount, 30, 10000, Math.Rounding.Ceil)</code>。这样拆单也无法免费。</p>"], ["设计题：一个可升级合约使用 Initializable。写出验证它“不能被抢先初始化或重复初始化”的测试要点。", "<p>第一，部署代理并在同一笔交易里调用 <code>initialize</code>，断言 owner 正确。</p><p>第二，再次调用 <code>initialize</code>，用 <code>vm.expectRevert()</code> 断言回滚。</p><p>第三，直接对实现合约调用 <code>initialize</code>，也必须回滚。这证明构造函数里的 <code>_disableInitializers()</code> 生效。</p>"]])}
 ${checklist(["能指出一段 withdraw 代码里外部调用与状态更新的先后，并改成 CEI 顺序。", "在 Remix 里复现过重入攻击，并验证改成 CEI 后金库余额不再被搬空。", "能用先乘后除和 Math.mulDiv 改写会截断为 0 的奖励或手续费公式。", "能把循环里的 push 退款改成 pendingReturns 记账加 withdrawRefund 的拉取模式。", "能区分单函数、跨函数和只读重入，并说出各自的修复方式。"])}
@@ -660,13 +660,12 @@ ${exq([
 <h3>6.2 审计流程</h3>
 ${mm('从代码冻结到上线的安全流程', `
 flowchart LR
-  A["① 范围定义<br/>冻结 commit 哈希<br/>文档与威胁模型"] --> B["② 内部自查<br/>单元 / 模糊 / 不变量测试<br/>覆盖率报告"]
-  B --> C["③ 自动化工具<br/>Slither / Aderyn<br/>Echidna / Medusa"]
-  C --> D["④ 人工审阅<br/>逐行 + 业务逻辑<br/>经济攻击建模"]
-  D --> E["⑤ 报告分级<br/>Critical / High<br/>Medium / Low / Info"]
-  E --> F["⑥ 修复 + 复审<br/>审计方确认每个修复"]
-  F --> G["⑦ 上线<br/>赏金计划 + 监控<br/>限额逐步放开"]
-  G -->|"任何代码变更"| A
+  A["范围定义<br/>冻结 commit 哈希、文档与威胁模型"] --> B["内部自查<br/>单元 / 模糊 / 不变量测试，覆盖率报告"]
+  B --> C["自动化工具<br/>Slither / Aderyn、Echidna / Medusa"]
+  C --> D["人工审阅<br/>逐行 + 业务逻辑、经济攻击建模"]
+  D --> E["报告分级<br/>Critical / High / Medium / Low / Info"]
+  E --> F["修复 + 复审<br/>审计方确认每个修复"]
+  F --> G["上线<br/>赏金计划 + 监控，限额逐步放开。之后任何代码变更都要回到第 1 步"]
 `, [
   ['flow', '审计输入是一个固定的 commit 哈希。审计后改过的代码不在审计范围内，必须复审。'],
   ['key', '严重度通常按“影响 × 可能性”划分：Critical 指资金可被直接盗取或永久冻结；High 指在一定条件下损失资金；Medium 指功能失效或有条件的价值损失；Low / Info 指最佳实践与代码质量。' + tag('惯例')],
@@ -739,10 +738,10 @@ ${recap([
   '治理按快照计票；审计是“范围 → 工具 → 人工 → 分级 → 复审”的闭环；上线后靠赏金、监控、暂停和时间锁兜底。'
 ])}
 ${quiz([
-  { q: '某借贷协议直接读取 Uniswap 池子的即时价格给抵押品估值。最直接的攻击是什么？', o: ['签名重放', '闪电贷推高池价后超额借款', '整数溢出', '存储冲突'], a: 1, why: '即时价格能在同一笔交易内被大额兑换推动，攻击者借闪电贷推价、按虚高估值借款、再复原。其他选项与价格来源无关。' },
+  { q: '某借贷协议直接读取 Uniswap 池子的即时价格给抵押品估值。最直接的攻击是什么？', o: ['签名重放，重复使用旧的报价签名', '闪电贷推高池价后超额借款', '整数溢出，让估值回绕成极大值', '存储冲突'], a: 1, why: '即时价格能在同一笔交易内被大额兑换推动，攻击者借闪电贷推价、按虚高估值借款、再复原。其他选项与价格来源无关。' },
   { q: 'EIP-712 域分隔符中的 chainId 主要防止什么？', o: ['同一合约内同一签名被提交两次', '签名在另一条链上被重放', '签名的 s 值被翻转', '交易被三明治攻击'], a: 1, why: 'chainId 把签名绑定到一条链。同合约重复提交由 nonce 防止；s 值翻转由 ECDSA 库检查；三明治与签名无关。' },
-  { q: 'UUPS 代理相比 Transparent 代理，最需要额外注意的风险是？', o: ['新实现合约如果没有升级函数，代理将永远无法再升级', '管理员无法调用业务函数', '每次调用多一次管理员判断，Gas 更高', '不支持 delegatecall'], a: 0, why: 'UUPS 的升级逻辑在实现合约中，升级到不含 upgradeToAndCall 的版本会“砖化”。B、C 是 Transparent 的特征；D 错误，所有代理都基于 delegatecall。' },
-  { q: '哪一项最能防御“闪电贷借票”式治理攻击？', o: ['提高提案门槛到 1% 代币', '按提案创建时区块的快照计算投票权', '把投票期缩短到 1 小时', '允许紧急提案立即执行'], a: 1, why: '快照让提案创建后借来的代币没有投票权。A 门槛可以被闪电贷满足；C 和 D 反而缩短了社区反应时间。' }
+  { q: 'UUPS 代理相比 Transparent 代理，最需要额外注意的风险是？', o: ['新实现合约如果没有升级函数，代理将永远无法再升级', '管理员地址会被代理拦截，无法调用业务函数', '每次调用都要多做一次管理员判断，Gas 成本更高', '不支持 delegatecall，实现合约无法读写代理的存储'], a: 0, why: 'UUPS 的升级逻辑在实现合约中，升级到不含 upgradeToAndCall 的版本会“砖化”。B、C 是 Transparent 的特征；D 错误，所有代理都基于 delegatecall。' },
+  { q: '哪一项最能防御“闪电贷借票”式治理攻击？', o: ['提高提案门槛到 1% 代币，让攻击者凑不够票', '按提案创建时区块的快照计算投票权', '把投票期缩短到 1 小时', '允许紧急提案立即执行'], a: 1, why: '快照让提案创建后借来的代币没有投票权。A 门槛可以被闪电贷满足；C 和 D 反而缩短了社区反应时间。' }
 ])}
 ${checklist(["能用恒定乘积公式算出把池子即时价格推到目标值所需的投入量。", "能写出检查 answer 大于 0 和 updatedAt 新鲜度的 Chainlink 价格读取函数（L2 上再加排序器宽限期）。", "能用 EIP712、Nonces 和 ECDSA.recover 写出带 deadline、不可重放的签名校验。", "能在升级前比对新旧存储布局，并在实现合约构造函数中调用 _disableInitializers。", "在 Foundry 项目里用 Slither 扫描过 VulnerableVault，看到 reentrancy-eth 告警，并在改成 CEI 后确认它消失。"])}
 ${terms([

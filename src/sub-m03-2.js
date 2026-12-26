@@ -187,7 +187,7 @@ ${quiz([
   { q: '<code>-7n / 2n</code> 的结果是？', o: ['-4n', '-3.5', '-3n', 'TypeError'], a: 2, why: 'bigint 除法向零截断，-3.5 截断为 -3n。不是向下取整（-4n），也不会得到小数。' },
   { q: '用户 USDC 余额的链上值是 1234567n（USDC 为 6 位小数，即 1.234567 USDC），界面保留 2 位小数，应显示？', o: ['1.24', '1.23', '1.2345', '1'], a: 1, why: '余额要向下截断，显示 1.23。显示 1.24 会让用户点击“最大”时余额不足。' },
   { q: '下面哪个写法计算“amount 乘以价格再缩放”最安全？', o: ['<code>(amount * price) / scale</code>', '<code>(amount / scale) * price</code>', '<code>Number(amount) * Number(price) / Number(scale)</code>', '<code>parseFloat(formatUnits(amount, 18)) * 3456.78</code>'], a: 0, why: '先乘后除保留精度。先除会截断小数；转成 Number 或 parseFloat 会引入浮点误差。' },
-  { q: '为什么说把 USDC 按 18 位解析会“差 10<sup>12</sup> 倍”？', o: ['因为 18 − 6 = 12，链上整数多乘了 10<sup>12</sup>', '因为 USDC 有 12 位小数', '因为 gwei 是 10<sup>12</sup>', '因为浮点误差'], a: 0, why: '解析时乘的是 10<sup>18</sup> 而不是 10<sup>6</sup>，相差 10<sup>12</sup>。gwei 是 10<sup>9</sup>；这与浮点误差无关。' }
+  { q: '为什么说把 USDC 按 18 位解析会“差 10<sup>12</sup> 倍”？', o: ['因为 18 − 6 = 12，链上整数多乘了 10<sup>12</sup>', '因为 USDC 有 12 位小数，按 18 位解析时多出了 6 位', '因为 gwei 是 10<sup>12</sup>，解析时被当成了单位', '因为浮点误差'], a: 0, why: '解析时乘的是 10<sup>18</sup> 而不是 10<sup>6</sup>，相差 10<sup>12</sup>。gwei 是 10<sup>9</sup>；这与浮点误差无关。' }
 ])}
 ${exercises([["（示例）用户在 WBTC（8 位）输入框里输入 0.0125。正确的链上整数是多少？如果代码误按 18 位解析，会差多少倍？", "<p>0.0125 × 10^8 = 1,250,000，即 <code>parseUnits('0.0125', 8)</code> 返回 1250000n。按 18 位解析得到 12,500,000,000,000,000。两者相差 10^(18−8) = 10^10 倍。所以 decimals 必须从合约读取。</p>"], ["（示例）报价是 2,500,000,000（2,500 USDC），滑点 30 bps，最少收到是多少？另有一笔 0.3% 的手续费，按 1,234,567（链上整数）计算，向下和向上取整各是多少，显示给用户时用哪个？", "<p>minOut = 2,500,000,000 × 9,970 ÷ 10,000 = 2,492,500,000，即 2,492.5 USDC。手续费 = 1,234,567 × 30 ÷ 10,000 = 3,703.701。向下截断得 3,703，<code>mulDivUp</code> 向上得 3,704。手续费是用户要付出的数，应向上取整，显示 3,704。</p>"], ["你想把一份含 bigint 的报价对象存进 localStorage，<code>JSON.stringify</code> 直接报错。为什么？应该怎样存取？", "<p>bigint 不能直接被 JSON 序列化，会抛 TypeError。存储前把每个 bigint 字段转成字符串，例如 <code>amount.toString()</code>。读取后再用 <code>BigInt(str)</code> 还原。全程不要经过 Number，否则会丢精度。</p>"]])}
 ${checklist(["能在 wei、gwei、ether 之间换算，并说出 USDC、WBTC 和多数 ERC-20 的常见 decimals。", "能用 parseUnits 和 formatUnits 在输入字符串与链上 bigint 之间换算。", "能按场景选舍入方向：余额和最少收到向下，支付和 Gas 向上。", "能用先乘后除和基点写出价格换算与 minOut 计算。", "能以 (chainId, address) 为键从链上读取并缓存 decimals。"])}
@@ -502,10 +502,10 @@ ${recap([
   '乐观更新要能回滚，最终以链上为准；EIP-5792 wallet_sendCalls 让多个调用只确认一次。'
 ])}
 ${quiz([
-  { q: '为什么要在 writeContract 之前调用 simulateContract？', o: ['让交易更便宜', '提前发现 revert，避免弹钱包和浪费 Gas，并得到可直接发送的 request', 'simulate 会自动签名', '钱包要求必须先 simulate'], a: 1, why: '模拟用 eth_call 预演交易，失败就不弹钱包。它不改变 Gas 价格，也不签名，钱包没有这个要求。' },
-  { q: '回执的 status 是 reverted，下列说法正确的是？', o: ['交易没有上链', '交易上链了，状态改动全部撤销，Gas 已扣除', '交易会自动重试', '用户的代币已经转出'], a: 1, why: 'revert 的交易被打包进区块，执行失败，状态回滚，但消耗的 Gas 不退。' },
-  { q: '用户在钱包弹窗里点了“拒绝”，前端最佳处理是？', o: ['弹出红色错误框并上报 Sentry', '自动重新发起请求', '恢复按钮为可点击，不显示错误或只显示灰色“已取消”', '断开钱包连接'], a: 2, why: '拒签（4001）是用户的选择。自动重试会骚扰用户，断开连接不合理，也不应当作错误告警。' },
-  { q: 'revert 数据只显示一串 0x 开头的十六进制，最可能的原因是？', o: ['RPC 节点故障', '前端 ABI 里没有该合约的自定义 error 定义', '交易被替换', '用户余额不足'], a: 1, why: '自定义错误编码为选择器 + 参数，ABI 中有对应 error 定义才能解码为名称。' }
+  { q: '为什么要在 writeContract 之前调用 simulateContract？', o: ['让交易更便宜', '提前发现 revert，避免白弹钱包和浪费 Gas，并得到可发送的 request', 'simulate 会自动签名，之后 writeContract 就不用再弹出钱包确认', '钱包要求必须先 simulate，否则会拒绝弹出签名窗口'], a: 1, why: '模拟用 eth_call 预演交易，失败就不弹钱包。它不改变 Gas 价格，也不签名，钱包没有这个要求。' },
+  { q: '回执的 status 是 reverted，下列说法正确的是？', o: ['交易没有上链，所以 Gas 也不会扣除', '交易上链了，状态改动全部撤销，Gas 已扣除', '交易会自动重试，直到成功或 Gas 用完', '用户的代币已经转出，只是事件日志没有写入'], a: 1, why: 'revert 的交易被打包进区块，执行失败，状态回滚，但消耗的 Gas 不退。' },
+  { q: '用户在钱包弹窗里点了“拒绝”，前端最佳处理是？', o: ['弹出红色错误框并上报 Sentry，让团队尽快排查故障', '自动重新发起请求，直到用户点击确认为止', '恢复按钮为可点击，不显示错误或只显示灰色“已取消”', '断开钱包连接'], a: 2, why: '拒签（4001）是用户的选择。自动重试会骚扰用户，断开连接不合理，也不应当作错误告警。' },
+  { q: 'revert 数据只显示一串 0x 开头的十六进制，最可能的原因是？', o: ['RPC 节点故障，返回的是没有解析完的原始区块数据', '前端 ABI 里没有该合约的自定义 error 定义', '交易被替换', '用户余额不足，钱包把错误信息加密后返回给了前端'], a: 1, why: '自定义错误编码为选择器 + 参数，ABI 中有对应 error 定义才能解码为名称。' }
 ])}
 ${exercises([["（示例）approve 约 50,000 Gas，存入约 150,000 Gas，带 permit 的存入约 190,000 Gas，有效 Gas 价格 10 gwei。两种方案各花多少 ETH？按 3,000 美元/ETH，Permit 省了多少？", "<p>两步：(50,000 + 150,000) × 10 gwei = 2,000,000 gwei = 0.002 ETH，约 6 美元。Permit：190,000 × 10 gwei = 1,900,000 gwei = 0.0019 ETH，约 5.7 美元。只省 0.0001 ETH（约 5%）。主要收益是用户少等一次确认、少点一次按钮。</p>"], ["设计一个 <code>useApproveThenAct</code> Hook：它应该返回哪些状态和方法？授权完成后要做什么？", "<p>可以返回当前步骤（读取 allowance、需要授权、授权签名中、授权确认中、可执行、操作签名中、操作确认中、完成），以及 <code>approve()</code> 和 <code>execute()</code> 两个方法。授权回执成功后要重新读取 allowance，不要假设授权一定成功。默认授权本次精确金额。对 USDT 这类代币，要先把授权改为 0 再改成新值。</p>"], ["为什么转账余额可以做乐观更新，而兑换结果不适合？写出乐观更新必须包含的三个动作。", "<p>已模拟成功的小额转账，扣减数量是确定的。兑换的实际成交数量依赖价格，交易发出时还不知道。乐观更新要做三件事：先 <code>cancelQueries</code> 防止旧请求覆盖，再 <code>setQueryData</code> 改缓存，失败时恢复原值。最后在 finally 里 invalidate，以链上为准。</p>"]])}
 ${checklist(["能按参数校验、模拟、发送、等待回执、刷新五步实现一次合约写入。", "能用 useSimulateContract、useWriteContract、useWaitForTransactionReceipt 串起写流程，并检查回执 status。", "能实现 approve 加操作的两步流程，并说出无限授权和 Permit 各自的风险。", "能用 BaseError.walk 把拒签、revert、自定义错误、余额不足翻译成用户文案。", "能用 TanStack Query 写出可回滚的乐观更新。"])}
@@ -795,10 +795,10 @@ ${recap([
   '后端用 publicClient.verifyMessage / verifyTypedData / verifySiweMessage，支持 ERC-1271 合约钱包。'
 ])}
 ${quiz([
-  { q: 'SIWE 后端校验中，哪一项能防止“钓鱼网站拿到用户签名后登录正规网站”？', o: ['校验 Chain ID', '校验消息中的 domain 等于本站域名', '校验签名长度为 65 字节', '校验 statement 文案'], a: 1, why: '钓鱼站生成的消息 domain 是钓鱼站域名。后端要求 domain 等于本站，这类签名就无法使用。其他项不能阻止跨站转用。' },
+  { q: 'SIWE 后端校验中，哪一项能防止“钓鱼网站拿到用户签名后登录正规网站”？', o: ['校验 Chain ID 等于本站支持的链', '校验消息中的 domain 等于本站域名', '校验签名长度为 65 字节', '校验 statement 文案与本站模板完全一致'], a: 1, why: '钓鱼站生成的消息 domain 是钓鱼站域名。后端要求 domain 等于本站，这类签名就无法使用。其他项不能阻止跨站转用。' },
   { q: '一条 EIP-712 签名请求：primaryType 是 Permit，spender 为未知地址，value = 2<sup>256</sup>−1，deadline 在 2286 年。正确做法是？', o: ['签，反正不花 Gas', '拒绝', '签完马上去撤销', '先签再看情况'], a: 1, why: '这是典型的钓鱼授权：未知 spender + 无限额度 + 超长期限。签名无法撤销，签后对方可随时转走该代币。' },
-  { q: '用户使用 Safe 多签钱包登录，后端用 viem 独立函数 verifyMessage 验签总是失败。原因是？', o: ['Safe 不支持签名', '独立函数只做 ECDSA 恢复，合约钱包需要通过 RPC 调用 ERC-1271 isValidSignature', 'nonce 过期', 'Safe 的地址不是校验和格式'], a: 1, why: '合约钱包没有私钥，签名有效性由合约的 isValidSignature 判断。应使用 publicClient.verifyMessage。' },
-  { q: 'EIP-712 domain 中的 verifyingContract 字段主要作用是？', o: ['指定 Gas 支付方', '把签名限定在某个合约上，防止被其他合约重放', '指定签名者地址', '让钱包显示合约图标'], a: 1, why: 'domain 把签名绑定到特定链和合约。换一个合约，domainSeparator 不同，签名就无效。' }
+  { q: '用户使用 Safe 多签钱包登录，后端用 viem 独立函数 verifyMessage 验签总是失败。原因是？', o: ['Safe 不支持签名', '独立函数只做 ECDSA 恢复，合约钱包要通过 RPC 调用 isValidSignature', 'nonce 过期，多签收集签名太慢，后端已经把登录请求作废', 'Safe 的地址不是校验和格式，verifyMessage 比较时大小写不一致，所以返回 false'], a: 1, why: '合约钱包没有私钥，签名有效性由合约的 isValidSignature 判断。应使用 publicClient.verifyMessage。' },
+  { q: 'EIP-712 domain 中的 verifyingContract 字段主要作用是？', o: ['指定 Gas 支付方，让合约代替用户付手续费', '把签名限定在某个合约上，防止被其他合约重放', '指定签名者地址，验签时和恢复出的地址比较', '让钱包显示合约图标'], a: 1, why: 'domain 把签名绑定到特定链和合约。换一个合约，domainSeparator 不同，签名就无效。' }
 ])}
 ${checklist(["能实现 SIWE 登录全流程：后端发 nonce、前端拼消息、钱包签名、后端验签并作废 nonce、下发会话 Cookie。", "能读懂 EIP-712 请求的 domain、types、primaryType、message，并说出 Permit 签名后对方能做什么。", "能用钓鱼签名清单识别无限额度、陌生 spender、超长期限、对价为 0、chainId 不匹配等红旗。", "能在后端用 publicClient.verifyMessage、verifyTypedData 或 verifySiweMessage 验证 EOA 和 ERC-1271 合约钱包的签名。", "能为会话 Cookie 设置 httpOnly、Secure、SameSite，并在 accountsChanged 时登出。"])}
 ${terms([

@@ -10,14 +10,14 @@ ${mods.map(c => { const ls = Object.entries(H.labs).filter(([, L]) => H.byId[L.c
 })() });
 
 CUR = 'glossary';
-addCh({ id: 'glossary', code: 'GLO', group: 'tools', nav: '术语总表', title: '术语总表', html: (() => {
+addCh({ id: 'glossary', code: 'GLO', group: 'tools', nav: '术语总表', title: '术语总表', lazy: H.split, html: () => {
   const seen = new Set();
   const list = H.terms.filter(x => { const k = x.t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
   return `<h1>术语总表</h1>
 <p>全部文章的术语，共 ${list.length} 条。输入关键词过滤，点击文章编号跳转。</p>
 <input class="search" id="gq" type="search" placeholder="过滤术语，例如：Gas、清算、MPC" style="max-width:420px">
 ${tbl(['术语', '英文', '定义', '出处'], list.map(x => [`<strong>${x.t}</strong>`, x.en, x.d, `<a href="#${x.ch}">${H.byId[x.ch] ? H.byId[x.ch].code : x.ch}</a>`]))}`;
-})(),
+},
   after(view) {
     const q = $('#gq', view);
     q.addEventListener('input', () => { const s = q.value.trim().toLowerCase(); $$('tbody tr', view).forEach(tr => { tr.hidden = s && !tr.textContent.toLowerCase().includes(s); }); });
@@ -74,7 +74,19 @@ H.byId.home.after = view => {
   buildNav();
   initViewer();
   const lc = $('#labCount'); if (lc) lc.textContent = Object.keys(H.labs).length;
-  const go = () => render(location.hash.slice(1) || 'home');
+  /* each history entry remembers its reading position, so Back returns to the paragraph you left */
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  const POS = (() => { try { return JSON.parse(sessionStorage.getItem('w3hb-pos')) || {}; } catch (e) { return {}; } })();
+  let entry = '', st;
+  const keep = () => { try { sessionStorage.setItem('w3hb-pos', JSON.stringify(POS)); } catch (e) {} };
+  addEventListener('scroll', () => { if (entry) POS[entry] = Math.round(scrollY); clearTimeout(st); st = setTimeout(keep, 300); }, { passive: true });
+  addEventListener('pagehide', keep);
+  const go = () => {
+    const [id, sec] = hashParts(), old = history.state && history.state.k, find = FIND, y = old && POS[old]; FIND = null;
+    entry = old || Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    if (!old) history.replaceState({ k: entry }, '');
+    render(id, y != null ? { y } : { sec, find });
+  };
   window.addEventListener('hashchange', go);
   const root = document.documentElement;
   try { const sv = localStorage.getItem('w3hb-theme'); if (sv === 'light' || sv === 'dark') root.setAttribute('data-theme', sv); } catch (e) {}
@@ -84,11 +96,10 @@ H.byId.home.after = view => {
     root.setAttribute('data-theme', nx);
     try { localStorage.setItem('w3hb-theme', nx); } catch (e) {}
   });
-  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
-  $('#main').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  $('#menuBtn').addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  $('#main').addEventListener('click', () => setMenu(false));
   $('#main').addEventListener('click', e => { const a = e.target.closest('[data-jump]'); if (!a) return; const t = document.getElementById(a.dataset.jump); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
-  $('#q').addEventListener('input', e => search(e.target.value));
-  $('#results').addEventListener('click', e => { if (e.target.closest('a')) { $('#q').value = ''; search(''); } });
+  initSearch();
   const rerender = () => { mmdReady = false; const v = $('#view'); renderDiagrams(v); };
   try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(rerender, 50)); } catch (e) {}
   new MutationObserver(() => setTimeout(rerender, 50)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

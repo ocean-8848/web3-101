@@ -311,9 +311,9 @@ ${recap([
 ])}
 ${quiz([
   { q: 'alice 以 0.62 出价买 100 YES，bob 以 0.40 出价买 100 NO，matchBids 成交。bob 实际付了多少 tUSDC？', o: ['40', '38', '0.38', '62'], a: 1, why: '成交按 YES 出价：yesPay = 62，noPay = 100 − 62 = 38。bob 托管了 40，多出的 2 退回。0.38 是每份价格，不是总额。' },
-  { q: '市场已到截止时间但还没提议结果。下面哪个操作会成功？', o: ['split 10', 'placeBid 买 YES', 'matchBids', 'merge 10（手里有 10 YES 和 10 NO）'], a: 3, why: 'split、placeBid、matchBids 都带 whileTrading 修饰器，截止后以 TradingClosed 回滚。merge 任何时候都允许，因为完整集合永远值 1。' },
+  { q: '市场已到截止时间但还没提议结果。下面哪个操作会成功？', o: ['split 10（手里有 10 tUSDC，并已授权）', 'placeBid 买 YES（出价和托管金额都有效）', 'matchBids（YES 与 NO 出价之和为 1）', 'merge 10（手里有 10 YES 和 10 NO）'], a: 3, why: 'split、placeBid、matchBids 都带 whileTrading 修饰器，截止后以 TradingClosed 回滚。merge 任何时候都允许，因为完整集合永远值 1。' },
   { q: '结果为 INVALID。carol 持有 3 个最小单位的 YES，没有 NO。她 redeem 能拿到多少最小单位？', o: ['3', '1.5', '1', '0'], a: 2, why: '赔付 = (y + n) / 2 = (3 + 0) / 2，整数除法向下取整得 1。合约宁可留下零头，也不能多付。' },
-  { q: '不变量测试 invariant_CollateralBacksSets 检查的等式是什么？', o: ['抵押品余额 = YES 总量 + 挂单托管 + 保证金', '抵押品余额 = YES 总量 + NO 总量', '抵押品余额 ≥ 所有用户的 tUSDC 余额', 'YES 总量 = 挂单数量'], a: 0, why: '结算前 YES 总量 = NO 总量 = 完整集合数，每组集合背后锁 1 份抵押品；另外合约还托管未成交出价和挑战保证金。B 把每组集合算了两次。' }
+  { q: '不变量测试 invariant_CollateralBacksSets 检查的等式是什么？', o: ['抵押品余额 = YES 总量 + 挂单托管 + 保证金', '抵押品余额 = YES 总量 + NO 总量（每份代币各锁 1 份）', '抵押品余额 ≥ 所有用户钱包里的 tUSDC 余额之和', 'YES 总量 = 尚未成交的挂单数量'], a: 0, why: '结算前 YES 总量 = NO 总量 = 完整集合数，每组集合背后锁 1 份抵押品；另外合约还托管未成交出价和挑战保证金。B 把每组集合算了两次。' }
 ])}
 ${terms([
   ['铸造型撮合', 'Mint Match', '一张 YES 买单和一张 NO 买单价格之和 ≥ 1 时，合约收下双方的钱铸造新的完整集合来成交。'],

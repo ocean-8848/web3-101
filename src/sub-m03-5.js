@@ -95,10 +95,10 @@ ${recap([
   '提前对齐 App Store 3.1.1/3.1.5 与 Google Play 政策，规避内购红线、明文挖矿与审核心跳卡死。'
 ])}
 ${quiz([
-  { q: '为什么移动端 DApp 唤起外部钱包时，推荐使用 HTTPS Universal Links / App Links 而不是自定义 URL Scheme（如 <code>wallet://</code>）？', o: ['自定义 Scheme 不能传递参数', '自定义 Scheme 可被手机上其他恶意 App 抢注劫持，而 Universal Links 绑定了域名证书归属校验，更安全', 'iOS 完全不支持自定义 Scheme', 'Universal Links 不需要网络就能自动广播交易'], a: 1, why: 'Universal Links 通过服务器上的 apple-app-site-association 文件校验归属，防止恶意软件冒充钱包拦截跳转。' },
-  { q: '用户在 iOS 原生 DApp 点击通过 WalletConnect v2 签名并跳转到钱包 App，1 分钟后切回 DApp 却一直转圈收不到签名结果，最常见的原因是？', o: ['以太坊主网停机了', '原 DApp 切入后台后被 iOS 挂起断开了 Relay WebSocket，回到前台时未监听 AppState 主动重连拉取离线消息', 'iPhone 不支持椭圆曲线签名', 'WalletConnect 只能在电脑上用'], a: 1, why: '移动操作系统会迅速冻结后台应用的网络连接，必须在应用回到 active 状态时主动触发会话重连。' },
-  { q: '在移动端自托管钱包开发中，存放用户加密密钥材料最安全的位置是？', o: ['React Native 的 AsyncStorage', '写死在前端环境变量 .env 文件里', 'iOS Secure Enclave / Keychain（设置 ThisDeviceOnly）与 Android StrongBox Keystore', '手机相册的隐藏文件夹'], a: 2, why: '硬件安全芯片与系统级安全存储区能结合生物识别防提取，且 ThisDeviceOnly 可避免明文或密钥随非预期备份外泄。' },
-  { q: '向 Apple App Store 提交一款自托管 Web3 钱包 App 时，以下哪种做法最容易直接导致拒审？', o: ['提供测试网演示账号和审核操作视频', '在 App 内引导用户跳转到外部网页用加密货币购买解锁 App 高级订阅功能以绕过苹果内购（IAP）', '清晰声明非托管架构并支持生物识别', '集成 EIP-6963 / WalletConnect'], a: 1, why: '绕过 App Store 内购机制解锁 App 内部数字功能直接违反 Apple 审核指南 3.1.1，是 Web3 应用最常见的拒审原因。' }
+  { q: '为什么移动端 DApp 唤起外部钱包时，推荐使用 HTTPS Universal Links / App Links 而不是自定义 URL Scheme（如 <code>wallet://</code>）？', o: ['自定义 Scheme 不能传递参数，钱包收不到要签名的内容', '自定义 Scheme 可被恶意 App 抢注，Universal Links 会校验域名归属，更安全', 'iOS 完全不支持自定义 Scheme', 'Universal Links 不需要网络就能自动广播交易，自定义 Scheme 则必须联网'], a: 1, why: 'Universal Links 通过服务器上的 apple-app-site-association 文件校验归属，防止恶意软件冒充钱包拦截跳转。' },
+  { q: '用户在 iOS 原生 DApp 点击通过 WalletConnect v2 签名并跳转到钱包 App，1 分钟后切回 DApp 却一直转圈收不到签名结果，最常见的原因是？', o: ['以太坊主网停机了，签名请求要等主网恢复出块后才能返回给 DApp', 'DApp 进后台后被 iOS 挂起，Relay 连接断开，回到前台时没有主动重连', 'iPhone 不支持椭圆曲线签名，钱包 App 只能返回空结果，DApp 无法识别', 'WalletConnect 只能在电脑上用'], a: 1, why: '移动操作系统会迅速冻结后台应用的网络连接，必须在应用回到 active 状态时主动触发会话重连。' },
+  { q: '在移动端自托管钱包开发中，存放用户加密密钥材料最安全的位置是？', o: ['React Native 的 AsyncStorage，系统沙盒会隔离其他 App，所以不需要再用系统密钥库保护', '写死在前端环境变量 .env 文件里，打包时会自动混淆，别人拿不到', 'iOS Keychain（设置 ThisDeviceOnly）与 Android StrongBox Keystore', '手机相册的隐藏文件夹'], a: 2, why: '硬件安全芯片与系统级安全存储区能结合生物识别防提取，且 ThisDeviceOnly 可避免明文或密钥随非预期备份外泄。' },
+  { q: '向 Apple App Store 提交一款自托管 Web3 钱包 App 时，以下哪种做法最容易直接导致拒审？', o: ['在审核备注里提供测试网演示账号和操作视频，并逐个说明每个钱包签名弹窗的用途和触发位置', '在 App 内引导用户跳转外部网页，用加密货币购买 App 高级订阅，绕过苹果内购', '在描述中清晰声明私钥只存在用户设备上，并支持用生物识别解锁本地钱包', '集成 EIP-6963 / WalletConnect'], a: 1, why: '绕过 App Store 内购机制解锁 App 内部数字功能违反 Apple 审核指南 3.1.1，是常见的拒审原因。外部购买链接的规则因地区而异（例如美国区在 2025 年放宽），提交前核对当地的现行条款。' }
 ])}
 ${terms([
   ['深度链接', 'Universal Links / App Links', '绑定 HTTPS 域名归属验证的安全跨 App 跳转机制，用于防 URL Scheme 劫持。'],

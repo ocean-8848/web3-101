@@ -2,7 +2,8 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<!-- fonts are decoration: never let a slow or blocked font host hold back the first paint -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: sticky top bar + chapter rail (drawer on phones) + one reading column. Each chapter is a "block": height, hash, prev-hash. Labs mount inline. */
 :root {
@@ -12,12 +13,12 @@
   --ink-2: #56645f;
   --rule: #dbe2df;
   --tint: #e8eeeb;
-  --accent: #0a7a69;
+  --accent: #086f5f;
   --accent-soft: #d3eee8;
   --info: #3756c8; --info-soft: #e2e8fa;
-  --ok: #1d8a4b; --ok-soft: #dcf1e3;
-  --warn: #b0650a; --warn-soft: #f9ead3;
-  --risk: #c3304b; --risk-soft: #f9e0e5;
+  --ok: #17713c; --ok-soft: #dcf1e3;
+  --warn: #935207; --warn-soft: #f9ead3;
+  --risk: #b92a45; --risk-soft: #f9e0e5;
   --f-display: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --f-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -68,7 +69,7 @@ button, input, select { font: inherit; color: inherit; }
 .search { width: 100%; font-size: 14px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--ground); }
 .group { margin-top: 18px; }
 .group h4 { margin: 0 0 4px; padding-inline: 8px; font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--ink-2); }
-.navlink { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 6px; align-items: baseline; padding: 5px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 14px; line-height: 1.5; }
+.navlink { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 6px; align-items: baseline; padding: 5px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 14px; line-height: 1.5; }
 .navlink .code { font-family: var(--f-mono); font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .navlink:hover { background: var(--tint); }
 .navlink[aria-current="page"] { background: var(--accent-soft); }
@@ -79,10 +80,17 @@ button, input, select { font: inherit; color: inherit; }
 .result b { display: block; font-size: 14px; }
 .result span { color: var(--ink-2); }
 .result mark { background: var(--accent-soft); color: var(--ink); }
+.result.term { border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; background: var(--ground); margin: 6px 0; }
+.result.term > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+mark.hit { background: var(--warn-soft); color: var(--ink); outline: 2px solid var(--warn); border-radius: 3px; }
+.skip { position: fixed; left: 8px; top: -60px; z-index: 60; padding: 8px 14px; background: var(--accent); color: var(--paper); border-radius: 8px; }
+.skip:focus { top: 8px; }
+#main:focus, .doc h1:focus { outline: none; }
 
 /* reading column */
 main { min-width: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .doc { max-width: 820px; margin: 0 auto; padding-block: 28px 80px; }
+.doc h2, .doc h3 { scroll-margin-top: calc(var(--bar) + 12px + env(safe-area-inset-top, 0px)); }
 .doc h1, .doc h2, .doc h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.35; }
 .doc h1 { font-size: 32px; font-weight: 900; margin: 6px 0 16px; letter-spacing: .005em; }
 .doc h2 { font-size: 23px; font-weight: 900; margin: 52px 0 12px; padding-top: 18px; border-top: 1px solid var(--rule); }
@@ -97,7 +105,7 @@ main { min-width: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); pa
 .code-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 0 0; }
 .code-wrap pre { margin: 0; padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; line-height: 1.65; }
 .doc li pre { overflow-x: auto; max-width: 100%; background: var(--tint); border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-family: var(--f-mono); font-size: 12.5px; line-height: 1.6; }
-.doc li pre code { background: none; padding: 0; font-size: inherit; }
+.doc pre code { background: none; padding: 0; font-size: inherit; }
 .code-wrap .lang { display: block; padding: 2px 14px 0; font-family: var(--f-mono); font-size: 11px; color: var(--ink-2); letter-spacing: .06em; }
 .table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); }
 @media (max-width: 600px) { .tbl-stack { border: 0; background: none; overflow: visible; } .tbl-stack table, .tbl-stack tbody, .tbl-stack tr, .tbl-stack td { display: block; width: auto; } .tbl-stack thead { display: none; } .tbl-stack tr { border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); margin: 0 0 12px; padding: 4px 0; } .tbl-stack td { border: 0; padding: 6px 12px; } .tbl-stack td::before { content: attr(data-l); display: block; font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 2px; } .tbl-stack td:first-child { font-weight: 600; } }
@@ -134,6 +142,7 @@ figure.mmd .mmd-title { padding: 10px 14px 0; font-size: 13px; font-weight: 700;
 figure.mmd .mmd-title .zoom { font-weight: 500; font-size: 12px; color: var(--accent); white-space: nowrap; }
 figure.mmd .mmd-body { padding: 14px; overflow-x: auto; min-height: 60px; }
 figure.mmd .mmd-body svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+figure.mmd .mmd-body foreignObject { overflow: visible; }
 figure.mmd.ready .mmd-body { cursor: zoom-in; }
 figure.mmd.wide .mmd-body { cursor: grab; }
 figure.mmd.wide .mmd-title .zoom::before { content: "可左右滑动 · "; color: var(--ink-2); }
@@ -377,6 +386,10 @@ details.mod .navlink { padding-left: 18px; font-size: 13.5px; }
 
 /* ---------- figure kit (HTML diagrams) ---------- */
 figure.fig-html .zoom { display: none; }
+figure.fk-flowfig.ready .mmd-body { cursor: auto; }
+figure.fk-flowfig .mmd-title { cursor: pointer; }
+figure.fk-flowfig .mmd-title .zoom { font-size: 0; }
+figure.fk-flowfig .mmd-title .zoom::before { content: "看原始流程图 ⤢"; font-size: 12px; color: var(--accent); }
 .fig-body, figure.fig-html .mmd-body { padding: 14px; }
 .fk-pipe { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 14px 24px; }
 .fk-st { position: relative; padding: 10px 12px 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); min-width: 0; }
@@ -396,6 +409,17 @@ figure.fig-html .zoom { display: none; }
 .fk-artfig .fig-body { overflow-x: auto; }
 .fk-scrollhint { text-align: center; font-size: 12px; color: var(--ink-2); padding: 0 0 8px; }
 .fk-art text { font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif; }
+.fk-st.dec .fk-h::after { content: "◆"; margin-left: auto; color: var(--info); font-size: 12px; line-height: 22px; }
+.fk-zone { display: inline-block; margin-top: 4px; padding: 0 8px; border: 1px dashed var(--rule); border-radius: 999px; font-size: 12px; color: var(--ink-2); }
+.fk-exit { margin-top: 6px; padding: 4px 8px; border-left: 3px solid var(--rule); border-radius: 0 6px 6px 0; background: var(--tint); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.fk-exit > i { font-style: normal; font-weight: 700; color: var(--ink-2); margin-right: 6px; }
+.fk-exit small { display: block; color: var(--ink-2); font-size: 12px; }
+.fk-exit.ok { border-color: var(--ok); } .fk-exit.risk { border-color: var(--risk); } .fk-exit.warn, .fk-exit.sign { border-color: var(--warn); } .fk-exit.key, .fk-exit.go { border-color: var(--accent); } .fk-exit.in { border-color: var(--info); }
+.fk-exit .fk-exit { padding: 2px 0 2px 8px; margin-top: 4px; }
+.fk-par { display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); gap: 14px; }
+.fk-pcol { padding: 10px; border: 1px dashed var(--rule); border-radius: 10px; background: var(--ground); min-width: 0; }
+.fk-pt { font-weight: 700; font-size: 13.5px; margin-bottom: 8px; }
+.fk-pcol .fk-st::after { content: none !important; } .fk-pcol .fk-down { padding: 5px 0; }
 .fk-fan { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--rule); }
 .fk-fanh { font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
 .fk-fang { display: grid; grid-template-columns: repeat(var(--f), minmax(0, 1fr)); gap: 10px; }
@@ -460,7 +484,7 @@ figure.fig-html .zoom { display: none; }
 .fk-ch { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin-bottom: 4px; } .fk-ch b { font-size: 15px; } .fk-ch span { font-size: 12px; color: var(--ink-2); }
 .fk-col ul { margin: 0; padding-left: 1.2em; font-size: 13.5px; line-height: 1.6; }
 @media (max-width: 680px) {
-  .fk-pipe, .fk-cmp, .fk-fang { grid-template-columns: 1fr; }
+  .fk-pipe, .fk-cmp, .fk-fang, .fk-par { grid-template-columns: 1fr; }
   .fk-st:not(:last-child)::after, .fk-st.eol:not(:last-child)::after { content: "↓" !important; right: auto; left: 50%; top: auto; bottom: -17px; transform: translateX(-50%); }
   .fk-layer { grid-template-columns: 1fr; }
   .fk-life, .fk-head { display: none; }
@@ -488,10 +512,14 @@ ol.refs li.flash { background: var(--warn-soft); border-radius: 4px; }
 }
 @media (max-width: 700px) { .brand .site { display: none; } #labsBtn { display: none; } #deskBtn .full { display: none; } .bar { gap: 8px; } }
 @media (max-width: 560px) { .brand b { display: none; } }
+@media print {
+  .bar, .rail, .toc, .pager, .donebar, .slides-cta, .viewer, .code-bar, .zoom, .skip { display: none !important; }
+  .shell { display: block; } body { background: #fff; } figure, tr, pre { break-inside: avoid; } h2, h3 { break-after: avoid; }
+}
 @media (prefers-reduced-motion: reduce) { .rail { transition: none; } * { animation: none !important; } }
 .job-actions {display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:center}
 .job-actions .btn,[data-restore]{white-space:normal;max-width:100%;height:auto}
-.job-actions [aria-pressed=true]{background:var(--accent);color:white}
+.job-actions [aria-pressed=true]{background:var(--accent);color:var(--paper)}
 .job-note,.job-actions select{font:inherit;color:inherit;background:var(--tint);padding:8px;border:1px solid var(--rule);border-radius:8px;max-width:100%;box-sizing:border-box}
 .job-note{width:100%}.job-bank [hidden]{display:none!important}.job-bank details,.mock{scroll-margin-top:85px}
 .job-fast,.job-bank {scroll-margin-top:calc(var(--bar) + 18px)}
@@ -517,8 +545,10 @@ ol.refs li.flash { background: var(--warn-soft); border-radius: 4px; }
 @media(max-width:365px){header.bar .btn,header.bar .toc-fab{padding-inline:6px;font-size:13px}header.bar{gap:4px;padding-inline:5px}}
 </style>
 
+<a class="skip" href="#main" onclick="event.preventDefault();(document.querySelector('#view h1')||document.querySelector('#main')).focus()">跳到正文</a>
+<noscript><p style="padding:16px">本站需要 JavaScript 才能显示文章和实验。</p></noscript>
 <header class="bar">
-  <button class="btn" id="menuBtn" aria-label="打开目录">☰ 目录</button>
+  <button class="btn" id="menuBtn" aria-label="目录" aria-controls="rail" aria-expanded="false">☰ 目录</button>
   <a class="brand" href="#home" aria-label="Web3 101 学习站">
     <svg class="cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><path d="M3 7l9 5 9-5M12 12v10" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>
     <b>Web3 101<span class="site"> 学习站</span></b><span class="tick">LEARN · BUILD · VERIFY</span>
@@ -528,15 +558,15 @@ ol.refs li.flash { background: var(--warn-soft); border-radius: 4px; }
   <button type="button" class="btn" id="themeBtn" aria-label="切换深浅色">◐</button>
   <a class="btn" id="deskBtn" href="#desk">学习台<span class="full"> · <span id="deskCount">0/196</span></span></a>
   <a class="btn" id="slidesBtn" aria-label="Slides 幻灯片" href="slides.html">▶ Slides</a>
-  <a class="btn" id="labsBtn" href="#labs">实验<span class="full">室 · <span id="labCount">30</span> 个</span></a>
+  <a class="btn" id="labsBtn" href="#labs"><span>实验<span class="full">室 · <span id="labCount">60</span> 个</span></span></a>
 </header>
 <div class="shell">
   <nav class="rail" id="rail" aria-label="章节目录">
-    <input class="search" id="q" type="search" placeholder="搜索：AMM、强平、MPC、Gas…" autocomplete="off">
+    <input class="search" id="q" type="search" placeholder="搜索全文，按 / 开始" aria-label="搜索全文" autocomplete="off">
     <div class="results" id="results" hidden></div>
     <div id="navGroups"></div>
   </nav>
-  <main id="main"><article class="doc" id="view"></article><aside class="toc" id="toc" hidden aria-label="本页目录"><div class="toc-h">本页目录</div><nav class="toc-list" id="tocList"></nav></aside></main>
+  <main id="main" tabindex="-1"><article class="doc" id="view"></article><aside class="toc" id="toc" hidden aria-label="本页目录"><div class="toc-h">本页目录</div><nav class="toc-list" id="tocList"></nav></aside></main>
 
 </div>
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vTitle">

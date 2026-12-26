@@ -66,6 +66,29 @@ function sortCh() {
   H.ch.sort((a, b) => { const x = rank(a), y = rank(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
 }
 
+/* ---------- pages on demand ----------
+   Single-file build: every page's html is already in the registry and nothing here runs.
+   Split build (dist/, written by tools/split_site.js): the registry holds only titles; c.lazy pages fetch c/<id>.js, which calls H.put.
+   Classic script tags instead of fetch(), so dist/ also opens from disk. */
+const LOADING = {};
+function loadScript(src) {
+  return LOADING[src] ||= new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = src; s.onload = ok;
+    s.onerror = () => { delete LOADING[src]; s.remove(); no(new Error('load ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+H.put = (id, d) => {
+  const c = H.byId[id];
+  if (d.html != null) c.html = d.html;
+  if (d.terms) H.terms = d.terms;
+  Object.assign(H.mmd, d.mmd);
+  c.lazy = false;
+};
+const ensure = c => c.lazy ? loadScript('c/' + c.id + '.js?v=' + c.lazy) : Promise.resolve();
+const pageHtml = c => typeof c.html === 'function' ? c.html() : c.html;
+const plainText = html => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&').replace(/图加载中…|点击图放大 ⤢/g, '').replace(/\s+/g, ' ');
+
 /* per-viewer progress (convenience only; page works without storage) */
 const DONE = (() => { try { return new Set(JSON.parse(localStorage.getItem('w3hb-done') || '[]')); } catch (e) { return new Set(); } })();
 function setDone(id, v) { v ? DONE.add(id) : DONE.delete(id); try { saveDone(); } catch (e) {} updateProgress(); }
@@ -261,6 +284,21 @@ function cases(list, lvl) {
   const t = lvl || 'h2';
   return `<${t}>历史案例</${t}>` + list.map(([title, when, body, srcs]) => `<div class="case"><div class="case-h"><strong>${title}</strong><span class="mono muted">${when}</span></div>${body}<div class="case-src">来源：${srcs.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${l}</a>`).join('；')}</div></div>`).join('');
 }
+/* enrich(id, def): turn a short engineering unit (h1, meta, lead paragraph, diagram, body, 过关清单, 自测) into a full article.
+   def = { beginner, one, analogy, art, sections, mistakes, recap, quiz, terms }: beginner / one / analogy / art open the article,
+   sections (html with its own h2s) come after the existing body, quiz replaces the one-question self-test. Runs after the unit is registered. */
+function enrich(id, def) {
+  const c = H.byId[id], tail = '<h2>过关清单</h2>', test = '<h2>自测</h2>';
+  if (!c || typeof c.html !== 'string' || !c.html.includes(tail) || !c.html.includes(test)) throw Error('enrich: unknown or unsupported lesson ' + id);
+  CUR = id;
+  const fig = c.html.indexOf('<figure class="mmd'), lab = c.html.indexOf('<h2>交互实验 ·'), prac = c.html.indexOf('<section class="practicum">');
+  const cut = Math.min(...[lab, prac, c.html.indexOf(tail)].filter(i => i > 0));
+  const open = beginner(def.beginner) + '<h2>一句话理解</h2>' + one(def.one) + call('analogy', def.analogy) + (def.art || '');
+  c.html = c.html.slice(0, fig) + open + c.html.slice(fig, cut) + def.sections
+    + c.html.slice(cut, c.html.indexOf(tail)) + mistakes(def.mistakes) + recap(def.recap)
+    + c.html.slice(c.html.indexOf(tail), c.html.indexOf(test)) + quiz(def.quiz) + terms(def.terms);
+  c.enriched = true;
+}
 let quizSeq = 0;
 function quiz(list) {
   return `<h2>自测</h2><p class="muted small">点击选项检查答案。答对全部题目，再标记本节为已学完。</p>` + list.map((x, i) => {
@@ -276,7 +314,7 @@ document.addEventListener('click', e => {
   $$('button', q)[+q.dataset.a].classList.add('right');
   const w = $('.qwhy', q); w.hidden = false; w.className = 'qwhy ' + (ok ? 'ok' : 'bad');
   $('.qres', w).textContent = ok ? '✓ 正确。' : '✗ 不对。正确答案已标出。';
-  if (!q.dataset.first) q.dataset.first = ok ? 'ok' : 'bad';
+  if (!q.dataset.first) { q.dataset.first = ok ? 'ok' : 'bad'; noteAnswer(q, ok); }
   const sc = q.closest('[data-stage]');
   if (sc) {
     const all = $$('.quiz', sc), done = all.filter(x => x.dataset.first), right = done.filter(x => x.dataset.first === 'ok');
@@ -284,9 +322,35 @@ document.addEventListener('click', e => {
     if (done.length === all.length && sc.dataset.stage) setQuiz(sc.dataset.stage, right.length, all.length);
     box.innerHTML = done.length < all.length ? `已作答 ${done.length} / ${all.length} 题，首答正确 ${right.length} 题。`
       : `<b>完成：首答正确 ${right.length} / ${all.length}（${Math.round(right.length / all.length * 100)}%）。</b>${right.length / all.length >= 0.8 ? '已达到 80% 过关线，可以进入下一个模块。' : '未到 80% 过关线：按每题解析里的“复习”链接回看对应文章，再做一次。'}`;
+    if (done.length === all.length) box.insertAdjacentHTML('beforeend', ' <button type="button" class="btn" data-again>再做一次</button>');
     box.className = 'stscore ' + (done.length < all.length ? '' : right.length / all.length >= 0.8 ? 'ok' : 'bad');
   }
 });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-again]'); if (!b) return;
+  const sc = b.closest('[data-stage]');
+  $$('.quiz', sc).forEach(q => { delete q.dataset.first; $('.qwhy', q).hidden = true; $$('button', q).forEach(x => x.classList.remove('right', 'wrong')); shuffleQuiz(q); });
+  const box = $('[data-stscore]', sc); box.className = 'stscore'; box.textContent = `已作答 0 / ${$$('.quiz', sc).length} 题。`;
+  sc.scrollIntoView({ block: 'start' });
+});
+/* a new option order on every visit, so the position of an answer is not worth remembering; kept as written when the explanation names options by letter */
+function shuffleQuiz(q) {
+  const box = $('.qo', q), bs = $$('button', box);
+  if (/(^|[^A-Za-z0-9])[A-D]([^A-Za-z0-9]|$)/.test($('.qwhy', q).textContent) || bs.some(b => /以上/.test(b.textContent))) return;
+  const right = bs[+q.dataset.a];
+  for (let i = bs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bs[i], bs[j]] = [bs[j], bs[i]]; }
+  bs.forEach((b, i) => { b.dataset.qi = i; b.firstChild.data = b.firstChild.data.replace(/^[A-Z]\. /, String.fromCharCode(65 + i) + '. '); box.append(b); });
+  q.dataset.a = bs.indexOf(right);
+}
+/* 错题本: only the article id and a hash of the question are stored; the review page reads the current text back from the article */
+const WRONG = (() => { try { const w = JSON.parse(localStorage.getItem('w3hb-wrong')); return w && typeof w === 'object' ? w : {}; } catch (e) { return {}; } })();
+const quizKey = (id, q) => itemKey(id, $('.qq', q).textContent.replace(/^Q\d+\s*/, ''));
+function noteAnswer(q, ok) {
+  const id = q.dataset.from || (H.byId[LAST] || {}).id; if (!id) return;
+  const k = quizKey(id, q);
+  ok ? delete WRONG[k] : WRONG[k] = id;
+  try { localStorage.setItem('w3hb-wrong', JSON.stringify(WRONG)); } catch (e) {}
+}
 /* stage quiz: one page per module, listed last in the module. list items: { q, o, a, why, ref: 'article id' } */
 function stageQuiz(mod, list) {
   if (splitStages[mod]) return collectStage(mod, list);
@@ -1433,8 +1497,8 @@ function reqHtml(c) {
 }
 /* reading-order graph of one module, from each article's prerequisite links */
 function preIds(c) {
-  const html = typeof c.html === 'function' ? c.html() : c.html;
-  const m = html.match(/前置章节[\s\S]*?<\/div>/);
+  if (c.pre) return c.pre;
+  const m = pageHtml(c).match(/前置章节[\s\S]*?<\/div>/);
   return m ? [...m[0].matchAll(/href="#(m\d\d(?:-\d+)?)"/g)].map(x => x[1]) : [];
 }
 function depGraph(c) {
@@ -1502,10 +1566,25 @@ function slidesCta(c) {
   const s = H.slides && H.slides[c.id];
   return s ? `<a class="slides-cta" href="slides.html#${c.id}"><b>▶ 看 Slides</b><span>${s.pages} 页动画，回顾本章要点</span></a>` : '';
 }
-function render(id) {
+const hashParts = () => { const [id, ...s] = location.hash.slice(1).split('/'); let sec = s.join('/'); try { sec = decodeURIComponent(sec); } catch (e) {} return [id || 'home', sec]; };
+let renderSeq = 0;
+/* where: { y } restores a reading position, { sec } opens a section, { find } jumps to a search hit */
+function render(id, where = {}) {
+  const seq = ++renderSeq;
   id = jobsByKey.get(id)?.id || id;
-  if (ALIAS[id]) { id = ALIAS[id]; history.replaceState(null, '', '#' + id); }
+  if (ALIAS[id]) { id = ALIAS[id]; history.replaceState(history.state, '', '#' + id); }
   const view = $('#view');
+  { const p = H.byId[id] || (H.labs[id.slice(4)] ? null : H.ch[0]);
+    if (p && p.lazy) {
+      const wait = setTimeout(() => { if (seq === renderSeq) view.innerHTML = `<h1>${p.title}</h1><p class="muted" role="status">正文加载中…</p>`; }, 150);
+      ensure(p).then(() => { clearTimeout(wait); if (seq === renderSeq) render(id, where); }, () => {
+        clearTimeout(wait); if (seq !== renderSeq) return;
+        view.innerHTML = `<h1>${p.title}</h1>${call('warn', '<p>正文没有加载成功，可能是网络断了。</p><p><button type="button" class="btn primary" data-retry>重新加载</button></p>')}`;
+        $('[data-retry]', view).onclick = () => render(id, where);
+      });
+      return;
+    }
+  }
   let c = H.byId[id];
   if (id && id.startsWith('lab-') && H.labs[id.slice(4)]) {
     const lid = id.slice(4), L = H.labs[lid], chap = H.byId[L.ch];
@@ -1513,7 +1592,7 @@ function render(id) {
     c = chap;
   } else {
     if (!c) { c = H.ch[0]; id = c.id; }
-    view.innerHTML = (c.group === 'tools' || c.plain ? '' : blockHead(c)) + slidesCta(c) + (typeof c.html === 'function' ? c.html() : c.html) + refsHtml(c.id) + (c.plain ? '' : pager(c));
+    view.innerHTML = (c.group === 'tools' || c.plain ? '' : blockHead(c)) + slidesCta(c) + pageHtml(c) + refsHtml(c.id) + (c.plain ? '' : pager(c));
     if (c.mod && c.sub === 0) { const mt = $('.meta', view); if (mt) mt.insertAdjacentHTML('afterend', subGrid(c) + depGraph(c)); }
     if (c.mod && c.sub > 0) { const mt = $('.meta', view); if (mt) mt.insertAdjacentHTML('afterbegin', tagsHtml(c)); }
     if (c.mod && c.sub > 0) { const mt = $('.meta', view), wh = workHint(c); if (mt && wh) mt.insertAdjacentHTML('afterend', wh); }
@@ -1525,21 +1604,55 @@ function render(id) {
     if(dest?.citation && a.firstChild?.nodeType===3 && a.firstChild.data.startsWith(dest.citation))
       a.firstChild.data=dest.code+a.firstChild.data.slice(dest.citation.length);
   }
+  $$('[data-ck]', view).forEach(b => { b.checked = CK.has(b.dataset.ck); });
+  $$('.quiz', view).forEach(q => shuffleQuiz(q));
   $$('.lab-slot', view).forEach(s => mountLab(s, s.dataset.lab));
   if (c.mod && !String(id).startsWith('lab-')) setLast(c.id);
   if (c.rg?.uid) {
-    if (location.hash === '#' + id) history.replaceState(null, '', '#' + c.rg.uid);
+    if (location.hash === '#' + id) history.replaceState(history.state, '', '#' + c.rg.uid);
     initPractice(view);
   }
   const navId = id.startsWith('lab-') ? 'labs' : id;
   $$('.navlink').forEach(a => a.dataset.id === navId ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $$('details.mod').forEach(d => { if (d.dataset.mod === c.mod) d.open = true; });
-  document.body.classList.remove('menu-open');
-  window.scrollTo(0, 0);
+  setMenu(false);
+  document.title = (id.startsWith('lab-') ? H.labs[id.slice(4)].title : c.title) + (c.id === 'home' ? '' : ' · Web3 101');
   fitArt(view);
-  renderDiagrams(view);
+  const drawn = renderDiagrams(view);
   buildToc(view);
   if (c.after) c.after(view);
+  /* go to the wanted place now, and again once the diagrams above it have their real height, unless the reader has moved */
+  const goal = where.find ? findHit(view, where.find) : where.sec ? findSection(view, where.sec) : null;
+  const place = () => goal ? goal.scrollIntoView({ block: where.find ? 'center' : 'start' }) : window.scrollTo(0, where.y || 0);
+  place();
+  if (goal || where.y) {
+    let moved = false; const stop = () => { moved = true; }, ev = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    ev.forEach(e => addEventListener(e, stop, { once: true, passive: true }));
+    drawn.then(() => { ev.forEach(e => removeEventListener(e, stop)); if (!moved && seq === renderSeq) place(); });
+  }
+  if (seq > 1) { const h = $('h1', view); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }   // screen readers announce the new page
+  const next = H.ch[H.ch.indexOf(c) + 1];
+  if (next && next.lazy) setTimeout(() => { if (seq === renderSeq && !(navigator.connection || {}).saveData) ensure(next).catch(() => {}); }, 2500);
+}
+function setMenu(open) {
+  document.body.classList.toggle('menu-open', open); $('#menuBtn').setAttribute('aria-expanded', open);
+}
+const headText = h => (h.dataset.t ||= h.textContent.trim());
+const findSection = (view, sec) => $$('h2, h3', view).find(h => headText(h) === sec) || null;
+/* first place in the article that contains the search words: opened if folded, marked, scrolled to */
+function findHit(view, words) {
+  const w = document.createTreeWalker(view, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('svg,button,select,.pager,.blockhead,.mmd-body') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  for (const q of words) {
+    w.currentNode = view;
+    for (let n; (n = w.nextNode());) {
+      const i = n.data.toLowerCase().indexOf(q); if (i < 0 || n.parentElement.closest('h1')) continue;
+      const r = document.createRange(), m = document.createElement('mark'); m.className = 'hit';
+      r.setStart(n, i); r.setEnd(n, i + q.length); r.surroundContents(m);
+      for (let d = m.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+      return m;
+    }
+  }
+  return null;
 }
 /* "on this page" table of contents + scroll spy */
 let tocObs = null;
@@ -1551,8 +1664,9 @@ function buildToc(view) {
   box.hidden = !ok; fab.hidden = !ok; main.classList.toggle('has-toc', ok);
   box.classList.remove('open'); fab.setAttribute('aria-expanded', 'false');
   if (!ok) { list.innerHTML = ''; return; }
-  hs.forEach((h, i) => { h.id = h.id || 'h-' + i; });
-  list.innerHTML = hs.map(h => `<a href="#" data-to="${h.id}" class="${h.tagName === 'H3' ? 'l3' : 'l2'}">${esc(h.textContent)}</a>`).join('');
+  hs.forEach((h, i) => { h.id = h.id || 'h-' + i; headText(h); });
+  const base = location.hash.slice(1).split('/')[0] || 'home';
+  list.innerHTML = hs.map(h => `<a href="#${base}/${encodeURIComponent(headText(h))}" data-to="${h.id}" class="${h.tagName === 'H3' ? 'l3' : 'l2'}">${esc(headText(h))}</a>`).join('');
   try {
     tocObs = new IntersectionObserver(es => {
       es.forEach(en => { if (en.isIntersecting) $$('a', list).forEach(a => a.classList.toggle('on', a.dataset.to === en.target.id)); });
@@ -1562,7 +1676,7 @@ function buildToc(view) {
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('#tocList a');
-  if (a) { e.preventDefault(); const t = document.getElementById(a.dataset.to); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); $('#toc').classList.remove('open'); return; }
+  if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.replaceState(history.state, '', a.getAttribute('href')); const t = document.getElementById(a.dataset.to); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); $('#toc').classList.remove('open'); return; }
   if (e.target.closest('#tocFab')) { const t = $('#toc'); const o = t.classList.toggle('open'); $('#tocFab').setAttribute('aria-expanded', o); }
 });
 document.addEventListener('click', e => {
@@ -1573,13 +1687,15 @@ document.addEventListener('click', e => {
 
 /* ---------- mermaid ---------- */
 let mmdReady = false, mmdSeq = 0;
+/* 2.7 MB, so it loads only when a page has a diagram that needs it; dist/ carries its own copy because public CDNs are unreliable in some networks */
+const loadMermaid = () => window.mermaid ? Promise.resolve() : [...(H.split ? ['vendor/mermaid.min.js'] : []), 'https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.6.0/mermaid.min.js'].reduce((p, u) => p.catch(() => loadScript(u)), Promise.reject());
 function mmdInit() {
   if (!window.mermaid) return false;
   const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
   mermaid.initialize({
     startOnLoad: false, theme: 'base', securityLevel: 'strict',
     fontFamily: '"Noto Sans SC", "PingFang SC", sans-serif',
-    flowchart: { htmlLabels: true, curve: 'basis', padding: 10, nodeSpacing: 34, rankSpacing: 38, wrappingWidth: 180 },
+    flowchart: { htmlLabels: true, curve: 'basis', padding: 10, nodeSpacing: 26, rankSpacing: 34, wrappingWidth: 180 },
     sequence: { mirrorActors: false, actorMargin: 24, width: 120, wrap: true, messageMargin: 30, boxMargin: 8 },
     state: { nodeSpacing: 34, rankSpacing: 34 },
     themeVariables: {
@@ -1637,7 +1753,7 @@ document.addEventListener('click', e => {
    - a flowchart that is one straight chain of 3–9 steps  -> numbered step cards
    - a sequence diagram with at most 6 participants        -> swimlane timeline
    Everything else is still drawn by Mermaid. Authors can also call layers() / compare() directly. */
-const FK_SIGN = /私钥|签名|sign|密钥|助记词/i, FK_RISK = /失败|revert|丢弃|攻击|被盗|拒绝|回滚|漏洞|超时|拉黑|清算|强平/i, FK_OK = /成功|完成|上链|确认|finalized|入账|到账|广播|返回结果|执行/i;
+const FK_SIGN = /私钥|签名|sign|密钥|助记词/i, FK_RISK = /失败|revert|丢弃|攻击|被盗|拒绝|回滚|漏洞|超时|拉黑|清算|强平|被转走|放弃|资产损失/i, FK_OK = /成功|完成|上链|确认|finalized|入账|到账|广播|返回结果|执行/i;
 function fkLabel(raw) {
   const parts = String(raw).split(/<br\s*\/?>/i).map(s => s.trim()).filter(Boolean);
   return { t: parts[0] || '', d: parts.slice(1).join('<br/>') };
@@ -1720,7 +1836,7 @@ function fkSeq(src) {
   const add = id => { if (!(id in name)) { actors.push(id); name[id] = id; } };
   for (const l of lines.slice(1)) {
     let m;
-    if (l === 'autonumber') { auto = true; continue; }
+    if ((m = l.match(/^autonumber(?:\s+(\d+))?$/))) { auto = true; if (m[1]) n = +m[1] - 1; continue; }
     if ((m = l.match(/^(participant|actor)\s+(\w+)(?:\s+as\s+(.+))?$/))) { add(m[2]); name[m[2]] = m[3] || m[2]; continue; }
     if (/^(activate|deactivate)\s/.test(l)) continue;
     if ((m = l.match(/^(\w+)\s*(-{1,2})(>>|>|x|\))\s*[+-]?\s*(\w+)\s*:\s*(.*)$/))) {
@@ -1732,7 +1848,7 @@ function fkSeq(src) {
     if (l === 'end') { rows.push({ t: 'end' }); continue; }
     return null;
   }
-  if (actors.length < 2 || actors.length > 6 || !rows.some(r => r.t === 'msg')) return null;
+  if (actors.length < 2 || actors.length > 8 || !rows.some(r => r.t === 'msg')) return null;
   return { actors, name, rows, auto };
 }
 function fkLanes(sq) {
@@ -1821,11 +1937,111 @@ function fkStateHtml(sm) {
   h += `<div class="fk-leg">${LEG.filter(([k]) => used.has(k)).map(([k, t]) => `<span><i class="fk-sw fk-smsw ${k}"></i>${t}</span>`).join('')}</div></div>`;
   return h;
 }
+/* parse any simple flowchart into nodes + edges, else null: { ids, label, dec (is a decision), cls, zone (node -> subgraph title), zones, edges } */
+function fkGraph(src) {
+  const lines = src.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('%%'));
+  if (!/^(flowchart|graph)\s+(LR|RL|TB|TD|BT)$/.test(lines[0])) return null;
+  const g = { ids: [], label: {}, dec: {}, cls: {}, zone: {}, zones: [], edges: [] }, zoneIds = new Set(), stack = [];
+  const seen = id => { if (!g.ids.includes(id)) g.ids.push(id); if (stack.length && !g.zone[id]) g.zone[id] = stack[stack.length - 1]; };
+  const NODE = /^([A-Za-z_]\w*)(?:(\[\[|\[\(|\[\/|\(\(|\(\[|\{\{|\[|\(|\{|>)\s*(?:"([^"]*)"|([^"\]\)\}]*))\s*(?:\]\]|\)\]|\/\]|\)\)|\]\)|\}\}|\]|\)|\}))?(?::::(\w+))?\s*/;
+  const EDGE = /^(?:(<-->)\s*(?:\|\s*"?([^|"]*)"?\s*\|)?|(?:-->|-\.->|==>|---|-\.-)\s*(?:\|\s*"?([^|"]*)"?\s*\|)?|(?:--|-\.|==)\s*(?:"([^"]*)"|([^"|>-]+?))\s*(?:-->|\.->|==>))\s*/;
+  for (const l of lines.slice(1)) {
+    let m;
+    if (/^(classDef|linkStyle|style|direction)\s/.test(l)) continue;
+    if ((m = l.match(/^class\s+([\w,]+)\s+(\w+)$/))) { m[1].split(',').forEach(id => { g.cls[id] = m[2]; }); continue; }
+    if ((m = l.match(/^subgraph\s+(\w+)(?:\s*\[\s*"?([^"\]]*)"?\s*\])?$/))) { zoneIds.add(m[1]); stack.push(m[2] || m[1]); g.zones.push(m[2] || m[1]); continue; }
+    if (l === 'end') { stack.pop(); continue; }
+    let rest = l, prev = null, via = '';
+    while (rest) {
+      const here = [];
+      for (;;) {                                     // "A & B" lists
+        if (!(m = rest.match(NODE))) return null;
+        seen(m[1]); here.push(m[1]);
+        if (m[2]) { g.label[m[1]] = m[3] ?? m[4]; g.dec[m[1]] = m[2] === '{' || m[2] === '{{'; }
+        if (m[5]) g.cls[m[1]] = m[5];
+        rest = rest.slice(m[0].length);
+        if (rest[0] !== '&') break; rest = rest.slice(1).trim();
+      }
+      if (prev) for (const a of prev) for (const b of here) g.edges.push({ a, b, l: via });
+      if (!rest) break;
+      if (!(m = rest.match(EDGE))) return null;
+      via = m[1] ? '⇄ ' + (m[2] || '双向') : m[3] || m[4] || m[5] || ''; prev = here; rest = rest.slice(m[0].length);
+      if (!rest) return null;
+    }
+  }
+  if (g.ids.some(id => zoneIds.has(id))) return null;   // an edge to a whole subgraph
+  g.ids.forEach(id => { if (!(id in g.label)) g.label[id] = id; });
+  return g;
+}
+const fkNode = (g, id, via) => { const L = fkLabel(g.label[id]); return { ...L, via: via || '', kind: fkKind(L.t + ' ' + L.d, g.cls[id]) }; };
+/* several independent chains, one per subgraph -> one column per chain, else null */
+function fkParallel(src) {
+  const g = fkGraph(src);
+  if (!g || g.zones.length < 2 || g.zones.length > 4 || new Set(g.zones).size !== g.zones.length || g.ids.some(id => !g.zone[id]) || g.edges.some(e => g.zone[e.a] !== g.zone[e.b])) return null;
+  const cols = [];
+  for (const z of g.zones) {
+    const ids = g.ids.filter(id => g.zone[id] === z), es = g.edges.filter(e => g.zone[e.a] === z);
+    if (ids.length < 2 || es.length !== ids.length - 1) return null;
+    let cur = ids.filter(id => !es.some(e => e.b === id)), list = [], via = '';
+    if (cur.length !== 1) return null;
+    for (let id = cur[0]; id;) { list.push(fkNode(g, id, via)); const o = es.filter(e => e.a === id); if (o.length > 1) return null; via = o[0] ? o[0].l : ''; id = o[0] && o[0].b; }
+    if (list.length !== ids.length) return null;
+    cols.push({ z, list });
+  }
+  const card = s => `<div class="fk-st ${s.kind}"><div class="fk-h"><b>${s.t}</b></div>${s.d ? `<div class="fk-d">${s.d}</div>` : ''}</div>`;
+  return `<div class="fk-par" style="--c:${cols.length}">${cols.map(c => `<div class="fk-pcol"><div class="fk-pt">${c.z}</div>${c.list.map((s, i) => (i ? `<div class="fk-down">↓${s.via ? ' ' + s.via : ''}</div>` : '') + card(s)).join('')}</div>`).join('')}</div>`;
+}
+/* a process with decisions -> numbered cards: the longest path is the main line, every other way out is written on the card it leaves from.
+   Used only when the drawn graph would be too wide or too tall to read. Returns null when the graph is not one main line with short side exits. */
+function fkFlow(src) {
+  const g = fkGraph(src);
+  if (!g || g.ids.length < 4 || g.ids.length > 18) return null;
+  if (g.zones.length && g.edges.length > g.ids.length + 2) return null;   // a dense architecture drawing is a map, not a process
+  const outs = id => g.edges.filter(e => e.a === id), ins = id => g.edges.filter(e => e.b === id);
+  const starts = g.ids.filter(id => !ins(id).length);
+  let best = [], budget = 20000;
+  const walk = (id, path) => {
+    if (budget-- < 0) return;
+    if (path.length > best.length) best = path.slice();
+    for (const e of outs(id)) if (!path.includes(e.b)) { path.push(e.b); walk(e.b, path); path.pop(); }
+  };
+  (starts.length ? starts : [g.ids[0]]).forEach(id => walk(id, [id]));
+  if (budget < 0) return null;
+  const pos = {}; best.forEach((id, i) => { pos[id] = i; });
+  const side = g.ids.filter(id => !(id in pos));
+  if (best.length < 3 || side.length > best.length * 1.5) return null;
+  const drawn = new Set(), kinds = new Set();
+  const jump = (to, from) => pos[to] <= from ? `↩ 回到第 ${pos[to] + 1} 步` : `→ 第 ${pos[to] + 1} 步`;
+  const exit = (e, from, depth) => {
+    const lab = e.l ? `<i>${e.l}</i>` : '';
+    if (e.b in pos) return `<div class="fk-exit">${lab}<span>${jump(e.b, from)}</span></div>`;
+    const n = fkNode(g, e.b); if (n.kind) kinds.add(n.kind);
+    if (drawn.has(e.b)) return `<div class="fk-exit ${n.kind}">${lab}<span>→ <b>${n.t}</b></span></div>`;
+    drawn.add(e.b);
+    if (depth > 3) return '';
+    return `<div class="fk-exit ${n.kind}">${lab}<span>→ <b>${n.t}</b>${n.d ? `<small>${n.d}</small>` : ''}</span>${outs(e.b).map(x => exit(x, from, depth + 1)).join('')}</div>`;
+  };
+  // side nodes that only feed the main line are shown as inputs of the step they enter
+  const feeds = side.filter(id => !ins(id).length);
+  if (feeds.some(id => outs(id).some(e => !(e.b in pos)))) return null;
+  const cards = best.map((id, i) => {
+    const next = i + 1 < best.length ? outs(id).find(e => e.b === best[i + 1]) : null, prev = i ? outs(best[i - 1]).find(e => e.b === id) : null;
+    const s = fkNode(g, id, prev ? prev.l : ''); if (s.kind) kinds.add(s.kind);
+    const inp = feeds.flatMap(f => outs(f).filter(e => e.b === id).map(e => { drawn.add(f); const n = fkNode(g, f); return `<div class="fk-exit in"><i>输入</i><span><b>${n.t}</b>${n.d ? `<small>${n.d}</small>` : ''}${e.l ? ` · ${e.l}` : ''}</span></div>`; })).join('');
+    const ex = outs(id).filter(e => e !== next).map(e => exit(e, i, 1)).join('');
+    return { ...s, zone: g.zone[id] && g.zone[id] !== g.zone[best[i - 1]] ? g.zone[id] : '', dec: g.dec[id], inp, ex: ex && next && next.l ? ex + `<div class="fk-exit go"><i>${next.l}</i><span>→ 第 ${i + 2} 步</span></div>` : ex };
+  });
+  if (side.some(id => !drawn.has(id))) return null;
+  const LEG = { sign: '用到私钥 / 签名', risk: '可能失败或有风险', ok: '完成 / 结果', key: '关键步骤', warn: '注意' };
+  return `<div class="fk-pipe fk-flow" style="--cols:${cards.length === 4 ? 2 : 3}">${cards.map((s, i) => `<div class="fk-st ${s.kind}${s.dec ? ' dec' : ''}${(i + 1) % (cards.length === 4 ? 2 : 3) === 0 ? ' eol' : ''}"><div class="fk-h"><span class="fk-n">${i + 1}</span><b>${s.t}</b></div>${s.zone ? `<div class="fk-zone">${s.zone}</div>` : ''}${s.via ? `<div class="fk-via">← ${s.via}</div>` : ''}${s.d ? `<div class="fk-d">${s.d}</div>` : ''}${s.inp}${s.ex}</div>`).join('')}</div>` +
+    `<div class="fk-leg"><span>按编号读；菱形标记 ◆ 是判断，卡片底部写每个分支去哪里</span>${[...kinds].map(k => `<span><i class="fk-sw ${k}"></i>${LEG[k]}</span>`).join('')}</div>`;
+}
 function fkFromMermaid(src) {
   if (/^%%raw/.test(src)) return null;             // author asked for the plain Mermaid rendering
   const st = fkChain(src); if (st) return { html: fkSteps(st), kind: 'steps' };
   const sq = fkSeq(src); if (sq) return { html: fkLanes(sq), kind: 'lanes' };
   const sm = fkStateParse(src); if (sm) return { html: fkStateHtml(sm), kind: 'state' };
+  const pr = fkParallel(src); if (pr) return { html: pr, kind: 'par' };
   return null;
 }
 /* hand-authored components (use inside article html like mm()) */
@@ -1980,9 +2196,11 @@ function fitArt(root) {
   });
 }
 
-/* readable diagrams: if a flowchart would shrink below MMD_MIN (or grow taller than a screen), try the other direction;
-   whatever still shrinks below MMD_FLOOR is shown at MMD_FLOOR with horizontal scroll. */
-const MMD_MIN = 0.6, MMD_FLOOR = 0.75, MMD_TALL = 1000;
+/* readable diagrams: draw a flowchart in both directions and keep the one that costs the reader least (small text, sideways scrolling, height);
+   a process that is still hard to read becomes numbered cards (fkFlow); whatever shrinks below MMD_FLOOR is shown at MMD_FLOOR with horizontal scroll. */
+const MMD_FLOOR = 0.75, MMD_COMFORT = 640;
+const mmdCost = m => (m.s < MMD_FLOOR ? 2 + (MMD_FLOOR - m.s) * 4 : 0) + (1 - Math.max(m.s, MMD_FLOOR)) * 4 + Math.max(0, m.h * Math.max(m.s, MMD_FLOOR) - MMD_COMFORT) / 220;
+const mmdPoor = m => mmdCost(m) > 0.6;
 function mmdFlip(src) {
   return src.replace(/^(\s*(?:flowchart|graph)\s+)(LR|RL|TB|TD|BT)/, (m, a, d) => a + ({ LR: 'TB', RL: 'TB', TB: 'LR', TD: 'LR', BT: 'LR' }[d]));
 }
@@ -2001,42 +2219,35 @@ function mmdMeasure(svg, avail) {
 async function mmdRender(src, avail) {
   const a = (await mermaid.render('mmd' + (++mmdSeq), src)).svg;
   let best = { svg: a, ...mmdMeasure(a, avail), flipped: false };
-  if (/^\s*(flowchart|graph)\s+(LR|RL|TB|TD|BT)/.test(src) && (best.s < MMD_MIN || best.shownH > MMD_TALL)) {
+  if (/^\s*(flowchart|graph)\s+(LR|RL|TB|TD|BT)/.test(src) && mmdCost(best) > 0.2) {
     try {
       const b = (await mermaid.render('mmd' + (++mmdSeq), mmdFlip(src))).svg, mb = mmdMeasure(b, avail);
-      const better = best.s < MMD_MIN
-        ? mb.s >= best.s + 0.15 && mb.shownH <= 1600            // too narrow: accept a taller but readable layout
-        : mb.s >= MMD_MIN && mb.shownH < best.shownH * 0.8;     // too tall: accept a wider layout that stays readable
-      if (better) best = { svg: b, ...mb, flipped: true };
+      if (mmdCost(mb) < mmdCost(best) - 0.15) best = { svg: b, ...mb, flipped: true };
     } catch (e) { $$('#dmmd' + mmdSeq).forEach(n => n.remove()); }
   }
   return best;
 }
-/* debug helper: measure every diagram at a given column width, e.g. await mmdAudit(790) */
-async function mmdAudit(avail) {
-  if (!mmdReady) mmdInit();
-  const out = [];
-  for (let i = 0; i < H.mmd.length; i++) {
-    try { const r = await mmdRender(mmdStyle(H.mmd[i]), avail); out.push({ k: i, s: +r.s.toFixed(2), eff: +Math.max(r.s, MMD_FLOOR).toFixed(2), h: Math.round(r.h * Math.max(r.s, MMD_FLOOR)), flipped: r.flipped }); }
-    catch (e) { out.push({ k: i, err: String(e).slice(0, 80) }); }
-  }
-  return out;
-}
 async function renderDiagrams(root) {
   const bodies = $$('.mmd-body', root);
   if (!bodies.length) return;
-  const mmOk = mmdReady || mmdInit();
+  if (document.fonts && document.fonts.status === 'loading') await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);   // measure text with the final font
+  let mmOk = mmdReady;
   for (const b of bodies) {
-    const src = H.mmd[+b.dataset.k];
+    if (!b.isConnected) return;                    // the reader has moved on
+    const src = H.mmd[+b.dataset.k], fig = b.closest('figure');
+    fig.classList.remove('ready', 'wide', 'fig-html', 'fk-flowfig'); delete fig._svg;
     const fk = fkFromMermaid(src);                 // simple chains and sequences become HTML cards / swimlanes
-    if (fk) { b.innerHTML = fk.html; b.closest('figure').classList.add('fig-html', 'fk-' + fk.kind); continue; }
+    if (fk) { b.innerHTML = fk.html; fig.classList.add('fig-html', 'fk-' + fk.kind); continue; }
+    if (!mmOk) { await loadMermaid().catch(() => {}); mmOk = mmdReady || mmdInit(); }
     if (!mmOk) { b.innerHTML = `<pre class="mmd-fallback">${esc(src)}</pre>`; continue; }
     try {
       const avail = Math.max(240, b.clientWidth - 28);
       const r = await mmdRender(mmdStyle(src), avail);
-      b.innerHTML = r.svg;
-      const fig = b.closest('figure');
       fig.classList.add('ready');
+      const zm = $('.zoom', fig); if (zm) { zm.tabIndex = 0; zm.setAttribute('role', 'button'); }
+      const flow = mmdPoor(r) && fkFlow(src);        // too wide or too tall to read: numbered cards, the drawn graph stays one click away
+      if (flow) { b.innerHTML = flow; fig._svg = r.svg; fig.classList.add('fk-flowfig'); continue; }
+      b.innerHTML = r.svg;
       const svg = $('svg', b);
       if (svg && r.s < MMD_FLOOR) {                 // never shrink text below ~75%: scroll sideways instead
         svg.style.maxWidth = 'none';
@@ -2058,7 +2269,9 @@ function vApply() { $('#vStage').style.transform = `translate(${V.x}px,${V.y}px)
 function vFit() { const p = $('#vPort').getBoundingClientRect(); V.s = Math.min((p.width - 40) / V.w, (p.height - 40) / V.h, 3); V.x = (p.width - V.w * V.s) / 2; V.y = (p.height - V.h * V.s) / 2; vApply(); }
 function vZoomAt(f, cx, cy) { const ns = Math.max(.2, Math.min(6, V.s * f)); V.x = cx - (cx - V.x) * ns / V.s; V.y = cy - (cy - V.y) * ns / V.s; V.s = ns; vApply(); }
 function openViewer(fig) {
-  const svg = $('svg', fig); if (!svg) return;
+  let svg = $('.mmd-body svg', fig);
+  if (!svg && fig._svg) { const t = document.createElement('template'); t.innerHTML = fig._svg; svg = t.content.querySelector('svg'); }
+  if (!svg) return;
   const clone = svg.cloneNode(true);
   const vb = svg.viewBox && svg.viewBox.baseVal;
   V.w = (vb && vb.width) || svg.getBoundingClientRect().width; V.h = (vb && vb.height) || svg.getBoundingClientRect().height;
@@ -2066,12 +2279,14 @@ function openViewer(fig) {
   V.w += 24; V.h += 24;
   $('#vStage').innerHTML = ''; $('#vStage').appendChild(clone);
   $('#vTitle').textContent = $('.mmd-title span', fig).textContent;
+  V.back = document.activeElement;
   $('#viewer').hidden = false; document.body.style.overflow = 'hidden';
   vFit(); $('#vClose').focus();
 }
-function closeViewer() { $('#viewer').hidden = true; document.body.style.overflow = ''; }
+function closeViewer() { $('#viewer').hidden = true; document.body.style.overflow = ''; if (V.back && V.back.isConnected) V.back.focus({ preventScroll: true }); }
 function initViewer() {
-  document.addEventListener('click', e => { const b = e.target.closest('figure.mmd.ready'); if (b && !e.target.closest('figcaption')) openViewer(b); });
+  document.addEventListener('click', e => { const b = e.target.closest('figure.mmd.ready'); if (b && !e.target.closest(b.classList.contains('fk-flowfig') ? 'figcaption,.mmd-body' : 'figcaption')) openViewer(b); });
+  let rw = innerWidth, rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - rw) < 60) return; rw = innerWidth; renderDiagrams($('#view')); }, 250); });   // rotated phone, resized window: choose the layout again
   $('#vClose').onclick = closeViewer; $('#vFit').onclick = vFit;
   const ctr = () => { const p = $('#vPort').getBoundingClientRect(); return [p.width / 2, p.height / 2]; };
   $('#vIn').onclick = () => vZoomAt(1.25, ...ctr()); $('#vOut').onclick = () => vZoomAt(.8, ...ctr());
@@ -2086,30 +2301,74 @@ function initViewer() {
   const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size) drag = null; };
   port.addEventListener('pointerup', up); port.addEventListener('pointercancel', up);
   port.addEventListener('dblclick', e => { const r = port.getBoundingClientRect(); vZoomAt(1.6, e.clientX - r.left, e.clientY - r.top); });
-  document.addEventListener('keydown', e => { if ($('#viewer').hidden) return; if (e.key === 'Escape') closeViewer(); if (e.key === '+' || e.key === '=') vZoomAt(1.25, ...ctr()); if (e.key === '-') vZoomAt(.8, ...ctr()); if (e.key === '0') vFit(); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.zoom[role=button]')) { e.preventDefault(); openViewer(e.target.closest('figure')); return; } if ($('#viewer').hidden) return; if (e.key === 'Escape') closeViewer(); if (e.key === '+' || e.key === '=') vZoomAt(1.25, ...ctr()); if (e.key === '-') vZoomAt(.8, ...ctr()); if (e.key === '0') vFit(); });
 }
 
-/* ---------- search ---------- */
-let IDX = null;
-function buildIndex() {
-  const tmp = document.createElement('div');
-  IDX = H.ch.map(c => { tmp.innerHTML = typeof c.html === 'function' ? c.html() : c.html; return { c, text: tmp.textContent.replace(/\s+/g, ' ') }; });
-  Object.entries(H.labs).forEach(([id, L]) => IDX.push({ c: { id: 'lab-' + id, code: 'LAB', title: L.title }, text: L.title + ' ' + L.desc }));
+/* ---------- search ----------
+   Titles and descriptions answer at once; the full text follows (split build: search.js, loaded on first use). */
+let IDX = null, idxWait = null, FIND = null;
+function loadIndex() {
+  return idxWait ||= (H.split ? loadScript('search.js?v=' + H.split) : new Promise(r => setTimeout(r, 30)).then(() => { H.text = Object.fromEntries(H.ch.filter(isSearched).map(c => [c.id, plainText(pageHtml(c))])); }))
+    .then(() => { IDX = H.ch.filter(c => H.text[c.id]).map(c => [c.id, H.text[c.id].toLowerCase()]); }, e => { idxWait = null; throw e; });
+}
+const isSearched = c => !['desk', 'review', 'glossary', 'labs'].includes(c.id);
+const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
+function markWords(s, ws) {   // escape first, then mark, longest word first
+  const re = new RegExp('(' + ws.slice().sort((a, b) => b.length - a.length).map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+  return esc(s).replace(re, '<mark>$1</mark>');
+}
+function searchHits(ws) {
+  const phrase = ws.join(' '), text = IDX && Object.fromEntries(IDX);
+  const pages = H.ch.map(c => {
+    const t = c.title.toLowerCase(), d = (c.desc || '').toLowerCase(), b = (text && text[c.id]) || '';
+    if (!ws.every(w => t.includes(w) || d.includes(w) || b.includes(w))) return null;
+    let score = t.includes(phrase) ? 60 : 0;
+    for (const w of ws) { score += (t.includes(w) ? 40 : 0) + (d.includes(w) ? 12 : 0); let n = 0; for (let i = b.indexOf(w); i >= 0 && n < 20; i = b.indexOf(w, i + w.length)) n++; score += n; }
+    if (isAux(c) || c.kind === 'interview') score *= .6;   // lessons first, then quizzes and interview banks
+    let i = b.indexOf(phrase); if (i < 0) i = b.indexOf(ws.find(w => b.includes(w)) ?? '\0');
+    const raw = i < 0 ? c.desc || '' : H.text[c.id].slice(Math.max(0, i - 24), i + 60);
+    return { id: c.id, code: c.code, title: c.title.replace(c.code + ' ', ''), raw, score };
+  }).filter(Boolean);
+  const labs = Object.entries(H.labs).filter(([, L]) => { const s = (L.title + ' ' + L.desc).toLowerCase(); return ws.every(w => s.includes(w)); }).map(([id, L]) => ({ id: 'lab-' + id, code: 'LAB', title: L.title, raw: L.desc, score: 15 }));
+  return [...pages, ...labs].sort((a, b) => b.score - a.score);
 }
 function search(q) {
-  const box = $('#results');
-  q = q.trim();
-  if (!q) { box.hidden = true; $('#navGroups').hidden = false; return; }
-  if (!IDX) buildIndex();
-  const ql = q.toLowerCase();
-  const hits = IDX.map(({ c, text }) => {
-    const i = text.toLowerCase().indexOf(ql);
-    const inTitle = c.title.toLowerCase().includes(ql);
-    if (i < 0 && !inTitle) return null;
-    const st = Math.max(0, i - 24);
-    const snip = i < 0 ? '' : esc(text.slice(st, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length, i + q.length + 40));
-    return { c, snip, score: inTitle ? 0 : 1 };
-  }).filter(Boolean).sort((a, b) => a.score - b.score);
-  box.innerHTML = hits.length ? hits.slice(0, 30).map(h => `<a class="result" href="#${h.c.id}"><b>${h.c.code} ${esc(h.c.title)}</b><span>…${h.snip}…</span></a>`).join('') : '<div class="muted small" style="padding:8px">没有结果。换一个关键词。</div>';
+  const box = $('#results'), ws = words(q);
+  if (!ws.length) { box.hidden = true; $('#navGroups').hidden = false; return; }
+  const hits = searchHits(ws), phrase = ws.join(' '), seen = new Set();
+  const terms = H.terms.map(x => ({ x, n: [x.t, x.en].map(s => plainText(String(s || '')).toLowerCase()) })).filter(({ n }) => n.some(s => s.includes(phrase)))
+    .sort((a, b) => Math.min(...a.n.filter(s => s.includes(phrase)).map(s => s.length)) - Math.min(...b.n.filter(s => s.includes(phrase)).map(s => s.length)))
+    .filter(({ x }) => !seen.has(x.t) && seen.add(x.t)).slice(0, 2);
+  box.innerHTML = `<div class="small muted" role="status" style="padding:0 8px">${IDX ? `找到 ${hits.length} 处${hits.length > 30 ? '，显示最相关的 30 处' : ''}` : '正在加载全文，先显示标题匹配…'}</div>`
+    + terms.map(({ x }) => `<a class="result term" href="#${x.ch}"><b>术语 · ${markWords(plainText(x.t), ws)}${x.en ? ` <span>${esc(plainText(x.en))}</span>` : ''}</b><span>${esc(plainText(x.d))}</span></a>`).join('')
+    + hits.slice(0, 30).map(h => `<a class="result" href="#${h.id}" data-find><b>${h.code} ${markWords(h.title, ws)}</b><span>${markWords(h.raw, ws)}…</span></a>`).join('')
+    + (hits.length || !IDX ? '' : '<div class="muted small" style="padding:8px">没有结果。减少关键词，或换一个说法；多个词用空格隔开，会找同时包含它们的文章。</div>');
   box.hidden = false; $('#navGroups').hidden = true;
+  if (!IDX) loadIndex().then(() => { if ($('#q').value === q) search(q); }, () => { const s = $('[role=status]', box); if (s) s.textContent = '全文加载失败，只显示标题匹配。'; });
+}
+function initSearch() {
+  const q = $('#q'), box = $('#results'); let t;
+  const links = () => $$('a', box);
+  q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => search(q.value), 120); });
+  q.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') { q.value = ''; search(''); q.blur(); }
+    if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); clearTimeout(t); search(q.value); const a = links()[0]; if (a) e.key === 'Enter' ? a.click() : a.focus(); }
+  });
+  box.addEventListener('keydown', e => {
+    const l = links(), i = l.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); (l[i + 1] || l[i]).focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); (l[i - 1] || q).focus(); }
+    if (e.key === 'Escape') { q.focus(); }
+  });
+  box.addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey) return;
+    if (a.dataset.find != null) { FIND = [words(q.value).join(' '), ...words(q.value)]; if (a.getAttribute('href') === location.hash) { render(location.hash.slice(1), { find: FIND }); FIND = null; } }
+    q.value = ''; search('');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { setMenu(false); $('#menuBtn').focus(); }
+    const slash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input,textarea,select');
+    if (slash || (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); if ($('#viewer').hidden) { setMenu(true); q.focus(); q.select(); } }
+  });
 }

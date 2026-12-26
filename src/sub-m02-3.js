@@ -236,16 +236,17 @@ contract MyTokenTest is Test {
 <h2>5. 非标准代币：集成方的坑</h2>
 ${mm('集成任意 ERC-20 时要防的五类行为', `
 flowchart TB
-  P["你的协议<br/>收取用户代币"] --> Q1{"transfer 返回 bool？"}
-  Q1 -->|"不返回（主网 USDT）"| F1["直接 IERC20 调用解码失败 revert<br/>→ 用 SafeERC20"]
-  P --> Q2{"转账扣手续费？"}
-  Q2 -->|"是"| F2["实际到账 < 参数 amount<br/>→ 用余额差记账"]
-  P --> Q3{"余额会自动变化？"}
-  Q3 -->|"rebase（如 stETH）"| F3["记账的余额与实际不符<br/>→ 改用包装版（如 wstETH）或份额记账"]
-  P --> Q4{"有回调钩子？"}
-  Q4 -->|"ERC-777 等"| F4["转账中回调攻击者<br/>→ nonReentrant + CEI"]
-  P --> Q5{"可冻结 / 可暂停 / 可升级？"}
-  Q5 -->|"USDC、USDT"| F5["某地址被拉黑后转账 revert<br/>→ 不要让单个转账失败卡死整个流程"]
+  P["你的协议<br/>准备接入一种 ERC-20"] --> Q1{"transfer 返回 bool？"}
+  Q1 -->|"不返回（主网 USDT）"| F1["直接 IERC20 调用解码失败 revert<br/>用 SafeERC20"]
+  Q1 -->|"返回"| Q2{"转账扣手续费？"}
+  Q2 -->|"是"| F2["实际到账 < 参数 amount<br/>用余额差记账"]
+  Q2 -->|"否"| Q3{"余额会自动变化？"}
+  Q3 -->|"rebase（如 stETH）"| F3["记账的余额与实际不符<br/>改用包装版（如 wstETH）或份额记账"]
+  Q3 -->|"否"| Q4{"有回调钩子？"}
+  Q4 -->|"ERC-777 等"| F4["转账中回调攻击者<br/>nonReentrant + CEI"]
+  Q4 -->|"没有"| Q5{"可冻结 / 可暂停 / 可升级？"}
+  Q5 -->|"USDC、USDT"| F5["某地址被拉黑后转账 revert<br/>不要让单个转账失败卡死整个流程"]
+  Q5 -->|"都不能"| OK["按标准 ERC-20 接入<br/>处理完前面的问题后同样走到这里"]
 `, [
   ['flow', '协议对每种代币都要回答这五个问题，并在白名单文档里记录。'],
   ['risk', '2020 年 4 月 Uniswap V1 的 imBTC 池和 Lendf.Me 都因 ERC-777 回调被重入攻击，Lendf.Me 损失约 2,500 万美元。' + cite('imToken：关于 Uniswap 与 Lendf.Me 重入攻击', 'https://medium.com/imtoken/about-recent-uniswap-and-lendf-me-reentrancy-attacks-7cebe834cb3') + cite('Quantstamp：dForce 攻击者如何用重入盗走 2,500 万美元', 'https://quantstamp.com/blog/how-the-dforce-hacker-used-reentrancy-to-steal-25-million')],
@@ -296,8 +297,8 @@ ${recap([
 ])}
 ${quiz([
   { q: 'Alice 当前对 DEX 的授权是 300，她调用 approve(DEX, 200)。之后授权额度是？', o: ['500', '100', '300', '200'], a: 3, why: 'approve 是覆盖语义，额度直接设为 200。' },
-  { q: 'Alice 给攻击者签了无限授权，下面哪个操作能<strong>阻止攻击者以后</strong>转走她新收到的代币？', o: ['更换钱包密码', 'approve(攻击者, 0)', '把代币转给自己', '等待授权自动过期'], a: 1, why: '授权在链上，与钱包密码无关；ERC-20 授权没有自动过期；approve 0 才能撤销。已转走的资金无法追回。' },
-  { q: '你的协议直接用 IERC20(usdt).transferFrom(...) 调用主网 USDT，结果会怎样？', o: ['调用 revert，因为 USDT 不返回 bool，ABI 解码失败', '正常成功', '静默失败但不 revert', 'USDT 会被冻结'], a: 0, why: 'IERC20 接口期望返回 bool，USDT 不返回数据，Solidity 0.8 的返回值解码检查会使调用 revert。用 SafeERC20 的 safeTransferFrom 解决。' }
+  { q: 'Alice 给攻击者签了无限授权，下面哪个操作能<strong>阻止攻击者以后</strong>转走她新收到的代币？', o: ['更换钱包密码，旧授权随之失效', 'approve(攻击者, 0)', '把代币转给自己', '等待授权自动过期，通常 30 天'], a: 1, why: '授权在链上，与钱包密码无关；ERC-20 授权没有自动过期；approve 0 才能撤销。已转走的资金无法追回。' },
+  { q: '你的协议直接用 IERC20(usdt).transferFrom(...) 调用主网 USDT，结果会怎样？', o: ['调用 revert，因为 USDT 不返回 bool，ABI 解码失败', '正常成功，因为 USDT 完整实现了 ERC-20 标准接口', '静默失败但不 revert，因为 transferFrom 只返回 false', 'USDT 会被冻结'], a: 0, why: 'IERC20 接口期望返回 bool，USDT 不返回数据，Solidity 0.8 的返回值解码检查会使调用 revert。用 SafeERC20 的 safeTransferFrom 解决。' }
 ])}
 ${exercises([["计算题：某代币每次转账扣 1% 手续费（示例）。协议直接用参数 amount 记账。20 个用户各 deposit 5,000。账面和实际余额各是多少？缺口多大？", "<p>每个用户发出 5,000，合约实际收到 5,000 × 99% = 4,950。</p><p>账面合计 20 × 5,000 = 100,000；实际合计 20 × 4,950 = 99,000；缺口 1,000。最后提款的用户取不出钱。</p><p>修复：用转账前后的余额差 <code>received</code> 记账。</p>"], ["思考题：Alice 想把对 Bob 的授权从 200 改成 80（示例）。如果 Bob 不可信，他最多能转走多少？Alice 应该怎么改授权？", "<p>Bob 看到 Alice 的 approve 交易后，可以抢先用掉 200。Alice 的交易上链后额度变成 80，Bob 再用掉 80，共 280。</p><p>更安全的做法：先 <code>approve(Bob, 0)</code>，用 <code>allowance</code> 确认旧额度是否已被使用，再设新值。集成方合约可以用 SafeERC20 的 <code>forceApprove</code> 或 <code>safeIncreaseAllowance</code>。</p>"], ["设计题：钱包弹出一个 permit 签名请求。签名前你要逐项检查哪些字段？各自防什么？", "<p><strong>spender</strong>：必须是你要使用的协议，陌生地址立刻拒绝。<strong>value</strong>：只授权需要的数量，巨大的值等于无限授权。<strong>deadline</strong>：截止时间不要过长。</p><p>签名还绑定了 <code>nonces</code> 和 <code>DOMAIN_SEPARATOR</code>：nonce 防止同一签名被重放，域分隔符把签名绑定到这条链和这个代币合约。permit 不花 Gas，但效果等同于 approve。</p>"]])}
 ${checklist([
@@ -629,7 +630,7 @@ ${recap([
 ])}
 ${quiz([
   { q: '一个合约要发行 100 种游戏道具，其中金币可以有很多份，宝剑每把独一无二，最合适的标准是？', o: ['ERC-20', 'ERC-721', 'ERC-1155', 'EIP-2612'], a: 2, why: 'ERC-1155 在一个合约中管理多个 id，每个 id 可以是同质（金币）或数量为 1（宝剑），还支持批量转账省 Gas。' },
-  { q: 'NFTMarket 的 <code>buy</code> 函数里，为什么要先删除挂单记录，再调用 <code>safeTransferFrom</code>？', o: ['为了节省 Gas', '因为 safeTransferFrom 会回调接收方，先删除可以防止重入重复成交', '因为卖家要求先删', '为了让事件顺序正确'], a: 1, why: 'safeTransferFrom 会调用接收方的 onERC721Received。若挂单还在，接收方可在回调里再次 buy。先改状态再外部调用，就是检查-生效-交互。' },
+  { q: 'NFTMarket 的 <code>buy</code> 函数里，为什么要先删除挂单记录，再调用 <code>safeTransferFrom</code>？', o: ['为了节省 Gas', 'safeTransferFrom 会回调接收方，先删除可防止重入重复成交', '因为卖家要求先删，挂单还在时 NFT 合约会拒绝转出，交易必然失败', '为了让事件顺序正确，否则索引器会先看到成交、后看到下架'], a: 1, why: 'safeTransferFrom 会调用接收方的 onERC721Received。若挂单还在，接收方可在回调里再次 buy。先改状态再外部调用，就是检查-生效-交互。' },
   { q: '硬顶 100,000 USDC，实际认购 500,000 USDC。某用户认购 2,000 USDC，最终成交多少？', o: ['2,000 USDC', '500 USDC', '400 USDC', '100 USDC'], a: 2, why: '分配比例 = 100,000 ÷ 500,000 = 20%，成交 2,000 × 20% = 400 USDC，其余 1,600 USDC 退还。' },
   { q: '总量 1,200,000 枚，48 个月线性释放，悬崖期 12 个月。第 36 个月时已解锁多少？', o: ['300,000', '600,000', '900,000', '1,200,000'], a: 2, why: '悬崖期已过，按时间比例：1,200,000 × 36 ÷ 48 = 900,000。' }
 ])}
@@ -919,7 +920,7 @@ ${recap([
 ${quiz([
   { q: '下面哪个声明顺序占用的存储槽最少？', o: ['uint128 a; uint256 b; uint128 c;', 'uint128 a; uint128 c; uint256 b;', 'uint256 b; uint128 a; bool x; uint128 c;', 'bool x; uint256 b; bool y;'], a: 1, why: 'B：a 和 c 共用槽 0，b 占槽 1，共 2 个槽。A 需要 3 个；C 中 a 和 x 共用一个槽，c 放不下要新槽，共 3 个；D 中两个 bool 被 uint256 隔开，共 3 个。' },
   { q: '一笔交易中第一次把一个值为 0 的存储槽写成 5，成本约是？', o: ['2,900', '100', '22,100', '4,800'], a: 2, why: '0→非 0 为 20,000，加上首次访问的冷访问费 2,100，共 22,100。2,900 是非 0→非 0；4,800 是清零退款。' },
-  { q: '一个合约在 distribute() 中遍历所有用户发放奖励，用户可以自由注册。最主要的风险是？', o: ['用户数增长后函数超过区块 Gas 上限，永久无法执行', '奖励计算精度丢失', '事件太多导致日志溢出', 'Solidity 不支持循环'], a: 0, why: '无界循环的 Gas 随用户数线性增长，攻击者还可以注册大量地址加速这一过程。应改为用户自己 claim 的拉取模式。' },
+  { q: '一个合约在 distribute() 中遍历所有用户发放奖励，用户可以自由注册。最主要的风险是？', o: ['用户数增长后函数超过区块 Gas 上限，永久无法执行', '奖励计算精度丢失，每多循环一次误差就放大一倍', '事件太多导致日志溢出，后面用户的奖励记录会被覆盖', 'Solidity 不支持循环'], a: 0, why: '无界循环的 Gas 随用户数线性增长，攻击者还可以注册大量地址加速这一过程。应改为用户自己 claim 的拉取模式。' },
   { q: '交易未计退款时 gasUsed = 40,000，清零了 3 个槽（每个退款 4,800）。最终计费 gasUsed 是？', o: ['25,600', '35,200', '40,000', '32,000'], a: 3, why: '退款总额 14,400，但上限是 40,000 / 5 = 8,000，所以最终 40,000 − 8,000 = 32,000。' }
 ])}
 ${exercises([["计算题：struct 字段顺序为 address owner、uint64 openedAt、bool active、uint256 size。有人把它改成 address owner、uint256 size、uint64 openedAt、bool active。在新交易里首次写入全部字段（每个槽都从 0 变为非 0），两种顺序各要多少 Gas？（示例）", "<p>原顺序：owner、openedAt、active 共 29 字节，打包进一个槽；size 占一个槽。共 2 个槽，2 × 22,100 = 44,200 Gas。</p><p>新顺序：owner 占槽 0，size 放不进剩余 12 字节，占槽 1；openedAt 和 active 占槽 2。共 3 个槽，3 × 22,100 = 66,300 Gas。</p><p>改顺序后每次多花 22,100 Gas。</p>"], ["计算题：一笔交易未计退款的 gasUsed 为 50,000（示例），其中清零了 2 个存储槽。最终计费 gasUsed 是多少？", "<p>退款合计 2 × 4,800 = 9,600。</p><p>退款上限为 gasUsed 的 1/5：50,000 / 5 = 10,000。9,600 没有超过上限，全额退还。</p><p>最终计费 50,000 − 9,600 = 40,400。</p>"], ["设计题：合约里的 rewardAll() 遍历所有持有人发奖励。把它改成拉取模式，写出主要的状态变量和函数。", "<p>状态变量：<code>mapping(address => uint256) owed</code>，只记录每人应得数额。发奖逻辑只更新 owed，不转账。</p><p>新增 <code>claim()</code>：读出 <code>owed[msg.sender]</code>，先清零，再转账。每次调用只处理一个人，Gas 固定，不再随持有人数增长。如果必须批量处理，就加分页参数 (start, count)。</p>"]])}

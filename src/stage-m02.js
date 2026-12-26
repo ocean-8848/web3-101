@@ -53,24 +53,14 @@ chapterSummary('m02', {
 stageQuiz('m02', [
   {
     "q": "一个猜数字合约把答案存在 <code>uint256 private answer</code> 里，猜中的人赢走奖池。问题在哪？",
-    "o": [
-      "没有问题，private 变量外部读不到",
-      "任何人都能用 <code>eth_getStorageAt</code> 读出存储槽里的答案",
-      "只有合约 owner 能读到答案",
-      "答案在 memory 里，交易结束就消失"
-    ],
+    "o": ['没有问题，private 变量外部读不到，只有合约内部函数能访问', "任何人都能用 <code>eth_getStorageAt</code> 读出存储槽里的答案", "只有合约 owner 能读到答案", '答案在 memory 里，交易结束就消失，之后没人能猜中'],
     "a": 1,
     "why": "private 只限制其他合约调用，不隐藏数据。链上存储对所有人公开，任何人都能直接读存储槽。",
     "ref": "m02-1"
   },
   {
     "q": "金库合约用 <code>payable(to).transfer(amount)</code> 给用户退款。一个用 Safe 多签的用户总是退款失败。原因和推荐改法是？",
-    "o": [
-      "Safe 不能接收 ETH，用户只能换成普通钱包",
-      "金库余额不足，充值即可",
-      "transfer 会转发全部 Gas，导致重入",
-      "transfer 只转 2,300 Gas，合约钱包收款逻辑不够用；改用 call 并检查返回值，先记账后转账，加 nonReentrant"
-    ],
+    "o": ['Safe 是合约，没有私钥，不能接收 ETH；用户只能换成普通钱包，金库代码不需要修改', "金库余额不足，充值即可", 'transfer 会转发全部 Gas，导致重入，所以被 Safe 拒绝；改用 send 限制 Gas，失败时忽略返回值继续执行', 'transfer 只转 2,300 Gas，合约钱包不够用；改用 call 并检查返回值，先记账后转账，加重入锁'],
     "a": 3,
     "why": "2,300 Gas 的限制让多签和 AA 钱包收不到钱。改用 call 后不再有 Gas 限制，所以必须配合检查-生效-交互顺序和重入锁。",
     "ref": "m02-3"
@@ -113,24 +103,14 @@ stageQuiz('m02', [
   },
   {
     "q": "同一套金库代码在同一条链上部署了 V1 和 V2。提款签名包含 nonce 和 chainId，但域分隔符里没有合约地址。风险是？",
-    "o": [
-      "给 V1 的签名可以拿到 V2 上重放；域分隔符要包含 verifyingContract",
-      "没有风险，chainId 已经防住所有重放",
-      "签名会被拿到其他链上重放",
-      "两份合约会共享同一个 nonce 计数器"
-    ],
+    "o": ['给 V1 的签名可以在 V2 上重放；域分隔符要包含 verifyingContract', '没有风险，chainId 已经防住所有重放，nonce 又保证签名在两份合约里总共只能用一次', "签名会被拿到其他链上重放", '两份合约会共享同一个 nonce 计数器，V1 提款后 V2 的签名全部失效'],
     "a": 0,
     "why": "chainId 只防跨链重放。V2 的 nonce 记录是独立的，同样的签名在 V2 上仍然有效。verifyingContract 把签名绑定到一个具体合约。",
     "ref": "m02-9"
   },
   {
     "q": "审计在 commit A 上完成。上线前团队又改了清算函数，部署的是 commit B。正确的判断是？",
-    "o": [
-      "审计报告覆盖 B，因为改动很小",
-      "只要 Slither 对 B 没有新告警，B 就等于已审计",
-      "改动部分没有被审计；审计输入永远是固定 commit，要做修复复审或重新审计",
-      "审计会覆盖项目以后的所有版本"
-    ],
+    "o": ['审计报告覆盖 B，因为改动很小，而且用的是同一个代码仓库', '只要 Slither 对 B 没有新告警，B 就等于已审计，可以直接上线', '改动部分没有被审计；审计只对固定 commit 有效，要做修复复审或重新审计', "审计会覆盖项目以后的所有版本"],
     "a": 2,
     "why": "审计只覆盖一个 commit 和当时想到的场景。Slither 只找模式化问题，查不出清算逻辑里的业务错误。",
     "ref": "m02-10"
@@ -149,48 +129,28 @@ stageQuiz('m02', [
   },
   {
     "q": "你想验证“任何人提款都不能超过自己的存款余额”，并让工具自动尝试大量随机金额。在 Foundry 里最合适的写法是？",
-    "o": [
-      "写一个 testFuzz_ 开头、带参数的测试函数，forge test 会自动生成随机输入",
-      "在 Remix 里手动点击 100 次 withdraw",
-      "用 cast send 在主网上反复调用",
-      "只写一个固定金额的单元测试"
-    ],
+    "o": ['写一个 testFuzz_ 开头、带参数的测试，由 forge test 生成随机输入', '在 Remix 里手动点击 100 次 withdraw，每次换一个金额并记录结果', "用 cast send 在主网上反复调用", '只写一个固定金额的单元测试，断言提款超过余额 1 wei 时会 revert'],
     "a": 0,
     "why": "带参数的测试函数就是模糊测试：Foundry 会为参数生成大量随机值并检查断言。固定金额的单元测试只覆盖一个点；主网调用既花钱又有风险。",
     "ref": "m02-4"
   },
   {
     "q": "某 UUPS 可升级金库 V1 把 <code>address owner</code> 和 <code>bool paused</code> 打包在 Slot 0，<code>uint256 totalAssets</code> 放在 Slot 1。V2 在两者之间插入了新变量 <code>address guardian</code>。升级后会发生什么，现代标准怎么避免？",
-    "o": [
-      "Solidity 编译器会自动迁移旧槽位数据，不会出错",
-      "Slot 1 的 totalAssets 会被 V2 错读成 guardian 地址，后续变量全盘错位；应仅在末尾追加变量或采用 ERC-7201 命名空间存储，并在 CI 比对 storage-layout",
-      "只有新用户的余额会出错，老用户不受影响",
-      "把 UUPS 换成 Transparent Proxy 就能随便插变量"
-    ],
+    "o": ['Solidity 编译器会自动迁移旧槽位数据，不会出错；只要 V1 和 V2 使用同一个编译器版本，并且都开启优化即可', 'Slot 1 的 totalAssets 会被错读成 guardian；应只在末尾追加变量或用 ERC-7201，并在 CI 比对布局', "只有新用户的余额会出错，老用户不受影响", '把 UUPS 换成 Transparent Proxy 就能随便插变量，因为它把管理员和业务变量分开存放，只有 UUPS 才会错位'],
     "a": 1,
     "why": "EVM 只按槽位编号寻址，不存变量名。无论 UUPS 还是 Transparent Proxy，打乱旧变量顺序都会引发存储槽冲突；ERC-7201 通过命名空间哈希隔离结构体槽位，再配合 CI 存储布局检查才能防住。",
     "ref": "m02-11"
   },
   {
     "q": "多签团队准备执行一次大额资金归集，网页前端显示为普通 USDC 转账，但硬件钱包屏幕上提示这是一笔 <code>operation = 1 (DELEGATECALL)</code> 交易且哈希与独立工具算出的不一致。最正确的操作是？",
-    "o": [
-      "网页界面显示正确就可以放心按确认，硬件屏只是格式差异",
-      "立刻拒绝签名并冻结流程：网页前端或插件可能已被篡改诱骗盲签恶意合约替换，必须停机排查并用独立工具核对明文 calldata 与哈希",
-      "先签完再通过 Timelock 慢慢取消",
-      "让其他签名人先签，自己最后一个签"
-    ],
+    "o": ['网页界面显示正确就可以放心按确认，DELEGATECALL 只是硬件屏显示转账的格式差异', '立刻拒绝签名并停止流程：前端可能已被篡改，要用独立工具核对 calldata 与哈希', '先签完，再通过 Timelock 慢慢取消，反正执行前还有等待期', "让其他签名人先签，自己最后一个签"],
     "a": 1,
     "why": "Bybit 等巨额多签被盗案正是利用篡改前端诱骗签名人盲签 delegatecall。普通资金划转绝不该出现 DELEGATECALL，硬件屏哈希与独立仿真不一致时必须立即中止。",
     "ref": "m02-12"
   },
   {
     "q": "在 Solidity 的 Yul 内联汇编里手写低开销 ERC-20 转账时，为什么必须检查 <code>extcodesize(token) &gt; 0</code> 且不可无上限执行 <code>returndatacopy(0, 0, returndatasize())</code>？",
-    "o": [
-      "Solidity 编译器要求所有函数都必须写这两行",
-      "向无代码 EOA 发起 call 也会返回 1（静默成功），且恶意合约可返回超大字节触发 Return Bomb 内存扩展耗尽 Gas",
-      "为了把转账改成跨链交易",
-      "因为 EVM 内存 0x40 指针不允许读取"
-    ],
+    "o": ['Solidity 编译器要求所有汇编块都写 extcodesize 检查，并限制 returndatacopy，否则无法编译', '向 EOA 发起 call 也会返回 1（静默成功）；恶意合约可返回超大数据，触发 Return Bomb 耗尽 Gas', "为了把转账改成跨链交易", '因为 EVM 内存 0x40 指针不允许读取，必须先用 extcodesize 解锁；returndatacopy 会清空整个内存'],
     "a": 1,
     "why": "EVM 中对无代码地址 call 会返回成功，必须验证目标有字节码；限制拷贝返回长度（如最多 32 字节）则可防 Return Bomb 攻击。",
     "ref": "m02-13"

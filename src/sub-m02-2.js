@@ -182,7 +182,7 @@ function withdraw(uint256 amount) external nonReentrant {
 ${cases([
   ['transfer() 的 2300 Gas 限制与伊斯坦布尔升级', '2019 年',
    '<p>很多合约用 <code>transfer()</code> 给地址转 ETH，默认接收方只会做很少的事。2019 年的伊斯坦布尔硬分叉包含 EIP-1884，把读存储（SLOAD）的 Gas 从 200 提高到 800。一些接收方的 fallback 原本刚好能在 2,300 Gas 内跑完，涨价后就会超限，转账随之失败。</p><p>安全社区因此建议：不要再依赖 <code>transfer()</code> 和 <code>send()</code>，改用 <code>call</code>，同时用检查-生效-交互顺序或重入锁防重入。启示：<strong>EVM 的 Gas 价格会随硬分叉变化，代码不应该依赖某个固定的 Gas 数量。</strong></p>',
-   [['ConsenSys Diligence：Stop Using Solidity’s transfer() Now', 'https://diligence.consensys.io/blog/2019/09/stop-using-soliditys-transfer-now'], ['ChainSecurity：Istanbul 硬分叉 EIP 与 Gas 成本变化', 'https://chainsecurity.com/istanbul-hardfork-eips-increasing-gas-costs-and-more/']]]
+   [['ConsenSys Diligence：Stop Using Solidity’s transfer() Now', 'https://diligence.consensys.io/blog/2019/09/stop-using-soliditys-transfer-now'], ['EIP-1884：按状态树大小重新定价操作码（SLOAD 200 → 800）', 'https://eips.ethereum.org/EIPS/eip-1884']]]
 ], 'h3')}
 
 <h2>5. 库与 OpenZeppelin</h2>
@@ -323,9 +323,9 @@ ${recap([
   '复用 OpenZeppelin 的 AccessControl、Pausable、ReentrancyGuard、SafeERC20，注意 v4 与 v5 的差异。'
 ])}
 ${quiz([
-  { q: '下列哪种发送 ETH 的写法最推荐？', o: ['payable(to).transfer(amt)', '(bool ok, ) = payable(to).call{value: amt}(""); if (!ok) revert TransferFailed();', 'payable(to).send(amt);', 'selfdestruct(payable(to))'], a: 1, why: 'call 转发足够 Gas，兼容合约钱包，并且检查了返回值。transfer / send 固定 2,300 Gas；send 还忽略了返回值；selfdestruct 不是转账手段。' },
+  { q: '下列哪种发送 ETH 的写法最推荐？', o: ['payable(to).transfer(amt); // 失败会自动回滚，Gas 永远够用', '(bool ok, ) = to.call{value: amt}(""); require(ok);', 'payable(to).send(amt); // 失败时会自动 revert，不用检查返回值', 'selfdestruct(payable(to)); // 只转出 ETH，合约不受影响'], a: 1, why: 'call 转发足够 Gas，兼容合约钱包，并且检查了返回值。transfer / send 固定 2,300 Gas；send 还忽略了返回值；selfdestruct 不是转账手段。' },
   { q: '合约只有 receive()，没有 fallback()。有人发来一笔带 ETH、data 为 0x12345678 的调用（不匹配任何函数），结果？', o: ['执行 receive()', 'ETH 被接收但什么也不执行', '编译器自动生成 fallback 处理', 'revert'], a: 3, why: 'data 不为空时不会走 receive；不匹配任何函数且没有 fallback，调用 revert。' },
-  { q: 'Solidity 0.8.24 中，<code>uint8 x = 255; x += 1;</code> 会怎样？', o: ['x 变成 0', 'x 变成 256', '以 Panic(0x11) 回滚', '编译失败'], a: 2, why: '0.8 起默认检查溢出，溢出时 Panic(0x11)。只有放在 unchecked 块中才会回绕成 0。' },
+  { q: 'Solidity 0.8.24 中，<code>uint8 x = 255; x += 1;</code> 会怎样？', o: ['x 变成 0，因为溢出后会回绕', 'x 变成 256，自动转为 uint16', '以 Panic(0x11) 回滚', '编译失败'], a: 2, why: '0.8 起默认检查溢出，溢出时 Panic(0x11)。只有放在 unchecked 块中才会回绕成 0。' },
   { q: '在金库合约中，最应该交给多签 + 时间锁的角色是？', o: ['DEFAULT_ADMIN_ROLE', '普通存款用户', 'PAUSER_ROLE', '任何调用 deposit 的人'], a: 0, why: 'DEFAULT_ADMIN_ROLE 能授予和撤销所有角色，是最高权限。PAUSER_ROLE 需要快速反应，通常给监控机器人。' }
 ])}
 ${exercises([["计算题：金库的 dailyLimit 设为 4 ETH（示例）。Carol 余额 6 ETH，今天已经提了 1 ETH。她先申请提 3 ETH，再申请提 1 ETH。两次结果分别是什么？", "<p>第一次：余额检查 3 ≤ 6 通过；日限额检查 1 + 3 = 4，不大于 4，通过。Carol 余额变为 3 ETH，今日已提 4 ETH。</p><p>第二次：余额检查 1 ≤ 3 通过；日限额检查 4 + 1 = 5 > 4，不通过。交易回滚，错误为 <code>OverDailyLimit(remaining = 0, requested = 1 ETH)</code>。第二天计数重置后她才能继续提。</p>"], ["思考题：一个合约没有 <code>receive()</code>，只有 <code>payable fallback()</code>。有人向它发送一笔 data 为空的纯 ETH 转账。会执行哪个函数？如果 fallback 不是 payable，结果又会怎样？", "<p>calldata 为空时，EVM 先找 <code>receive()</code>。没有 receive，就看是否有 payable fallback。这里有，所以执行 <code>fallback()</code>，ETH 被接收。</p><p>如果 fallback 不是 payable，合约无法接收这笔 ETH，调用 revert。</p>"], ["设计题：文中的 Vault 部署后，有人发现 <code>setDailyLimit</code> 谁都调用不了。原因是什么？应该由谁、用什么调用修复？", "<p>构造函数只授予了 <code>DEFAULT_ADMIN_ROLE</code> 和 <code>PAUSER_ROLE</code>，没有任何地址持有 <code>TREASURER_ROLE</code>。所以 <code>onlyRole(TREASURER_ROLE)</code> 对所有人都失败。</p><p>修复：由持有 <code>DEFAULT_ADMIN_ROLE</code> 的多签调用 <code>grantRole(TREASURER_ROLE, 资金管理员地址)</code>。这样调参数的权限和最高权限保持分离。</p>"]])}
@@ -765,8 +765,8 @@ ${recap([
 ${quiz([
   { q: '想测试“第二天提款额度会重置”，应该用哪个作弊码？', o: ['vm.deal', 'vm.prank', 'vm.expectRevert', 'vm.warp'], a: 3, why: 'vm.warp 修改 block.timestamp。deal 改余额，prank 改调用者，expectRevert 断言回滚。' },
   { q: '下面哪类测试最适合发现“单个函数都正确、但特定调用顺序会让合约资不抵债”的问题？', o: ['不变量测试', '单元测试', '格式检查', 'Gas 快照'], a: 0, why: '不变量测试随机组合调用序列，并在每轮后检查全局性质（如偿付能力）。' },
-  { q: '部署到主网时，私钥最佳做法是？', o: ['写在 foundry.toml 中', '用 --private-key 参数传入', '使用加密 keystore 或硬件钱包，管理权限交给多签', '放进 CI 的环境变量自动部署'], a: 2, why: '明文私钥容易泄露。keystore 加密存储；硬件钱包私钥不出设备；管理权限交给多签降低单点风险。' },
-  { q: '<code>cast sig "transfer(address,uint256)"</code> 输出什么？', o: ['事件的 topic0', '函数选择器 0xa9059cbb', '合约地址', '交易哈希'], a: 1, why: 'cast sig 计算函数签名 Keccak-256 的前 4 字节，即函数选择器。事件 topic0 用 cast keccak 计算完整 32 字节哈希。' }
+  { q: '部署到主网时，私钥最佳做法是？', o: ['写在 foundry.toml 中，并提交到仓库方便团队共用', '用 --private-key 参数传入，命令执行完就不留痕迹', '使用加密 keystore 或硬件钱包，管理权限交给多签', '放进 CI 的环境变量自动部署，所有流水线都能直接读取'], a: 2, why: '明文私钥容易泄露。keystore 加密存储；硬件钱包私钥不出设备；管理权限交给多签降低单点风险。' },
+  { q: '<code>cast sig "transfer(address,uint256)"</code> 输出什么？', o: ['事件的 topic0，共 32 字节', '函数选择器 0xa9059cbb', '代币合约的部署地址', '交易哈希'], a: 1, why: 'cast sig 计算函数签名 Keccak-256 的前 4 字节，即函数选择器。事件 topic0 用 cast keccak 计算完整 32 字节哈希。' }
 ])}
 ${exercises([["设计题：为 Vault 写一个模糊测试，验证“任意金额存款后，balanceOf 等于存入金额”。存款范围限定在 1 wei 到 10 ETH。写出测试函数的关键语句。", "<p>函数带一个参数，forge 会自动生成随机输入：<code>function testFuzz_DepositRecorded(uint256 dep) public</code>。</p><p>先用 <code>dep = bound(dep, 1, 10 ether);</code> 限定输入。再 <code>vm.deal(bob, dep);</code> 给 bob 余额，<code>vm.prank(bob);</code> 后调用 <code>vault.deposit{value: dep}();</code>。最后 <code>assertEq(vault.balanceOf(bob), dep);</code>。</p><p>用 bound 而不是 vm.assume，可以避免大量输入被丢弃。</p>"], ["思考题：不变量测试的 Handler 里，withdraw 把 amt 限定在“余额和 5 ETH 中较小的那个”。为什么要这样限定？", "<p>Vault 的日限额是 5 ETH，提款也不能超过余额。超出范围的调用一定 revert。</p><p>在 <code>fail_on_revert = false</code> 时，这些 revert 会被忽略，但它们浪费了每轮的调用深度，状态几乎不变。把输入限定在有效范围内，随机调用才能真正改变状态，不变量检查才有意义。</p>"], ["动手题：测试网上一笔对 Vault 的 withdraw 交易失败了。用 cast 排查，列出你的步骤。", "<p>第一步：<code>cast receipt 交易哈希 --rpc-url $RPC</code>，确认状态和 gasUsed。</p><p>第二步：<code>cast run 交易哈希 --rpc-url $RPC</code>，在本地重放并打印调用栈，找到回滚的位置和错误。</p><p>第三步：用 <code>cast call</code> 读取 <code>balanceOf</code> 和 <code>withdrawnToday</code>，核对是余额不足还是超过日限额。</p>"]])}
 ${checklist(["能用 forge init、forge install 和 forge test -vvv 跑通一个 Foundry 项目。", "能用 vm.prank、vm.deal、vm.warp 和 vm.expectRevert 写出覆盖正常与异常路径的单元测试。", "能写出带 Handler 和幽灵变量的不变量测试，并用 targetContract 限定随机调用的目标。", "能用 cast wallet keystore 和 forge script --broadcast --verify 部署并验证合约。", "能写出运行 fmt、build、test、snapshot 和 Slither 的 CI 工作流。"])}

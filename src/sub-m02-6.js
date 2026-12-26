@@ -155,9 +155,9 @@ ${recap([
 ])}
 ${quiz([
   { q: '用户 Alice 调用 Proxy，Proxy 通过 delegatecall 调用 Impl 中的 transfer 函数。在 Impl 执行时，msg.sender 和被修改的存储分别属于谁？', o: ['msg.sender 是 Proxy，存储属于 Impl', 'msg.sender 是 Alice，存储属于 Proxy', 'msg.sender 是 Alice，存储属于 Impl', 'msg.sender 是 Proxy，存储属于 Proxy'], a: 1, why: 'delegatecall 保持外部调用者（Alice）和 msg.value 不变，借用 Impl 的代码，但所有 SLOAD/SSTORE 操作都落在 Proxy 的存储空间。' },
-  { q: '为什么 OpenZeppelin 要求 UUPS 实现合约在 constructor 里调用 _disableInitializers()？', o: ['为了节省每次交易的 Gas', '防止攻击者直接调用实现合约的 initialize() 接管实现合约自身权限', 'Solidity 编译器强制语法要求', '为了让 Proxy 自动继承 constructor 里的变量'], a: 1, why: '未锁定的实现合约可能被外部抢先初始化，若合约含自毁或 delegatecall 危险路径，会威胁整个代理体系安全。' },
+  { q: '为什么 OpenZeppelin 要求 UUPS 实现合约在 constructor 里调用 _disableInitializers()？', o: ['为了节省每次交易的 Gas', '防止攻击者直接调用实现合约的 initialize()，接管它的权限', 'Solidity 编译器强制语法要求，不写就无法编译', '为了让 Proxy 自动继承 constructor 里的变量，省去初始化步骤'], a: 1, why: '未锁定的实现合约可能被外部抢先初始化，若合约含自毁或 delegatecall 危险路径，会威胁整个代理体系安全。' },
   { q: '一个协议要通过工厂为 2,000 个用户各自部署一个金库，并希望未来只需发一笔交易就能让 2,000 个金库全部升级到 V2。应选哪种架构？', o: ['EIP-1167 Minimal Proxy', 'Transparent Proxy', 'Beacon Proxy', '普通 CREATE2 部署'], a: 2, why: 'Beacon Proxy 的所有代理实例都从同一个 Beacon 合约读取实现地址，更新 Beacon 一次即可批量升级全部实例。EIP-1167 不可升级。' },
-  { q: '关于 ERC-7201 命名空间存储，下列哪项说法正确？', o: ['它把变量按声明顺序紧挨着排在 Slot 0 之后', '它通过命名空间字符串哈希定位独立结构体槽位，降低升级与多继承时的槽位冲突风险', '它只能用在 Diamond 模式中，不能用于 UUPS', '它能消除代理调用的 delegatecall 开销'], a: 1, why: 'ERC-7201 将模块状态封装为 struct 并映射到由命名空间派生的伪随机槽位，与 UUPS、Transparent、Diamond 都兼容。' }
+  { q: '关于 ERC-7201 命名空间存储，下列哪项说法正确？', o: ['它把变量按声明顺序紧挨着排在 Slot 0 之后，升级时不用检查布局', '它用命名空间字符串哈希定位结构体槽位，降低升级与继承时的冲突风险', '它只能用在 Diamond 模式中，不能用于 UUPS 或 Transparent 代理', '它能消除代理调用的 delegatecall 开销'], a: 1, why: 'ERC-7201 将模块状态封装为 struct 并映射到由命名空间派生的伪随机槽位，与 UUPS、Transparent、Diamond 都兼容。' }
 ])}
 ${terms([
   ['delegatecall', 'Delegate Call', 'EVM 调用指令：执行目标地址的代码，但沿用当前合约的存储、余额与 msg.sender。'],

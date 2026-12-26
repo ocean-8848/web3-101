@@ -8,6 +8,7 @@ const files = ['src/core.js', 'src/labs-a.js', 'src/labs-b.js', 'src/labs-c.js',
 const stubEl = { addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; } };
 const ctx = { console, document: stubEl, window: {}, location: { hash: '' }, localStorage: { getItem: () => null, setItem() {} }, getComputedStyle: () => ({ getPropertyValue: () => '' }), unescape, encodeURIComponent, performance: { now: () => 0 }, setTimeout, clearTimeout, setInterval, clearInterval, matchMedia: () => ({ addEventListener() {} }) };
 vm.createContext(ctx);
+ctx.DOCS = { 'README.md': fs.readFileSync(path.join(root, 'README.md'), 'utf8'), 'build.sh': sh };
 let src = '';
 for (const f of files) src += fs.readFileSync(path.join(root, f), 'utf8') + '\n;\n';
 src += `
@@ -217,6 +218,23 @@ for (const d of JOB_DOMAINS) {
   }
 }
 for (const [id, L] of Object.entries(H.labs)) { if (!H.byId[L.ch]) problems.push('lab ' + id + ': unknown chapter ' + L.ch); if (typeof L.mount !== 'function') problems.push('lab ' + id + ': no mount'); }
+// every course article opens for a beginner and closes with a check; the engineering units go through enrich()
+for (const c of H.ch.filter(c => isReading(c) && !isAux(c))) {
+  if (c.html.length < 10000) problems.push(c.id + ': only ' + (c.html.length / 1024).toFixed(1) + 'KB, needs a full article (see enrich in core.js)');
+  if (c.workshop && !c.enriched) problems.push(c.id + ': engineering unit without enrich()');
+}
+for (const c of H.ch.filter(c => c.mod && c.sub === 0 && c.kind !== 'interview')) if (!/class="oneliner"/.test(c.html) && c.id !== 'm15' && c.id !== 'm17') problems.push(c.id + ': module overview has no one-line idea');
+// two-option questions are too easy to guess
+for (const c of H.ch.filter(c => c.kind === 'stage')) for (const m of c.html().matchAll(/<div class="qo">([\\s\\S]*?)<\\/div>/g)) if ((m[1].match(/data-qi=/g) || []).length < 3) problems.push(c.id + ': question with fewer than 3 options');
+// the right option must not give itself away by being clearly the longest one
+for (const c of H.ch.filter(c => c.mod)) for (const m of (typeof c.html === 'function' ? c.html() : c.html).matchAll(/<div class="quiz" data-a="(\\d+)">[\\s\\S]*?Q(\\d+)<\\/span>[\\s\\S]*?<div class="qo">([\\s\\S]*?)<\\/div>/g)) {
+  const L = [...m[3].matchAll(/<button[^>]*>([\\s\\S]*?)<\\/button>/g)].map(x => x[1].replace(/<[^>]+>/g, '').length), a = +m[1], rest = Math.max(...L.filter((_, i) => i !== a));
+  if (!(a in L)) problems.push(c.id + ': quiz Q' + m[2] + ' has no option ' + a);
+  if (L[a] > rest * 1.25 + 3) problems.push(c.id + ': quiz Q' + m[2] + ' right answer is much longer than the others (' + L.join('/') + ')');
+}
+// numbers quoted outside the registry must match it
+{ const mods = H.ch.filter(c => c.mod), n = mods.length + ' 篇文章', m = mods.filter(c => c.sub === 0).length + ' 个模块', l = Object.keys(H.labs).length + ' 个交互实验';
+  for (const [f, t] of Object.entries(DOCS)) for (const x of [n, m, l]) if (!t.includes(x)) problems.push(f + ': should say ' + x); }
 const subs = H.ch.filter(c => c.sub > 0).sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
 console.log('articles:', H.ch.length, 'sub-articles:', subs.length, 'labs:', Object.keys(H.labs).length, 'diagrams:', H.mmd.length, 'terms:', H.terms.length);
 console.log(subs.map(c => c.id + ' ' + c._kb + 'KB ' + (c.nav || '')).join('\\n'));

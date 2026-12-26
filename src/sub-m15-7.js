@@ -316,11 +316,11 @@ ${recap([
   '25 个测试覆盖授权、过期、撤销级联、不可转让、接口 ID、签名和模糊输入；离生产还差真实 EAS、隐私、多签与 KMS、链下服务。'
 ])}
 ${quiz([
-  { q: '贡献凭证已经过期，但还没有人调用 <code>burnInvalid</code>。此时 <code>balanceOf(alice)</code> 和 <code>reputationOf(alice)</code> 会怎样？', o: ['余额减 1，分数不变', '余额不变，分数减去这枚徽章的权重', '余额和分数都不变', '余额和分数都减少'], a: 1, why: '过期没有回调，徽章还在，余额不变；reputationOf 每次都查 isValid，所以分数已经不计入。只有撤销会立即销毁徽章。' },
-  { q: 'mallory 在注册表里登记了一个和课程 schema 格式完全相同的 schema，并把自己设为签发方。她能给自己签出一枚有效的课程徽章吗？', o: ['能，格式相同就是同一个 schema', '能，只要她付 Gas', '不能，只是因为她没有 ETH', '不能，她的 schemaId 不同，徽章合约没有给它设权重，而且 setSchemaWeight 只接受管理员自己登记的 schema'], a: 3, why: 'schemaId 包含登记人地址，所以她的 schemaId 和管理员的不同。claim 第一道检查 schemaWeight 为 0 就回滚；管理员也无法给不是自己登记的 schema 设权重。' },
-  { q: '签发方被管理员 <code>setIssuer(false)</code> 移除。在这个 Demo 里，它以前签过的、未撤销未过期的凭证会怎样？', o: ['仍然有效，对应的徽章仍计分', '立即失效', '自动被撤销', '管理员可以撤销它们'], a: 0, why: 'isValid 只看存在、撤销、过期，不看签发方当前状态；撤销也只有原签发方能做。这是“退役”语义；需要“吊销”时要额外加签发方检查。' },
-  { q: '为什么 <code>onRevoke</code> 要检查 <code>msg.sender == address(registry)</code>？', o: ['为了节省 Gas', '否则任何人都能传入别人的凭证 uid，销毁别人的徽章', 'ERC-5192 要求这样做', '为了让 revoke 更快'], a: 1, why: 'onRevoke 是外部函数，不加检查谁都能调用。它会销毁 uid 对应的徽章，所以只能由注册表在真正撤销时调用。' },
-  { q: '在 <code>test_ClaimWithIssuerSignature</code> 里，同一个签名第二次提交为什么报 <code>BadSignature</code> 而不是 <code>AlreadyClaimed</code>？', o: ['因为 deadline 已过', '因为徽章不能转让', '因为 nonce 从 0 变成 1，合约算出的摘要变了，ecrecover 恢复出的地址不再是签发方', '因为 alice 已经有徽章'], a: 2, why: 'attestBySig 用当前 nonce 计算摘要。第一次成功后 nonce 加 1，旧签名对应的是旧摘要，恢复出的地址对不上，在签发前就被拒。' }
+  { q: '贡献凭证已经过期，但还没有人调用 <code>burnInvalid</code>。此时 <code>balanceOf(alice)</code> 和 <code>reputationOf(alice)</code> 会怎样？', o: ['余额减 1，但分数不变，因为分数只在领取时计算一次', '余额不变，分数减去这枚徽章的权重', '余额和分数都不变，要等 burnInvalid 执行后才一起更新', '余额和分数都减少，过期时合约会自动销毁徽章'], a: 1, why: '过期没有回调，徽章还在，余额不变；reputationOf 每次都查 isValid，所以分数已经不计入。只有撤销会立即销毁徽章。' },
+  { q: 'mallory 在注册表里登记了一个和课程 schema 格式完全相同的 schema，并把自己设为签发方。她能给自己签出一枚有效的课程徽章吗？', o: ['能，schemaId 只由字段格式决定，格式相同就是同一个 schema，权重也会沿用', '能，登记 schema 是公开的，只要她付 Gas 并把自己设为签发方就能领取', '不能，只是因为她没有 ETH', '不能，她的 schemaId 不同，徽章合约没有给它设权重，她也没有权限设置'], a: 3, why: 'schemaId 包含登记人地址，所以她的 schemaId 和管理员的不同。claim 第一道检查 schemaWeight 为 0 就回滚；管理员也无法给不是自己登记的 schema 设权重。' },
+  { q: '签发方被管理员 <code>setIssuer(false)</code> 移除。在这个 Demo 里，它以前签过的、未撤销未过期的凭证会怎样？', o: ['仍然有效，对应的徽章仍计分', '立即失效，因为 isValid 会检查签发方当前是否仍在名单里', '自动被撤销，对应徽章随即被 onRevoke 销毁', '继续有效，但管理员可以代替原签发方撤销它们'], a: 0, why: 'isValid 只看存在、撤销、过期，不看签发方当前状态；撤销也只有原签发方能做。这是“退役”语义；需要“吊销”时要额外加签发方检查。' },
+  { q: '为什么 <code>onRevoke</code> 要检查 <code>msg.sender == address(registry)</code>？', o: ['为了节省 Gas，提前拒绝无效调用，避免读取凭证存储', '否则任何人都能传入别人的凭证 uid，销毁别人的徽章', 'ERC-5192 要求这样做，否则钱包不会把徽章识别为不可转让', '为了让 revoke 更快，注册表调用时可以跳过权限检查'], a: 1, why: 'onRevoke 是外部函数，不加检查谁都能调用。它会销毁 uid 对应的徽章，所以只能由注册表在真正撤销时调用。' },
+  { q: '在 <code>test_ClaimWithIssuerSignature</code> 里，同一个签名第二次提交为什么报 <code>BadSignature</code> 而不是 <code>AlreadyClaimed</code>？', o: ['因为签名里的 deadline 已过，合约把过期签名也归为 <code>BadSignature</code>', '因为徽章不能转让', '因为 nonce 从 0 变成 1，摘要随之改变，恢复出的地址不再是签发方', '因为 alice 已经有徽章，合约先检查余额，再把重复领取当成签名错误'], a: 2, why: 'attestBySig 用当前 nonce 计算摘要。第一次成功后 nonce 加 1，旧签名对应的是旧摘要，恢复出的地址对不上，在签发前就被拒。' }
 ])}
 ${terms([
   ['撤销级联', 'Revocation cascade', '凭证被撤销时，注册表回调依赖方，使依赖它的徽章同步失效。'],

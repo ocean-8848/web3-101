@@ -229,7 +229,7 @@ ${tbl(['连接弹窗库', '维护方', '特点', '适合'], [
   ['RainbowKit', 'Rainbow', '设计精致，开箱即用，基于 wagmi', '面向 C 端的 DeFi / NFT 项目'],
   ['ConnectKit', 'Family', '主题定制灵活，基于 wagmi', '重视品牌视觉的项目'],
   ['Reown AppKit', 'Reown（原 WalletConnect 团队）', '内置 WalletConnect、邮箱/社交登录、多链（EVM、Solana 等）', '需要多链或社交登录的项目'],
-  ['Web3Modal', '同上', '<strong>AppKit 的旧名</strong>。2024 年 9 月 WalletConnect 公司更名为 Reown，@web3modal 包随之由 @reown/appkit 取代' + cite('Reown：WalletConnect is now Reown', 'https://reown.com/blog/walletconnect-is-now-reown') + cite('Reown 文档：WalletConnect 旧包弃用计划', 'https://docs.reown.com/advanced/walletconnect-deprecations'), '老项目迁移时会看到这个名字'],
+  ['Web3Modal', '同上', '<strong>AppKit 的旧名</strong>。2024 年 9 月 WalletConnect 公司更名为 Reown，@web3modal 包随之由 @reown/appkit 取代' + cite('Reown：WalletConnect is now Reown', 'https://reown.com/blog/walletconnect-is-now-reown') + cite('Reown 文档：从 Web3Modal 升级到 AppKit', 'https://docs.reown.com/appkit/upgrade/to-reown-appkit-web'), '老项目迁移时会看到这个名字'],
   ['自己写', '你', '只用 wagmi 的 <code>useConnect</code>，体积最小', '内部工具、极简 UI']
 ])}
 ${mm('如何选择连接方案', `
@@ -366,7 +366,7 @@ ${recap([
   'wagmi 配置要打开 ssr 并用 cookieStorage；RPC 要有 fallback；NEXT_PUBLIC_ 变量是公开的。'
 ])}
 ${quiz([
-  { q: '在 Next.js App Router 里，一个调用 <code>useAccount()</code> 的组件没有写 use client，会发生什么？', o: ['正常运行，Next.js 会自动处理', '构建或运行时报错，因为服务端组件不能使用 Hook', '只在生产环境报错', '组件会被渲染两次'], a: 1, why: '服务端组件在服务器运行，不能使用 React Hook，也拿不到浏览器钱包。必须在文件顶部声明 use client。其他选项都忽略了这条规则。' },
+  { q: '在 Next.js App Router 里，一个调用 <code>useAccount()</code> 的组件没有写 use client，会发生什么？', o: ['正常运行，Next.js 会自动把它识别为客户端组件', '构建或运行时报错，因为服务端组件不能使用 Hook', '只在生产环境报错，开发环境会自动补上声明', '组件会被渲染两次'], a: 1, why: '服务端组件在服务器运行，不能使用 React Hook，也拿不到浏览器钱包。必须在文件顶部声明 use client。其他选项都忽略了这条规则。' },
   { q: '下面哪一层负责“把函数名和参数编码成 calldata 并发给 RPC”？', o: ['UI 层', '钱包连接层', '数据与索引层', '链交互层'], a: 3, why: '链交互层（viem）负责 ABI 编码和 RPC 通信。钱包连接层负责发现和连接钱包；索引层负责历史数据。' },
   { q: '为什么 wagmi 配置里推荐 <code>storage: createStorage({ storage: cookieStorage })</code>？', o: ['cookie 比 localStorage 更安全，能保存私钥', '服务器能读到 cookie，从而在 SSR 时渲染出与浏览器一致的连接状态', 'cookie 可以加快 RPC 请求', 'WalletConnect 只支持 cookie'], a: 1, why: '服务器读不到 localStorage，但能从请求头读 cookie。cookieToInitialState 用它恢复状态，避免水合不一致。任何存储都不应该保存私钥。' },
   { q: '团队要做一个支持邮箱登录和 Solana 的多链 DApp，连接层最合适的是？', o: ['Reown AppKit', '只用 injected 连接器', 'ethers.js', 'RainbowKit 默认配置'], a: 0, why: 'AppKit 内置社交/邮箱登录和多链支持。injected 只连插件钱包；ethers 是链交互库不是连接层；RainbowKit 主要面向 EVM 钱包。' }
@@ -621,10 +621,10 @@ ${recap([
   'wagmi 的 useConnect、useAccount、useSwitchChain 覆盖连接与切链；cookieStorage 解决刷新和水合问题。'
 ])}
 ${quiz([
-  { q: '用户在 MetaMask 里切到了 Polygon，你的 DApp 只支持 Base。<code>useAccount()</code> 返回的 <code>chain</code> 是什么？', o: ['Polygon 的链对象', 'undefined，因为该链不在 config.chains 中', 'Base 的链对象', '抛出异常'], a: 1, why: 'wagmi 只认识 config.chains 中的链。钱包所在链不在其中时 chain 为 undefined（chainId 仍是实际值）。据此显示“不支持的网络”。' },
-  { q: '调用 <code>wallet_switchEthereumChain</code> 返回错误码 4902，正确处理是？', o: ['告诉用户钱包坏了', '重试 3 次', '调用 wallet_addEthereumChain 添加该链', '刷新页面'], a: 2, why: '4902 表示钱包不认识该链。添加链（提供名称、RPC、浏览器、原生币信息）后钱包通常会自动切过去。' },
-  { q: 'EIP-6963 主要解决什么问题？', o: ['多个扩展钱包争抢 window.ethereum，网页只能看到一个', '手机钱包无法连接电脑网页', '交易签名不安全', 'RPC 节点限流'], a: 0, why: 'EIP-6963 让每个扩展通过事件独立报到。手机连接是 WalletConnect 的职责；签名安全和 RPC 限流与它无关。' },
-  { q: 'WalletConnect 二维码中的 wc URI 最关键的作用是？', o: ['包含用户私钥', '把配对 topic 和对称密钥交给手机钱包，建立加密通道', '直接发送交易', '注册 projectId'], a: 1, why: 'URI 携带 topic、中继协议和对称密钥。私钥永远不离开钱包；交易在会话建立后才发送；projectId 是 DApp 在 Reown Cloud 申请的。' }
+  { q: '用户在 MetaMask 里切到了 Polygon，你的 DApp 只支持 Base。<code>useAccount()</code> 返回的 <code>chain</code> 是什么？', o: ['Polygon 的链对象，因为 wagmi 会自动识别钱包所在的链', 'undefined，因为该链不在 config.chains 中', 'Base 的链对象，因为 wagmi 会回退到配置里的第一条链', '抛出异常'], a: 1, why: 'wagmi 只认识 config.chains 中的链。钱包所在链不在其中时 chain 为 undefined（chainId 仍是实际值）。据此显示“不支持的网络”。' },
+  { q: '调用 <code>wallet_switchEthereumChain</code> 返回错误码 4902，正确处理是？', o: ['告诉用户钱包坏了，需要重装扩展并重新导入助记词才能继续使用', '重试 3 次，4902 表示钱包正忙，稍后会自动恢复', '调用 wallet_addEthereumChain 添加该链', '刷新页面'], a: 2, why: '4902 表示钱包不认识该链。添加链（提供名称、RPC、浏览器、原生币信息）后钱包通常会自动切过去。' },
+  { q: 'EIP-6963 主要解决什么问题？', o: ['多个扩展钱包争抢 window.ethereum，网页只能看到一个', '手机钱包无法连接电脑网页，只能靠扫描二维码来建立加密会话通道', '交易签名不安全', 'RPC 节点限流，多个钱包抢占同一个节点的请求额度'], a: 0, why: 'EIP-6963 让每个扩展通过事件独立报到。手机连接是 WalletConnect 的职责；签名安全和 RPC 限流与它无关。' },
+  { q: 'WalletConnect 二维码中的 wc URI 最关键的作用是？', o: ['包含用户私钥，让电脑网页可以直接代替手机完成签名', '把配对 topic 和对称密钥交给手机钱包，建立加密通道', '直接发送交易', '注册 projectId，让 Reown Cloud 识别是哪个 DApp 在连接'], a: 1, why: 'URI 携带 topic、中继协议和对称密钥。私钥永远不离开钱包；交易在会话建立后才发送；projectId 是 DApp 在 Reown Cloud 申请的。' }
 ])}
 ${exercises([["（示例）用户在钱包里切链后，<code>chainChanged</code> 事件返回 <code>'0x89'</code>。它对应的十进制 chainId 是多少？你的 DApp 只配置了 Base，界面应该怎么做？", "<p>0x89 = 8 × 16 + 9 = 137，可以用 <code>parseInt('0x89', 16)</code> 验证。这条链不在 <code>config.chains</code> 里，所以 <code>useAccount</code> 返回的 <code>chain</code> 为 undefined。界面应显示“不支持的网络”，并提供调用 <code>switchChain({ chainId: base.id })</code> 的“切换到 Base”按钮。</p>"], ["设计连接与切链按钮对三个错误码的反应：4001、-32002、4902。每种情况下，按钮和提示各应该怎样变化？", "<p>4001 是用户拒绝。安静恢复按钮状态，不弹红色报错。-32002 表示已有相同请求在等待，提示“请打开钱包处理待确认请求”。4902 表示钱包不认识这条链，改为调用 <code>wallet_addEthereumChain</code> 添加该链；用 wagmi 的 <code>switchChain</code> 时它会自动处理。</p>"], ["用户在手机 Safari 里打开你的 DApp，连接列表里没有任何扩展钱包。为什么？你应该提供哪些连接方式？", "<p>手机系统浏览器没有扩展，<code>window.ethereum</code> 不存在。EIP-6963 也只适用于浏览器扩展。应只展示 WalletConnect 和“在钱包 App 中打开”。连接库会把 wc URI 拼进钱包深链，跳到钱包批准后再跳回。用户回到前台时（visibilitychange）要重新查询交易状态。</p>"]])}
 ${checklist(["能直接用 eth_requestAccounts、eth_chainId 和 accountsChanged、chainChanged、disconnect 三个事件与注入式钱包交互。", "能用 EIP-6963 事件发现多个扩展钱包，并按 rdns 去重。", "能说出 WalletConnect v2 中配对、会话和中继各自的作用。", "能用 useConnect、useAccount、useDisconnect、useSwitchChain 实现连接、断开和切链，并把 reconnecting 当作加载态。", "能按 4001、4902、-32002 错误码写出对应的前端处理。"])}
@@ -760,14 +760,12 @@ export function useTokenInfo(token: \`0x\${string}\`, owner?: \`0x\${string}\`) 
 ${mm('multicall 如何合并请求', `
 flowchart LR
   subgraph B1["不合并：3 次往返"]
-    C1["symbol()"] --> R1["RPC"]
-    C2["decimals()"] --> R1
-    C3["balanceOf()"] --> R1
+    C1["第 1 次请求 RPC<br/>symbol()"] --> C2["第 2 次请求 RPC<br/>decimals()"]
+    C2 --> C3["第 3 次请求 RPC<br/>balanceOf()"]
   end
   subgraph B2["合并：1 次往返"]
-    AG["aggregate3<br/>打包 3 个调用"] --> R2["RPC"] --> MC["Multicall3 合约<br/>0xcA11…CA11"]
-    MC --> T1["逐个调用目标合约"]
-    T1 --> RET["返回 3 个结果<br/>含各自成功标志"]
+    AG["aggregate3<br/>打包 3 个调用，只请求 1 次 RPC"] --> MC["Multicall3 合约<br/>0xcA11…CA11，逐个调用目标合约"]
+    MC --> RET["返回 3 个结果<br/>含各自成功标志"]
   end
 `, [
   ['flow', 'Multicall3 合约在链上逐个调用目标函数，把结果打包返回。整个过程仍是一次 eth_call，不花 Gas。'],
@@ -877,9 +875,9 @@ ${recap([
 ])}
 ${quiz([
   { q: '<code>transfer(address,uint256)</code> 调用的 calldata 长度是多少字节？', o: ['36', '64', '68', '72'], a: 2, why: '4 字节选择器 + 两个 32 字节参数 = 68 字节。36 字节是只有一个参数（如 balanceOf）的情况。' },
-  { q: 'useReadContracts 读取 30 个代币余额时，默认会发出几次 eth_call？', o: ['30 次', '通常 1 次（Multicall3 合并），超出批次大小时拆分为少数几次', '0 次，因为有缓存', '60 次'], a: 1, why: 'wagmi 默认通过 Multicall3 合并调用，只有批次过大时才拆分。首次读取没有缓存。' },
-  { q: '“我的历史订单”页面最合适的数据来源是？', o: ['前端每次从创世区块 getLogs', '每个区块调用一次 eth_call', '索引服务（GraphQL/REST）分页查询，并合并本地待确认交易', '让用户自己去区块浏览器看'], a: 2, why: '历史数据交给索引服务；索引有延迟，所以要合并本地待确认交易。前端扫全量日志会被限流且极慢。' },
-  { q: '为什么推荐把 ABI 写成 <code>as const</code>？', o: ['让文件更小', '让 TypeScript 推导出精确的函数名、参数和返回类型', '让运行速度更快', '让 ABI 可以修改'], a: 1, why: 'as const 保留字面量类型，abitype 据此推导类型。它不影响体积和运行速度，反而让 ABI 变成只读。' }
+  { q: 'useReadContracts 读取 30 个代币余额时，默认会发出几次 eth_call？', o: ['30 次，每个代币是不同的合约，eth_call 无法合并', '通常 1 次（Multicall3 合并），批次过大时拆成少数几次', '0 次，因为有缓存', '60 次，每个代币要先查 decimals 再查 balanceOf'], a: 1, why: 'wagmi 默认通过 Multicall3 合并调用，只有批次过大时才拆分。首次读取没有缓存。' },
+  { q: '“我的历史订单”页面最合适的数据来源是？', o: ['前端每次从创世区块 getLogs，在浏览器里过滤出该用户的订单', '每个区块调用一次 eth_call，把订单状态逐块拼成历史记录', '索引服务（GraphQL/REST）分页查询，并合并本地待确认交易', '让用户自己去区块浏览器看'], a: 2, why: '历史数据交给索引服务；索引有延迟，所以要合并本地待确认交易。前端扫全量日志会被限流且极慢。' },
+  { q: '为什么推荐把 ABI 写成 <code>as const</code>？', o: ['让文件更小', '让 TypeScript 推导出精确的函数名、参数和返回类型', '让运行速度更快，因为 ABI 会在编译时直接转成字节码', '让 ABI 可以修改，合约升级后前端能在运行时更新函数列表'], a: 1, why: 'as const 保留字面量类型，abitype 据此推导类型。它不影响体积和运行速度，反而让 ABI 变成只读。' }
 ])}
 ${exercises([["（示例）调用 <code>transferFrom(address,address,uint256)</code> 的 calldata 有多少字节、多少个十六进制字符（不含 0x）？另一次 balanceOf 调用返回 <code>0x…1e8480</code>，按 USDC 的 6 位小数是多少？", "<p>calldata = 4 字节选择器 + 3 个 32 字节参数 = 100 字节，即 200 个十六进制字符。0x1e8480 = 1,048,576 + 917,504 + 32,768 + 1,024 + 128 = 2,000,000。除以 10^6，余额是 2 USDC。</p>"], ["（示例）你要用 getLogs 拉取区块 1,000,000 到 1,099,999 的 Transfer 事件，每页 5,000 个区块。要发几次请求？如果用户要看“全部历史”，你会怎么做？", "<p>这个范围共 100,000 个区块，100,000 ÷ 5,000 = 20 次请求。全部历史要从很早的区块扫起，会发出数千次分页请求，很慢且容易被 RPC 限流。历史与列表应交给索引服务分页查询，并合并本地待确认交易。</p>"], ["为一个资产页设计刷新策略：代币 symbol 与 decimals、用户余额与授权额度、池子报价。分别用什么参数？", "<p>symbol 和 decimals 几乎不变，用 <code>staleTime: Infinity</code>，只读一次。余额和授权额度在交易确认后 invalidate，另加约 10 秒的 staleTime。报价每个区块都可能变，用 <code>useBlockNumber({ watch: true })</code> 驱动失效，或把 refetchInterval 设为出块时间。高频刷新只给少数关键数据。</p>"]])}
 ${checklist(["能说出函数选择器是签名 keccak256 的前 4 字节，并手算一次 calldata 的长度。", "能用 useReadContract 和 useReadContracts 读链，并说明 Multicall3 怎样把多个调用合并成一次 eth_call。", "能按数据变化频率设置 staleTime、refetchInterval 和交易确认后的 invalidate。", "能用 getLogs 按区块范围分页读取事件，并判断哪些数据要交给索引服务。", "能区分加载中、RPC 错误、未连接和真实 0 余额，并分别设计 UI。"])}
