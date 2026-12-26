@@ -267,7 +267,7 @@ def report(n_c, n_t, conv_c, conv_t, scam_c, scam_t):
     ['Phantom：Staff Data Scientist', 'https://jobs.ashbyhq.com/phantom/2152bd2d-cdf8-418e-9c03-eae970e630a2'],
     ['Coinbase：Senior Data Scientist, Product', 'https://www.coinbase.com/careers/positions/8206668?gh_jid=8206668'],
     ['Coinbase：Senior Data Scientist, Platform', 'https://www.coinbase.com/careers/positions/8338184?gh_jid=8338184'],
-    ['Ripple：Senior Staff Data Scientist', 'https://ripple.com/careers/all-jobs/job/8430397?gh_jid=8430397'],
+    ['Kalshi：Data Scientist (Product)（2025-11 发布，仍在招）', 'https://jobs.ashbyhq.com/kalshi/b1ada97f-73f7-492e-89b7-150ebd49ad55'],
   ]
 });
 })();

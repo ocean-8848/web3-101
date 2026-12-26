@@ -123,11 +123,12 @@ roleGuide({ id: 'm22-4', uid: 'job-incident-manager', role: '事件经理（应�
   ],
   sources: [
     ['Bybit：Incident Management Specialist — TechOps', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5044189101'],
-    ['Bybit：[EU] ICT Incident Manager', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4970498101'],
+    ['Bybit：[EU] ICT Incident Manager（已关闭，网页存档）', 'https://web.archive.org/web/20261210163443/https://job-boards.eu.greenhouse.io/bybit/jobs/4970498101'],
     ['Google SRE Book：Managing Incidents', 'https://sre.google/sre-book/managing-incidents/'],
     ['Google SRE Book：Postmortem Culture', 'https://sre.google/sre-book/postmortem-culture/'],
     ['PagerDuty：Incident Response Guide', 'https://docs.pagerduty.com/ops-guides/incident-response-guide'],
     ['DORA 配套标准（2025/301）第 5 条：初始通知、中期报告与最终报告的时限（Advisera 条文整理）', 'https://advisera.com/cdr-2025-301/time-limits-for-the-initial-notification-and-for-the-intermediate-and-final-reports/'],
+    ['Binance：Incident Manager', 'https://job-boards.eu.greenhouse.io/binance/jobs/5036434101'],
   ]
 });
 })();

@@ -147,9 +147,10 @@ ${tbl(['编号', '买方', '卖方', '数量', '价格'], [
     ['OKX：Compliance Analyst, Market Surveillance (San Francisco)', 'https://job-boards.greenhouse.io/okx/jobs/8231765003'],
     ['OKX：Compliance Analyst, Market Surveillance (New York)', 'https://job-boards.greenhouse.io/okx/jobs/8039601003'],
     ['Binance：Market Surveillance Investigator', 'https://job-boards.eu.greenhouse.io/binance/jobs/5032397101'],
-    ['Bybit：Market Surveillance Specialist', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4908991101'],
+    ['Bybit：Market Surveillance Specialist（已关闭，网页存档）', 'https://web.archive.org/web/20261210162309/https://job-boards.eu.greenhouse.io/bybit/jobs/4908991101'],
     ['Binance：Senior Risk Strategist, Market Manipulation (Trading Risk)', 'https://job-boards.eu.greenhouse.io/binance/jobs/5011782101'],
     ['Bitget：市场监察分析师（中文招聘页）', 'https://hire-r1.mokahr.com/social-recruitment/bitget/100000079#/job/c3da9a5c-a50a-4586-937b-6dc28e82aa26'],
+    ['OKX（香港）· Compliance Analyst, Market Surveillance', 'https://job-boards.greenhouse.io/okx/jobs/8235453003'],
   ]
 });
 })();

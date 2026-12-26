@@ -2,6 +2,7 @@
 // Job-ad freshness check for the interview part (M18–M25).
 // 1. Age: flags title cards whose newest source JD is older than --months (default 12).
 // 2. Links (with --links): requests every title-card source, JOB_DOMAINS src and guide source URL and lists the ones that fail.
+//    Greenhouse postings are checked through the board API: a closed one still answers 200 on the web page.
 //    A Lever or Ashby page that returns 404 is checked again through the board API before it is reported.
 // Usage: node tools/jobcheck.js [--months 12] [--links]
 // Run it every quarter; after fixing the cards, update CARDS_CHECKED in src/core.js.
@@ -46,6 +47,9 @@ for (const d of domains) for (const r of d.roles) for (const [, u] of r.src) add
   let i = 0;
   const one = async u => {
     try {
+      // A closed Greenhouse posting redirects to the company's job list with status 200, so ask the board API instead.
+      const gh = u.match(/greenhouse\.io\/([\w-]+)\/jobs\/(\d+)/);
+      if (gh && !u.includes('web.archive.org')) { const api = await fetch(`https://boards-api.greenhouse.io/v1/boards/${gh[1]}/jobs/${gh[2]}`, { signal: AbortSignal.timeout(20000) }); if (api.status === 404) bad.push([404, u]); return; }
       const res = await fetch(u, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'Mozilla/5.0 (link check)' } });
       if (res.status === 404 || res.status === 410 || res.status >= 500) {
         // Some companies (e.g. Gate) hide their public Lever board by region; the posting is still live in Lever's API.
@@ -57,7 +61,7 @@ for (const d of domains) for (const r of d.roles) for (const [, u] of r.src) add
       }
     } catch (e) { (BROWSER_ONLY.test(u) ? manual : bad).push(['ERR ' + (e.name || ''), u]); }
   };
-  const workers = Array.from({ length: 8 }, async () => { while (i < list.length) await one(list[i++]); });
+  const workers = Array.from({ length: 24 }, async () => { while (i < list.length) await one(list[i++]); });
   await Promise.all(workers);
   console.log(`Checked ${list.length} URLs; ${bad.length} failed (403/429 are treated as OK because many job boards block scripts).`);
   for (const [st, u] of bad) console.log(`${st}  ${u}\n      used in: ${urls.get(u).join(', ')}`);

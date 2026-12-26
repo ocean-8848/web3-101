@@ -179,9 +179,9 @@ ${tbl(['阈值', '命中', '精确率', '召回率', '挽回金额（占比）',
     ['OKX：Staff Machine Learning Engineer, Risk & AI', 'https://job-boards.greenhouse.io/okx/jobs/8201140003'],
     ['OKX：Senior AI Engineer, Identity Risk & Trust', 'https://job-boards.greenhouse.io/okx/jobs/7675050003'],
     ['Gemini：Senior Fraud Data Scientist (Credit Card)', 'https://job-boards.greenhouse.io/gemini/jobs/7905301'],
-    ['Binance：Data Scientist, Computer Vision / AI Manipulation Detection (Risk AI)', 'https://job-boards.eu.greenhouse.io/binance/jobs/5032464101'],
     ['Bitget：风控算法工程师（中文招聘页）', 'https://hire-r1.mokahr.com/social-recruitment/bitget/100000079#/job/54ea3f19-bb16-48d3-bea2-b8fef787b2e8'],
     ['BITBASE：风控算法工程师（Rebase 招聘帖）', 'https://github.com/rebase-network/who-is-hiring/issues/1410'],
+    ['Rain：Machine Learning Engineer - Fraud Risk', 'https://jobs.ashbyhq.com/rain/21bbb841-fe8c-41e3-abde-da66086e08f0'],
   ]
 });
 })();

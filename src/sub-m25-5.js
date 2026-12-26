@@ -183,10 +183,10 @@ ORDER BY hit_usd DESC;
     ['Bybit：Senior Risk Strategy Analyst', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4856962101'],
     ['OKX：Fraud Risk Strategy Expert', 'https://job-boards.greenhouse.io/okx/jobs/8012601003'],
     ['Binance：Risk Analyst (SQL), Fraud Prevention', 'https://job-boards.eu.greenhouse.io/binance/jobs/5005422101'],
-    ['Binance：Risk Analyst (SQL), KYC Fraud Prevention & Compliance Rule Analysis', 'https://job-boards.eu.greenhouse.io/binance/jobs/5039791101'],
     ['Bybit：Risk Control Operation Engineer', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5019114101'],
     ['Bitget：法币出入金风控策略分析师（中文招聘页）', 'https://hire-r1.mokahr.com/social-recruitment/bitget/100000079#/job/330af3a5-af9d-4c90-acc0-f4ab5412e7ac'],
     ['Glassdoor：Coinbase Risk Analyst 面经', 'https://www.glassdoor.com/Interview/Coinbase-Risk-Analyst-Interview-Questions-EI_IE779622.0,8_KO9,21.htm'],
+    ['OKX（香港）· Fraud Risk Strategy Expert, Anti-Scam', 'https://job-boards.greenhouse.io/okx/jobs/8239904003'],
   ]
 });
 })();

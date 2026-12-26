@@ -196,7 +196,6 @@ class Gateway:
     '能用基线、标注集和抽查说明 AI 自动化的效果和漏报率。',
   ],
   sources: [
-    ['Binance：AI Security Engineer (APAC Remote)', 'https://job-boards.eu.greenhouse.io/binance/jobs/5030531101'],
     ['Ripple：Senior Staff Security Engineer, AI Security', 'https://ripple.com/careers/all-jobs/job/7961902?gh_jid=7961902'],
     ['Robinhood：Staff Software Engineer, AI Security', 'https://boards.greenhouse.io/robinhood/jobs/8214383'],
     ['Coins.ph：AI Security Engineer (Offensive &amp; Defensive)', 'https://jobs.lever.co/coins/d1ae5824-741f-4e97-a1bd-86ada42eea66'],

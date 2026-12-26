@@ -221,8 +221,6 @@ func Evaluate(p Position, c Costs) (Plan, error) {
   ],
   sources: [
     ['Morpho：Staff Backend Engineer', 'https://morpho.org/jobs/ashby-staff-backend-engineer-d420c03b-280a-4339-8f5f-2881de30eb0b'],
-    ['Aave Labs：Staff Backend Engineer, Vaults（已关闭）', 'https://jobs.eu.lever.co/aavelabs/e3ae823d-44fa-4f50-bd76-454c1e178cd9'],
-    ['Uniswap Labs：Senior Backend Engineer', 'https://jobs.ashbyhq.com/uniswap/cfd492ff-dd07-432a-84b8-8aef0e8984ec'],
     ['Venus Labs：DeFi Backend Engineer - Node.js & TypeScript', 'https://freehire.me/jobs/defi-backend-engineer-node-js-typescript-venus-labs-k56y3kqp'],
     ['LI.FI：Senior Backend Engineer - Perps（已关闭，含面试流程）', 'https://jobs.solana.com/companies/li-fi-2/jobs/60139160-senior-backend-engineer-perps'],
     ['Silo Finance：Web3 Senior Backend Engineer（已关闭，清算服务方向）', 'https://web3.career/senior-backend-engineer-silo-finance/68173'],

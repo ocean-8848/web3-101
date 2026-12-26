@@ -266,7 +266,6 @@ ORDER BY e.change_id;
     '能为热钱包提币审批设计审计程序，并评价一份储备金证明的控制和局限。',
   ],
   sources: [
-    ['Bybit：Security Compliance Engineer（Greenhouse）', 'https://job-boards.eu.greenhouse.io/bybit/jobs/5019120101'],
     ['OKX：Tech Governance - Security Compliance &amp; Governance Engineer（Greenhouse）', 'https://job-boards.greenhouse.io/okx/jobs/7777063003'],
     ['Flowdesk：Security Governance, Risk and Compliance Lead（Greenhouse）', 'https://job-boards.eu.greenhouse.io/flowdesk/jobs/5040246101'],
     ['香港证监会：虚拟资产交易平台营运者指引（2023 年 6 月版，第 10 部分托管、第 12 部分网络安全）', 'https://www.sfc.hk/-/media/EN/assets/components/codes/files-current/web/guidelines/guidelines-for-virtual-asset-trading-platform-operators/Guidelines-for-Virtual-Asset-Trading-Platform-Operators.pdf'],
@@ -276,6 +275,7 @@ ORDER BY e.change_id;
     ['Binance：IT Auditor (APAC Remote)（Greenhouse）', 'https://job-boards.eu.greenhouse.io/binance/jobs/5025781101'],
     ['Coinbase：Technology Controls Analyst', 'https://www.coinbase.com/careers/positions/8464288?gh_jid=8464288'],
     ['Ripple：Internal Audit IT Manager', 'https://ripple.com/careers/all-jobs/job/8311707?gh_jid=8311707'],
+    ['TRM Labs：GRC Engineer', 'https://jobs.ashbyhq.com/trm-labs/16fba123-ff74-4fd0-b01d-2db1aa451fb7'],
   ]
 });
 })();

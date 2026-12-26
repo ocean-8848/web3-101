@@ -563,7 +563,6 @@ func main() {
     ['NIST IR 8214C：First Call for Multi-Party Threshold Schemes（2026 年 1 月定稿）', 'https://csrc.nist.gov/news/2026/nist-and-multi-party-threshold-schemes'],
     ['RFC 9591：FROST 门限 Schnorr 签名', 'https://www.rfc-editor.org/rfc/rfc9591'],
     ['Fordefi：Backend Security Engineer（MPC 钱包密钥管理）', 'https://web.fordefi.com/careers/backend-security-engineer'],
-    ['Offchain（ZeroDev）：Senior Backend Engineer, ZeroDev Wallet', 'https://jobs.lever.co/offchainlabs/ea44f500-981b-4d7e-9203-3ada1dc12365'],
     ['AWS：Using cryptographic attestation with AWS KMS（Nitro Enclaves）', 'https://docs.aws.amazon.com/enclaves/latest/user/kms.html'],
   ]
 });

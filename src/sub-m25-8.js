@@ -253,11 +253,11 @@ fifo
     '能写出一页“结论先行、事实与推断分开、带局限”的调查摘要。',
   ],
   sources: [
-    ['TRM Labs：Global Investigator - Triage（EMEA，含面试流程）', 'https://www.trmlabs.com/careers/2ea1ad50-1bd6-4132-b76a-620c8a0d6835'],
     ['TRM Labs：Inside TRM’s Global Investigations Team', 'https://www.trmlabs.com/resources/blog/inside-trms-global-investigations-team'],
     ['OKX：Blockchain Investigations & Fraud Intelligence（页面标题为 Senior Fraud Risk Manager）', 'https://job-boards.greenhouse.io/okx/jobs/8008766003'],
     ['Coinbase：Senior Investigator, Global Intelligence（已关闭）', 'https://jobs.blockchaincapital.com/companies/coinbase/jobs/62170357-senior-investigator-global-intelligence'],
     ['FBI：关于伪造紧急数据请求的行业通告（2024-11）', 'https://www.ic3.gov/CSA/2024/241104.pdf'],
+    ['TRM Labs：Global Investigator, Washington DC', 'https://jobs.ashbyhq.com/trm-labs/3f1a2960-33ad-4902-aa7d-8c3b83031eb5'],
   ]
 });
 })();

@@ -193,16 +193,16 @@ roleGuide({ id: 'm25-9', uid: 'job-aml', role: '反洗钱 / 制裁调查分析�
     '能画出告警到结案的流程，说出旅行规则的三套门槛和对方不响应时的处置，并按优先级说出新制裁公告后的回查方案。',
   ],
   sources: [
-    ['OKX：Senior Compliance Analyst, Special Investigations', 'https://job-boards.greenhouse.io/okx/jobs/8221876003'],
     ['OKX：Compliance Analyst, AML Investigations（新加坡）', 'https://job-boards.greenhouse.io/okx/jobs/8200484003'],
     ['Robinhood：AML Investigator', 'https://boards.greenhouse.io/robinhood/jobs/8259642'],
     ['Robinhood：Sanctions Crypto Investigator', 'https://boards.greenhouse.io/robinhood/jobs/8162450'],
     ['Coinbase：Compliance Investigations Associate', 'https://www.coinbase.com/careers/positions/8386659?gh_jid=8386659'],
-    ['Binance：Sanctions Investigator (1 year contractor)', 'https://job-boards.eu.greenhouse.io/binance/jobs/5012269101'],
-    ['Bybit：[EU] AML Specialist, Name Screening & Travel Rule', 'https://job-boards.eu.greenhouse.io/bybit/jobs/4988006101'],
+    ['Bybit：[EU] AML Specialist, Name Screening & Travel Rule（已关闭，网页存档）', 'https://web.archive.org/web/20261210163751/https://job-boards.eu.greenhouse.io/bybit/jobs/4988006101'],
     ['OFAC：FAQ 401（50% 规则与间接持股的例子）', 'https://ofac.treasury.gov/faqs/401'],
     ['美国财政部：制裁 Garantex 继任者 Grinex（2025-08-14）', 'https://home.treasury.gov/news/press-releases/sb0225'],
     ['FBI：关于伪造紧急数据请求的行业通告（2024-11）', 'https://www.ic3.gov/CSA/2024/241104.pdf'],
+    ['OKX（新加坡）· Senior Compliance Analyst, Special Investigations', 'https://job-boards.greenhouse.io/okx/jobs/8223060003'],
+    ['Blockchain.com：Travel Rule Compliance Associate', 'https://job-boards.greenhouse.io/blockchain/jobs/8392680'],
   ]
 });
 })();

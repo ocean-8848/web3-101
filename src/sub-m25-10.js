@@ -137,7 +137,7 @@ roleGuide({ id: 'm25-10', uid: 'job-cti', role: '区块链威胁情报分析师'
   ],
   sources: [
     ['TRM Labs：Blockchain Intelligence Analyst, Transnational Crime Organizations', 'https://www.trmlabs.com/careers/45d1bb73-86bf-4018-9f55-fd6752f47625'],
-    ['TRM Labs：Global Investigator - Triage（含面试流程）', 'https://www.trmlabs.com/careers/2ea1ad50-1bd6-4132-b76a-620c8a0d6835'],
+    ['TRM Labs：Global Investigator, Washington DC', 'https://jobs.ashbyhq.com/trm-labs/3f1a2960-33ad-4902-aa7d-8c3b83031eb5'],
     ['Coinbase：Senior Investigator, Global Intelligence（已关闭）', 'https://jobs.blockchaincapital.com/companies/coinbase/jobs/62170357-senior-investigator-global-intelligence'],
     ['TRM Labs：Inside TRM’s Global Investigations Team', 'https://www.trmlabs.com/resources/blog/inside-trms-global-investigations-team'],
     ['美国财政部：制裁 Garantex 继任者 Grinex（2025-08-14）', 'https://home.treasury.gov/news/press-releases/sb0225'],

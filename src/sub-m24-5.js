@@ -229,8 +229,6 @@ mod tests {
     '能写出带撤单预留的限频令牌桶，并通过本页的测试。',
   ],
   sources: [
-    ['Keyrock：Rust Engineer - Trading Systems', 'https://jobs.ashbyhq.com/Keyrock/7329eacf-83d2-419c-b519-8288659bf71b'],
-    ['Keyrock：Senior Rust Engineer - High Frequency Trading (HFT)', 'https://jobs.ashbyhq.com/Keyrock/e0cbd0a8-7acf-4513-9f0b-1536624babc6'],
     ['Wincent：Software Engineer - Trading Core Team', 'https://jobs.ashbyhq.com/wincent/a963556e-b974-4f86-8917-a2b96e128601'],
     ['Selini Capital：HFT C++ Core Systems Developer', 'https://job-boards.greenhouse.io/selinicapital/jobs/5263091008'],
     ['Rock Bund Capital：Senior C++ Engineer (Low-latency Trading System)', 'https://job-boards.eu.greenhouse.io/rockbund/jobs/4823362101'],

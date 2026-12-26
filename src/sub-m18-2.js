@@ -309,12 +309,12 @@ func Analyze(user string, logs []Log, known map[string]bool) Result {
   ],
   sources: [
     ['OKX：Staff/Senior Java Engineer, OKX Web3 Wallet（资产同步、交易构建、状态跟踪、新链接入）', 'https://job-boards.greenhouse.io/okx/jobs/7821268003'],
-    ['Binance：Backend Engineer, Java - Web 3 Wallet', 'https://job-boards.eu.greenhouse.io/binance/jobs/5002679101'],
     ['Gate：Web3 研发工程师（资深）— 钱包方向', 'https://jobs.lever.co/gate/895f9630-5b85-4785-88c8-40b5ff077ef0'],
     ['rebase 招聘帖：区块链基础设施公司招“资深钱包后端开发工程师”（交易模拟、状态管理、重组处理）', 'https://github.com/rebase-network/who-is-hiring/issues/1027'],
     ['imToken：Senior Backend Engineer（多链解析与索引、行情聚合、钱包 API）', 'https://careers.token.im/en/senior-backend-engineer'],
     ['Glassdoor：Binance 后端面经汇总', 'https://static.glassdoor.sg/Interview/Binance-Backend-Engineer-Interview-Questions-EI_IE1816824.0,7_KO8,24.htm'],
     ['Coinbase：How Coinbase interviews for engineering roles', 'https://www.coinbase.com/blog/how-coinbase-interviews-for-engineering-roles'],
+    ['Rain：Software Engineer - Wallets（托管与非托管钱包基础设施）', 'https://jobs.ashbyhq.com/rain/6393bceb-88cf-4806-a51c-401be580c59e'],
   ]
 });
 })();

@@ -222,7 +222,6 @@ func TestPoison(t *testing.T) {
     ['BitMart：Web3 Security Engineer（帮助中心招聘帖，2026）', 'https://bitmart.zendesk.com/hc/en-us/articles/43534635974811-Web3-Security-Engineer'],
     ['币安：Web3 Security Specialist（web3.career，2026）', 'https://web3.career/web3-security-specialist-copy-binance/151833'],
     ['币安：Web3 Security Senior Software Engineer (Java)（web3.career，2026）', 'https://web3.career/web3-security-senior-software-engineer-java-binance/151832'],
-    ['币安：Software Engineer - Blockchain Security (Full-stack)（2026）', 'https://job-boards.eu.greenhouse.io/binance/jobs/5002691101'],
     ['EIP-7702：Set Code for EOAs', 'https://eips.ethereum.org/EIPS/eip-7702'],
   ]
 });
