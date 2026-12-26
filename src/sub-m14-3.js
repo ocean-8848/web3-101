@@ -74,7 +74,7 @@ ${call('warn', '<p>订单签名的危险在 <code>consideration</code>：它写�
 
 <h3>聚合器、出价池与对敲</h3>
 <p><strong>聚合器</strong>把多个市场的订单簿合到一个界面，用户一次扫货，交易路由到各市场的合约。Blur 是典型：它的<strong>出价池（Bid Pool）</strong>用积分奖励挂在地板价附近、且持续时间长的集合出价，让买盘变厚${tag('待核实')}（出价池规则的官方文档本次未能访问，以上按多篇二级资料归纳）。2023 年 5 月 Blur 又上线点对点 NFT 借贷 Blend${cite('Blockworks：Blur 推出 Blend', 'https://blockworks.co/news/blur-nft-lending')}。</p>
-${call('info', '<p>时间敏感：据 The Block 2026-10-12 报道，Blur 宣布原定在 2026-11-12 关闭 blur.io 网页前端，借贷产品 Blend 同日停止撮合新贷款，链上市场协议继续运行（截至 2026-11-29 未查到关闭当天的官方确认，以官方为准）；Blur 的月成交量从 2023 年 3 月约 14.3 亿美元的峰值降到 2026 年 3 月不足 700 万美元' + cite('The Block：Blur 将关闭前端', 'https://www.theblock.co/post/418363/blur-nft-marketplace-shutting-down-frontend-blend') + '。这个例子说明：靠代币激励养出来的交易量，激励一停就会消失。</p>')}
+${call('info', '<p>时间敏感：据 The Block 2026-10-12 报道，Blur 宣布原定在 2026-11-12 关闭 blur.io 网页前端，借贷产品 Blend 同日停止撮合新贷款，链上市场协议继续运行（截至 2026-11-29 未查到关闭当天的官方确认）；Blur 的月成交量从 2023 年 3 月约 14.3 亿美元的峰值降到 2026 年 3 月不足 700 万美元' + cite('The Block：Blur 将关闭前端', 'https://www.theblock.co/post/418363/blur-nft-marketplace-shutting-down-frontend-blend') + '。这个例子说明：靠代币激励养出来的交易量，激励一停就会消失。</p>')}
 <p><strong>对敲（Wash trading）</strong>是自己卖给自己，制造虚假成交量。动机有两种：抬高“地板价”和“成交记录”，或者刷市场的代币奖励。学术研究（以太坊 NFT 市场，截至 2022 年 1 月）发现 5.66% 的合集存在对敲，估计虚假成交额约 34.1 亿美元；利用奖励计划的对敲更赚钱，在 LooksRare 上平均每次成功操作获利约 105.5 万美元，而靠转卖抬价的对敲约一半亏钱${cite('La Morgia 等：A Game of NFTs（arXiv:2212.01225）', 'https://arxiv.org/abs/2212.01225')}。</p>
 <p>最朴素的检测是找“来回倒手”：同一枚 NFT，A 卖给 B，不久 B 又卖给 A。下面是 Dune 上的写法（<code>nft.trades</code> 的列名以 Dune 当前的 schema 为准，使用前先在数据浏览器里确认；Dune 与 SQL 见 <a href="#m12-4">M12.4 Dune 与链上 SQL</a>）：</p>
 ${code('SQL', `

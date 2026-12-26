@@ -747,7 +747,7 @@ ${art('一图看懂：数据存在哪里，谁读谁写', 660, 376, [
   ['flow', '服务之间不共享内存：命令和事件走 Kafka，余额和订单落 PostgreSQL，行情最新值放 Redis。'],
   ['key', '撮合内存状态不是真相来源：它由定期快照加 Kafka 日志重放得到。'],
   ['risk', '真实密钥和钱包私钥不放镜像和 Git，放 KMS 或 Vault（见本篇第 10 节 K8s 迁移要点）。'],
-  ['limit', '本地用 docker-compose，链端是 Sepolia 测试网或模拟器；生产会换成托管服务。以太坊基金会曾公布 Sepolia 的预计支持期并计划推出替代网，使用前请确认当前推荐的测试网（截至 2026-11 Sepolia 仍在运行，以官方公告为准）。']
+  ['limit', '本地用 docker-compose，链端是 Sepolia 测试网或模拟器；生产会换成托管服务。以太坊基金会曾公布 Sepolia 的预计支持期并计划推出替代网，使用前请确认当前推荐的测试网（截至 2026-11 Sepolia 仍在运行）。']
 ], '各服务进程与 PostgreSQL、快照文件、Kafka、Redis 和链的读写关系', 'm09-12')}
 ${code('YAML', `
 # docker-compose.yml（本地开发，示例；密码仅用于本地）

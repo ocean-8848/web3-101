@@ -36,7 +36,7 @@ ${art('一图看懂：五层 AI × Crypto，链只做验证、结算、协调、
 ${tbl(['项目', '供给怎样验证', '怎样定价和付费'], [
   ['Render（渲染起家，另有 AI 与通用计算节点网络）', '算力网络的奖励按在线时长和工作时长计算，与渲染节点分开' + cite('Render RNP-019：Render Compute Network（2025-03-31，状态 Implemented）', 'https://raw.githubusercontent.com/rendernetwork/RNPs/main/RNP-019.md'), '提案按 GPU 型号动态定价，示例 RTX 4090 每小时 0.35 美元；客户付美元或 RENDER，任务后 95% 额度买入 RENDER 销毁，5% 给 OTOY'],
   ['Akash（通用云，GPU 为卖点）', '订单按属性匹配服务商；硬件是否如实申报，主要靠属性审计和租户自查 ' + tag('推断'), '租户发订单，服务商竞价，租户选中后创建租约；租约按区块（约 6 秒）从托管余额付给服务商' + cite('Akash 文档：Providers & Leases', 'https://akash.network/docs/learn/core-concepts/providers-leases/')],
-  ['io.net（聚合 GPU 集群）', '每台设备每小时跑一次工作量证明，验证 GPU 真实且算力、显存与申报一致；失败的设备会被标记为“Verification Failed / Not Block Reward Ready”，可能拿不到奖励，也可能失去被租用的资格（截至 2026 年 11 月，以官方文档为准）' + cite('io.net 文档：Proof of Work', 'https://io.net/docs/guides/workers/proof-of-work'), '按小时计费，价格见官方当前页面']
+  ['io.net（聚合 GPU 集群）', '每台设备每小时跑一次工作量证明，验证 GPU 真实且算力、显存与申报一致；失败的设备会被标记为“Verification Failed / Not Block Reward Ready”，可能拿不到奖励，也可能失去被租用的资格（截至 2026 年 11 月）' + cite('io.net 文档：Proof of Work', 'https://io.net/docs/guides/workers/proof-of-work'), '按小时计费，价格见官方当前页面']
 ])}
 <h3>2.1 算一算（示例）</h3>
 ${steps([

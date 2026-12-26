@@ -86,7 +86,7 @@ H.put = (id, d) => {
   c.lazy = false;
 };
 const ensure = c => c.lazy ? loadScript('c/' + c.id + '.js?v=' + c.lazy) : Promise.resolve();
-const pageHtml = c => typeof c.html === 'function' ? c.html() : c.html;
+const pageHtml = c => fillLinks((typeof c.html === 'function' ? c.html() : c.html) || '');
 const plainText = html => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&').replace(/图加载中…|点击图放大 ⤢/g, '').replace(/\s+/g, ' ');
 
 /* per-viewer progress (convenience only; page works without storage) */
@@ -378,7 +378,7 @@ function chapterSummary(mod, d) {
     const m = H.byId[mod];
     const sref = ref => { const l = refLinks(ref); return l ? ` <span class="sref">${l}</span>` : ''; };
     return `<h1>${code} 本章总结：${m ? m.nav || m.title : ''}</h1>
-<div class="meta"><div class="k">怎么用</div><ol><li>读完本模块的子文章后再看。这一页不讲新内容，只帮你把整章串起来。</li><li>每条后面的编号是出处。哪条想不起来，就点回原文复习。</li><li>看完做 <a href="#${mod}-quiz">${code} 阶段测验</a>，首答正确率 80% 过关。</li></ol></div>
+<div class="meta"><div class="k">怎么用</div><ol><li>读完子文章后再看；哪条想不起来，点后面的编号回原文。</li><li>看完做 <a href="#${mod}-quiz">${code} 阶段测验</a>，首答正确率 80% 过关。</li></ol></div>
 <h2>1. 本章核心内容</h2>
 ${d.core.map(([g, items]) => (g ? `<h3>${g}</h3>` : '') + `<ul class="sumcore">${items.map(([t, r]) => `<li>${t}${sref(r)}</li>`).join('')}</ul>`).join('')}
 <h2>2. 常见误区</h2>
@@ -400,7 +400,7 @@ ${d.pitfalls.map((p, i) => `<div class="pit"><div class="pit-h"><span class="mon
    industry:      one industry section of M17.3 行业地图: what the industry does, its roles across functions, how to pick, and 5–8 questions every role in it gets.
    roleGuide:     one role in a function module (M18.1 …): portrait and JD, rounds, study plan, questions, a worked hands-on task, resume, mock interview, checklist. */
 const IQ_LV = ['初', '中', '高'], IQ_TYPE = ['八股', '手写代码', '场景排障', '系统设计'];
-const IQ_HOW = '<li>先只看题目，自己口述回答，再点开对照要点。</li><li>要点是“必须说到的点”，不是标准答案。用自己的话、结合自己的项目说出来。</li><li>答不上来，按“复习”链接回原文。追问是面试官最常接的下一句，也要准备。</li>';
+const IQ_HOW = '<li>先只看题目口述回答，再点开对照。要点是“必须说到的点”，用自己的话和项目讲出来；答不上来，按“复习”链接回原文。</li>';
 const iqStats = list => { const cnt = (k, v) => list.filter(x => x[k] === v).length; return `${list.length} 题 · 难度 ${IQ_LV.map(l => `${l} ${cnt('lv', l)}`).join(' / ')} · ${IQ_TYPE.map(t => `${t} ${cnt('type', t)}`).filter(s => !/ 0$/.test(s)).join(' / ')}`; };
 /* question cards; a new h3 whenever sub changes. o.n: running counter shared across calls, o.h: heading tag for sub */
 function iqCards(list, o = { n: 0 }) {
@@ -412,7 +412,9 @@ function iqCards(list, o = { n: 0 }) {
 }
 const IQ_NOTE = '<p class="muted small">题目按公开招聘要求、面经和本手册内容整理，是高频题型，不是任何公司的真实原题。</p>';
 const extA = (t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
-const chLink = id => H.byId[id] ? `<a href="#${id}">${H.byId[id].code} ${H.byId[id].nav || ''}</a>` : '';
+/* text built while files load may point at an article that is not registered yet: leave a marker, pageHtml fills it in */
+const chLink = id => H.byId[id] ? `<a href="#${id}">${H.byId[id].code} ${H.byId[id].nav || ''}</a>` : `<!--ch:${id}-->`;
+const fillLinks = h => h.replace(/<!--ch:([\w-]+)-->/g, (m, id) => H.byId[id] ? chLink(id) : m);
 const chLinks = ids => [].concat(ids || []).map(chLink).filter(Boolean).join('、');
 function interviewPage(def) {
   const list = def.list;
@@ -437,7 +439,7 @@ function domainPage(def) {
   addCh({ id: d.mod, kind: 'interview', dom: d.id, track: d.tracks, nav: d.name, title: `${d.mod.toUpperCase()} ${d.name}：岗位与面试指导`, iq: list, html: () => {
     const trName = id => (TRACKS.find(t => t.id === id) || {}).name || '';
     return `<h1>${d.mod.toUpperCase()} ${d.name}：岗位与面试指导</h1>
-${meta(['看懂这个方向在招聘时分成哪些具体岗位、各自做什么、在哪些行业招人。', '按自己的背景选一个岗位，进入它的面试指导。', `答出这个方向所有岗位都会问的 ${list.length} 道题。`], `前置：${chLinks(d.learn)}；所有岗位的基础题见 ${chLink('m17-1')}；按行业看岗位见 ${chLink('m17-3')}`)}
+${meta(['看懂这个方向在招聘时分成哪些具体岗位、各自做什么、在哪些行业招人。', '按自己的背景选一个岗位，进入它的面试指导。', `答出这个方向所有岗位都会问的 ${list.length} 道题。`], `前置：${chLinks(d.learn)}；所有岗位的基础题见 ${chLink('m17-1')}；按行业看岗位见 ${chLink('m17-3')}；比较各方向见 <a href="#roles">岗位能力地图</a>`)}
 ${def.intro || ''}
 <h2>1. 这个方向做什么</h2>
 <p>${d.what}</p>
@@ -447,11 +449,9 @@ ${def.what || ''}
 ${tbl(['岗位', '做什么', '所在行业', '招聘量', '核心技能', '学习路线'], d.roles.map(r => [`${roleLink(r)}<div class="small muted">${r.en}</div>`, r.what, indNames(r), r.freq, r.req[0], trName(r.tr)]))}
 ${def.pick || ''}
 <h2>3. 这个方向都会问</h2>
-<p>不管申请这个方向的哪个岗位，下面这些题都可能出现。先答通这些，再进岗位篇；目标公司所在行业的通用题，在 ${chLink('m17-3')} 里对应行业的一节。</p>
+<p>先答通这些，再进岗位篇；目标行业的通用题在 ${chLink('m17-3')}。</p>
 <div class="meta"><div class="k">怎么用</div><ol>${IQ_HOW}</ol><div>本节 ${iqStats(list)}</div></div>
 ${iqCards(list)}
-<h2>4. 怎么用这个模块</h2>
-${steps([`先刷 ${chLink('m17-1')}：所有岗位都会问的基础题。`, '再答通上一节这个方向的通用题。', `看 ${chLink('m17-3')} 里目标行业的一节，答通本行业通用题。`, '进入你的岗位篇：先看岗位画像和面试流程，按任务准备，最后做实操题和模拟面试。', `想换岗位或比较方向，看 <a href="#roles">岗位能力地图</a>。`])}
 ${IQ_NOTE}`;
   } });
 }
@@ -460,46 +460,36 @@ const INDUSTRY_DEFS = [];
 function industry(def) { INDUSTRY_DEFS.push(def); }
 function industrySection(def, i, o) {
   const d = indOf(def.ind), list = def.common || [];
-  const roles = JOB_DOMAINS.flatMap(f => f.roles.filter(r => (r.ind || []).includes(d.id)).map(r => [roleLink(r), `<a href="#${f.mod}">${f.mod.toUpperCase()} ${f.name}</a>`, r.what, r.freq]));
+  const roles = JOB_DOMAINS.map(f => [f, f.roles.filter(r => (r.ind || []).includes(d.id))]).filter(x => x[1].length)
+    .map(([f, rs]) => [`<a href="#${f.mod}">${f.mod.toUpperCase()} ${f.name}</a>`, rs.map(r => `${roleLink(r)}<span class="muted small">（${r.freq}）</span>`).join('<br>')]);
   return `<h2 id="ind-${d.id}">${i + 1}. ${d.name}</h2>
 ${def.intro || ''}
 <p>${d.what}</p>
 <p>典型雇主：${d.who}。对应课程：${chLinks(d.learn)}。</p>
 ${def.what || ''}
 <h3>这个行业招哪些岗位</h3>
-${tbl(['岗位', '岗位方向', '做什么', '招聘量'], roles)}
+${tbl(['岗位方向（点开看每个岗位做什么）', '岗位（招聘量）'], roles)}
 ${def.pick || ''}
 <h3>本行业都会问</h3>
-<p>不管申请这个行业的哪个岗位，下面这些题都可能出现：面试官要确认你懂这类公司的业务和底线。</p>
 <div class="meta"><div class="k">本节</div><div>${iqStats(list)}</div></div>
 ${iqCards(list, o)}`;
 }
 const MOCK_WHO = { '面': ['mock-q', '面试官'], '好': ['mock-good', '✓ 好回答'], '差': ['mock-bad', '✗ 差回答'] };
-/* 真实岗位卡：一个岗位族在招聘时被拆成的具体岗位。def.titles = [{ id, n, en, alias, who, week, not, duties: [[JD 原文, 实际在做什么, 面试怎么考, 你拿什么证明]], lv: [初级, 资深], must: [3 题], study: [文章 id], src: [[公司 · 岗位名, url, 'YYYY-MM']] }] */
 function entryHtml(r) {
   const e = r.entry; if (!e) return '';
   return `<strong>作品示例</strong>：${e.proof}<br><strong>第一步</strong>：${e.first}<br><span class="small muted">其他可以独立验证的证明方式，见 <a href="#m17-2">M17.2</a> 第 6 节。</span>`;
 }
 /* when the title cards were last checked against live job ads; update after running tools/jobcheck.js. _ is the default, per-guide ids override it */
 const CARDS_CHECKED = { _: '2026-12' };
-/* job ads are dated samples, not live openings: one marked （已下线） keeps company, title and month but no dead link */
-const jdSamples = rows => rows.map(([t, u, d]) => { const s = t + (d ? '（' + d + '）' : ''); return /（已下线）/.test(t) ? s : extA(s, u); }).join('、');
-const JD_NOTE = '这些是整理本篇时参考的<strong>招聘样例</strong>，括号里是采集或核对月份，用来说明岗位通常要求什么，不代表现在仍在招聘。职位随时会下线，投递前以公司官网招聘页为准。';
-function titleCards(def) {
-  const T = def.titles;
-  return `<p>招聘时，这个岗位族很少用本篇标题这个名字，而是按下面 ${T.length} 个具体岗位分别招人。先用这张表找到和你经历最接近的一个，再看它的岗位卡。每张卡都从至少 3 份近 12 个月的真实 JD 归纳，来源在卡片末尾。</p>
-<p class="small muted">样例最后核对：${CARDS_CHECKED[def.id] || CARDS_CHECKED._}。${JD_NOTE}</p>
-${tbl(['具体岗位', '招聘时常见叫法', '核心产出'], T.map(t => [`<a href="#${def.id}" data-jump="${def.id}-${t.id}"><strong>${t.n}</strong></a>`, [t.en, ...t.alias].join('、'), t.who]))}
-${T.map(t => `<h3 id="${def.id}-${t.id}">${t.n}<span class="muted small">（${t.en}）</span></h3>
-<p><strong>常见叫法</strong>：${t.alias.join('、')}。<strong>一句话</strong>：${t.who}</p>
-${t.thin ? call('warn', `<p><strong>样本少</strong>：${t.thin}</p>`) : ''}
-<div class="iqk">一周实际在做什么</div><ul>${t.week.map(x => `<li>${x}</li>`).join('')}</ul>
-${call('info', `<p><strong>不做什么、容易和谁混</strong>：${t.not}</p>`)}
-${tbl(['JD 原文（摘要）', '实际在做什么', '面试怎么考', '你拿什么证明'], t.duties)}
-${tbl(['职级', '面试侧重'], [['初级 / 中级', t.lv[0]], ['资深 / 负责人', t.lv[1]]])}
-<div class="iqk">必会 3 题</div><ol>${t.must.map(x => `<li>${x}</li>`).join('')}</ol>
-<p class="small">先读：${chLinks(t.study)}</p>
-<p class="small muted">招聘样例：${jdSamples(t.src)}</p>`).join('')}`;
+/* job ads are dated samples, not live openings */
+const JD_NOTE = def => `<p class="small muted">每行取自近 12 个月内采集的真实招聘，用来说明岗位要求，不代表仍在招聘；已关闭的不列入文末来源（${CARDS_CHECKED[def.id] || CARDS_CHECKED._} 核对）。</p>`;
+/* closed postings stay in the data as provenance but are not listed; a link shown among the samples is not repeated among the sources */
+const JD_CLOSED = /已下线|已关闭|网页存档/;
+function sourceLines(def, r) {
+  const src = r.src.filter(x => !JD_CLOSED.test(x[0])), seen = new Set(src.map(x => x[1]));
+  const more = def.sources.filter(([t, u]) => !seen.has(u) && (!JD_CLOSED.test(t) || /面试流程|作业|测评/.test(t)));
+  return `<p class="small muted">招聘样例（采集月份）：${src.map(([t, u, d]) => extA(`${t}（${d}）`, u)).join('、')}。</p>
+${more.length ? `<p class="small muted">流程参考与延伸阅读：${more.map(([t, u]) => extA(t, u)).join('、')}。</p>` : ''}`;
 }
 function titleGuide(def) {
   const list = def.list;
@@ -509,8 +499,9 @@ function titleGuide(def) {
     const ans = h => typeof h.ans === 'function' ? h.ans() : h.ans;
     let hn = 0; const H2 = t => `<h2>${++hn}. ${t}</h2>`;
     return `<h1>${def.title}</h1>
-${jobIntro(def,r)}<div class="meta">
-<div>方向：<a href="#${d.mod}">${d.mod.toUpperCase()} ${d.name}</a> · 所在行业：${indNames(r)} · 招聘量：${r.freq} · 学习路线：${trName} · 本篇 ${iqStats(list)}</div>${sib.length ? `<div>同组岗位（${r.grp}）：${sib.map(roleLink).join('、')}</div>` : ''}</div>
+${jobIntro(def)}
+<div class="meta">
+<div>方向：<a href="#${d.mod}">${d.mod.toUpperCase()} ${d.name}</a> · 所在行业：${indNames(r)} · 招聘量：${r.freq} · 学习路线：${trName}</div>${sib.length ? `<div>同组岗位（${r.grp}）：${sib.map(roleLink).join('、')}</div>` : ''}</div>
 ${H2('岗位画像')}
 <p><strong>${r.n}</strong>（${r.en}）：${r.what}</p>
 <p><strong>招聘时的其他叫法</strong>：${def.alias.join('、')}。</p>
@@ -520,8 +511,7 @@ ${def.thin ? call('warn', `<p><strong>样本少</strong>：${def.thin}</p>`) : '
 ${call('info', `<p><strong>不做什么、容易和谁混</strong>：${def.not}</p>`)}
 ${tbl(['要求', '内容'], [['必备', `<ul>${r.req.map(x => `<li>${x}</li>`).join('')}</ul>`], ['加分', r.plus.join('；')], ['能力核对项', `<ul>${r.can.map(x => `<li>${x}</li>`).join('')}</ul>`], ['没有 Web3 经历时', entryHtml(r)]])}
 ${H2('真实 JD 拆解')}
-<p>下面每一行取自一份近 12 个月的真实招聘（来源见文末），按“JD 怎么写 → 实际在做什么 → 面试怎么考 → 你拿什么证明”拆开。</p>
-<p class="small muted">样例最后核对：${CARDS_CHECKED[def.id] || CARDS_CHECKED._}。${JD_NOTE}</p>
+${JD_NOTE(def)}
 ${stackTbl(['JD 原文（摘要）', '实际在做什么', '面试怎么考', '你拿什么证明'], def.duties)}
 <h3>不同职级考什么</h3>
 ${tbl(['职级', '面试侧重'], [['初级 / 中级', def.lv[0]], ['资深 / 负责人', def.lv[1]]])}
@@ -531,16 +521,15 @@ ${tbl(['轮次', '形式', '考什么', '常见刷人点'], def.rounds)}
 ${def.roundsNote || ''}
 ${H2('备考路线')}
 ${reviewTasks(def)}
-<p>按任务查阅对应文章，用作品、测试结果和实操题评分点核对完成情况。</p>
 <h3>专项练习</h3>
 ${stackTbl(['步骤', '做什么', '读哪几篇'], def.plan.focused.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
 <h3>综合实践</h3>
 ${stackTbl(['步骤', '做什么', '读哪几篇'], def.plan.project.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
 ${H2('岗位练习题')}
-<div class="meta"><div class="k">怎么用</div><ol>${IQ_HOW}<li>本篇之外，还要刷 ${chLink('m17-1')}、<a href="#${d.mod}">${d.mod.toUpperCase()} 总览</a>里这个方向的通用题，以及 ${chLink('m17-3')} 里目标行业的通用题。</li></ol><div>本篇 ${iqStats(list)}</div></div>
+<div class="meta"><div class="k">怎么用</div><ol>${IQ_HOW}<li>另外要刷 ${chLink('m17-1')}、<a href="#${d.mod}">${d.mod.toUpperCase()} 总览</a>里这个方向的通用题，以及 ${chLink('m17-3')} 里目标行业的通用题。</li></ol><div>本篇 ${iqStats(list)}</div></div>
 ${practiceBank(def)}
 ${H2('实操题示范')}
-<p>笔试、在线编程或现场白板最常考的形式。先自己做一遍，再看参考解，最后按评分点给自己打分。</p>
+<p>先自己做一遍，再看参考解，最后按评分点打分。</p>
 ${def.hands.map((h, i) => `<h3>${i + 1}. ${h.t}</h3>${h.prompt}<details class="ex"><summary>参考解与讲解</summary><div class="ex-a">${ans(h)}</div></details><div class="iqk">评分点</div><ul>${h.rubric.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}
 ${H2('作品与简历')}
 ${careerExample(def)}
@@ -563,67 +552,12 @@ ${call('warn', '<p><strong>求职防骗</strong>：收到要求克隆、运行�
 <p class="muted small">先核对目标 JD 的硬性要求，不必全部勾完才投递。勾选状态只保存在你的浏览器里。</p>
 <ul class="ck">${def.check.map((t, i) => { const k = itemKey(def.uid,t); return `<li><label><input type="checkbox" data-ck="${k}"${CK.has(k) ? ' checked' : ''}> <span>${t}</span></label></li>`; }).join('')}</ul>
 <h2>来源</h2>
-<p class="small muted">招聘样例：${jdSamples(r.src)}。流程参考与延伸阅读（不等同于同岗面经）：${def.sources.map(([t, u]) => extA(t, u)).join('、')}。招聘样例不代表现在仍在招聘；流程因公司和职级而异。</p>
-${IQ_NOTE}`;
+${sourceLines(def, r)}`;
   } });
 }
 /* one recruiting title per article (2026-12 split). def: { id, role, nav, title, desc, alias, week, not, thin?, duties: [[JD 原文, 实际在做什么, 面试怎么考, 你拿什么证明]], lv: [初中级, 资深], rounds, roundsNote, plan, list, hands, proj, mock, ask, red, check, sources }.
    the role entry in JOB_DOMAINS carries what, req, plus, can, entry, freq, grp (nav group) and src: [[公司 · 岗位名, url, 'YYYY-MM']] (3+ JDs from the last 12 months) */
-function roleGuide(def) {
-  if (!def.titles && def.duties) return titleGuide(def);
-  const list = def.list;
-  addCh({ id: def.id, kind: 'interview', role: def.role, rg: def, track: [(roleOf(def.role) || {}).tr], nav: def.nav, title: def.title, desc: def.desc, iq: list, html: () => {
-    const r = roleOf(def.role), d = r.dom, trName = (TRACKS.find(t => t.id === r.tr) || {}).name || '';
-    const ans = h => typeof h.ans === 'function' ? h.ans() : h.ans;
-    let hn = 0; const H2 = t => `<h2>${++hn}. ${t}</h2>`;
-    return `<h1>${def.title}</h1>
-<div class="meta"><div class="k">这一篇帮你</div><ol><li>看懂这个岗位招什么人、JD 里每句话面试时怎么考。</li><li>知道面试有几轮、每轮在哪里刷人，按任务准备。</li><li>刷 ${list.length} 道高频题，练一道完整的实操题和一轮模拟面试，面试前逐项自检。</li></ol>
-<div>方向：<a href="#${d.mod}">${d.mod.toUpperCase()} ${d.name}</a> · 所在行业：${indNames(r)} · 招聘量：${r.freq} · 学习路线：${trName} · 本篇 ${iqStats(list)}</div></div>
-${H2('岗位画像')}
-<p><strong>${r.n}</strong>（${r.en}）：${r.what}</p>
-${tbl(['要求', '内容'], [['必备', `<ul>${r.req.map(x => `<li>${x}</li>`).join('')}</ul>`], ['加分', r.plus.join('；')], ['能力核对项', `<ul>${r.can.map(x => `<li>${x}</li>`).join('')}</ul>`], ['没有 Web3 经历时', entryHtml(r)]])}
-<h3>JD 怎么读</h3>
-<p>招聘要求里的每一句，面试时都会变成具体的问题。左边是 JD 的常见写法，中间是面试官实际会怎么考，右边是你能拿出来的证明。</p>
-${tbl(['JD 里常见的写法', '面试实际怎么考', '你拿什么证明'], def.jd)}
-${def.titles ? H2('真实岗位拆解') + titleCards(def) : ''}
-${H2('面试流程')}
-${tbl(['轮次', '形式', '考什么', '常见刷人点'], def.rounds)}
-${def.roundsNote || ''}
-${H2('备考路线')}
-<p>按任务查阅对应文章，用作品、测试结果和实操题评分点核对完成情况。</p>
-<h3>专项练习</h3>
-${tbl(['步骤', '做什么', '读哪几篇'], def.plan.focused.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
-<h3>综合实践</h3>
-${tbl(['步骤', '做什么', '读哪几篇'], def.plan.project.map(([t, w, ids]) => [t, w, chLinks(ids) || '—']))}
-${H2('高频题')}
-<div class="meta"><div class="k">怎么用</div><ol>${IQ_HOW}<li>本篇之外，还要刷 ${chLink('m17-1')}、<a href="#${d.mod}">${d.mod.toUpperCase()} 总览</a>里这个方向的通用题，以及 ${chLink('m17-3')} 里目标行业的通用题。</li></ol><div>本篇 ${iqStats(list)}</div></div>
-${iqCards(list)}
-${H2('实操题示范')}
-<p>笔试、在线编程或现场白板最常考的形式。先自己做一遍，再看参考解，最后按评分点给自己打分。</p>
-${def.hands.map((h, i) => `<h3>${i + 1}. ${h.t}</h3>${h.prompt}<details class="ex"><summary>参考解与讲解</summary><div class="ex-a">${ans(h)}</div></details><div class="iqk">评分点</div><ul>${h.rubric.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}
-${H2('作品与简历')}
-${tbl(['作品', '向面试官证明什么', '在本手册哪里做'], def.proj.best.map(([a, b, ids]) => [a, b, chLinks(ids) || '—']))}
-<h3>简历怎么写</h3>
-${def.proj.resume}
-<h3>简历常见雷</h3>
-<ul>${def.proj.avoid.map(x => `<li>${x}</li>`).join('')}</ul>
-${H2('模拟面试')}
-<p class="small muted">${def.mock.scene}。先遮住回答，自己接每一句，再对照好回答和差回答的点评。</p>
-<div class="mock">${def.mock.turns.map(([w, s, c]) => { const [cls, lb] = MOCK_WHO[w]; return `<div class="mock-t ${cls}"><div class="mock-w">${lb}</div><div class="mock-s">${s}${c ? `<div class="mock-c">点评：${c}</div>` : ''}</div></div>`; }).join('')}</div>
-${H2('反问、危险信号与面试前自检')}
-<h3>反问面试官</h3>
-<ul>${def.ask.map(x => `<li>${x}</li>`).join('')}</ul>
-<h3>危险信号</h3>
-<ul>${def.red.map(x => `<li>${x}</li>`).join('')}</ul>
-${call('warn', '<p><strong>求职防骗</strong>：收到要求克隆、运行代码的笔试，先通过公司官网或官方账号核实岗位；在一次性的虚拟机或容器里运行，不要在装有钱包、私钥或公司凭证的电脑上运行。</p>')}
-<h3>面试前自检</h3>
-<p class="muted small">每一项都能做到再去面。勾选状态只保存在你的浏览器里。</p>
-<ul class="ck">${def.check.map((t, i) => { const k = def.id + ':' + i; return `<li><label><input type="checkbox" data-ck="${k}"${CK.has(k) ? ' checked' : ''}> <span>${t}</span></label></li>`; }).join('')}</ul>
-<h2>来源</h2>
-<p class="small muted">面经与流程：${def.sources.map(([t, u]) => extA(t, u)).join('、')}。招聘样例：${jdSamples(r.src)}。招聘样例不代表现在仍在招聘；流程因公司和职级而异。</p>
-${IQ_NOTE}`;
-  } });
-}
+function roleGuide(def) { titleGuide(def); }
 
 /* ---------- lab UI helpers ---------- */
 function rng(p, k, label, min, max, step, val) {
@@ -1741,8 +1675,7 @@ function refsHtml(id) {
   const list = REFS[id];
   if (!list || !list.length) return '';
   const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
-  return `<h2>参考来源</h2><ol class="refs">${list.map((r, i) => `<li id="ref-${id}-${i + 1}"><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.label}</a> <span class="muted small">${host(r.url)}</span></li>`).join('')}</ol>` +
-    `<p class="muted small">标注说明：[n] 指向上面的来源；「行业惯例」「推断」「待核实」标签的含义，把鼠标停在标签上可以看到；“（示例）”表示为了讲解而设定的数字。</p>`;
+  return `<h2>参考来源</h2><ol class="refs">${list.map((r, i) => `<li id="ref-${id}-${i + 1}"><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.label}</a> <span class="muted small">${host(r.url)}</span></li>`).join('')}</ol>`;
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-ref]'); if (!a) return;

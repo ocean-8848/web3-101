@@ -172,7 +172,8 @@ for(const c of H.ch.filter(c=>c.workshop)){
   if(!H.labs['work-'+c.id] || !c.html.includes('data-lab="work-'+c.id+'"')) problems.push('workshop missing lab '+c.id);
 }
 for (const c of H.ch) {
-  const html = typeof c.html === 'function' ? c.html() : c.html;
+  const html = pageHtml(c);
+  for (const m of html.matchAll(/<!--ch:([^>]*)-->/g)) problems.push(c.id + ': link to unknown article ' + m[1]);
   if (!c.title) problems.push(c.id + ': missing title');
   for (const m of html.matchAll(/data-lab="([^"]+)"/g)) if (!H.labs[m[1]]) problems.push(c.id + ': unknown lab ' + m[1]);
   for (const m of html.matchAll(/href="#([^"]+)"/g)) { const t = m[1]; if (t.startsWith('lab-') ? !H.labs[t.slice(4)] : !ids.has(t) && !['labs','glossary','home','roles'].includes(t)) problems.push(c.id + ': broken link #' + t); }

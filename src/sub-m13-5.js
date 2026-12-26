@@ -448,7 +448,7 @@ export async function handle(sessionId: string, accountId: string, history: Anth
   for (let turn = 0; turn < 8; turn++) {
     const res = await llm.messages.create({
       model: process.env.LLM_MODEL ?? "claude-sonnet-5-5",
-      max_tokens: 1024, system: SYSTEM, tools: TOOLS, messages,   // 不设 temperature：Sonnet 5.5 设置它会返回 400（截至 2026 年 11 月，以官方为准）；确定性靠后面的确定性代码
+      max_tokens: 1024, system: SYSTEM, tools: TOOLS, messages,   // 不设 temperature：Sonnet 5.5 设置它会返回 400（截至 2026 年 11 月）；确定性靠后面的确定性代码
     });
     await audit({ accountId, sessionId, actor: "llm", event: "llm.response", payload: { turn, stop: res.stop_reason, content: res.content, usage: res.usage } });
     messages.push({ role: "assistant", content: res.content });

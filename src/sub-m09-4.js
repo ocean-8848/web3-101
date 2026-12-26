@@ -505,7 +505,7 @@ ${steps(['一年分钟数 = 365 × 24 × 60 = 525,600。', '允许停机 = 525,6
 <h2>4. 事故复盘：三张因果图</h2>
 <p>以下只整理公开报道与官方文件中的事实；涉及法律认定的内容，以法院文件和官方公告为准。</p>
 <h3>4.1 Mt.Gox（2014）</h3>
-<p>Mt.Gox 是一家位于东京的交易所，2013 年前后是全球最大的比特币交易所。2014 年 2 月它暂停提币，2 月 28 日申请破产，宣布丢失约 85 万枚比特币（其中约 75 万属于用户），按当时价格约 4.7 亿美元。${cite('TechCrunch：Mt.Gox 申请破产，称丢失 85 万 BTC', 'https://techcrunch.com/2014/02/28/mt-gox-files-for-bankruptcy/')}之后它找回约 20 万枚。${cite('Computerworld：Mt.Gox 找回约 20 万 BTC', 'https://www.computerworld.com/article/1390713/mt-gox-finds-116m-worth-of-bitcoins.html')}公司当时把原因归于比特币的“交易延展性”（Transaction Malleability）问题；后续独立调查显示，大部分比特币是从 2011 年末起被持续从热钱包盗走的，公司多年没有发现，到 2013 年实际上已几乎没有比特币。${cite('WizSec：The missing MtGox bitcoins', 'https://blog.wizsec.jp/2015/04/the-missing-mtgox-bitcoins.html')}后续进展：2018 年程序由破产转为民事再生；多数已完成手续的债权人于 2024–2025 年获得偿付，受托人 2026-10-16 公告把剩余偿付期限延至 2027-10-31（截至 2026-11，以受托人公告为准）。${cite('Mt.Gox 受托人公告', 'https://www.mtgox.com/')}</p>
+<p>Mt.Gox 是一家位于东京的交易所，2013 年前后是全球最大的比特币交易所。2014 年 2 月它暂停提币，2 月 28 日申请破产，宣布丢失约 85 万枚比特币（其中约 75 万属于用户），按当时价格约 4.7 亿美元。${cite('TechCrunch：Mt.Gox 申请破产，称丢失 85 万 BTC', 'https://techcrunch.com/2014/02/28/mt-gox-files-for-bankruptcy/')}之后它找回约 20 万枚。${cite('Computerworld：Mt.Gox 找回约 20 万 BTC', 'https://www.computerworld.com/article/1390713/mt-gox-finds-116m-worth-of-bitcoins.html')}公司当时把原因归于比特币的“交易延展性”（Transaction Malleability）问题；后续独立调查显示，大部分比特币是从 2011 年末起被持续从热钱包盗走的，公司多年没有发现，到 2013 年实际上已几乎没有比特币。${cite('WizSec：The missing MtGox bitcoins', 'https://blog.wizsec.jp/2015/04/the-missing-mtgox-bitcoins.html')}后续进展：2018 年程序由破产转为民事再生；多数已完成手续的债权人于 2024–2025 年获得偿付，受托人 2026-10-16 公告把剩余偿付期限延至 2027-10-31（截至 2026-11）。${cite('Mt.Gox 受托人公告', 'https://www.mtgox.com/')}</p>
 ${mm('Mt.Gox 因果链', `
 flowchart TB
   A["热钱包私钥被盗<br/>约 2011 年起"] --> B["币被持续小额转走"]

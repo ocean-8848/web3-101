@@ -20,7 +20,7 @@ roleGuide({ id: 'm25-8', uid: 'job-investigation', role: '区块链调查分析�
     ['案例实操（case study）', '限时作业（几小时到几天）或终面现场面板 30–60 分钟', '给一组地址或一个被盗事件，交资金流图 + 摘要并答辩；面试官扮演客户、律师或交易所', '先画完图才想起冻结；结论写过头、没有置信度和局限；没有可复核的交易哈希'],
     ['文化面与背调', '30–45 分钟 + 背调', '保密意识、动机、价值观（如 TRM 的 Leadership Principles）；政府方向岗位还有安全审查', '对数据最小化不在意；夸大过往案件战果，背调时被发现'],
   ],
-  roundsNote: '<p>TRM Labs 公开职位页写明：多数流程包含一个 case study、一次 AI 技能测评和一次 Leadership Principles 面试，终面通常是面板形式的 hands-on case study，未经许可不能在面试中使用 AI 工具。交易所的调查团队（如 OKX、Coinbase）更看重执法协作、报告写作和推动拦截；Chainalysis 部分调查岗把 Reactor 认证（CRC）列为入职后要完成的事项。国内常见去向是安全公司、链上数据公司和海外交易所的华人调查团队，流程多为 2–3 轮面试加一个追踪作业。各公司的具体题目没有可靠公开来源，下文按岗位职责整理练习方向。</p>',
+  roundsNote: '<p>TRM Labs 公开职位页写明：多数流程包含一个 case study、一次 AI 技能测评和一次 Leadership Principles 面试，终面通常是面板形式的 hands-on case study，未经许可不能在面试中使用 AI 工具。交易所的调查团队（如 OKX、Coinbase）更看重执法协作、报告写作和推动拦截；Chainalysis 部分调查岗把 Reactor 认证（CRC）列为入职后要完成的事项。国内常见去向是安全公司、链上数据公司和海外交易所的华人调查团队，流程多为 2–3 轮面试加一个追踪作业。</p>',
   plan: {
     focused: [
       ['1', '读交易结构：外部交易、内部交易（trace）、事件日志的区别；在 Etherscan 和 Tronscan 上各拆 5 笔真实交易，找出钱真正去了哪', ['m01-4', 'm06-11']],

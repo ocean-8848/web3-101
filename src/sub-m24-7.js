@@ -19,7 +19,7 @@ roleGuide({ id: 'm24-7', uid: 'job-trader', role: '量化交易员', nav: '量�
     ['深挖：策略与风险', '60 分钟', '你管过的策略：PnL 怎么来的、最大回撤、出过什么事；资深岗看实盘记录', '说不出 PnL 拆解；把运气当能力'],
     ['终面：交易台负责人', '45–60 分钟', '风险偏好、压力下的决策、和研究员与开发的配合', '回避亏损经历，或把亏损全归给市场'],
   ],
-  roundsNote: '<p>做市交易员（Market Making Trader）是这个岗位在做市公司里的常见写法；本篇来源里只有 B2C2 的 Trader (Market Making) 用这个标题，其余多为 Quant Trader、Algorithmic Trader、Digital Assets Trader。交易员面试比量化开发更重概率、心算和临场决策，Jump、Flow Traders 一类公司的校招常有限时心算和做市游戏。各公司的具体题目没有可靠公开来源，下文按岗位职责整理练习方向。</p>',
+  roundsNote: '<p>做市交易员（Market Making Trader）是这个岗位在做市公司里的常见写法；本篇来源里只有 B2C2 的 Trader (Market Making) 用这个标题，其余多为 Quant Trader、Algorithmic Trader、Digital Assets Trader。交易员面试比量化开发更重概率、心算和临场决策，Jump、Flow Traders 一类公司的校招常有限时心算和做市游戏。</p>',
   plan: {
     focused: [
       ['1', '概率与心算：期望、条件概率、Kelly；练习心算；找人玩一次做市游戏', ['m11-2']],

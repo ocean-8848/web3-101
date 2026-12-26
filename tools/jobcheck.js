@@ -65,6 +65,6 @@ for (const d of domains) for (const r of d.roles) for (const [n, u] of r.src) if
   await Promise.all(workers);
   console.log(`Checked ${list.length} URLs; ${bad.length} failed (403/429 are treated as OK because many job boards block scripts).`);
   for (const [st, u] of bad) console.log(`${st}  ${u}\n      used in: ${urls.get(u).join(', ')}`);
-  if (bad.length) console.log('\nJob ads are samples: for a closed one, add （已下线） to its label (shown as plain text, skipped here). No replacement is needed while the article still has a recent JD.');
+  if (bad.length) console.log('\nJob ads are samples: for a closed one, add （已下线） to its label (kept in the data, not listed on the page, skipped here). No replacement is needed while the article still has a recent JD.');
   if (manual.length) console.log(`\n${manual.length} URLs need a browser (cookie redirects); open a few by hand:\n` + manual.map(([, u]) => '  ' + u).join('\n'));
 })();

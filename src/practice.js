@@ -36,12 +36,12 @@ const pilots = {
  ['重组后如何修日报？','我保留区块哈希和父哈希，定位共同祖先，把旧分支标成非主链，再补新分支。两个分支涉及的日期都要重算，先在临时分区核对，再一起发布，并记录受影响的下游报表。'],
  ['解码规则更新怎么上线？','原始日志不动，新旧解码器并行跑一段固定样本。按合约和事件类型对比差异，区分预期修正和新错误。通过后按版本切换读取，保留旧结果以便回退。']]
 };
-function jobIntro(d,r) {
-  return `<div class="meta"><div class="k">投递速览 · ${d.list.length} 道练习</div><p><b>作品示例</b>　${r.entry.proof}</p><p>能力核对：${r.can[0]}</p><div class="job-actions"><button class="btn" data-jump=".job-bank">开始练题</button><button class="btn" data-jump=".mock">模拟面试</button><button class="btn" data-jump=".job-fast">考前核对</button><a href="#desk">Offer 对比</a></div></div>`;
+function jobIntro(d) {
+  return `<div class="meta"><div class="k">${d.list.length} 道练习 · 实操题 · 模拟面试</div><div class="job-actions"><button class="btn" data-jump=".job-bank">开始练题</button><button class="btn" data-jump=".mock">模拟面试</button><button class="btn" data-jump=".job-fast">考前核对</button><a href="#desk">Offer 对比</a></div></div>`;
 }
 function sourceNote(d) {
- const notes={'job-exchange-wallet':'同类岗位参考：Binance 后端分享不能代表钱包组的固定轮次。','job-defi-contract':'招聘方流程示例：Kiln 的时间安排仅适用于所引职位。','job-dapp':'公开作业示例：Colony 的练习说明任务形式，不代表候选人实录。','job-soc':'暂无可靠的同岗面经。轮值、办公地点属于招聘条件，不能据此推断面试题。','job-data-pipeline':'相近工程岗流程参考。投递前确认考 SQL、数据建模还是在线服务设计。'};
- return call('info',`<p><b>流程表 · 备考推演</b>　轮次供排练，不是公司承诺。${notes[d.uid]||'下方说明及文末链接供核对，只有招聘方明确列出的步骤才视为该职位的官方流程。'}练习题和模拟对话均非候选人逐字记录。</p>`);
+ const notes={'job-exchange-wallet':'Binance 后端分享不能代表钱包组的固定轮次。','job-defi-contract':'Kiln 的时间安排仅适用于所引职位。','job-dapp':'Colony 的公开作业只说明任务形式。','job-soc':'暂无可靠的同岗面经；轮值、办公地点属于招聘条件，不能据此推断面试题。','job-data-pipeline':'投递前确认考 SQL、数据建模还是在线服务设计。'};
+ return `<p class="small muted">轮次、练习题和模拟对话按公开招聘与面经整理，供排练用，不是任何公司的承诺或真题。${notes[d.uid]||''}</p>`;
 }
 function careerExample(d) {
  const p=pilots[d.uid];

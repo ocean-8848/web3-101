@@ -78,7 +78,7 @@ flowchart TB
     D3 --> D4["出块者把成交写进区块<br/>链上结算"]:::ok
   end
 `, [
-  ['flow', 'Hyperliquid 运行自己的 L1，订单簿本身就是链的状态，下单、撤单、成交都由共识确认。' + cite('Hyperliquid 文档：HyperCore 概览', 'https://hyperliquid.gitbook.io/hyperliquid-docs/hypercore/overview') + 'dYdX v4 是 Cosmos 应用链，短期订单保存在每个验证者的内存里、不写入链上状态，只有成交结果进入区块结算；长期单、条件单这类“有状态订单”则记录在链上（截至 2026-11，以官方文档为准）。' + cite('dYdX 文档：架构概览', 'https://docs.dydx.xyz/concepts/architecture/overview') + cite('dYdX 文档：订单类型', 'https://docs.dydx.xyz/concepts/trading/orders')],
+  ['flow', 'Hyperliquid 运行自己的 L1，订单簿本身就是链的状态，下单、撤单、成交都由共识确认。' + cite('Hyperliquid 文档：HyperCore 概览', 'https://hyperliquid.gitbook.io/hyperliquid-docs/hypercore/overview') + 'dYdX v4 是 Cosmos 应用链，短期订单保存在每个验证者的内存里、不写入链上状态，只有成交结果进入区块结算；长期单、条件单这类“有状态订单”则记录在链上（截至 2026-11）。' + cite('dYdX 文档：架构概览', 'https://docs.dydx.xyz/concepts/architecture/overview') + cite('dYdX 文档：订单类型', 'https://docs.dydx.xyz/concepts/trading/orders')],
   ['key', '两者都把“撮合频率”从通用公链的出块节奏里解放出来，得到接近 CEX 的体验。'],
   ['risk', '验证者或出块者能看到订单流，理论上可以调整订单顺序。专用链的验证者集合通常比以太坊小，去中心化程度更低。'],
   ['limit', '这类设计主要用于永续合约。保证金、强平和对手方的细节见 <a href="#m11-10">M11.10 Perp DEX 架构对比</a>。']
@@ -122,7 +122,7 @@ sequenceDiagram
 <p>意图交易更进一步：用户连“和谁成交”都不指定，只签名说明想要的结果和底线。一群求解器（或叫填单者）竞争完成它，自己找流动性、自己付 gas。两个代表：</p>
 <ul>
   <li><strong>UniswapX</strong>：用户签名一个链下订单，价格按<strong>荷兰式拍卖</strong>从最高值随时间降到最低值，填单者竞争，谁先觉得有利可图谁就成交并支付 gas。按截至 2026-11 的官方文档，各支持链都用“RFQ 报价 + 独占期 + 荷兰式拍卖”（Dutch V2/V3），区别只在计时：以太坊按时间衰减，Arbitrum、Base 等链按区块衰减；Base、Unichain 早先的优先费拍卖已不再推荐。这只是举例，以官方文档为准。来源：<a href="https://docs.uniswap.org/contracts/uniswapx/overview" target="_blank" rel="noopener noreferrer">UniswapX 官方文档</a>、<a href="https://developers.uniswap.org/docs/liquidity/uniswapx/filling/overview" target="_blank" rel="noopener noreferrer">UniswapX 填单者概览</a>。</li>
-  <li><strong>CoW Protocol</strong>：把一段时间内的订单收集成一个<strong>批次</strong>，求解器提交结算方案，得分最高的方案胜出。经典设计里同一批次每个代币只有一个统一清算价；现行的公平组合拍卖改为同一批次中<strong>同一代币对、同一方向</strong>的订单按同一价格成交，一批也可能由多个求解器分别结算（截至 2026-11，以官方文档为准）。来源：<a href="https://docs.cow.fi/overview/batch-auctions" target="_blank" rel="noopener noreferrer">CoW Protocol 批量拍卖文档</a>、<a href="https://docs.cow.fi/cow-protocol/concepts/introduction/fair-combinatorial-auction" target="_blank" rel="noopener noreferrer">公平组合拍卖</a>。</li>
+  <li><strong>CoW Protocol</strong>：把一段时间内的订单收集成一个<strong>批次</strong>，求解器提交结算方案，得分最高的方案胜出。经典设计里同一批次每个代币只有一个统一清算价；现行的公平组合拍卖改为同一批次中<strong>同一代币对、同一方向</strong>的订单按同一价格成交，一批也可能由多个求解器分别结算（截至 2026-11）。来源：<a href="https://docs.cow.fi/overview/batch-auctions" target="_blank" rel="noopener noreferrer">CoW Protocol 批量拍卖文档</a>、<a href="https://docs.cow.fi/cow-protocol/concepts/introduction/fair-combinatorial-auction" target="_blank" rel="noopener noreferrer">公平组合拍卖</a>。</li>
 </ul>
 <p>拍卖机制、求解器如何赚钱、如何防作恶，见 <a href="#m10-4">M10.4 意图交易与 Solver</a>。</p>
 <ul>

@@ -307,7 +307,7 @@ console.log(dutchOutput(3030n, 2970n, 0, 60, 20)); // 3010n
 `)}
 
 <h2>4. CoW Protocol：批量拍卖与统一清算价</h2>
-<p>CoW Protocol 把一段时间内的订单收集成一批（batch）。solver 们各自提交一个“解”（solution）：哪些订单成交、按什么价格、剩余部分走哪些链上流动性。协议按规则给每个解打分（score，主要衡量给用户带来的剩余价值），分数最高的 solver 获得结算这一批的权利。这是经典设计（单一赢家、每个代币一个统一清算价），下面的图和算一算按它来讲。2025 年起 CoW Protocol 改为<strong>公平组合拍卖</strong>：一个 solver 可以交多个出价（包括只覆盖部分订单的出价），协议挑出让用户剩余最大的出价组合，一批可以由多个 solver 各赢一部分；价格规则变成同一批中<strong>同一交易对、同一方向</strong>的订单按同一价格成交（截至 2026-11，以官方文档为准）。</p>
+<p>CoW Protocol 把一段时间内的订单收集成一批（batch）。solver 们各自提交一个“解”（solution）：哪些订单成交、按什么价格、剩余部分走哪些链上流动性。协议按规则给每个解打分（score，主要衡量给用户带来的剩余价值），分数最高的 solver 获得结算这一批的权利。这是经典设计（单一赢家、每个代币一个统一清算价），下面的图和算一算按它来讲。2025 年起 CoW Protocol 改为<strong>公平组合拍卖</strong>：一个 solver 可以交多个出价（包括只覆盖部分订单的出价），协议挑出让用户剩余最大的出价组合，一批可以由多个 solver 各赢一部分；价格规则变成同一批中<strong>同一交易对、同一方向</strong>的订单按同一价格成交（截至 2026-11）。</p>
 ${mm('一批订单如何结算', `
 flowchart LR
   O1["订单 甲<br/>卖 10 ETH"] --> B["批次<br/>收集订单"]
@@ -324,7 +324,7 @@ flowchart LR
   ['flow', '甲卖、乙丙买，方向相反的部分可以直接互相成交（需求巧合，CoW）。剩余部分再路由到链上池子。'],
   ['key', '同一批里同方向的同类订单按同一个清算价成交（经典设计是每个代币一个价；现行规则是同一交易对、同一方向统一价，以官方文档为准），订单先后顺序不影响价格，所以批内无法插队做三明治。' + cite('CoW Protocol 文档：公平组合拍卖', 'https://docs.cow.fi/cow-protocol/concepts/introduction/fair-combinatorial-auction')],
   ['limit', '需求巧合可能但不常见：有学术分析发现实际批次里直接互相成交的比例很低，大部分订单仍然要走链上流动性。' + cite('TUM 硕士论文：CoW Protocol 的 MEV 缓解与 CoW 量化', 'https://www.cs.cit.tum.de/sebis/student-theses-guided-research/completed-theses-guided-research/2023/masters-thesis-vigan-lladrovci/')],
-  ['risk', '结算权集中在少数 solver 手里。协议用保证金和竞争规则约束 solver 的行为：solver 要先由保证金池（bonding pool）担保才能参赛，违反竞争规则或故意损害用户，押金可能被 CoW DAO 投票罚没（截至 2026-11，以官方文档为准）。' + cite('CoW Protocol 文档：保证金池', 'https://docs.cow.fi/cow-protocol/reference/core/auctions/bonding-pools') + cite('CoW Protocol 文档：竞争规则', 'https://docs.cow.fi/cow-protocol/reference/core/auctions/competition-rules')]
+  ['risk', '结算权集中在少数 solver 手里。协议用保证金和竞争规则约束 solver 的行为：solver 要先由保证金池（bonding pool）担保才能参赛，违反竞争规则或故意损害用户，押金可能被 CoW DAO 投票罚没（截至 2026-11）。' + cite('CoW Protocol 文档：保证金池', 'https://docs.cow.fi/cow-protocol/reference/core/auctions/bonding-pools') + cite('CoW Protocol 文档：竞争规则', 'https://docs.cow.fi/cow-protocol/reference/core/auctions/competition-rules')]
 ])}
 <p><strong>算一算（示例）：</strong>一批里有三个订单，忽略手续费。</p>
 ${tbl(['订单', '内容', '限价'], [

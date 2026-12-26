@@ -607,7 +607,7 @@ addCh({ id: 'm08-3', nav: '交易签名与广播', title: 'M08.3 交易签名与
 <h1>M08.3 交易签名与广播：从参数到 raw transaction</h1>
 ${meta(['说出一笔 EIP-1559 交易每个字段从哪里来（nonce、gas、费用、chainId）。', '解释签名哈希、secp256k1 签名、v/r/s、EIP-155 防重放，并用 go-ethereum 完成签名与广播。', '设计“冷机器签名、热机器广播”的离线签名流程，了解比特币、Solana、Tron 的差异。'], '<a href="#m08-2">M08.2 助记词与 HD 钱包</a>、<a href="#m01-4">M01.4 交易全解</a>')}
 ${beginner(`<p><strong>交易（Transaction）</strong>：一条“由某地址发起、要求链改变状态”的指令，例如转账或调用合约。</p>
-<p><strong>Gas</strong>：以太坊衡量计算量的单位。给已存在账户的普通 ETH 转账目前是 21,000 gas；Glamsterdam 升级（2026-10-06 已在 Sepolia 激活，主网截至 2026-11 待定，以官方为准）后转给新地址要另付状态 gas，会超过 21,000。不要写死，以 <code>eth_estimateGas</code> 为准。</p>
+<p><strong>Gas</strong>：以太坊衡量计算量的单位。给已存在账户的普通 ETH 转账目前是 21,000 gas；Glamsterdam 升级（2026-10-06 已在 Sepolia 激活，主网截至 2026-11 待定）后转给新地址要另付状态 gas，会超过 21,000。不要写死，以 <code>eth_estimateGas</code> 为准。</p>
 <p><strong>gwei</strong>：ETH 的小单位，1 gwei = 10⁻⁹ ETH。Gas 价格通常用 gwei 表示。</p>
 <p><strong>RLP</strong>：以太坊的二进制编码格式（Recursive Length Prefix），把列表和字节串压成一串字节。</p>
 <p><strong>广播（Broadcast）</strong>：把签好的交易发给节点，节点再转发给全网，等待被打包。</p>

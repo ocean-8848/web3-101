@@ -117,7 +117,7 @@ ${steps([
 <p>vAMM 的问题：① k 是人为设定的，太小滑点大、太大容易被操纵；② 交易者的盈利由其他交易者的保证金和保险基金支付，当多空严重失衡且价格单边运动时，金库可能不够；③ vAMM 价格可能长时间偏离指数。后续的 Perpetual Protocol v2（Curie）改为在 Uniswap v3 上用真实集中流动性做虚拟代币交易。公开资料显示 v2 现已停用、协议很不活跃（以官方为准），这里只作为 vAMM 机制的例子。</p>
 <h3>4.2 混合模式</h3>
 <p>混合模式把多种流动性来源组合在一起。以 Solana 上的 Drift 为例：订单进入由 keeper 维护的去中心化限价订单簿（DLOB），新订单先经过短时的即时（JIT）拍卖让做市商报价，没有成交的部分由协议的 AMM 兜底。好处是兼顾深度和“永远有报价”；代价是机制复杂，攻击面更大。</p>
-${call('warn', `<p><strong>现状（截至 2026 年 11 月，以官方为准）</strong>：上面是 Drift 的原设计。2026-04-01 Drift 遭攻击，公开报道损失约 2.85 亿美元；多家分析认为攻击者取得了特权管理 / 治理权限，而不是撮合代码漏洞。之后项目于 2026-07 更名 Velocity，2026 下半年重新开放。这也说明：管理员权限本身就是中心化环节，要和撮合机制一样纳入威胁模型。${cite('TRM Labs：Drift Protocol 2.85 亿美元被盗分析', 'https://www.trmlabs.com/resources/blog/north-korean-hackers-attack-drift-protocol-in-285-million-heist')}</p>`)}
+${call('warn', `<p><strong>现状（截至 2026 年 11 月）</strong>：上面是 Drift 的原设计。2026-04-01 Drift 遭攻击，公开报道损失约 2.85 亿美元；多家分析认为攻击者取得了特权管理 / 治理权限，而不是撮合代码漏洞。之后项目于 2026-07 更名 Velocity，2026 下半年重新开放。这也说明：管理员权限本身就是中心化环节，要和撮合机制一样纳入威胁模型。${cite('TRM Labs：Drift Protocol 2.85 亿美元被盗分析', 'https://www.trmlabs.com/resources/blog/north-korean-hackers-attack-drift-protocol-in-285-million-heist')}</p>`)}
 
 <h2>5. 对比与案例</h2>
 ${tbl(['维度', '订单簿专用链', '预言机资金池', 'vAMM', '混合'], [

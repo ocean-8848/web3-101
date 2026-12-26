@@ -20,7 +20,7 @@ roleGuide({ id: 'm20-3', uid: 'job-trading-ui', role: '交易前端工程师', n
     ['技术二面：系统设计 + 项目深挖', '60–90 分钟', '设计一个永续交易页的前端：数据层、渲染、下单、签名、降级；深挖你简历上的性能数字', '说不清快照和增量的对齐；没有降级方案；性能数字说不出测量方法'],
     ['产品 / 团队负责人面', '30–45 分钟', '对交易产品的理解、和后端撮合团队的协作、行情剧烈时的值班和事故', '没用过永续或预测市场，或者把强平价、资金费率说反'],
   ],
-  roundsNote: '<p>公开的交易前端面经比 DApp 前端还少，各公司的具体题目没有可靠公开来源，下文按岗位职责整理练习方向：WebSocket 和订单簿、渲染性能、图表、永续机制、签名下单、可观测性。几个可核实的事实可以放心用来准备：TradingView Charting Library 的 datafeed 要实现 6 个方法（<code>onReady</code>、<code>searchSymbols</code>、<code>resolveSymbol</code>、<code>getBars</code>、<code>subscribeBars</code>、<code>unsubscribeBars</code>）；Hyperliquid 公开了下单价格和数量的取整规则、nonce 规则；Polymarket 的 CTF Exchange 合约公开说明自己是“运营方链下撮合、链上非托管结算”的混合模式。2026 年能核实的这类岗位集中在永续 DEX、预测市场和钱包里的交易产品，招聘周期短，下面引用的几份 JD 到 2026 年 12 月多数已经关闭，投递前到公司官网确认。</p>',
+  roundsNote: '<p>公开的交易前端面经比 DApp 前端还少，练习方向：WebSocket 和订单簿、渲染性能、图表、永续机制、签名下单、可观测性。几个可核实的事实可以放心用来准备：TradingView Charting Library 的 datafeed 要实现 6 个方法（<code>onReady</code>、<code>searchSymbols</code>、<code>resolveSymbol</code>、<code>getBars</code>、<code>subscribeBars</code>、<code>unsubscribeBars</code>）；Hyperliquid 公开了下单价格和数量的取整规则、nonce 规则；Polymarket 的 CTF Exchange 合约公开说明自己是“运营方链下撮合、链上非托管结算”的混合模式。2026 年能核实的这类岗位集中在永续 DEX、预测市场和钱包里的交易产品，招聘周期短，下面引用的几份 JD 到 2026 年 12 月多数已经关闭，投递前到公司官网确认。</p>',
   plan: {
     focused: [
       ['1', '订单簿和行情推送：快照加增量、序号、重同步；对照交易所公开文档接一个真实的深度 WebSocket', ['m09-8', 'm09-5']],
