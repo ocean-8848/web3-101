@@ -46,7 +46,7 @@ open index.html
 
 ```bash
 node tools/smoke.js
-node tools/jobcheck.js --links   # 每季度：检查岗位篇的招聘 JD 是否过期、来源链接是否失效
+node tools/jobcheck.js --links   # 每季度：检查招聘样例是否过旧、哪些已下线（标注“已下线”即可）
 ```
 
 ## 在线发布

@@ -38,10 +38,10 @@ if (!LINKS) { console.log('Add --links to check every source URL.'); return; }
 const urls = new Map();
 const add = (u, where) => { if (/^https?:/.test(u)) (urls.get(u) || urls.set(u, []).get(u)).push(where); };
 for (const g of guides) {
-  for (const t of g.rg.titles || []) for (const [, u] of t.src) add(u, `${g.id} card ${t.id}`);
-  for (const [, u] of g.rg.sources || []) add(u, `${g.id} sources`);
+  for (const t of g.rg.titles || []) for (const [n, u] of t.src) if (!/（已下线）/.test(n)) add(u, `${g.id} card ${t.id}`);
+  for (const [n, u] of g.rg.sources || []) if (!/（已下线）/.test(n)) add(u, `${g.id} sources`);
 }
-for (const d of domains) for (const r of d.roles) for (const [, u] of r.src) add(u, `${r.id} role src`);
+for (const d of domains) for (const r of d.roles) for (const [n, u] of r.src) if (!/（已下线）/.test(n)) add(u, `${r.id} role src`);
 (async () => {
   const bad = [], manual = [], list = [...urls.keys()];
   let i = 0;
@@ -65,5 +65,6 @@ for (const d of domains) for (const r of d.roles) for (const [, u] of r.src) add
   await Promise.all(workers);
   console.log(`Checked ${list.length} URLs; ${bad.length} failed (403/429 are treated as OK because many job boards block scripts).`);
   for (const [st, u] of bad) console.log(`${st}  ${u}\n      used in: ${urls.get(u).join(', ')}`);
+  if (bad.length) console.log('\nJob ads are samples: for a closed one, add （已下线） to its label (shown as plain text, skipped here). No replacement is needed while the article still has a recent JD.');
   if (manual.length) console.log(`\n${manual.length} URLs need a browser (cookie redirects); open a few by hand:\n` + manual.map(([, u]) => '  ' + u).join('\n'));
 })();

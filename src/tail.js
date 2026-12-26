@@ -32,7 +32,7 @@ addCh({ id: 'roles', code: 'ROLE', group: 'tools', nav: '岗位能力地图', ti
   const trName = id => (TRACKS.find(t => t.id === id) || {}).name || '';
   return `<h1>岗位能力地图</h1>
 <p>本页先按<strong>岗位方向</strong>（每天做哪类技术工作），再按<strong>岗位</strong>，列出 Web3 常见技术岗位：在哪些行业招人、招聘量、在本手册哪里学、对应哪条学习路线。岗位名用招聘时真实使用的名称。点岗位名进入它的面试指导，那里有岗位画像与 JD 拆解、面试流程、备考路线、高频题、实操题和模拟面试。“具备初步实战能力”的标准是：<strong>读完必读模块、做完对应的阶段测验（首答正确率 ≥ 80%）、交付至少一个作品项目</strong>。</p>
-${call('info', `<p>任职要求依据 2025–2026 年各公司招聘页和招聘报告整理（每篇岗位面试指导末尾附招聘信息样例；招聘页随时会下线），是学习规划用的参照，不是招聘标准。招聘量是同一方向内的相对多少。按行业看岗位，见 <a href="#m17-3">M17.3 行业地图</a>。行业整体数据见 ${JOB_SOURCES.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('、')}。</p>`)}
+${call('info', `<p>任职要求依据 2025–2026 年各公司招聘页和招聘报告整理（每篇岗位面试指导末尾附带日期的招聘样例，不代表现在仍在招聘），是学习规划用的参照，不是招聘标准。招聘量是同一方向内的相对多少。按行业看岗位，见 <a href="#m17-3">M17.3 行业地图</a>。行业整体数据见 ${JOB_SOURCES.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('、')}。</p>`)}
 <h2>总览</h2>
 ${tbl(['岗位方向', '岗位', '所在行业', '招聘量', '在哪学', '对应学习路线'], JOB_DOMAINS.flatMap(d => d.roles.map((r, i) => [i ? '' : `<strong><a href="#${d.mod}">${d.mod.toUpperCase()} ${d.name}</a></strong>`, L(r.id), indNames(r), r.freq, Ls(r.mods), `<button type="button" class="btn" data-role-track="${r.tr}">${trName(r.tr)}</button>`])))}
 <h2>跨方向：Web3 产品经理</h2>

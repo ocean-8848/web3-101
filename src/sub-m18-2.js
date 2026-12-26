@@ -314,7 +314,6 @@ func Analyze(user string, logs []Log, known map[string]bool) Result {
     ['imToken：Senior Backend Engineer（多链解析与索引、行情聚合、钱包 API）', 'https://careers.token.im/en/senior-backend-engineer'],
     ['Glassdoor：Binance 后端面经汇总', 'https://static.glassdoor.sg/Interview/Binance-Backend-Engineer-Interview-Questions-EI_IE1816824.0,7_KO8,24.htm'],
     ['Coinbase：How Coinbase interviews for engineering roles', 'https://www.coinbase.com/blog/how-coinbase-interviews-for-engineering-roles'],
-    ['Rain：Software Engineer - Wallets（托管与非托管钱包基础设施）', 'https://jobs.ashbyhq.com/rain/6393bceb-88cf-4806-a51c-401be580c59e'],
   ]
 });
 })();
